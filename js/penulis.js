@@ -1,4 +1,4 @@
-import { tanya } from './gemini.js';
+import { tanya } from './otak.js';
 import { labelGaya } from './gaya.js';
 
 export const JENIS = [
@@ -13,9 +13,9 @@ export const DURASI = { 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 
 const KATA_PER_DETIK = 2.2;
 const jenisOf = (id) => JENIS.find((j) => j[0] === id) || JENIS[0];
 
-const S = { type: 'STRING' };
-const obj = (properties) => ({ type: 'OBJECT', properties, required: Object.keys(properties) });
-const arr = (items) => ({ type: 'ARRAY', items });
+const S = { type: 'string' };
+const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+const arr = (items) => ({ type: 'array', items });
 const IDE = obj({ ide: arr(obj({ judul: S, cerita: S, kejutan: S })) });
 const CERITA = obj({
   judul: S,

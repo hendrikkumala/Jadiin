@@ -2,36 +2,26 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://gen.pollinations.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://generativelanguage.googleapis.com https://gen.pollinations.ai https://enter.pollinations.ai https://openrouter.ai https://api.openai.com https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Punya ide? Jadiin! Tim AI yang mengubah ide jadi naskah video cerita.">
-<meta name="theme-color" content="#fdeccb">
+<meta name="theme-color" content="#1a1b1d">
 <title>Jadiin</title>
-<link rel="icon" type="image/webp" href="aset/ikon/video.webp">
-<link rel="preload" href="font/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/webp" href="aset/alat/klaper.webp">
+<link rel="preload" href="font/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<nav class="nav" aria-label="Menu utama"><strong class="logo">Jadiin</strong>
+  <a data-l="depan" href="#/"><img src="aset/alat/klaper.webp" alt="">Buat</a>
+  <a data-l="papan" href="#/papan"><img src="aset/alat/rol.webp" alt="">Papan adegan</a>
+  <a data-l="tim" href="#/tim"><img src="aset/alat/kamera.webp" alt="">Tim &amp; provider</a>
+</nav>
 <main id="layar" tabindex="-1"></main>
-<dialog id="atur" aria-labelledby="atur-judul">
-  <form method="dialog">
-    <h2 id="atur-judul">Pengaturan</h2>
-    <p>Kunci hanya disimpan di perangkat ini. Jangan kirim ke siapa pun.</p>
-    <label for="k-gemini">Kunci Gemini, untuk cerita</label>
-    <input id="k-gemini" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p class="kecil">Ambil gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
-    <label for="k-gambar">Kunci Pollinations, untuk gambar</label>
-    <input id="k-gambar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p class="kecil">Belum perlu untuk membuat cerita.</p>
-    <p id="atur-pesan" role="status"></p>
-    <div class="baris"><button class="tombol kecil" value="batal" formnovalidate><span>Tutup</span></button><button id="atur-simpan" class="tombol kecil" type="button"><span>Simpan</span></button></div>
-    <button id="atur-hapus" class="tautan" type="button">Hapus semua kunci dari perangkat ini</button>
-  </form>
-</dialog>
 <dialog id="yakin" aria-labelledby="yakin-teks">
-  <form method="dialog"><img src="aset/ikon/sampah.webp" alt=""><p id="yakin-teks"></p>
-  <div class="baris"><button class="tombol kecil" value="batal"><span>Batal</span></button><button class="tombol kecil" value="ya"><span>Hapus</span></button></div></form>
+  <form method="dialog"><p id="yakin-teks"></p>
+  <div class="aksi"><button class="biasa" value="batal">Batal</button><button class="utama" id="yakin-ya" value="ya">Hapus</button></div></form>
 </dialog>
 <noscript>Jadiin butuh JavaScript. Nyalakan dulu di browsermu.</noscript>
 <script type="module" src="js/app.js"></script>

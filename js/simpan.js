@@ -1,5 +1,5 @@
 // Semua data di perangkat. Awalan "jadiin." wajib: alamat ini dipakai bersama Gaby.
-const PROYEK = 'jadiin.projects', GEMINI = 'jadiin.key.gemini', GAMBAR = 'jadiin.key.pollinations';
+const PROYEK = 'jadiin.projects', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
 
@@ -17,10 +17,24 @@ export function simpan(p) {
 export function hapus(id) { list = list.filter((p) => p.id !== id); return tulis(); }
 export const buatId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-export const kunci = {
-  gemini: () => get(GEMINI) || '', gambar: () => get(GAMBAR) || '',
-  setGemini: (v) => set(GEMINI, v), setGambar: (v) => set(GAMBAR, v),
+// Kunci per provider. Google memakai nama lama "gemini" supaya kunci yang sudah tersimpan tetap terbaca.
+const nama = (prov) => KUNCI + (prov === 'google' ? 'gemini' : prov);
+export const kunci = { ambil: (prov) => get(nama(prov)) || '', isi: (prov, v) => set(nama(prov), v) };
+
+// Susunan tim: { cara: 'praktis' | 'sendiri', pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
+const BAWAAN = {
+  penulis: { prov: 'google', id: 'auto', nama: 'Gemini Flash otomatis', kat: 0, harga: 'tergantung akun' },
+  pelukis: { prov: 'jadiin', id: 'sendiri', nama: 'Gambar sendiri', kat: 0, harga: '$0' },
+  video: { prov: 'jadiin', id: 'gerak', nama: 'Gambar bergerak', kat: 0, harga: '$0' },
+  narator: { prov: 'jadiin', id: 'rekam', nama: 'Rekam suara sendiri', kat: 0, harga: '$0' },
 };
+export function tim() {
+  let t = {};
+  try { t = JSON.parse(get(TIM)) || {}; } catch {}
+  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', pilih: { ...BAWAAN, ...t.pilih } };
+}
+export const simpanTim = (t) => set(TIM, JSON.stringify(t));
+
 // Tab lain bisa mengubah proyek; pakai yang terbaru.
 window.addEventListener('storage', (e) => {
   if (e.key === PROYEK) try { list = JSON.parse(e.newValue) || []; } catch {}

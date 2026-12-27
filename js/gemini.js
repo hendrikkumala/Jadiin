@@ -1,6 +1,9 @@
 const REST = 'https://generativelanguage.googleapis.com/v1beta';
 const CADANGAN = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
+// Skema biasa (JSON Schema) -> bentuk milik Gemini.
+const skema = (s) => ({ type: s.type.toUpperCase(), ...(s.items && { items: skema(s.items) }),
+  ...(s.properties && { properties: Object.fromEntries(Object.entries(s.properties).map(([k, v]) => [k, skema(v)])), required: s.required }) });
 let cache = { key: '', models: null };
 
 // Pilih model dari daftar akun, bukan nama tetap: Google rutin memensiunkan model lama.
@@ -8,7 +11,7 @@ let cache = { key: '', models: null };
 async function models(key, signal) {
   if (cache.key === key && cache.models) return cache.models;
   const res = await fetch(`${REST}/models?pageSize=1000`, { headers: { 'x-goog-api-key': key }, signal });
-  if (res.status === 400 || res.status === 401 || res.status === 403) throw gagal('key', 'Kunci Gemini ditolak. Cek lagi di Pengaturan.');
+  if (res.status === 400 || res.status === 401 || res.status === 403) throw gagal('key', 'Kunci Gemini ditolak. Cek lagi di Tim & provider.');
   if (!res.ok) return CADANGAN;
   const names = ((await res.json()).models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
@@ -21,12 +24,12 @@ async function models(key, signal) {
   return cache.models;
 }
 
-export async function tanya(prompt, schema, { key, signal, suhu = 0.9 }) {
-  if (!key) throw gagal('key', 'Isi kunci Gemini dulu di Pengaturan.');
+export async function tanya(prompt, schema, { key, signal, suhu = 0.9, model: pilih = 'auto' }) {
+  if (!key) throw gagal('key', 'Google belum tersambung. Isi kuncinya di Tim & provider.');
   let last = null;
   try {
-    for (const model of await models(key, signal)) {
-      const limit = AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(120000)]) : signal;
+    for (const model of pilih === 'auto' ? await models(key, signal) : [pilih]) {
+      const waktu = AbortSignal.timeout(120000), limit = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
       let res;
       try {
         res = await fetch(`${REST}/models/${model}:generateContent`, {
@@ -34,19 +37,20 @@ export async function tanya(prompt, schema, { key, signal, suhu = 0.9 }) {
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', responseSchema: schema, temperature: suhu },
+            generationConfig: { responseMimeType: 'application/json', responseSchema: skema(schema), temperature: suhu },
           }),
         });
       } catch (e) {
         if (signal.aborted) throw e;
-        last = limit.aborted ? gagal('lama', 'Gemini terlalu lama menjawab. Coba lagi.') : gagal('jaringan', 'Tidak bisa menghubungi Gemini. Cek internet, lalu coba lagi.');
+        last = waktu.aborted ? gagal('lama', 'Gemini terlalu lama menjawab. Coba lagi.') : gagal('jaringan', 'Tidak bisa menghubungi Gemini. Cek internet, lalu coba lagi.');
         if (last.kind === 'jaringan') throw last;
         continue;
       }
       if (!res.ok) {
         const info = (await res.json().catch(() => ({}))).error?.message || '';
-        if (res.status === 401 || res.status === 403 || /api key/i.test(info)) throw gagal('key', 'Kunci Gemini ditolak. Cek lagi di Pengaturan.');
-        last = res.status === 429 ? gagal('jatah', 'Jatah gratis Gemini sedang habis. Tunggu sebentar atau coba lagi besok.')
+        if (res.status === 401 || res.status === 403 || /api key/i.test(info)) throw gagal('key', 'Kunci Gemini ditolak. Cek lagi di Tim & provider.');
+        last = res.status === 429 ? gagal('model', 'Jatah Gemini sedang habis. Tunggu sebentar, atau pilih model lain.')
+          : res.status === 404 ? gagal('model', 'Model Gemini ini sudah tidak tersedia. Pilih model lain.')
           : gagal('sibuk', `Gemini sedang bermasalah (${res.status}). Coba lagi sebentar.`);
         continue; // model lain punya jatah sendiri
       }

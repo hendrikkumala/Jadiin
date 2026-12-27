@@ -4,11 +4,11 @@ const ADEGAN = [
   ['f4', 'Di puncak, lampu berputar sendiri.', 5], ['f5', 'Paginya, ada surat di dalam botol. Tulisan tangannya sendiri.', 8], ['f6', 'Tanggal di surat itu: besok.', 6], [null, 'Malamnya, lampu itu padam untuk pertama kali.', 6]];
 let pilih = 1;
 function adegan() {
-  $('adegan').replaceChildren(...ADEGAN.map(([g, , d], i) => { const b = document.createElement('button'); b.setAttribute('aria-pressed', i === pilih); b.innerHTML = `<span class="bk ${g ? '' : 'jalan'}">${g ? `<img src="film/${g}.webp" alt="">` : ''}</span>${i + 1}. ${g ? `${d} detik` : 'Digambar'}`; b.onclick = () => { pilih = i; adegan(); }; return b; }));
-  const [g, t] = ADEGAN[pilih]; $('besar').hidden = !g; if (g) $('besar').src = `film/${g}.webp`; $('teks').textContent = t; $('narasi').value = t; $('judul-adegan').textContent = `Adegan ${pilih + 1}`;
+  $('adegan').replaceChildren(...ADEGAN.map(([g, , d], i) => { const b = document.createElement('button'); b.setAttribute('aria-pressed', i === pilih); b.innerHTML = `<span class="bk ${g ? '' : 'jalan'}">${g ? `<img src="../aset/film/${g}.webp" alt="">` : ''}</span>${i + 1}. ${g ? `${d} detik` : 'Digambar'}`; b.onclick = () => { pilih = i; adegan(); }; return b; }));
+  const [g, t] = ADEGAN[pilih]; $('besar').hidden = !g; if (g) $('besar').src = `../aset/film/${g}.webp`; $('teks').textContent = t; $('narasi').value = t; $('judul-adegan').textContent = `Adegan ${pilih + 1}`;
   const total = ADEGAN.reduce((n, a) => n + a[2], 0), awal = ADEGAN.slice(0, pilih).reduce((n, a) => n + a[2], 0) + 1; document.querySelector('.jarum').style.left = `calc(10px + (100% - 20px) * ${awal / total})`;
 }
-$('klip').innerHTML = ADEGAN.map(([g, , d]) => `<span style="flex:${d};${g ? `background-image:url(film/${g}.webp)` : ''}"></span>`).join('');
+$('klip').innerHTML = ADEGAN.map(([g, , d]) => `<span style="flex:${d};${g ? `background-image:url(../aset/film/${g}.webp)` : ''}"></span>`).join('');
 $('narasi').oninput = () => { $('teks').textContent = $('narasi').value; };
 $('gelombang').innerHTML = Array.from({ length: 150 }, (_, i) => { const h = 3 + Math.abs(Math.sin(i * .9) * Math.sin(i * .13 + 1) * 30) + (i * 37 % 7); return `<rect x="${i * 4}" y="${20 - h / 2}" width="2" height="${h}" fill="currentColor"/>`; }).join('');
 const biaya = () => { $('biaya').textContent = document.querySelector('[name=g]:checked').value; }; $('gerak').onchange = biaya; biaya();
@@ -24,7 +24,7 @@ const K = [['Gratis', 'Harganya nol. Jumlah pakainya bisa dibatasi provider.'], 
 const pakai = { Penulis: 'Gemini Flash terbaru', Pelukis: 'FLUX.2 Klein', Video: 'Gambar bergerak', Narator: 'Rekam suara sendiri' };
 let tugas = 'Pelukis', prov = 'Pollinations';
 function tim() {
-  $('tugas').replaceChildren(...Object.entries(T).map(([n, t]) => { const b = document.createElement('button'); b.role = 'tab'; b.setAttribute('aria-selected', n === tugas); b.innerHTML = `<img src="film/${t.ikon}.webp" alt=""><b>${n}</b><small>${pakai[n]}</small>`; b.onclick = () => { tugas = n; prov = Object.keys(t.prov)[0]; tim(); }; return b; }));
+  $('tugas').replaceChildren(...Object.entries(T).map(([n, t]) => { const b = document.createElement('button'); b.role = 'tab'; b.setAttribute('aria-selected', n === tugas); b.innerHTML = `<img src="../aset/alat/${t.ikon}.webp" alt=""><b>${n}</b><small>${pakai[n]}</small>`; b.onclick = () => { tugas = n; prov = Object.keys(t.prov)[0]; tim(); }; return b; }));
   $('prov').replaceChildren(...Object.entries(T[tugas].prov).map(([n, [s]]) => { const b = document.createElement('button'); b.className = /Tersambung|Bawaan/.test(s) ? 'on' : ''; b.setAttribute('aria-pressed', n === prov); b.innerHTML = `${n}<small>${s}</small>`; b.onclick = () => { prov = n; tim(); }; return b; }));
   daftar();
 }

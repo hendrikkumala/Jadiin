@@ -1,0 +1,185 @@
+// Provider AI: cara menyambung, tes sambungan (tidak pernah membuat apa pun, jadi gratis), dan daftar model.
+import { kunci } from './simpan.js';
+
+export const TUGAS = {
+  penulis: { nama: 'Penulis', ikon: 'naskah', siap: true },
+  pelukis: { nama: 'Pelukis', ikon: 'kamera' },
+  video: { nama: 'Video', ikon: 'klaper' },
+  narator: { nama: 'Narator', ikon: 'mik' },
+};
+export const PROV = {
+  jadiin: { nama: 'Jadiin', cara: 'bawaan', bisa: ['pelukis', 'video', 'narator'] },
+  google: { nama: 'Google', cara: 'kunci', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://aistudio.google.com/apikey', harga: 'https://ai.google.dev/gemini-api/docs/pricing' },
+  openrouter: { nama: 'OpenRouter', cara: 'login', bisa: ['penulis', 'pelukis', 'video'], ambil: 'https://openrouter.ai/settings/keys', harga: 'https://openrouter.ai/models' },
+  pollinations: { nama: 'Pollinations', cara: 'login', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://enter.pollinations.ai', harga: 'https://enter.pollinations.ai', awalan: 'sk_' },
+  openai: { nama: 'OpenAI', cara: 'kunci', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://platform.openai.com/api-keys', harga: 'https://openai.com/api/pricing/' },
+  claude: { nama: 'Claude', cara: 'kunci', bisa: ['penulis'], ambil: 'https://platform.claude.com/settings/keys', harga: 'https://platform.claude.com/docs/en/about-claude/pricing' },
+  fal: { nama: 'fal.ai', cara: 'kunci', bisa: ['pelukis', 'video'], ambil: 'https://fal.ai/dashboard/keys', harga: 'https://fal.ai/pricing', nanti: true },
+  chatgpt: { nama: 'ChatGPT', cara: 'pc', bisa: ['penulis'] },
+};
+export const tersambung = (prov) => PROV[prov]?.cara === 'bawaan' || !!kunci.ambil(prov);
+export const gagal = (kind, message) => Object.assign(new Error(message), { kind });
+
+export function kepala(prov, key = kunci.ambil(prov)) {
+  if (prov === 'google') return { 'x-goog-api-key': key };
+  // Header terakhir: izin resmi Anthropic untuk memanggil dari browser dengan kunci milik pengguna sendiri.
+  if (prov === 'claude') return { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' };
+  return { Authorization: `Bearer ${key}` };
+}
+async function ambilJson(url, prov, headers = {}) {
+  let res;
+  try { res = await fetch(url, { headers, signal: AbortSignal.timeout(20000) }); } catch { throw gagal('jaringan', `Tidak bisa menghubungi ${PROV[prov].nama}. Cek internet, lalu coba lagi.`); }
+  if ([400, 401, 403].includes(res.status)) throw gagal('key', `${PROV[prov].nama} menolak kuncinya. Periksa lagi, atau buat kunci baru.`);
+  if (!res.ok) throw gagal('sibuk', `${PROV[prov].nama} sedang bermasalah (${res.status}). Coba lagi sebentar.`);
+  return res.json();
+}
+
+// ---------- Tes sambungan ----------
+const dolar = (n) => `$${Number(n).toLocaleString('id-ID', { maximumFractionDigits: 3 })}`;
+export async function tes(prov) {
+  if (prov === 'openrouter') {
+    const d = (await ambilJson('https://openrouter.ai/api/v1/key', prov, kepala(prov))).data || {};
+    return `Tersambung.${Number.isFinite(d.limit_remaining) ? ` Batas kunci ini tersisa ${dolar(d.limit_remaining)}.` : ''}`;
+  }
+  if (prov === 'pollinations') {
+    const d = await ambilJson('https://gen.pollinations.ai/account/key', prov, kepala(prov));
+    if (d.valid === false) throw gagal('key', 'Kunci Pollinations sudah tidak berlaku. Login lagi.');
+    let saldo = '';
+    try { const a = (await ambilJson('https://gen.pollinations.ai/account/balance', prov, kepala(prov))).accountBalance; if (a) saldo = ` Saldo gratis ${dolar(a.tier)}, saldo berbayar ${dolar(a.paid)}.`; } catch {}
+    return `Tersambung.${saldo}${d.expiresAt ? ` Berlaku sampai ${new Date(d.expiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' })}.` : ''}`;
+  }
+  mentah.delete(prov); // daftar model berikutnya diambil ulang dengan kunci ini
+  await sumber(prov);
+  return 'Tersambung.';
+}
+
+// ---------- Login (OAuth PKCE): provider mengirim kode sekali pakai, ditukar jadi kunci di browser ini ----------
+const LOGIN = 'jadiin.login';
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const acak = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+const alamatPulang = () => location.origin + location.pathname;
+export async function login(prov) {
+  const verifier = acak(), state = acak();
+  const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  sessionStorage.setItem(LOGIN, JSON.stringify({ prov, verifier, state }));
+  const q = { code_challenge: challenge, code_challenge_method: 'S256' };
+  location.assign(prov === 'openrouter'
+    ? `https://openrouter.ai/auth?${new URLSearchParams({ callback_url: alamatPulang(), ...q })}`
+    : `https://enter.pollinations.ai/authorize?${new URLSearchParams({ response_type: 'code', redirect_uri: alamatPulang(), state, ...q, scope: 'usage', models: 'text,image,video,audio', expiry: '30' })}`);
+}
+// Dipanggil sekali saat halaman dibuka. null = tidak sedang kembali dari login.
+export async function selesaiLogin() {
+  const q = new URLSearchParams(location.search), code = q.get('code');
+  if (!code && !q.has('error')) return null;
+  history.replaceState(null, '', location.pathname + (location.hash || '#/tim'));
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem(LOGIN)); sessionStorage.removeItem(LOGIN); } catch {}
+  if (!s) throw gagal('login', 'Login belum selesai. Ulangi dari halaman ini.');
+  const nama = PROV[s.prov].nama;
+  if (!code) throw gagal('login', `Login ${nama} dibatalkan.`);
+  // OpenRouter tidak mengirim state; di sana verifier yang menjaga kode dari orang lain.
+  if (s.prov === 'pollinations' && q.get('state') !== s.state) throw gagal('login', `Login ${nama} tidak cocok dengan permintaan tadi. Ulangi login.`);
+  let data = null;
+  try {
+    const res = s.prov === 'openrouter'
+      ? await fetch('https://openrouter.ai/api/v1/auth/keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, code_verifier: s.verifier, code_challenge_method: 'S256' }) })
+      : await fetch('https://enter.pollinations.ai/api/oauth/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: alamatPulang(), code_verifier: s.verifier }) });
+    if (res.ok) data = await res.json();
+  } catch {}
+  const key = data?.key || data?.access_token;
+  if (!key) throw gagal('login', `${nama} belum memberi kunci. Ulangi login, atau isi kuncinya langsung.`);
+  if (!kunci.isi(s.prov, key)) throw gagal('login', 'Browser menolak menyimpan kunci. Matikan mode penyamaran, lalu login lagi.');
+  return s.prov;
+}
+
+// ---------- Daftar model ----------
+// Hasil: { id, nama, ket, harga, kat, saran, acuan, biaya }. kat: 0 gratis, 1 saldo gratis, 2 berbayar.
+export const KATEGORI = [['Gratis', 'Harganya nol. Jumlah pemakaiannya bisa dibatasi provider.'], ['Saldo gratis', 'Dipotong dari saldo gratis akunmu.'], ['Berbayar', 'Perlu isi saldo di provider.']];
+const CEK = 'cek harga';
+const uang = (n) => `$${n.toLocaleString('id-ID', { maximumSignificantDigits: 2 })}`;
+// Satu cerita: kira-kira 4 ribu token dibaca, 6 ribu ditulis (termasuk sekali perbaikan).
+const perCerita = (masuk, keluar) => { const n = Number(masuk || 0) * 4000 + Number(keluar || 0) * 6000; return n > 0 ? { biaya: n, harga: `±${uang(n)} / cerita` } : { harga: CEK }; };
+const mentah = new Map();
+function sumber(prov, bagian = '') {
+  const id = prov + bagian;
+  if (!mentah.has(id)) {
+    const url = { google: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', openai: 'https://api.openai.com/v1/models', claude: 'https://api.anthropic.com/v1/models?limit=100',
+      openrouter: `https://openrouter.ai/api/v1${bagian}/models`, pollinations: 'https://gen.pollinations.ai/models' }[prov];
+    const umum = prov === 'openrouter' || prov === 'pollinations';
+    const janji = ambilJson(url, prov, umum ? {} : kepala(prov)).then((d) => (Array.isArray(d) ? d : d.data || d.models || []));
+    janji.catch(() => mentah.delete(id));
+    mentah.set(id, janji);
+  }
+  return mentah.get(id);
+}
+export const lupakanDaftar = (prov) => { for (const k of mentah.keys()) if (k.startsWith(prov)) mentah.delete(k); };
+export const daftarTerbuka = (prov) => prov === 'openrouter' || prov === 'pollinations'; // bisa dilihat sebelum login
+
+const versi = (n) => parseFloat(n.match(/\d+(?:\.\d+)?/)?.[0] || 0);
+const JADIIN = {
+  pelukis: [['koleksi', 'Koleksi Jadiin', 'Karakter dan latar siap pakai'], ['sendiri', 'Gambar sendiri', 'Salin perintah ke ChatGPT atau Gemini, lalu masukkan hasilnya']],
+  video: [['gerak', 'Gambar bergerak', 'Mendekat, geser, dan transisi'], ['sendiri', 'Video sendiri', 'Masukkan hasil dari app lain']],
+  narator: [['rekam', 'Rekam suara sendiri', 'Pakai mikrofon HP atau laptop']],
+};
+const BACA = {
+  google(raw, tugas) {
+    const n = raw.map((m) => ({ id: m.name.replace(/^models\//, ''), nama: m.displayName, cara: m.supportedGenerationMethods || [] }));
+    if (tugas === 'penulis') {
+      const l = n.filter((m) => m.cara.includes('generateContent') && /^gemini-/.test(m.id) && !/image|tts|audio|live|embed|robot|computer|preview|exp|latest|custom|omni|-\d{3,}$/.test(m.id)).sort((a, b) => versi(b.id) - versi(a.id));
+      return [{ id: 'auto', nama: 'Gemini Flash otomatis', ket: 'Memakai Flash terbaru, pindah ke Flash lain kalau jatahnya habis', harga: 'tergantung akun', kat: 0, saran: true },
+        ...l.map((m) => ({ ...m, ...(/flash/.test(m.id) ? { harga: 'tergantung akun', kat: 0 } : { harga: CEK, kat: 2 }) }))];
+    }
+    const re = { pelukis: /image/, video: /veo|video/, narator: /tts/ }[tugas];
+    return n.filter((m) => re.test(m.id)).map((m) => ({ ...m, harga: CEK, kat: 2, acuan: /^gemini.*image/.test(m.id) && tugas === 'pelukis' }));
+  },
+  openrouter(raw, tugas) {
+    if (tugas !== 'penulis') return raw.map((m) => ({ id: m.id, nama: m.name, harga: CEK, kat: 2, acuan: tugas === 'pelukis' && (m.architecture?.input_modalities || []).includes('image') }));
+    const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text')).map((m) => {
+      const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
+      return { id: m.id, nama: m.name, ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b) : { harga: CEK }), kat: 2 }) };
+    });
+    const s = l.find((m) => m.kat === 0 && /nemotron|gpt-oss|qwen|deepseek|gemma/.test(m.id)) || l.find((m) => m.kat === 0);
+    if (s) s.saran = true;
+    return l;
+  },
+  pollinations(raw, tugas) {
+    const jenis = { penulis: 'text', pelukis: 'image', video: 'video', narator: 'audio' }[tugas];
+    const l = raw.filter((m) => m.category === jenis && !m.community && !/^community\//.test(m.name)
+      && (tugas !== 'penulis' || (m.supported_parameters || []).includes('response_format') && !/audio|midijourney|search|codex/.test(m.name))
+      && (tugas !== 'pelukis' || (m.input_modalities || []).includes('text'))
+      && (tugas !== 'video' || !/edit|lipsync|replace|upscale|sfx|avatar/.test(m.name))
+      && (tugas !== 'narator' || (m.supported_endpoints || []).includes('/v1/audio/speech') && !/sound|sfx|lyria|music|stable-audio/.test(m.name)));
+    const out = l.map((m) => {
+      const h = m.pricing || {}, img = Number(h.completionImageTokens), dtk = Number(h.completionVideoSeconds);
+      const harga = tugas === 'penulis' ? perCerita(h.promptTextTokens, h.completionTextTokens)
+        : tugas === 'pelukis' && m.flat_rate && img >= 0.0005 ? /* lebih kecil dari ini = harga per piksel/token, bukan per gambar */ { biaya: img, harga: `${uang(img)} / gambar` }
+        : tugas === 'video' && dtk > 0 ? { biaya: dtk, harga: `${uang(dtk)} / detik` } : { harga: 'per pemakaian' };
+      return { id: m.name, nama: m.title || m.name, ...harga, kat: m.paid_only ? 2 : 1, acuan: tugas === 'pelukis' && (m.input_modalities || []).includes('image') };
+    });
+    const mau = { penulis: ['openai/gpt-6-luna', 'openai/gpt-5.4-nano'], pelukis: ['black-forest-labs/flux.2-klein-4b'], narator: ['openai/tts-1'] }[tugas] || [];
+    const s = mau.map((id) => out.find((m) => m.id === id && m.kat === 1)).find(Boolean) || out.filter((m) => m.kat === 1).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9))[0];
+    if (s) s.saran = true;
+    if (tugas !== 'penulis') out.sort((a, b) => (tugas === 'pelukis' ? (b.acuan || false) - (a.acuan || false) : 0) || (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
+    return out;
+  },
+  openai(raw, tugas) {
+    const re = { penulis: /^(gpt-[4-9]|o\d)/, pelukis: /^(gpt-image|dall-e)/, video: /^sora/, narator: /tts/ }[tugas];
+    const l = raw.filter((m) => re.test(m.id) && !/\d{4}-\d{2}-\d{2}/.test(m.id) && (tugas !== 'penulis' || !/audio|realtime|image|search|transcribe|tts|codex|live|decision|deep-research|^gpt-4($|-)/.test(m.id)))
+      .sort((a, b) => (b.created || 0) - (a.created || 0)).map((m) => ({ id: m.id, nama: m.id, harga: CEK, kat: 2, acuan: tugas === 'pelukis' && /^gpt-image/.test(m.id) }));
+    const s = tugas === 'penulis' && (l.find((m) => /mini|luna/.test(m.id)) || l[0]);
+    if (s) s.saran = true;
+    return l;
+  },
+  claude(raw) {
+    const l = raw.map((m) => ({ id: m.id, nama: m.display_name || m.id, harga: CEK, kat: 2 }));
+    const s = l.find((m) => /opus/.test(m.id)) || l[0];
+    if (s) s.saran = true;
+    return l;
+  },
+};
+export async function daftar(prov, tugas) {
+  if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket], i) => ({ id, nama, ket, harga: '$0', kat: 0, saran: i === 0 && tugas !== 'pelukis' }));
+  const bagian = prov === 'openrouter' ? { pelukis: '/images', video: '/videos' }[tugas] || '' : '';
+  const l = BACA[prov](await sumber(prov, bagian), tugas);
+  return l.sort((a, b) => (b.saran || false) - (a.saran || false));
+}
