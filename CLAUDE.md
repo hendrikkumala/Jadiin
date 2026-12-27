@@ -25,13 +25,25 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Otak:** Gemini dulu (gratis), lalu GPT dan Claude. Harus API key; langganan ChatGPT/Gemini tidak bisa dipakai.
 - Menyusul: cari cerita viral, jadwal konten, upload otomatis.
 
+## Tampilan (permintaan pemilik: ikon, menu, tombol harus dirender, tidak kaku seperti "AI slop")
+- Tema studio film mini: menu = benda sungguhan. Tidak memakai emoji/ikon garis, gradasi ungu-biru, kaca buram, kartu seragam.
+- Tombol terasa ditekan; gerakan hanya kalau ada artinya (klaper menutup = video jadi). Hormati `prefers-reduced-motion`.
+- Menunggu pemilik memilih satu dari tiga gaya di `/sketsa/`.
+
+## Hasil uji karakter
+- 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
+  → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". Menunggu tes ulang pemilik.
+
 ## Peta kode
 | File | Isi |
 |---|---|
 | `index.html`, `css/style.css` | Halaman uji karakter |
 | `js/app.js` | Alur halaman: kunci, karakter utama, pose, nilai, lembar karakter |
 | `js/pollinations.js` | Daftar model + buat gambar dari teks / gambar contoh, menunggu jatah |
-| `js/cutout.js` | Hapus latar polos (dari tepi gambar) |
+| `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
+| `aset/render.py` | Ikon & tombol 3D: satu definisi benda, tiga bahan, dirender Blender (`pip install bpy pillow`, Python 3.13) jadi `.webp` |
+| `sketsa/` | Halaman pilih gaya (tanah liat / kayu / kertas) |
+| `font/` | Grandstander (judul), Atkinson Hyperlegible (isi), keduanya berlisensi OFL |
 
 ## Catatan teknis
 - Alamat `hendrikkumala.github.io` dipakai bersama Gaby → penyimpanan browser juga bersama. **Semua kunci localStorage wajib berawalan `jadiin.`**; jangan baca/hapus milik `gaby.`.

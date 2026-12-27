@@ -1,25 +1,28 @@
 import { listModels, fromText, fromReference, wait, DEFAULT_TEXT, DEFAULT_REF } from './pollinations.js';
-import { cutout } from './cutout.js';
+import { cutout, grounded } from './cutout.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'jadiin.key.pollinations'; // awalan wajib: alamat ini dipakai bersama Gaby
 
+// [label, nama, ciri-ciri, ciri yang dikunci di setiap pose]
 const EXAMPLES = [
-  ['🐱 Oyen', 'Oyen', 'a chubby orange tabby kitten with a cream belly, big round green eyes, a small red scarf and a short striped tail'],
-  ['🤖 Bolt', 'Bolt', 'a small round teal robot with one big yellow eye, short stubby legs, an orange backpack and a bent antenna'],
-  ['👧 Kirana', 'Kirana', 'a cheerful 8-year-old Indonesian girl with two short black pigtails, a yellow raincoat, a blue skirt and red boots'],
+  ['Oyen', 'Oyen', 'a chubby orange tabby kitten with a cream belly, big round green eyes, a small red scarf and a short striped tail', 'orange tabby fur, cream belly, green eyes, red scarf'],
+  ['Bolt', 'Bolt', 'a small round teal robot with one big yellow eye, short stubby legs, an orange backpack and a bent antenna', 'exactly one single round yellow eye in the middle of the face (a cyclops, never two eyes), one antenna, orange backpack'],
+  ['Kirana', 'Kirana', 'a cheerful 8-year-old Indonesian girl with two short black pigtails, a yellow raincoat, a blue skirt and red boots', 'two short black pigtails, yellow raincoat, blue skirt, red boots'],
 ];
 const STYLES = [
   ['Kartun cerah', 'flat 2D cartoon illustration, thick clean dark outline, bright colors, simple shading'],
   ['Buku dongeng', 'storybook illustration, clear dark ink outline, soft warm colors'],
   ['Boneka 3D', '3D animated toy character render, smooth soft materials, even lighting'],
 ];
+// Jangan menyebut jumlah mata/tangan di sini ("eyes wide" membuat Bolt bermata dua).
+// [label, perintah, tinggi dari tanah]
 const POSES = [
-  ['Senyum melambai', 'standing and waving one hand with a big happy smile'],
-  ['Lari', 'running fast to the right, side view, determined face'],
-  ['Kaget', 'jumping back in surprise, eyes wide, mouth open'],
-  ['Sedih', 'sitting on the ground, looking down with a sad face'],
-  ['Menunjuk', 'standing and pointing to the side, curious face'],
+  ['Senyum melambai', 'standing still, one hand raised and waving hello, big happy open smile', 0],
+  ['Lari', 'running fast to the right, both feet off the ground, excited open-mouth smile', 0.04],
+  ['Kaget', 'standing still facing the viewer, startled and frozen, both hands raised beside the head, mouth wide open in a round O shape. Not running, not walking', 0],
+  ['Sedih', 'sitting on the ground with shoulders slumped, looking downward, small downturned mouth, one tear drop', 0],
+  ['Menunjuk', 'standing still, one arm stretched out pointing to the right, curious cheerful smile', 0],
 ];
 const PLAIN = 'full body, entire character visible, centered with empty space around it, single character, plain solid white background, no shadow, no ground, no text';
 
@@ -46,10 +49,10 @@ $('key-save').onclick = () => {
 };
 $('key-del').onclick = () => { key = ''; store(() => localStorage.removeItem(KEY)); showKey(); msg('key-msg', 'Kunci dihapus.'); };
 
-for (const [label, name, desc] of EXAMPLES) {
+for (const [label, name, desc, lock] of EXAMPLES) {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = label;
-  b.onclick = () => { $('name').value = name; $('desc').value = desc; };
+  b.onclick = () => { $('name').value = name; $('desc').value = desc; $('lock').value = lock; };
   $('examples').append(b);
 }
 STYLES.forEach(([label], i) => $('style').add(new Option(label, i)));
@@ -85,7 +88,7 @@ $('stop').onclick = () => busy?.abort();
 
 $('make').onclick = async () => {
   if (busy) return;
-  const name = $('name').value.trim(), desc = $('desc').value.trim();
+  const name = $('name').value.trim(), desc = $('desc').value.trim(), lock = $('lock').value.trim();
   if (!key) return msg('make-msg', 'Isi kunci Pollinations dulu di bagian 1.', 'bad');
   if (!name || desc.length < 10) return msg('make-msg', 'Isi nama dan ciri-cirinya dulu.', 'bad');
   const style = STYLES[$('style').value][1], model = $('model').value;
@@ -93,10 +96,10 @@ $('make').onclick = async () => {
   working(true);
   msg('make-msg', 'Sedang menggambar...');
   try {
-    const blob = await fromText(`${desc}. Standing in a neutral pose facing the viewer, friendly face. ${style}. ${PLAIN}`,
+    const blob = await fromText(`${desc}.${lock ? ` Must have: ${lock}.` : ''} Standing in a neutral pose facing the viewer, friendly face. ${style}. ${PLAIN}`,
       { key, model, seed, signal: busy.signal, onWait: (s) => msg('make-msg', `Menunggu jatah, sekitar ${s} detik...`) });
     const bmp = await createImageBitmap(blob);
-    main = { blob, bmp, name, desc, style, seed, model };
+    main = { blob, bmp, name, desc, lock, style, seed, model };
     poses = []; draw();
     if ($('main-img').src) URL.revokeObjectURL($('main-img').src);
     $('main-img').src = URL.createObjectURL(blob);
@@ -107,15 +110,22 @@ $('make').onclick = async () => {
   working(false);
 };
 
+function cut(p) {
+  const c = cutout(p.src, Number($('tol').value));
+  p.clean = c.clean;
+  p.canvas = grounded(c, p.lift);
+}
+
 async function makePose(i) {
-  const [label, action] = POSES[i], way = how();
+  const [label, action, lift] = POSES[i], way = how();
+  const must = main.lock ? ` Must stay identical: ${main.lock}.` : '';
   const model = way === 'ref' ? $('ref-model').value : main.model;
   const opt = { key, model, seed: main.seed, signal: busy.signal, onWait: (s) => msg('pose-msg', `${label}: menunggu jatah, sekitar ${s} detik...`) };
   const blob = way === 'ref'
-    ? await fromReference(`Redraw this exact same character in a new pose: ${action}. Keep the same face, body proportions, colors, clothes, accessories and art style. The character is ${main.desc}. ${PLAIN}`, main.blob, opt)
-    : await fromText(`${main.desc}. The character is ${action}. ${main.style}. ${PLAIN}`, opt);
-  const p = { label, src: await createImageBitmap(blob), mark: '', how: way, model };
-  Object.assign(p, cutout(p.src, Number($('tol').value)));
+    ? await fromReference(`Redraw this exact same character in a new pose: ${action}. Keep the same face, body proportions, colors, clothes, accessories and art style. The character is ${main.desc}.${must} ${PLAIN}`, main.blob, opt)
+    : await fromText(`${main.desc}.${must} The character is ${action}. ${main.style}. ${PLAIN}`, opt);
+  const p = { label, src: await createImageBitmap(blob), mark: '', how: way, model, lift };
+  cut(p);
   poses[i] = p;
   draw();
 }
@@ -162,7 +172,7 @@ function draw() {
   $('score').textContent = `${good} dari ${list.length} pose kamu nilai mirip.`;
 }
 $('tol').onchange = () => {
-  poses.forEach((p) => Object.assign(p, cutout(p.src, Number($('tol').value))));
+  poses.forEach(cut);
   draw();
 };
 

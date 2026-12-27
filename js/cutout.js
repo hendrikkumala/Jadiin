@@ -1,5 +1,6 @@
 // Hapus latar polos: menjalar dari tepi gambar, jadi warna yang sama DI DALAM karakter
 // (misal putih mata) tidak ikut hilang selama ada garis tepi yang menutupnya.
+// Bayangan abu-abu terang yang menempel ke latar ikut dihapus: app membuat bayangan sendiri.
 export function cutout(src, tol = 45) {
   const w = src.width, h = src.height;
   const cv = document.createElement('canvas');
@@ -16,11 +17,18 @@ export function cutout(src, tol = 45) {
   const bg = edge.map((a) => a.sort((p, q) => p - q)[a.length >> 1]);
   const dist = (i) => Math.hypot(d[i * 4] - bg[0], d[i * 4 + 1] - bg[1], d[i * 4 + 2] - bg[2]);
 
+  const light = (bg[0] + bg[1] + bg[2]) / 3;
+  const shadow = (i) => {
+    const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+    const lo = Math.min(r, g, b), hi = Math.max(r, g, b);
+    return light > 200 && hi - lo < 14 && lo > 165;
+  };
+
   const seen = new Uint8Array(w * h), stack = new Int32Array(w * h);
   let top = 0, edgeHit = 0, removed = 0;
   const visit = (i) => {
     if (seen[i]) return false;
-    if (dist(i) > tol) return false;
+    if (dist(i) > tol && !shadow(i)) return false;
     seen[i] = 1; stack[top++] = i; return true;
   };
   const edges = 2 * (w + h);
@@ -44,5 +52,29 @@ export function cutout(src, tol = 45) {
   }
   ctx.putImageData(img, 0, 0);
   const part = removed / (w * h);
-  return { canvas: cv, clean: edgeHit / edges > 0.85 && part > 0.1 && part < 0.97 };
+  // Kotak isi karakter, untuk menaruh bayangan di kakinya.
+  let x0 = w, x1 = 0, y1 = 0;
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 128) {
+    const x = i % w; if (x < x0) x0 = x; if (x > x1) x1 = x; y1 = (i / w) | 0;
+  }
+  return { canvas: cv, box: x1 > x0 ? { x0, x1, y1 } : null, clean: edgeHit / edges > 0.85 && part > 0.1 && part < 0.97 };
+}
+
+// Karakter + bayangan buatan sendiri. lift = jarak dari tanah (0 = menapak).
+export function grounded({ canvas, box }, lift = 0) {
+  const cv = document.createElement('canvas');
+  cv.width = canvas.width; cv.height = canvas.height;
+  const c = cv.getContext('2d');
+  if (box) {
+    const rx = (box.x1 - box.x0) * (0.4 - lift), ry = rx * 0.16;
+    const y = Math.min(cv.height - ry, box.y1 - ry * 0.4 + lift * cv.height);
+    c.save();
+    c.translate((box.x0 + box.x1) / 2, y); c.scale(1, ry / rx);
+    const g = c.createRadialGradient(0, 0, rx * 0.3, 0, 0, rx);
+    g.addColorStop(0, 'rgba(20,30,20,.38)'); g.addColorStop(1, 'rgba(20,30,20,0)');
+    c.fillStyle = g; c.fillRect(-rx, -rx, rx * 2, rx * 2);
+    c.restore();
+  }
+  c.drawImage(canvas, 0, 0);
+  return cv;
 }

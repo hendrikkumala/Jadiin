@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jadiin: Pilih Gaya</title>
+<link rel="stylesheet" href="sketsa.css">
+</head>
+<body data-gaya="tanahliat">
+<nav aria-label="Pilih gaya">
+  <button type="button" data-g="tanahliat" aria-pressed="true">Tanah liat</button>
+  <button type="button" data-g="kayu" aria-pressed="false">Mainan kayu</button>
+  <button type="button" data-g="kertas" aria-pressed="false">Kertas</button>
+</nav>
+<main>
+  <header>
+    <div><h1>Jadiin</h1><p>Punya ide? Ketik di sini, timmu yang garap.</p></div>
+    <img data-i="karakter" alt="">
+  </header>
+  <label for="ide">Idemu</label>
+  <textarea id="ide" rows="2">Kucing yang takut air harus menyeberang sungai</textarea>
+  <button class="utama" type="button"><img data-i="tombol" alt=""><span>Jadiin!</span></button>
+  <p id="kabar" role="status">Ketuk benda di meja buat lihat siapa yang kerja.</p>
+  <section class="meja" aria-label="Meja kerja">
+    <button type="button" data-k="Pencari ide mengembangkan idemu jadi tiga versi cerita."><img data-i="ide" alt=""><b>Ide</b></button>
+    <button type="button" data-k="Penulis menyusun cerita adegan demi adegan."><img data-i="cerita" alt=""><b>Cerita</b></button>
+    <button type="button" data-k="Pembuat boneka menjaga karaktermu tetap sama di tiap adegan."><img data-i="karakter" alt=""><b>Karakter</b></button>
+    <button type="button" data-k="Pelukis menggambar latar tiap adegan."><img data-i="gambar" alt=""><b>Gambar</b></button>
+    <button type="button" data-k="Narator membacakan ceritamu."><img data-i="suara" alt=""><b>Suara</b></button>
+    <button type="button" class="klaper" data-k="Editor menggabungkan semuanya. Cut!"><span><img data-i="video" alt=""><img class="atas" data-i="video_atas" alt=""></span><b>Video</b></button>
+  </section>
+  <button class="kotak" type="button" data-k="Semua cerita dan karaktermu tersimpan di kotak ini."><img data-i="proyek" alt=""><span><b>Proyekku</b><br>Si Oyen, Bolt, dan cerita lainnya</span></button>
+</main>
+<script src="sketsa.js"></script>
+</body>
+</html>
