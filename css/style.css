@@ -1,0 +1,22 @@
+:root{--bg:#fff6e6;--card:#fff;--ink:#2b2118;--soft:#6d5c4b;--line:#e4d3b8;--main:#c2410c;--ok:#15703a;--bad:#b42318}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+header,main{max-width:640px;margin:auto;padding:16px}
+header{padding-top:28px;padding-bottom:0}h1{margin:0;font-size:36px;line-height:1.1;color:var(--main)}header p{margin:6px 0 0}
+h2{margin:0 0 6px;font-size:21px}p{margin:6px 0}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+label,legend{display:block;font-weight:600;margin-top:12px}
+input,textarea,select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #9c8a74;border-radius:10px;padding:10px;min-height:46px}
+input[type=radio]{width:22px;min-height:22px;flex:none}input[type=range]{padding:0;border:0;accent-color:var(--main)}
+button{font:inherit;font-weight:600;min-height:46px;padding:8px 16px;border-radius:10px;border:1px solid var(--main);background:#fff;color:var(--main)}
+button.big{width:100%;margin-top:14px;background:var(--main);color:#fff}button:disabled{opacity:.5}
+button.link{border:0;padding:0;text-decoration:underline;background:none}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}a{color:var(--main)}
+.row{display:flex;gap:8px}.row input{min-width:0}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:15px;color:var(--soft)}.msg{min-height:1.5em;overflow-wrap:anywhere}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+fieldset{border:0;padding:0;margin:0}.opt{display:flex;gap:10px;font-weight:400}
+#main-img{width:100%;border-radius:12px;border:1px solid var(--line)}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.pose canvas{width:100%;display:block;border-radius:12px;background:linear-gradient(#8fd3ff 0 62%,#7cc46b 62%)}
+.pose p{font-size:15px;margin:4px 0}.pose .row button{flex:1;padding:4px;font-size:15px}
+.pose button[aria-pressed=true]{background:var(--main);color:#fff}
