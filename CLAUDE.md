@@ -28,17 +28,27 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Tampilan (permintaan pemilik: ikon, menu, tombol harus dirender, tidak kaku seperti "AI slop")
 - Tema studio film mini: menu = benda sungguhan. Tidak memakai emoji/ikon garis, gradasi ungu-biru, kaca buram, kartu seragam.
 - Tombol terasa ditekan; gerakan hanya kalau ada artinya (klaper menutup = video jadi). Hormati `prefers-reduced-motion`.
-- Menunggu pemilik memilih satu dari tiga gaya di `/sketsa/`.
+- **Gaya terpilih: tanah liat** (27 Des 2026). Ikon di `aset/ikon/`; benda baru dibuat lewat `aset/render.py tanahliat aset/ikon <nama>`.
+- Tampilan app (tanah liat) berbeda dari **gaya video** (`js/gaya.js`: kartun, 3D, clay, anime, dongeng, komik, pixel, seperti foto, tulis sendiri). Satu proyek = satu gaya.
+- "Seperti foto" hanya tokoh karangan, bukan wajah orang sungguhan.
+
+## Biaya gambar
+- Saldo gratis pemilik $0,141 (sebelum tes kedua). 1 karakter + 5 pose ±$0,029; 1 cerita ±$0,053. Karena kecil, gambar punya 3 jalan:
+  koleksi bawaan (karakter & latar clay buatan sendiri, gratis), bawa gambar sendiri (perintah disalin ke ChatGPT/Gemini), Pollinations otomatis.
 
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
-  → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". Menunggu tes ulang pemilik.
+  → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
 
 ## Peta kode
 | File | Isi |
 |---|---|
-| `index.html`, `css/style.css` | Halaman uji karakter |
-| `js/app.js` | Alur halaman: kunci, karakter utama, pose, nilai, lembar karakter |
+| `index.html`, `css/app.css`, `js/app.js` | App: layar depan, proyek (`#/p/<id>`), pilih ide, naskah, Pengaturan |
+| `js/penulis.js` | Pencari ide (3 versi) & Penulis (naskah per adegan), perintah AI, cek ukuran tanpa AI (`kurang`), perbaiki sekali |
+| `js/gemini.js` | Panggil Gemini: model Flash terbaru dari daftar akun, pindah model kalau jatah habis |
+| `js/simpan.js` | Proyek & kunci di localStorage (`jadiin.projects`, `jadiin.key.*`) |
+| `js/gaya.js` | Daftar gaya video |
+| `uji/`, `js/uji.js` | Halaman uji karakter |
 | `js/pollinations.js` | Daftar model + buat gambar dari teks / gambar contoh, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
 | `aset/render.py` | Ikon & tombol 3D: satu definisi benda, tiga bahan, dirender Blender (`pip install bpy pillow`, Python 3.13) jadi `.webp` |
@@ -52,3 +62,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
   Bawaan: `tongyi-mai/z-image-turbo` (0,004/gambar, teks) dan `black-forest-labs/flux.2-klein-4b` (0,005/gambar, menerima gambar contoh). Model `paid_only` dan `community/` disembunyikan.
   ID model ada di field `name`; harga per gambar hanya kalau `flat_rate: true`, selain itu per token. Foto contoh yang dikirim disimpan Pollinations ±2 hari.
 - `connect-src` di `index.html` (CSP) membatasi alamat yang boleh dihubungi; tambah di situ kalau ada layanan baru.
+- Jangan menulis nama model Gemini tetap: Google rutin memensiunkannya (2.5 dikabarkan tutup akhir 2026).
+- Teks dari AI selalu lewat `textContent` / `value` (fungsi `el`), tidak pernah `innerHTML`.
+
+## Status
+- Jadi: Ide → Naskah (setuju, ubah langsung, minta perbaikan, salin). Diuji dengan Gemini tiruan; belum dengan kunci asli.
+- Berikutnya: tahap Karakter & Gambar di dalam proyek (pakai `ciri_en`, `kunci_en`, `pose_en`, `latar_en` dari naskah), lalu Suara, Video.

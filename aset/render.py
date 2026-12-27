@@ -174,7 +174,25 @@ def proyek():
 
 def tombol(): box(0, 0, 3.7, .92, 'coral', 1, 0, .42, 0, .34 if not WOOD else .2)
 
-ICONS = dict(ide=ide, cerita=cerita, karakter=karakter, gambar=gambar, suara=suara, video=video, video_atas=video_atas, proyek=proyek, tombol=tombol)
+def tombol_kuning(): box(0, 0, 3.7, .92, 'butter', 1, 0, .42, 0, .34)
+def tombol_kecil(): box(0, 0, 2.3, .92, 'cream', 1, 0, .42, 0, .34)
+
+def roda():
+    for i in range(8):
+        a = i * 45; c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); box(c * .88, s_ * .88, .46, .42, 'teal', 0, 0, .42, a, .1)
+    disc(0, 0, .84, 'teal', 1, 0, .46); disc(0, 0, .42, 'butter', 2, -.2, .3); disc(0, 0, .17, 'ink', 3, -.33, .16)
+
+def panah():
+    tube([(.85, 0), (-.7, 0)], .19, 'coral'); tube([(-.15, .62), (-.8, 0)], .2, 'coral', 1, -.02); tube([(-.8, 0), (-.15, -.62)], .19, 'coral')
+
+def centang(): tube([(-.75, .02), (-.22, -.55)], .22, 'leaf'); tube([(-.22, -.55), (.82, .66)], .235, 'leaf', 1, -.02)
+
+def sampah():
+    poly(0, -.3, [(-.68, .75), (.68, .75), (.54, -.8), (-.54, -.8)], 'teal', 1, 0, .9)
+    for x in (-.28, 0, .28): box(x, -.32, .1, .9, 'cream', 2, -.47, .08, 0, .05)
+    box(0, .62, 1.62, .24, 'coral', 2, 0, 1.05, 0, .11); tube([(-.26, .76), (-.2, 1.0), (.2, 1.0), (.26, .76)], .08, 'coral', 1)
+
+ICONS = dict(tombol_kuning=tombol_kuning, tombol_kecil=tombol_kecil, roda=roda, panah=panah, centang=centang, sampah=sampah, ide=ide, cerita=cerita, karakter=karakter, gambar=gambar, suara=suara, video=video, video_atas=video_atas, proyek=proyek, tombol=tombol)
 
 def light(kind, loc, energy, size, color):
     d = bpy.data.lights.new('l', kind); d.energy = energy; d.color = color
@@ -201,7 +219,7 @@ def render(name):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (1, .95, .88, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55
     ICONS[name]()
-    btn = name == 'tombol'
+    btn, small = name.startswith('tombol'), name == 'tombol_kecil'
     dg = bpy.context.evaluated_depsgraph_get()
     low = min((o.matrix_world @ v.co).z for o in list(sc.objects) if o.type == 'MESH' and not o.hide_render for v in o.evaluated_get(dg).data.vertices)
     light('AREA', (-3.2, -4.2, 5), 330, 1.6 if PAPER else 2.6, (1, .95, .87)); light('AREA', (4, -4, .5), 70, 4, (.8, .9, 1))
@@ -212,8 +230,8 @@ def render(name):
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(co); sc.camera = co
     co.location = (0, -10, 0) if btn else (.6, -10, 1.2) if PAPER else (1.9, -10, 2.9)
     co.rotation_euler = (Vector((0, 0, .02)) - co.location).to_track_quat('-Z', 'Y').to_euler()
-    cam.type = 'ORTHO'; cam.ortho_scale = 4.2 if btn else 3.25
-    sc.render.resolution_x, sc.render.resolution_y = (840, 260) if btn else (PX, PX)
+    cam.type = 'ORTHO'; cam.ortho_scale = 2.8 if small else 4.2 if btn else 3.25
+    sc.render.resolution_x, sc.render.resolution_y = (560, 260) if small else (840, 260) if btn else (PX, PX)
     sc.render.filepath = os.path.abspath(f'{OUT}/{name}.png'); bpy.ops.render.render(write_still=True)
     from PIL import Image
     im = fade(Image.open(sc.render.filepath)); im.save(f'{OUT}/{name}.webp', quality=86, method=6); os.remove(sc.render.filepath)

@@ -43,6 +43,36 @@ export function cutout(src, tol = 45) {
     if (i >= w) visit(i - w);
     if (i < w * (h - 1)) visit(i + w);
   }
+  // Serpihan latar yang terkurung bayangan di sekitar kaki: kecil, berwarna latar, dan dekat
+  // dengan bagian yang sudah dihapus. Bagian putih yang besar (sepatu putih) tidak disentuh.
+  let top0 = h, low = 0;
+  for (let i = 0; i < w * h; i++) if (!seen[i]) { const y = (i / w) | 0; if (y < top0) top0 = y; low = y; }
+  const from = Math.max(1, Math.round(low - (low - top0) * 0.16)), near = Math.max(3, Math.round(w * 0.012));
+  const looked = new Uint8Array(w * h);
+  for (let s = from * w; s < Math.min(low + 1, h - 1) * w; s++) {
+    if (seen[s] || looked[s] || !(dist(s) <= tol || shadow(s))) continue;
+    const part = [s]; looked[s] = 1; let close = false;
+    for (let k = 0; k < part.length; k++) {
+      const i = part[k], x = i % w;
+      for (const [j, dx] of [[i - 1, x > 0], [i + 1, x < w - 1], [i - w, i >= w], [i + w, i < w * (h - 1)]]) {
+        if (dx && !seen[j] && !looked[j] && (dist(j) <= tol || shadow(j))) { looked[j] = 1; part.push(j); }
+      }
+      if (!close) for (const j of [i - near, i + near, i + near * w]) if (j >= 0 && j < w * h && seen[j]) { close = true; break; }
+    }
+    if (close && part.length < w * h * 0.004) for (const i of part) { seen[i] = 1; d[i * 4 + 3] = 0; }
+  }
+
+  // Kikis garis putih tipis di sekitar kaki (paling dalam 3 titik).
+  for (let pass = 0; pass < 3; pass++) {
+    const cutNow = [];
+    for (let y = from; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x; if (seen[i]) continue;
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], lo = Math.min(r, g, b);
+      if (lo > 150 && Math.max(r, g, b) - lo < 26 && (seen[i - 1] || seen[i + 1] || seen[i - w] || seen[i + w])) cutNow.push(i);
+    }
+    for (const i of cutNow) { seen[i] = 1; d[i * 4 + 3] = 0; }
+  }
+
   // Haluskan tepi: titik yang bersebelahan dengan latar dibuat setengah tembus.
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
     const i = y * w + x;

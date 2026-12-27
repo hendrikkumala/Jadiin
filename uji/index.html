@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://gen.pollinations.ai; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fff6e6">
+<title>Jadiin: Uji Karakter</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="uji.css">
+</head>
+<body>
+<header><h1>Jadiin</h1><p>Uji karakter: bisa nggak satu karakter tetap mirip di banyak pose?</p></header>
+<main>
+<section>
+  <h2>1. Kunci Pollinations</h2>
+  <p>Ambil di <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a>, pilih kunci rahasia yang berawalan <b>sk_</b>. Kunci hanya disimpan di HP ini.</p>
+  <label for="key">Kunci</label>
+  <div class="row"><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk_..."><button id="key-save" type="button">Simpan</button></div>
+  <button id="key-del" class="link" type="button" hidden>Hapus kunci dari HP ini</button>
+  <p id="key-msg" class="msg" role="status"></p>
+</section>
+<section>
+  <h2>2. Karakter</h2>
+  <p>Pilih contoh atau tulis sendiri. Pakai karakter baru, jangan tokoh yang sudah ada pemiliknya.</p>
+  <div class="chips" id="examples"></div>
+  <label for="name">Nama</label><input id="name" maxlength="30">
+  <label for="desc">Ciri-ciri</label><textarea id="desc" rows="4" maxlength="500"></textarea>
+  <p class="hint">Sebut warna, bentuk, dan pakaian. Bahasa Inggris biasanya lebih tepat.</p>
+  <label for="lock">Ciri yang tidak boleh berubah</label><input id="lock" maxlength="200">
+  <p class="hint">Diulang di setiap pose. Contoh: exactly one yellow eye, red scarf.</p>
+  <label for="style">Gaya gambar</label><select id="style"></select>
+  <div id="own-box" hidden><label for="own">Gaya sendiri</label><input id="own" maxlength="200" placeholder="paper cutout, felt puppet, ..."></div>
+  <label for="model">Mesin gambar</label><select id="model"></select>
+  <p class="hint">Tiap gambar memotong saldo akun Pollinations kamu. Daftar ini hanya berisi mesin yang bisa memakai saldo gratis.</p>
+  <button id="make" class="big" type="button">Gambar karakter</button>
+  <p id="make-msg" class="msg" role="status"></p>
+  <div id="main-box" hidden><img id="main-img" alt="Karakter utama"><p class="hint">Belum cocok? Ketuk Gambar karakter lagi.</p></div>
+</section>
+<section id="pose-sec" hidden>
+  <h2>3. Pose</h2>
+  <fieldset><legend>Cara menggambar pose</legend>
+    <label class="opt"><input type="radio" name="how" value="ref" checked> <span><b>Pakai gambar contoh</b><br>AI melihat karakter utama. Harusnya paling mirip.</span></label>
+    <label class="opt"><input type="radio" name="how" value="text"> <span><b>Dari teks saja</b><br>Ciri-ciri diulang. Untuk perbandingan.</span></label>
+  </fieldset>
+  <div id="ref-box"><label for="ref-model">Mesin untuk gambar contoh</label><select id="ref-model"></select></div>
+  <button id="poses" class="big" type="button">Buat 5 pose</button>
+  <button id="stop" type="button" hidden>Berhenti</button>
+  <p id="pose-msg" class="msg" role="status"></p>
+  <label for="tol">Kekuatan hapus latar</label><input id="tol" type="range" min="10" max="120" value="45">
+  <div id="cards"></div>
+</section>
+<section id="sheet-sec" hidden>
+  <h2>4. Hasil</h2>
+  <p id="score"></p>
+  <button id="sheet" class="big" type="button">Simpan lembar karakter</button>
+  <p class="hint">Kirim gambar ini ke chat supaya bisa dinilai bareng. Kunci tidak ikut tersimpan. Gambar di halaman ini hilang kalau halaman ditutup.</p>
+</section>
+</main>
+<script type="module" src="../js/uji.js"></script>
+</body>
+</html>
