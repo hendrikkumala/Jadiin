@@ -28,9 +28,18 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Tampilan (permintaan pemilik: ikon, menu, tombol harus dirender, tidak kaku seperti "AI slop")
 - Tema studio film mini: menu = benda sungguhan. Tidak memakai emoji/ikon garis, gradasi ungu-biru, kaca buram, kartu seragam.
 - Tombol terasa ditekan; gerakan hanya kalau ada artinya (klaper menutup = video jadi). Hormati `prefers-reduced-motion`.
-- **Gaya terpilih: tanah liat** (27 Des 2026). Ikon di `aset/ikon/`; benda baru dibuat lewat `aset/render.py tanahliat aset/ikon <nama>`.
+- **Tanah liat DITINGGALKAN** (28 Des 2026, pemilik: "lebih profesional, jangan seperti anak-anak"). Pengganti: `sketsa/` A "Studio gelap" (saran) / B "Studio terang",
+  HP & PC; menunggu pilihan pemilik. App asli masih memakai tanah liat sampai dipilih. Ikon alat studio & cuplikan film: `aset/studio.py`.
+- (Lama) Tanah liat: Ikon di `aset/ikon/`; benda baru dibuat lewat `aset/render.py tanahliat aset/ikon <nama>`.
 - Tampilan app (tanah liat) berbeda dari **gaya video** (`js/gaya.js`: kartun, 3D, clay, anime, dongeng, komik, pixel, seperti foto, tulis sendiri). Satu proyek = satu gaya.
 - "Seperti foto" hanya tokoh karangan, bukan wajah orang sungguhan.
+
+## Tim & provider (disepakati, belum dibangun)
+- Tugas → provider → **model**; tiap tugas (Penulis, Pelukis, Video, Narator) bisa beda provider, bisa per proyek. Cara "Praktis" / "Atur sendiri".
+- Model dipisah: **Gratis / Saldo gratis / Berbayar**; daftar diambil langsung dari provider; harga hanya kalau datanya ada. Jatah gratis habis → tanya, jangan pindah diam-diam ke berbayar.
+- Login di web: OpenRouter & Pollinations (OAuth PKCE). Claude: API key saja. ChatGPT: paket resmi `openai/sign-in-with-chatgpt-devkit` butuh app lokal (127.0.0.1), lisensi nonkomersial → versi PC.
+- Video Pollinations (semua `paid_only`, 27 Des 2026): Wan 2.2 $0,01/dtk, Seedance 2.0 Fast $0,07, Veo 3.1 Fast $0,08, Kling 4.0 Flash $0,094, Seedance 2.5 $0,103. Bawaan: gambar digerakkan Jadiin (gratis).
+- Rencana bungkus: web → APK → PC (Windows), satu isi.
 
 ## Biaya gambar
 - Saldo gratis pemilik $0,141 (sebelum tes kedua). 1 karakter + 5 pose ±$0,029; 1 cerita ±$0,053. Karena kecil, gambar punya 3 jalan:
@@ -52,7 +61,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/pollinations.js` | Daftar model + buat gambar dari teks / gambar contoh, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
 | `aset/render.py` | Ikon & tombol 3D: satu definisi benda, tiga bahan, dirender Blender (`pip install bpy pillow`, Python 3.13) jadi `.webp` |
-| `sketsa/` | Halaman pilih gaya (tanah liat / kayu / kertas) |
+| `sketsa/` | Sketsa tampilan profesional: `index.html` (pemilih), `layar.*` (depan, papan adegan, tim & provider) |
+| `aset/studio.py` | Alat studio 3D & cuplikan film contoh |
 | `font/` | Grandstander (judul), Atkinson Hyperlegible (isi), keduanya berlisensi OFL |
 
 ## Catatan teknis

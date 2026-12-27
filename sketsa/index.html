@@ -1,37 +1,21 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Jadiin: Pilih Gaya</title>
-<link rel="stylesheet" href="sketsa.css">
-</head>
-<body data-gaya="tanahliat">
-<nav aria-label="Pilih gaya">
-  <button type="button" data-g="tanahliat" aria-pressed="true">Tanah liat</button>
-  <button type="button" data-g="kayu" aria-pressed="false">Mainan kayu</button>
-  <button type="button" data-g="kertas" aria-pressed="false">Kertas</button>
-</nav>
-<main>
-  <header>
-    <div><h1>Jadiin</h1><p>Punya ide? Ketik di sini, timmu yang garap.</p></div>
-    <img data-i="karakter" alt="">
-  </header>
-  <label for="ide">Idemu</label>
-  <textarea id="ide" rows="2">Kucing yang takut air harus menyeberang sungai</textarea>
-  <button class="utama" type="button"><img data-i="tombol" alt=""><span>Jadiin!</span></button>
-  <p id="kabar" role="status">Ketuk benda di meja buat lihat siapa yang kerja.</p>
-  <section class="meja" aria-label="Meja kerja">
-    <button type="button" data-k="Pencari ide mengembangkan idemu jadi tiga versi cerita."><img data-i="ide" alt=""><b>Ide</b></button>
-    <button type="button" data-k="Penulis menyusun cerita adegan demi adegan."><img data-i="cerita" alt=""><b>Cerita</b></button>
-    <button type="button" data-k="Pembuat boneka menjaga karaktermu tetap sama di tiap adegan."><img data-i="karakter" alt=""><b>Karakter</b></button>
-    <button type="button" data-k="Pelukis menggambar latar tiap adegan."><img data-i="gambar" alt=""><b>Gambar</b></button>
-    <button type="button" data-k="Narator membacakan ceritamu."><img data-i="suara" alt=""><b>Suara</b></button>
-    <button type="button" class="klaper" data-k="Editor menggabungkan semuanya. Cut!"><span><img data-i="video" alt=""><img class="atas" data-i="video_atas" alt=""></span><b>Video</b></button>
-  </section>
-  <button class="kotak" type="button" data-k="Semua cerita dan karaktermu tersimpan di kotak ini."><img data-i="proyek" alt=""><span><b>Proyekku</b><br>Si Oyen, Bolt, dan cerita lainnya</span></button>
-</main>
-<script src="sketsa.js"></script>
-</body>
-</html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Jadiin: Pilih Tampilan</title>
+<style>
+@font-face{font-family:Archivo;src:url(../font/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#0f1011;color:#fff;font:600 15px Archivo,system-ui,sans-serif}
+form{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:8px}fieldset{border:0;margin:0;padding:0;display:flex}
+legend{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}label{cursor:pointer}input{position:absolute;opacity:0;width:1px}
+span{display:grid;place-items:center;min-height:44px;padding:0 13px;border:1px solid #4a4d52}label:first-of-type span{border-radius:8px 0 0 8px}label:last-of-type span{border-radius:0 8px 8px 0;margin-left:-1px}
+input:checked+span{background:#fff;color:#111}input:focus-visible+span{outline:3px solid #6aa5ff}
+#kotak{flex:1;min-height:0;overflow:hidden;display:grid;place-items:start center}iframe{border:0;transform-origin:0 0;background:#1b1c1e}
+#kotak.pc{place-items:start}
+</style></head><body>
+<form><fieldset><legend>Tampilan</legend><label><input type="radio" name="t" value="gelap" checked><span>A. Gelap</span></label><label><input type="radio" name="t" value="terang"><span>B. Terang</span></label></fieldset>
+<fieldset><legend>Ukuran</legend><label><input type="radio" name="u" value="hp" checked><span>HP</span></label><label><input type="radio" name="u" value="pc"><span>PC</span></label></fieldset></form>
+<div id="kotak"><iframe title="Sketsa aplikasi Jadiin" src="layar.html#gelap/depan"></iframe></div>
+<script>
+const f=document.forms[0],k=document.getElementById('kotak'),i=k.firstElementChild;
+function ukur(){const pc=f.u.value==='pc',W=k.clientWidth,H=k.clientHeight;k.className=pc?'pc':'';
+if(pc){const s=Math.min(1,W/1320);i.style.cssText=`width:${Math.max(1320,W/s)}px;height:${Math.min(H/s,Math.max(780,H))}px;transform:scale(${s})`}else i.style.cssText=`width:${Math.min(W,430)}px;height:${H}px`}
+f.onchange=(e)=>{if(e.target.name==='t'){const l=(i.contentWindow.location.hash.split('/')[1]||'depan');i.contentWindow.location.hash=`${f.t.value}/${l}`}ukur()};onresize=ukur;ukur();
+</script></body></html>

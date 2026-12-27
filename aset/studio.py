@@ -1,0 +1,253 @@
+"""Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
+Pakai: python aset/studio.py <folder keluaran> <nama ...>
+Ikon: kamera mik klaper lampu naskah manekin rol   Film: f1 f2 f3 f4 f5 f6"""
+import bpy, bmesh, sys, math, os, random
+from mathutils import Vector, noise
+OUT, NAMES = sys.argv[1], sys.argv[2:]
+Q = float(os.environ.get('Q', 1)); SAMPLES = int(os.environ.get('SAMPLES', 64))
+D = bpy.data
+
+def mat(name, color, rough=.5, metal=0, emit=0, glass=0, coat=0, bump=0, scale=60, var=0):
+    m = D.materials.new(name); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links
+    b = n['Principled BSDF']; I = b.inputs
+    I['Base Color'].default_value = (*color, 1); I['Roughness'].default_value = rough; I['Metallic'].default_value = metal
+    I['Transmission Weight'].default_value = glass; I['Coat Weight'].default_value = coat
+    if emit: I['Emission Color'].default_value = (*color, 1); I['Emission Strength'].default_value = emit
+    if bump or var:
+        t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = scale; t.inputs['Detail'].default_value = 8
+        c = n.new('ShaderNodeTexCoord'); l.new(c.outputs['Object'], t.inputs['Vector'])
+        if bump:
+            u = n.new('ShaderNodeBump'); u.inputs['Strength'].default_value = bump; u.inputs['Distance'].default_value = .04
+            l.new(t.outputs[0], u.inputs['Height']); l.new(u.outputs[0], b.inputs['Normal'])
+        if var:
+            r = n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7
+            r.color_ramp.elements[0].color = (*[v * (1 - var) for v in color], 1); r.color_ramp.elements[1].color = (*color, 1)
+            l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], I['Base Color'])
+    return m
+
+def put(me, m, smooth=True, loc=(0, 0, 0), rot=(0, 0, 0)):
+    o = D.objects.new('o', me); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]
+    me.materials.append(m)
+    for p in me.polygons: p.use_smooth = smooth
+    return o
+def box(m, size, loc=(0, 0, 0), rot=(0, 0, 0), bevel=.04):
+    me = D.meshes.new('b'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts); bm.to_mesh(me); bm.free()
+    o = put(me, m, False, loc, rot)
+    if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 3; b.harden_normals = False
+    return o
+def lathe(m, prof, loc=(0, 0, 0), rot=(0, 0, 0), n=96, sharp=30):
+    """prof = [(jari-jari, tinggi)], diputar mengelilingi sumbu Z."""
+    v, f, k = [], [], len(prof)
+    for i in range(n):
+        a = 2 * math.pi * i / n; v += [(r * math.cos(a), r * math.sin(a), z) for r, z in prof]
+    for i in range(n):
+        for j in range(k - 1): f.append((i * k + j, (i + 1) % n * k + j, (i + 1) % n * k + j + 1, i * k + j + 1))
+    me = D.meshes.new('l'); me.from_pydata(v, [], f)
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for e in bm.edges: e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(0) < math.radians(sharp)
+    bm.to_mesh(me); bm.free(); return put(me, m, True, loc, rot)
+def cyl(m, r, h, loc=(0, 0, 0), rot=(0, 0, 0), b=.02, n=64): return lathe(m, [(0, -h/2), (r - b, -h/2), (r, -h/2 + b), (r, h/2 - b), (r - b, h/2), (0, h/2)], loc, rot, n, 50)
+def ell(m, size, loc=(0, 0, 0), rot=(0, 0, 0)):
+    me = D.meshes.new('e'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts); bm.to_mesh(me); bm.free()
+    return put(me, m, True, loc, rot)
+def pipe(m, pts, r):
+    c = D.curves.new('c', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 5; c.use_fill_caps = True
+    s = c.splines.new('POLY'); s.points.add(len(pts) - 1)
+    for p, q in zip(s.points, pts): p.co = (*q, 1)
+    o = D.objects.new('c', c); bpy.context.collection.objects.link(o); c.materials.append(m); s.use_smooth = True; return o
+def group(objs, loc=(0, 0, 0), rot=(0, 0, 0)):
+    e = D.objects.new('g', None); bpy.context.collection.objects.link(e)
+    for o in objs: o.parent = e
+    e.location = loc; e.rotation_euler = [math.radians(a) for a in rot]; return e
+def light(kind, loc, power, size=1, color=(1, 1, 1), at=(0, 0, 0)):
+    d = D.lights.new('l', kind); d.energy = power; d.color = color
+    if kind == 'AREA': d.size = size
+    elif kind == 'SUN': d.angle = math.radians(size)
+    else: d.shadow_soft_size = size
+    o = D.objects.new('l', d); bpy.context.collection.objects.link(o); o.location = loc
+    o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+
+# ---------- Ikon ----------
+def M():
+    return dict(black=mat('black', (.075, .078, .086), .4, bump=.12, scale=130), rubber=mat('rubber', (.018, .018, .02), .75), steel=mat('steel', (.62, .63, .65), .24, 1),
+        dark=mat('dark', (.16, .165, .18), .3, 1), orange=mat('orange', (1, .19, .025), .35, coat=.5), white=mat('white', (.86, .85, .82), .5),
+        glass=mat('glass', (.03, .05, .12), .03, 0, coat=1), glow=mat('glow', (1, .72, .4), .4, emit=5), brass=mat('brass', (.9, .55, .18), .25, 1),
+        wood=mat('wood', (.78, .47, .22), .42, var=.25, scale=4, coat=.3), paper=mat('paper', (.9, .88, .83), .85), ink=mat('ink', (.03, .03, .035), .6))
+
+def kamera(k):
+    Y = (90, 0, 0)
+    box(k['black'], (1.0, 1.35, .95), (.12, .35, 0), bevel=.07); box(k['dark'], (1.03, .9, .1), (.12, .4, .3), bevel=.02); box(k['orange'], (1.035, .3, .05), (.12, .1, -.28), bevel=.01)
+    cyl(k['dark'], .5, .18, (.12, -.4, 0), Y); cyl(k['rubber'], .46, .5, (.12, -.7, 0), Y)
+    for i in range(3): cyl(k['steel'] if i == 1 else k['black'], .49, .07, (.12, -.56 - i * .16, 0), Y, .015)
+    lathe(k['black'], [(.40, 0), (.62, .3), (.66, .3), (.66, .34), (.60, .34), (.38, .04)], (.12, -.95, 0), Y); cyl(k['orange'], .505, .045, (.12, -.93, 0), Y, .01)
+    ell(k['glass'], (.41, .1, .41), (.12, -1.0, 0))
+    box(k['black'], (.16, 1.0, .13), (.12, .25, .86), bevel=.05)
+    for y in (-.12, .62): box(k['dark'], (.13, .13, .36), (.12, y, .64), bevel=.02)
+    box(k['black'], (.1, .62, .42), (-.62, .1, .72), (0, 0, -28), .04); pipe(k['steel'], [(-.3, .3, .5), (-.55, .2, .62)], .035)
+    cyl(k['black'], .28, .7, (.12, 1.15, 0), Y); box(k['dark'], (.7, 1.0, .12), (.12, .3, -.55), bevel=.02)
+    return (3.9, -6.6, 1.9), 3.0
+def mik(k):
+    lathe(k['steel'], [(0, -1.35), (.36, -1.35), (.42, -1.28), (.42, -.15), (.5, -.08), (.5, .02), (0, .02)]); cyl(k['orange'], .51, .06, (0, 0, .02), b=.02)
+    cyl(k['dark'], .47, .1, (0, 0, .12))
+    inner = lathe(k['rubber'], [(0, .1), (.44, .1), (.44, .85), (.36, 1.08), (.2, 1.18), (0, 1.2)])
+    g = lathe(k['steel'], [(.5, .16), (.5, .3), (.5, .44), (.5, .58), (.5, .72), (.49, .86), (.44, 1.0), (.34, 1.13), (.2, 1.21), (.03, 1.24)], n=44)
+    g.modifiers.new('s', 'SUBSURF').render_levels = 1; w = g.modifiers.new('w', 'WIREFRAME'); w.thickness = .022
+    pipe(k['steel'], [(0, -.505, .1), (0, -.51, 1.0), (0, -.36, 1.17), (0, 0, 1.27), (0, .36, 1.17), (0, .51, 1.0)], .03)
+    for z in (-.35, -1.0): lathe(k['black'], [(.72, z - .05), (.8, z - .05), (.8, z + .05), (.72, z + .05), (.72, z - .05)])
+    for i in range(8):
+        a = math.radians(i * 45); pipe(k['orange'], [(.76 * math.cos(a), .76 * math.sin(a), -.35), (.43 * math.cos(a + .3), .43 * math.sin(a + .3), -.68), (.76 * math.cos(a), .76 * math.sin(a), -1.0)], .022)
+    pipe(k['black'], [(.78, .1, -.35), (.92, .15, -.68), (.78, .1, -1.0)], .05)
+    return (1.6, -8, 1.3), 3.1
+def klaper(k):
+    def bar(z, lean):
+        out = [box(k['white'], (2.5, .13, .36), (0, 0, z), bevel=.015)]
+        for i in range(5):
+            x = -1.0 + i * .5; me = D.meshes.new('s'); a = .14; t = .1 * lean
+            me.from_pydata([(x - a - t, -.072, z - .175), (x + a - t, -.072, z - .175), (x + a + t, -.072, z + .175), (x - a + t, -.072, z + .175)], [], [(0, 1, 2, 3)]); out.append(put(me, k['ink'], False))
+        return out
+    box(k['black'], (2.5, .12, 1.5), (0, 0, -.55), bevel=.03); bar(.4, -1)
+    group([*bar(.18, 1), ], (-1.2, 0, .6), (0, -19, 0)).location = (-.13, 0, .98)
+    cyl(k['steel'], .1, .2, (-1.12, 0, .52), (90, 0, 0)); cyl(k['steel'], .1, .2, (1.12, 0, .4), (90, 0, 0))
+    line = mat('line', (.75, .74, .7), .7)
+    for z in (-.28, -.68): box(line, (2.24, .01, .02), (0, -.066, z), bevel=0)
+    for x in (-.4, .4): box(line, (.02, .01, .4), (x, -.066, -.48), bevel=0)
+    box(k['orange'], (.5, .012, .22), (-.76, -.066, -.98), bevel=.005); box(line, (.9, .01, .05), (.3, -.066, -.93), bevel=0); box(line, (.6, .01, .05), (.15, -.066, -1.06), bevel=0)
+    return (1.8, -8, 1.4), 3.3
+def lampu(k):
+    parts = [lathe(k['black'], [(0, .9), (.5, .9), (.66, .7), (.7, .2), (.7, -.5), (.78, -.55), (.78, -.7), (.66, -.7), (.66, -.5), (0, -.5)]), cyl(k['orange'], .715, .07, (0, 0, -.28))]
+    parts += [lathe(k['glow'], [(0, -.66), (.3, -.65), (.5, -.62), (.65, -.57), (0, -.55)])] + [lathe(k['steel'], [(r, -.67), (r + .012, -.7), (r + .03, -.66)]) for r in (.2, .36, .5)]
+    for a in range(4):
+        d = box(k['black'], (1.05, .03, .72), bevel=.01); d.rotation_euler = (math.radians(58), 0, 0); d.location = (0, -1.02, -.9)
+        e = D.objects.new('e', None); bpy.context.collection.objects.link(e); d.parent = e; e.rotation_euler = (0, 0, math.radians(a * 90)); parts.append(e)
+    for i in range(9): parts.append(box(k['dark'], (.04, .1, .55), (.69 * math.cos(math.radians(i * 40)), .69 * math.sin(math.radians(i * 40)), .3), (0, 0, i * 40 + 90), .01))
+    group(parts, (0, 0, .35), (-74, 0, -30))
+    pipe(k['steel'], [(-.75, .1, .35), (-.8, .1, -.3), (-.5, .1, -.62), (.5, .1, -.62), (.8, .1, -.3), (.75, .1, .35)], .06); cyl(k['steel'], .09, .9, (0, .1, -1.05)); cyl(k['black'], .15, .2, (0, .1, -.72))
+    for s in (-1, 1): cyl(k['black'], .13, .14, (s * .8, .1, .35), (0, 90, 0))
+    return (.6, -8, .9), 3.3
+def naskah(k):
+    ps = []
+    for i in range(9): ps.append(box(k['paper'], (1.65, 2.2, .022), (random.uniform(-.02, .02), random.uniform(-.02, .02), i * .026), (0, 0, random.uniform(-1.3, 1.3)), .004))
+    z = .235
+    ps.append(box(k['orange'], (.9, .1, .006), (0, .5, z), bevel=0))
+    for i, w in enumerate((.6, 1.1, 1.16, .8, 1.12, .5)): ps.append(box(k['ink'], (w, .035, .005), (-.6 + w / 2, .22 - i * .16, z), bevel=0))
+    for y in (.8, 0, -.8): ps.append(cyl(k['brass'], .055, .03, (-.72, y, z + .01)))
+    pen = [lathe(k['black'], [(0, -1), (.05, -.72), (.085, -.7), (.1, -.3), (.1, .75), (.07, .85), (0, .86)]), cyl(k['brass'], .106, .05, (0, 0, .05)), cyl(k['brass'], .09, .04, (0, 0, -.68)), lathe(k['brass'], [(0, -1.02), (.045, -.74), (0, -.73)]), box(k['brass'], (.04, .025, .5), (0, -.12, .4), bevel=.01)]
+    ps.append(group(pen, (.42, -.32, .36), (78, 0, -32)))
+    group(ps, (0, 0, -.1), (52, 0, -14)); return (.5, -8, 1.2), 3.0
+def manekin(k):
+    w, d = k['wood'], k['dark']
+    ell(w, (.23, .24, .31), (.02, 0, 1.22), (0, 6, 0)); cyl(w, .08, .2, (0, 0, .88)); ell(w, (.36, .22, .36), (0, 0, .52)); ell(w, (.2, .17, .16), (0, 0, .14)); ell(w, (.29, .2, .2), (0, 0, -.1))
+    def limb(a, b, r):
+        a, b = Vector(a), Vector(b); L = (b - a).length; o = lathe(w, [(0, 0), (r * .7, .02 * L), (r, .25 * L), (r * .75, .9 * L), (r * .45, L), (0, L)]); o.location = a; o.rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler(); ell(d, (r * .62,) * 3, a)
+    limb((-.4, 0, .68), (-.78, -.1, .98), .1); limb((-.78, -.1, .98), (-.74, -.16, 1.44), .085); ell(w, (.07, .05, .13), (-.73, -.17, 1.55))
+    limb((.4, 0, .68), (.68, -.05, .3), .1); limb((.68, -.05, .3), (.42, -.24, .02), .085); ell(w, (.07, .05, .12), (.36, -.28, -.05))
+    limb((-.15, 0, -.24), (-.24, -.05, -.74), .13); limb((-.24, -.05, -.74), (-.2, 0, -1.2), .1); limb((.15, 0, -.24), (.34, -.12, -.7), .13); limb((.34, -.12, -.7), (.38, .06, -1.17), .1)
+    for x in (-.2, .38): ell(w, (.1, .19, .06), (x, -.08, -1.25))
+    cyl(k['black'], .62, .1, (.05, 0, -1.36)); cyl(k['orange'], .625, .025, (.05, 0, -1.34), b=.005); pipe(k['steel'], [(.05, .3, -1.35), (.05, .3, -.1), (.03, .1, -.08)], .022)
+    return (2.2, -8, .9), 3.45
+def rol(k):
+    def reel(y):
+        o = cyl(k['steel'], 1.15, .06, (0, y, 0), (90, 0, 0))
+        for i in range(5):
+            a = math.radians(90 + i * 72); c = cyl(k['steel'], .3, .5, (.66 * math.cos(a), y, .66 * math.sin(a)), (90, 0, 0)); c.hide_render = True
+            m = o.modifiers.new('h', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = 'EXACT'
+        return o
+    reel(-.2); reel(.2); cyl(k['rubber'], .98, .3, (0, 0, 0), (90, 0, 0)); cyl(k['orange'], .24, .5, (0, 0, 0), (90, 0, 0)); cyl(k['black'], .09, .54, (0, 0, 0), (90, 0, 0))
+    pipe(k['rubber'], [(.0, 0, -.97), (.5, 0, -1.02), (.95, 0, -1.12), (1.35, 0, -1.1)], .03); return (3.2, -7.5, 1.6), 3.0
+
+# ---------- Film ----------
+def sky(stops, strength=1, stars=False):
+    w = bpy.context.scene.world; n, l = w.node_tree.nodes, w.node_tree.links; bg = n['Background']; bg.inputs[1].default_value = strength
+    c = n.new('ShaderNodeTexCoord'); s = n.new('ShaderNodeSeparateXYZ'); r = n.new('ShaderNodeValToRGB'); l.new(c.outputs['Generated'], s.inputs[0]); l.new(s.outputs['Z'], r.inputs[0]); e = r.color_ramp.elements
+    for i, (p, col) in enumerate(stops):
+        x = e[i] if i < 2 else e.new(p); x.position = p; x.color = (*col, 1)
+    out = r.outputs[0]
+    t = n.new('ShaderNodeTexNoise'); mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2, 2, 9); l.new(c.outputs['Generated'], mp.inputs[0]); l.new(mp.outputs[0], t.inputs['Vector']); t.inputs['Detail'].default_value = 9; t.inputs['Scale'].default_value = 1.6
+    cr = n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = .42; cr.color_ramp.elements[1].position = .75; cr.color_ramp.elements[0].color = (1, 1, 1, 1); cr.color_ramp.elements[1].color = (.42, .4, .46, 1); l.new(t.outputs[0], cr.inputs[0])
+    mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; l.new(out, mx.inputs[6]); l.new(cr.outputs[0], mx.inputs[7]); l.new(mx.outputs[2], bg.inputs[0])
+def sea(color=(.008, .03, .045), wave=1.0, loc=(0, 0, 0)):
+    me = D.meshes.new('sea'); me.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0)], [], [(0, 1, 2)]); o = put(me, mat('sea', color, .09, bump=.25, scale=2.2), True, loc)
+    m = o.modifiers.new('o', 'OCEAN'); m.geometry_mode = 'GENERATE'; m.repeat_x = m.repeat_y = 4; m.resolution = m.viewport_resolution = 14; m.spatial_size = 60; m.wave_scale = wave; m.choppiness = 1.1; m.wind_velocity = 14; m.time = 3; m.random_seed = 4; o.location = (loc[0] - 90, loc[1] - 70, loc[2]); return o
+def rock(m, size, loc, seed):
+    me = D.meshes.new('r'); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1)
+    for v in bm.verts:
+        p = v.co * 1.4 + Vector((seed * 7.3, seed, 0)); v.co *= 1 + .42 * noise.noise(p) + .2 * noise.noise(p * 2.7) + .09 * noise.noise(p * 7); v.co.x *= size[0]; v.co.y *= size[1]; v.co.z *= size[2]
+    bm.to_mesh(me); bm.free(); return put(me, m, False, loc)
+def lighthouse(loc=(0, 0, 0), beam=None):
+    w, red = mat('wall', (.78, .76, .72), .7, var=.16, scale=2.5, bump=.2), mat('red', (.42, .035, .02), .6, var=.25, scale=3); iron, lamp = mat('iron', (.03, .03, .035), .5, .6), mat('lamp', (1, .62, .25), .4, emit=30)
+    x, y, z = loc; R = lambda h: 1.25 - .5 * h / 8
+    for i in range(5): a, b = i * 1.6, (i + 1) * 1.6; lathe(red if i % 2 else w, [(R(a), a), (R(b), b)], loc)
+    lathe(iron, [(.7, 7.9), (1.15, 8.05), (1.15, 8.2), (0, 8.2)], loc); lathe(iron, [(1.12, 8.75), (1.16, 8.78), (1.12, 8.81), (1.08, 8.78), (1.12, 8.75)], loc)
+    for i in range(16): t = math.radians(i * 22.5); pipe(iron, [(x + 1.12 * math.cos(t), y + 1.12 * math.sin(t), z + 8.2), (x + 1.12 * math.cos(t), y + 1.12 * math.sin(t), z + 8.78)], .022)
+    for i in range(8): t = math.radians(i * 45); pipe(iron, [(x + .6 * math.cos(t), y + .6 * math.sin(t), z + 8.2), (x + .6 * math.cos(t), y + .6 * math.sin(t), z + 9.35)], .03)
+    ell(lamp, (.28, .28, .42), (x, y, z + 8.75)); lathe(red, [(.78, 9.3), (.74, 9.4), (.5, 9.75), (.12, 9.98), (.06, 10.4), (0, 10.4)], loc)
+    win = mat('win', (1, .55, .2), .4, emit=7)
+    for h in (2.6, 5.2): box(win, (.26, .1, .5), (x + .12, y - R(h) + .02, z + h), bevel=.02)
+    box(iron, (.62, .14, 1.25), (x, y - R(.6) + .02, z + .62), bevel=.02); light('POINT', (x, y, z + 8.75), 900, .3, (1, .65, .3))
+    if beam:
+        m = D.materials.new('beam'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; n.clear(); out = n.new('ShaderNodeOutputMaterial'); mixs = n.new('ShaderNodeMixShader'); tr = n.new('ShaderNodeBsdfTransparent'); em = n.new('ShaderNodeEmission'); em.inputs[0].default_value = (1, .74, .42, 1); em.inputs[1].default_value = 1.0
+        c = n.new('ShaderNodeTexCoord'); s = n.new('ShaderNodeSeparateXYZ'); mr = n.new('ShaderNodeMapRange'); mr.inputs[1].default_value = 0; mr.inputs[2].default_value = 22; mr.inputs[3].default_value = .5; mr.inputs[4].default_value = 0; lw = n.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; inv = n.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; mu = n.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'
+        l.new(c.outputs['Object'], s.inputs[0]); l.new(s.outputs['Z'], mr.inputs[0]); l.new(lw.outputs['Facing'], inv.inputs[1]); l.new(inv.outputs[0], mu.inputs[0]); l.new(mr.outputs[0], mu.inputs[1]); l.new(mu.outputs[0], mixs.inputs[0]); l.new(tr.outputs[0], mixs.inputs[1]); l.new(em.outputs[0], mixs.inputs[2]); l.new(mixs.outputs[0], out.inputs[0])
+        for d in beam: o = lathe(m, [(.22, .3), (2.6, 22)], (x, y, z + 8.75)); o.rotation_euler = Vector(d).to_track_quat('Z', 'Y').to_euler(); o.visible_shadow = False
+def cliffs(): r = mat('rock', (.075, .07, .07), .85, var=.4, scale=3, bump=.5); rock(r, (4.6, 3.6, 2.2), (0, 0, -1.55), 1); rock(r, (2.4, 2, 1.3), (-4.2, -1.4, -.8), 2); rock(r, (1.6, 1.4, .9), (4.3, -2.2, -.6), 3); rock(r, (1, .9, .6), (2.5, -5, -.35), 5)
+
+def f1():
+    sky([(.46, (.30, .13, .10)), (.53, (.62, .24, .13)), (.6, (.2, .14, .22)), (.78, (.03, .045, .11))], .75); sea(); cliffs(); lighthouse((0, 0, .3), [(-1, -.25, .06), (1, .3, .02)]); light('SUN', (-6, 8, 3), 1.2, 3, (1, .5, .3)); light('AREA', (6, -9, 6), 300, 6, (.45, .6, 1), (0, 0, 4)); return (2.6, -19, 1.5), (0, 0, 5.1), 30
+def f2():
+    sky([(.45, (.05, .09, .12)), (.52, (.10, .16, .2)), (.6, (.03, .055, .085)), (.85, (.008, .014, .03))], .8); sea((.004, .016, .024), 1.1)
+    w = mat('plank', (.26, .12, .05), .55, var=.45, scale=5, bump=.4); d = mat('trim', (.5, .42, .3), .6, var=.3, scale=6); N, K, v, f = 26, 13, [], []
+    for i in range(N + 1):
+        t = i / N * 2 - 1; hw = .78 * (1 - abs(t) ** 2.6) + .01; sheer = .3 * t * t
+        for j in range(K): a = math.pi * j / (K - 1); v.append((hw * math.cos(a), t * 2.3, sheer + .5 - .68 * math.sin(a) ** .8 * (1 - .35 * abs(t) ** 3)))
+    for i in range(N):
+        for j in range(K - 1): f.append((i * K + j, i * K + j + 1, (i + 1) * K + j + 1, (i + 1) * K + j))
+    me = D.meshes.new('h'); me.from_pydata(v, [], f); h = put(me, w, True); s = h.modifiers.new('s', 'SOLIDIFY'); s.thickness = .06; parts = [h]
+    for sgn in (0, K - 1): parts.append(pipe(d, [v[i * K + sgn] for i in range(N + 1)], .045))
+    for y in (-1.0, .1, 1.1): parts.append(box(d, (1.36 if y == .1 else 1.12, .28, .05), (0, y, .32), bevel=.01))
+    br, gl = mat('lb', (.05, .045, .04), .4, .8), mat('lg', (1, .5, .14), .3, emit=26); parts += [cyl(br, .13, .06, (0, -1.0, .38)), ell(gl, (.075, .075, .11), (0, -1.0, .55)), lathe(br, [(.15, .72), (.05, .84), (0, .85)], (0, -1.0, 0)), pipe(br, [(-.13, -1, .4), (-.15, -1, .75), (0, -1, 1.0), (.15, -1, .75), (.13, -1, .4)], .012)]
+    group(parts, (0, 0, .28), (5, -7, 24)); light('POINT', (.35, -.95, .98), 55, .08, (1, .5, .18)); light('AREA', (-5, 7, 6), 260, 4, (.4, .6, 1)); return (3.0, -6.6, 2.5), (.05, 0, .62), 38
+def f3():
+    sky([(.4, (.02, .03, .05)), (.6, (.04, .06, .1))], .6); st, wl = mat('step', (.2, .17, .15), .7, var=.35, scale=4, bump=.3), mat('wl', (.3, .27, .24), .85, var=.3, scale=2.2, bump=.5); ir = mat('ir', (.04, .035, .03), .4, .8)
+    lathe(wl, [(2.75, -12), (2.75, 3)]); cyl(wl, 2.75, .1, (0, 0, -11.5)); rail = []
+    for i in range(110):
+        a = math.radians(i * 15); z = 1 - i * .115; me = D.meshes.new('s'); da = math.radians(15.6); P = [(r * math.cos(a + q), r * math.sin(a + q)) for r, q in ((1.05, 0), (2.75, 0), (2.75, -da / 2), (2.75, -da), (1.05, -da))]
+        me.from_pydata([(p, q, z) for p, q in P] + [(p, q, z - .12) for p, q in P], [], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(k, k + 5, (k + 1) % 5 + 5, (k + 1) % 5) for k in range(5)]); put(me, st, False)
+        pipe(ir, [(1.1 * math.cos(a), 1.1 * math.sin(a), z), (1.1 * math.cos(a), 1.1 * math.sin(a), z + .8)], .018); rail.append((1.1 * math.cos(a), 1.1 * math.sin(a), z + .8))
+    pipe(ir, rail, .04); light('POINT', (0, 0, -9.5), 2600, .5, (1, .48, .16)); light('POINT', (0, 0, -4.6), 520, .3, (1, .55, .22)); light('POINT', (.3, 0, 3.6), 260, .6, (.45, .6, 1)); return (.25, -.15, 4.2), (-.12, .05, -6), 24
+def f4():
+    sky([(.42, (.05, .06, .1)), (.5, (.45, .2, .13)), (.58, (.16, .12, .2)), (.8, (.02, .03, .08))], .8); gl, br = mat('fr', (.95, .98, 1), .04, glass=1), mat('br', (.75, .42, .13), .28, 1, var=.3, scale=6); ir = mat('ir', (.03, .03, .035), .45, .7); Y = (90, 0, 0)
+    for i in range(9): r = .34 + i * .15; lathe(gl, [(r, -.07), (r + .13, -.05), (r + .13, .05), (r, .13), (r, -.07)], (0, 0, 0), Y)
+    ell(gl, (.31, .16, .31)); lathe(br, [(1.7, -.12), (1.84, -.12), (1.84, .16), (1.7, .16), (1.7, -.12)], (0, 0, 0), Y); ell(mat('bl', (1, .6, .24), .4, emit=45), (.12, .12, .2), (0, .75, 0)); light('POINT', (0, .7, 0), 260, .16, (1, .58, .24))
+    for a in range(0, 360, 60): pipe(br, [(.36 * math.cos(math.radians(a)), -.1, .36 * math.sin(math.radians(a))), (1.75 * math.cos(math.radians(a)), -.1, 1.75 * math.sin(math.radians(a)))], .022)
+    lathe(br, [(0, -3.2), (1.2, -3.2), (1.2, -3.0), (.5, -2.8), (.4, -2.0), (.6, -1.86), (0, -1.86)])
+    for x in (-2.6, -.9, .9, 2.6): box(ir, (.1, .1, 9), (x, 2.8, 0), bevel=.01)
+    for z in (-1.9, 1.9): box(ir, (8, .1, .1), (0, 2.8, z), bevel=.01)
+    box(ir, (9, 9, .1), (0, 0, -3.25)); light('AREA', (-3, -5, 3), 60, 2, (.5, .65, 1)); sea(loc=(0, 40, -14)); return (2.6, -6.6, .5), (0, 0, -.12), 36
+def f5():
+    sky([(.46, (.8, .42, .2)), (.54, (.75, .45, .3)), (.65, (.32, .36, .45)), (.9, (.1, .17, .3))], .8); sd = mat('sand', (.42, .29, .18), .9, var=.2, scale=30, bump=.55); me = D.meshes.new('sd'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=260, y_segments=260, size=9)
+    for v in bm.verts: p = v.co; v.co.z = .11 * noise.noise(p * .8) + .035 * noise.noise(Vector((p.x * 2.5, p.y * 7, 0))) + .012 * noise.noise(p * 14) - max(0, p.y - 2.6) * .14
+    bm.to_mesh(me); bm.free(); put(me, sd); sea((.02, .07, .08), .22, (0, 30, -.42))
+    g = lathe(mat('bt', (.62, .86, .74), .03, glass=1), [(0, -1), (.36, -1), (.42, -.94), (.42, .2), (.36, .45), (.16, .7), (.14, 1.05), (.18, 1.07), (.18, 1.15), (.11, 1.15), (.11, .7), (.33, .42), (.385, .2), (.385, -.92), (0, -.95)]); c = cyl(mat('ck', (.5, .28, .13), .9, var=.4, scale=20), .125, .34, (0, 0, 1.12)); v = []
+    for i in range(90): a = i * .16; r = .1 + .0014 * i; v.append((r * math.cos(a), r * math.sin(a)))
+    pm = D.meshes.new('pp'); pm.from_pydata([(x, y, -.72) for x, y in v] + [(x, y, .3) for x, y in v], [], [(i, i + 1, i + 91, i + 90) for i in range(89)]); p = put(pm, mat('pp', (.86, .74, .52), .85, var=.15, scale=5)); rb = lathe(mat('rb', (.6, .05, .03), .6), [(.235, -.22), (.25, -.2), (.25, -.12), (.235, -.1)])
+    group([g, c, p, rb], (0, 0, .3), (80, 0, 58)); light('SUN', (-7, 6, 1.9), 5, 1.5, (1, .62, .34)); light('AREA', (4, -5, 4), 90, 4, (.6, .75, 1))
+    st = mat('st', (.12, .11, .1), .7, var=.4, scale=6)
+    for i, (x, y, s) in enumerate(((-1.5, .9, .2), (1.5, -.9, .13), (-.9, -1.3, .1), (1.9, 1.6, .28), (.7, -1.7, .07))): rock(st, (s * 1.3, s, s * .7), (x, y, .05), i + 9)
+    return (.7, -5.4, 1.75), (0, .5, .42), 40
+def f6():
+    sky([(.44, (.95, .42, .14)), (.52, (1, .56, .24)), (.62, (.62, .4, .38)), (.9, (.13, .2, .36))], .95); sea((.02, .045, .06), .5); cliffs(); lighthouse((0, 0, .3)); light('SUN', (-9, 5, 2.2), 4.2, 1.5, (1, .55, .26)); light('AREA', (7, -8, 5), 260, 6, (.6, .75, 1), (0, 0, 4)); return (-3.4, -9.8, .9), (.25, 0, 5.4), 24
+
+ICON = dict(kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def render(name):
+    random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
+    cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4
+    if icon:
+        bg.inputs[0].default_value = (.75, .8, .9, 1); bg.inputs[1].default_value = .35; loc, scale = ICON[name](M()); at = (0, 0, 0); cam.type = 'ORTHO'; cam.ortho_scale = scale; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'
+        light('AREA', (-4, -5, 5), 620, 2.4, (1, .97, .92)); light('AREA', (5, 3, 3), 700, 2, (.75, .87, 1)); light('AREA', (-5, 4, 1), 420, 2, (1, .8, .62)); light('AREA', (3, -6, -1), 120, 3); W = H = 320
+    else: loc, at, cam.lens = FILM[name](); sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; W, H = 540, 960
+    co.location = loc; co.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.render.resolution_x, sc.render.resolution_y = int(W * Q), int(H * Q); sc.render.image_settings.color_mode = 'RGBA' if icon else 'RGB'
+    p = os.path.abspath(f'{OUT}/{name}'); sc.render.filepath = p + '.png'; bpy.ops.render.render(write_still=True)
+    from PIL import Image
+    Image.open(p + '.png').save(p + '.webp', quality=84, method=6); os.remove(p + '.png')
+os.makedirs(OUT, exist_ok=True)
+for n in NAMES: render(n)
