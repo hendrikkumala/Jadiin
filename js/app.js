@@ -55,24 +55,21 @@ for (const [label, name, desc] of EXAMPLES) {
 STYLES.forEach(([label], i) => $('style').add(new Option(label, i)));
 
 // ---------- Daftar mesin ----------
-const tag = (m) => (m.paid ? 'berbayar' : m.price === 0 ? 'gratis' : m.price === null ? 'harga belum diketahui' : 'pakai saldo');
-const rank = (m) => (m.paid ? 3 : m.price === 0 ? 0 : m.price === null ? 2 : 1);
+const tag = (m) => (m.price === null ? 'harga tidak tetap' : `${String(m.price).replace('.', ',')} saldo per gambar`);
 function fill(sel, list, preferred) {
-  sel.replaceChildren();
-  const sorted = [...list].sort((a, b) => rank(a) - rank(b) || (a.price || 0) - (b.price || 0));
-  for (const m of sorted) sel.add(new Option(`${m.id.split('/').pop()} (${tag(m)})`, m.id));
-  const want = sorted.find((m) => m.id === preferred);
-  // Mesin bawaan hanya dipilih kalau tidak ada yang lebih murah kelasnya.
-  if (want && rank(want) === rank(sorted[0])) sel.value = want.id;
+  const cost = (m) => m.price ?? Infinity;
+  const sorted = [...list].sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b)));
+  sel.replaceChildren(...sorted.map((m) => new Option(`${m.id.split('/').pop()} (${tag(m)})`, m.id)));
+  if (sorted.some((m) => m.id === preferred)) sel.value = preferred;
 }
-const unknown = (id, ref) => ({ id, ref, price: null, paid: false });
+const unknown = (id) => ({ id, price: null });
 async function loadModels() {
   let all = [];
   try { all = await listModels(); } catch { msg('make-msg', 'Daftar mesin belum bisa dimuat, jadi dipakai mesin bawaan.'); }
   const ref = all.filter((m) => m.ref);
   const text = all.filter((m) => !/edit|kontext/i.test(m.id));
   fill($('model'), text.length ? text : [unknown(DEFAULT_TEXT)], DEFAULT_TEXT);
-  fill($('ref-model'), ref.length ? ref : [unknown(DEFAULT_REF, true)], DEFAULT_REF);
+  fill($('ref-model'), ref.length ? ref : [unknown(DEFAULT_REF)], DEFAULT_REF);
 }
 
 // ---------- Kerja ----------

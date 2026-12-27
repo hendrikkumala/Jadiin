@@ -12,14 +12,11 @@ export function wait(ms, signal) {
   });
 }
 
-// Harga satu model: 0 = gratis, null = tidak diketahui.
+// Harga per gambar dalam saldo Pollinations. null = dihitung per token / tidak diketahui,
+// jadi tidak bisa dibandingkan langsung dengan yang per gambar.
 function priceOf(m) {
-  const nums = Object.entries(m.pricing || {})
-    .filter(([k]) => k !== 'currency')
-    .map(([, v]) => (v === null || v === '' || typeof v === 'object' ? NaN : Number(v)))
-    .filter(Number.isFinite);
-  if (nums.length) return Math.max(...nums);
-  return m.free === true ? 0 : null;
+  const n = Number(m.pricing?.completionImageTokens);
+  return m.flat_rate === true && Number.isFinite(n) ? n : null;
 }
 
 export async function listModels() {
@@ -34,9 +31,10 @@ export async function listModels() {
       image: !out || out.includes('image'),
       ref: (m.input_modalities || []).includes('image'),
       price: priceOf(m),
-      paid: m.paid_only === true,
+      // paid_only = tidak bisa memakai saldo gratis; community = buatan orang lain, mutu & harga tak tentu.
+      skip: m.paid_only === true || m.community === true || /^community\//.test(m.id || m.name || ''),
     };
-  }).filter((m) => m.id && m.image);
+  }).filter((m) => m.id && m.image && !m.skip);
 }
 
 async function problem(res) {
@@ -48,7 +46,7 @@ async function problem(res) {
   // Jangan pernah menampilkan kunci kalau server memantulkannya.
   text = String(text).replace(/sk_[\w-]+/g, 'sk_***').slice(0, 200);
   if (res.status === 401) return fail('key', 'Kunci ditolak. Pastikan kuncinya berawalan sk_ dan masih aktif.');
-  if (res.status === 402) return fail('saldo', 'Saldo Pollinations tidak cukup untuk mesin ini. Pilih mesin yang gratis.');
+  if (res.status === 402) return fail('saldo', 'Saldo Pollinations tidak cukup. Cek saldo di enter.pollinations.ai atau pilih mesin yang lebih murah.');
   if (res.status === 403) return fail('key', `Kunci ini tidak diizinkan memakai mesin itu. ${text}`);
   return fail('lain', `Gagal (${res.status}). ${text}`);
 }

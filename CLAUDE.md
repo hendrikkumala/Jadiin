@@ -36,5 +36,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Catatan teknis
 - Alamat `hendrikkumala.github.io` dipakai bersama Gaby → penyimpanan browser juga bersama. **Semua kunci localStorage wajib berawalan `jadiin.`**; jangan baca/hapus milik `gaby.`.
 - Pollinations: `GET gen.pollinations.ai/image/{prompt}` (teks), `POST /v1/images/edits` multipart (gambar contoh), `GET /image/models` (daftar + harga). Key di header `Authorization`, jangan di alamat.
-  Model gratis: 20 permintaan/menit, 2.000/24 jam per akun. Foto contoh yang dikirim disimpan Pollinations ±2 hari.
+  Dicek 27 Des 2026: **tidak ada model gambar berharga nol**. "Gratis" = model tanpa `paid_only`, dibayar saldo gratis (Quest) akun; besarnya belum diketahui.
+  Bawaan: `tongyi-mai/z-image-turbo` (0,004/gambar, teks) dan `black-forest-labs/flux.2-klein-4b` (0,005/gambar, menerima gambar contoh). Model `paid_only` dan `community/` disembunyikan.
+  ID model ada di field `name`; harga per gambar hanya kalau `flat_rate: true`, selain itu per token. Foto contoh yang dikirim disimpan Pollinations ±2 hari.
 - `connect-src` di `index.html` (CSP) membatasi alamat yang boleh dihubungi; tambah di situ kalau ada layanan baru.
