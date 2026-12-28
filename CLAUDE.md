@@ -1,5 +1,7 @@
 # Jadiin — tim AI pembuat konten
 
+**Status terbaru dan langkah berikutnya: `STATUS.md`. Perbarui setiap kali selesai menerbitkan.**
+
 Pemilik: Hendrik (GitHub `hendrikkumala`). Berbahasa Indonesia, pengalaman coding ±5%.
 
 ## Aturan dari pemilik
@@ -51,7 +53,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = paket (di bawah) / "Atur sendiri" per tugas.
 - Kategori: **Gratis / Saldo gratis / Berbayar**. Daftar diambil langsung dari provider; harga hanya kalau datanya ada ("cek harga" / "tergantung akun" kalau tidak).
   Tidak pernah pindah sendiri ke model lain; hanya "Gemini Flash otomatis" yang bergilir antar-Flash. Model berbayar tidak pernah dipilihkan setelah menyambung (Atur sendiri).
-- **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. **Narator** (`js/narator.js`) juga. Pilihan model Video disimpan saja; videonya selalu gambar bergerak. fal.ai: kunci disimpan saja, belum dites.
+- **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. **Narator** (`js/narator.js`) juga. **Video** AI hanya lewat OpenRouter (`js/video.js`); provider lain belum bisa dipilih. fal.ai: kunci disimpan saja, belum dites.
 - Login PKCE: OpenRouter (`/auth?callback_url`, tukar di `/api/v1/auth/keys`) dan Pollinations (`enter.pollinations.ai/authorize`, tukar di `/api/oauth/token`, tanpa client_id,
   scope `usage`, berlaku 30 hari). Tes sambungan memakai alamat yang tidak membuat apa pun: `/api/v1/key`, `/account/key`, daftar model.
 - Claude: hanya API key, versi `2026-10-21` (tidak menerima `temperature`), jawaban lewat `output_config.format`. ChatGPT login: butuh app lokal, lisensi nonkomersial → versi PC.
@@ -188,8 +190,5 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Jangan menulis nama model Gemini tetap: Google rutin memensiunkannya (2.5 dikabarkan tutup akhir 2026).
 - Teks dari AI selalu lewat `textContent` / `value` (fungsi `el`), tidak pernah `innerHTML`.
 
-## Status (28 Des 2026)
-- Jadi: Ide → Naskah → Karakter → Gambar → Suara → Video per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai file MP4.
-- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; suara lewat Google/OpenAI/Pollinations dengan akun asli; membuat video di HP, Safari, dan iPhone.
-- Tes asli 28 Des: episode 2 Gembul (naskah berdialog yang ingat episode 1, dicek, 3 kartu suara, 7 adegan) = ±$0,012 dengan tes ulangnya.
-- Berikutnya: perintah lewat chat selain mencatat; mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).
+## Status
+Lihat `STATUS.md`.

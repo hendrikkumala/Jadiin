@@ -1,0 +1,49 @@
+# Status Jadiin (serah terima)
+
+Diperbarui: 28 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
+Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
+
+## Sekarang sampai mana
+Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → Video**, sampai jadi file MP4 tegak.
+
+| Bagian | Keadaan |
+|---|---|
+| Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
+| Produser (chat status, usul catatan) | Jadi. Belum bisa menjalankan perintah lain |
+| Pemeriksa naskah, gambar, dan video | Jadi |
+| Gambar bergerak, semi video, full video | Jadi |
+| Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik |
+| Paket Gratis, Hemat, Bagus, dan Atur sendiri | Jadi |
+| Panduan (gratis, praktis, API sendiri, pilih model) | Jadi. Sedang dicoba pemilik di HP |
+| Cadangan dan pulihkan | Jadi |
+
+Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54.
+
+## Sudah dites
+- Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
+- Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
+
+## Belum dites
+- Tombol login OpenRouter dan Pollinations dengan akun asli (tes sejauh ini memakai kunci langsung).
+- Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
+- Membuat file video di HP, terutama iPhone (Safari). Tes otomatis hanya memakai Chromium.
+- Dua tokoh yang bicara dalam satu video.
+
+## Kekurangan yang diketahui
+- Pelukis kadang menambah benda yang tidak diminta (Gembul episode 2 adegan 2: bunga di rambut Nenek, tetap muncul setelah digambar ulang).
+- Model gratis bisa penuh, dan jatahnya 50 permintaan per hari untuk akun yang belum membeli saldo.
+- Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
+
+## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
+1. Perbaiki temuan pemilik dari percobaan di HP.
+2. Minta 5 sampai 10 orang mencoba.
+3. Mode otomatis untuk gambar bergerak, dengan batas biaya.
+4. Perintah lewat chat Produser selain mencatat.
+5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+6. APK Android, lalu versi PC.
+
+## Cara melanjutkan
+- Tanpa build: `python -m http.server 8000`, lalu buka http://localhost:8000. Terbit otomatis dari `main` lewat GitHub Pages, sekitar satu menit.
+- Data baru di proyek wajib ditambahkan juga di `js/cadangan.js`. Fitur baru wajib ditulis di `PANDUAN` (`js/produser.js`) dan, kalau perlu, `js/panduan.js`.
+- Mengganti model yang disarankan: `SARAN` di `js/provider.js`, lalu naikkan `versi`.
+- Sebelum tes berbayar: beri tahu pemilik perkiraan biayanya, lalu laporkan biaya aslinya.

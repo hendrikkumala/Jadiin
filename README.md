@@ -1,6 +1,6 @@
-# Jadiin 🎬
-Punya ide? **Jadiin!** Tim AI yang membantu mengubah ide jadi video cerita bergambar.
+# Jadiin
+Punya ide? **Jadiin!** Tim AI yang mengubah ide jadi video cerita pendek.
 
-Status: tahap uji karakter. Buka https://hendrikkumala.github.io/Jadiin/
+Buka https://hendrikkumala.github.io/Jadiin/ (panduannya di https://hendrikkumala.github.io/Jadiin/#/panduan)
 
-API key disimpan hanya di perangkat masing-masing, tidak pernah di repo ini.
+API key disimpan hanya di perangkat masing-masing, tidak pernah di repo ini. Status pengerjaan: [STATUS.md](STATUS.md).
