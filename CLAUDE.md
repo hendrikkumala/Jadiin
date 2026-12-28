@@ -79,6 +79,15 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Musik & desir (`js/musik.js`) dihitung dalam kode, bebas klaim hak cipta. Keras hasil ±-14 LUFS.
 - Contoh pertama "Bersin Gembul Bikin Pesta" (52 dtk): naskah DeepSeek, 9 gambar + 3 ulang FLUX 3 Klein, suara Fish gratis = **±$0,11**; membuat videonya ±30 dtk di komputer.
 
+## Gerakan: gambar bergerak, semi video, full video (28 Des 2026, permintaan pemilik)
+- Alasan: contoh pertama terasa "cerita bergambar". Pemilik mencoba satu adegan di Google Flow dan menilai **2–3 video per short paling pas** → "semi video". Pengguna memilih sendiri (`js/gerak.js`, layar di `js/klip.js`), saat membuat proyek atau di tahap Gambar/Video.
+- `e.gerak` / `p.gerak` = `gambar` (bawaan) | `semi` | `video`. Adegan: `vid` (ditandai), `rencana = {awal, gerak[], teks}`, `awal` (gambarnya momen sebelum aksi), `video = {id, detik, foto}`.
+- `susunGerak()` (`js/penulis.js`): Penulis memilih 2–3 adegan (pembuka, paling heboh, puncak), menulis **momen tepat sebelum aksi** untuk Pelukis dan satu gerakan per kalimat narasi. `perintahVideo()` memasang gerakannya di detik kalimat itu dibacakan. Dulu tikar sudah jatuh saat narator berkata "melayang".
+- Video dibuat pengguna di Google Flow / app lain (gratis dari kuotanya), lalu dimasukkan. Suara bawaannya dimatikan, yang kependekan diperlambat (min. 0,6x) lalu ditahan. Tanpa video → gambar bergerak.
+- Pratinjau memakai elemen `<video>` (`sinkron`), file akhir membaca bingkainya lewat Mediabunny `CanvasSink`. Belum dites di iPhone.
+- **Tinggi tokoh dikunci** (`js/tinggi.js`): Penulis mengisi `tinggi` 5–100, pengguna bisa menggesernya di tahap Karakter (`p.tinggi`). Tanpa ini ukuran Gembul berubah-ubah tiap adegan; dengan ini 6 dari 6 gambar ulang benar.
+- Belum ada: tombol otomatis "Jadikan video" lewat OpenRouter (Veo 3.1 Lite ±$0,03/dtk) dengan biaya ditampilkan dulu.
+
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
@@ -87,6 +96,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | File | Isi |
 |---|---|
 | `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
+| `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
 | `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
 | `js/tim.js` | Layar Tim & provider |
 | `js/provider.js` | Daftar provider, login, tes sambungan, daftar model + harga + kategori |

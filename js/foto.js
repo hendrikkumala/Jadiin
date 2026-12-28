@@ -16,7 +16,7 @@ function buka() {
 }
 async function kerja(cara, tugas) {
   const t = (await buka()).transaction(TOKO, cara), r = tugas(t.objectStore(TOKO));
-  return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(gagal('Ruang penyimpanan browser penuh, jadi gambarnya belum tersimpan.')); });
+  return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(gagal('Ruang penyimpanan browser penuh, jadi filenya belum tersimpan.')); });
 }
 
 export async function bacaGambar(blob) {
@@ -60,6 +60,22 @@ export function gambarFoto(id, alt = '') {
 export async function unduhFoto(id, nama) {
   const u = await urlFoto(id);
   if (u) el('a', { href: u, download: `${nama.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.jpg` }).click();
+}
+// Gambar tokoh tanpa latar putih di sekelilingnya, supaya tingginya bisa dibandingkan.
+export function guntingPutih(id) {
+  const k = document.createElement('canvas');
+  ambilFoto(id).then(async (blob) => {
+    if (!blob) return;
+    const b = await bacaGambar(blob), s = Math.min(1, 480 / b.height), w = k.width = Math.round(b.width * s), h = k.height = Math.round(b.height * s), c = k.getContext('2d', { willReadFrequently: true });
+    c.drawImage(b, 0, 0, w, h); b.close();
+    const d = c.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) < 225) { const x = (i / 4) % w, y = Math.floor(i / 4 / w); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) return;
+    const isi = c.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    k.width = isi.width; k.height = isi.height; c.putImageData(isi, 0, 0);
+  }).catch(() => {});
+  return k;
 }
 // Beberapa tokoh dijajarkan jadi satu lembar, untuk mesin yang hanya menerima satu gambar contoh.
 export async function lembarAcuan(blobs) {

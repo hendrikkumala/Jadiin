@@ -1,6 +1,7 @@
 // Semua data di perangkat. Awalan "jadiin." wajib: alamat ini dipakai bersama Gaby.
 // Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], foto: { <nama huruf kecil>: { id, dari } }, episode: [...] }
 // Episode: { id, ide, ideas, pilih, cerita, setuju, karakterOk, gambarOk, suaraOk, videoOk, film: { musik, teks, judul }, biaya }.
+// p.gerak & e.gerak = 'gambar' | 'semi' | 'video' (js/gerak.js); p.tinggi = { <nama huruf kecil>: 5–100 }, ukuran tokoh pilihan pengguna (js/tinggi.js).
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -27,7 +28,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; }
   kini.diubah = Date.now();
   return tulis();
 }

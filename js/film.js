@@ -3,7 +3,8 @@
 import { ambilFoto, bacaGambar } from './foto.js';
 import { buatMusik, buatDesir, acakan } from './musik.js';
 
-const HZ = 48000, AWAL = 0.3, SELA = 0.45, PUDAR = 0.35, AKHIR = 1.6;
+export const AWAL = 0.3;
+const HZ = 48000, SELA = 0.45, PUDAR = 0.35, AKHIR = 1.6;
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
 
 // ---------- Suara ----------
@@ -65,11 +66,13 @@ export function potongTeks(kata) {
 }
 
 // ---------- Menyusun ----------
-export async function siapkan(p, e, atur) {
+// video = [{ id, detik } | null] per adegan: adegan itu memakai video, bukan gambar yang digerakkan.
+export async function siapkan(p, e, atur, video = []) {
   const a = e.cerita.adegan;
-  const [gambar, suara] = await Promise.all([
+  const [gambar, suara, klip] = await Promise.all([
     Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.foto); if (!b) throw gagal('simpan', `Gambar adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Gambar.`); return bacaGambar(b); })),
     Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.suara?.id); if (!b) throw gagal('simpan', `Suara adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Suara.`); return bacaSuara(b); })),
+    Promise.all(a.map(async (x, i) => { if (!video[i]) return null; const b = await ambilFoto(video[i].id); if (!b) throw gagal('simpan', `Video adegan ${i + 1} hilang dari browser ini. Masukkan lagi.`); return b; })),
   ]);
   let t = 0;
   const babak = a.map((x, i) => {
@@ -82,10 +85,30 @@ export async function siapkan(p, e, atur) {
     return { mulai, lama, ucap, bicara, u, kata, tepat, potong: potongTeks(kata), ganti: bicara > 3.4 && tengah ? tengah[1] - 0.12 : null };
   });
   const f = { p, e, atur, babak, gambar, durasi: t, judul: e.cerita.judul };
+  f.klip = klip.map((blob, i) => {
+    if (!blob) return null;
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
+    // Video yang kependekan diperlambat sedikit, lalu bingkai terakhirnya ditahan.
+    return { blob, v, detik: video[i].detik, laju: Math.min(1, Math.max(0.6, video[i].detik / (babak[i].lama + PUDAR))) };
+  });
   f.suara = await campur(f, suara);
   f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
   await document.fonts?.load('800 60px Archivo', 'Aa').catch(() => {});
   return f;
+}
+export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); URL.revokeObjectURL(k.v.src); k.v.removeAttribute('src'); } }); }
+const tampak = (f, i, t) => t >= f.babak[i].mulai && t < f.babak[i].mulai + f.babak[i].lama + PUDAR;
+const detikKlip = (f, i, t) => Math.min(f.klip[i].detik - 0.05, Math.max(0, (t - f.babak[i].mulai) * f.klip[i].laju));
+// Pratinjau: elemen video mengikuti posisi film. segar dipanggil begitu bingkainya siap.
+export function sinkron(f, t, jalan, segar) {
+  f.klip.forEach((k, i) => {
+    if (!k) return;
+    const v = k.v, ke = tampak(f, i, t) ? detikKlip(f, i, t) : null, main = jalan && ke !== null && ke < k.detik - 0.06;
+    v.onseeked = v.onloadeddata = ke === null ? null : segar;
+    if (ke !== null && Math.abs(v.currentTime - ke) > (main ? 0.3 : 0.03)) v.currentTime = ke;
+    if (main && v.paused) { v.playbackRate = k.laju; v.play().catch(() => {}); } else if (!main && !v.paused) v.pause();
+  });
 }
 async function campur(f, suara) {
   const n = Math.ceil(f.durasi * HZ), K = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new K(2, n, HZ), rata = c.createDynamicsCompressor();
@@ -130,7 +153,8 @@ function kamera(f, i, t) {
   return { z: z * (1 + 0.2 * dekat), x: x * (1 - 0.6 * dekat), y: y * (1 - dekat) + 0.75 * dekat };
 }
 function gambarBabak(c, f, i, t, w, h) {
-  const g = f.gambar[i], k = kamera(f, i, t), s = Math.max(w / g.width, h / g.height) * k.z, gw = g.width * s, gh = g.height * s;
+  const v = f.klip[i] && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v), g = v || f.gambar[i], k = v ? { z: 1, x: 0, y: 0 } : kamera(f, i, t);
+  const lw = g.videoWidth || g.width, lh = g.videoHeight || g.height, s = Math.max(w / lw, h / lh) * k.z, gw = lw * s, gh = lh * s;
   c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
 }
 function baris(c, teks, maks) { // [{ teks, i, x }] per baris
@@ -162,13 +186,13 @@ function takarir(c, f, t, w, h) {
   c.restore();
 }
 function kartuJudul(c, f, t, w, h) {
-  const mulai = 0.12, akhir = Math.min(3, f.babak[0].lama - 0.2);
+  const mulai = 0.12, akhir = Math.min(2, f.babak[0].lama - 0.2); // cepat hilang: detik pertama biasanya berisi aksi
   if (t < mulai || t > akhir) return;
-  const px = w * 0.088, keluar = halus((t - akhir + 0.25) / 0.25);
+  const px = w * 0.074, keluar = halus((t - akhir + 0.25) / 0.25);
   c.save();
   c.font = tulis(px); c.textBaseline = 'middle';
   const l = baris(c, f.judul.split(/\s+/), w * 0.72), tinggi = px * 1.42;
-  c.translate(w / 2, h * 0.17); c.rotate(-0.035); c.globalAlpha = 1 - keluar;
+  c.translate(w / 2, h * 0.135); c.rotate(-0.035); c.globalAlpha = 1 - keluar;
   l.forEach((r, j) => {
     const m = pantul((t - mulai - j * 0.12) / 0.3), y = (j - (l.length - 1) / 2) * tinggi, W = r.lebar + px * 0.8;
     if (m <= 0) return;
@@ -189,7 +213,7 @@ export function lukis(c, f, t, w, h) {
   gambarBabak(c, f, i, t, w, h);
   // Butir cahaya melayang tipis, supaya adegan yang diam tetap terasa hidup.
   c.fillStyle = '#fff8dc';
-  for (const d of f.debu) {
+  if (!f.klip[i]) for (const d of f.debu) {
     const X = ((d.x + 0.02 * Math.sin(t * 0.6 + d.f)) % 1) * w, Y = (((d.y - t * 0.018 * d.z) % 1) + 1) % 1 * h;
     c.globalAlpha = 0.28 * d.z * (0.6 + 0.4 * Math.sin(t * 1.3 + d.f)); c.beginPath(); c.arc(X, Y, w * 0.0045 * d.z, 0, 6.29); c.fill();
   }
@@ -218,14 +242,25 @@ export async function buatVideo(f, { signal, kabar }) {
   const c = k.getContext('2d', { alpha: false }), target = new M.BufferTarget(), out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const gambar = new M.CanvasSource(k, { codec, quality: new M.Quality({ bitrate: laju }), keyFrameInterval: 2 }), suara = new M.AudioBufferSource({ codec: 'aac', quality: new M.Quality({ bitrate: 160000 }) });
   out.addVideoTrack(gambar, { frameRate: FPS }); out.addAudioTrack(suara);
-  let kunciLayar = null;
+  let kunciLayar = null, masuk = [];
   try { kunciLayar = await navigator.wakeLock?.request('screen'); } catch {}
   try {
     await out.start();
-    const n = Math.ceil(f.durasi * FPS), audio = suara.add(f.suara).then(() => suara.close());
+    const n = Math.ceil(f.durasi * FPS), baca = [];
+    f.ekspor = [];
+    for (const [i, x] of f.klip.entries()) {
+      if (!x) continue;
+      const m = new M.Input({ source: new M.BlobSource(x.blob), formats: M.ALL_FORMATS }), jalur = await m.getPrimaryVideoTrack().catch(() => null);
+      masuk.push(m);
+      if (!jalur || !(await jalur.canDecode())) throw gagal('rusak', `Video adegan ${i + 1} tidak bisa dibaca browser ini. Masukkan lagi sebagai MP4, atau keluarkan videonya.`);
+      const nol = await jalur.getFirstTimestamp(), waktu = Array.from({ length: n }, (_, j) => j / FPS).filter((t) => tampak(f, i, t)).map((t) => nol + detikKlip(f, i, t));
+      baca[i] = new M.CanvasSink(jalur, { poolSize: 3 }).canvasesAtTimestamps(waktu);
+    }
+    const audio = suara.add(f.suara).then(() => suara.close());
     audio.catch(() => {});
     for (let i = 0, lalu = -1; i < n; i++) {
       if (signal.aborted) throw gagal('stop', 'Dihentikan.');
+      for (const j in baca) if (tampak(f, j, i / FPS)) f.ekspor[j] = (await baca[j].next()).value?.canvas || f.ekspor[j];
       lukis(c, f, i / FPS, w, h);
       await gambar.add(i / FPS, 1 / FPS);
       const persen = Math.floor(i / n * 100);
@@ -233,5 +268,5 @@ export async function buatVideo(f, { signal, kabar }) {
     }
     gambar.close(); await audio; await out.finalize();
     return { blob: new Blob([target.buffer], { type: 'video/mp4' }), w, h, codec };
-  } catch (x) { await out.cancel().catch(() => {}); if (x.kind) throw x; console.warn(x); throw gagal('browser', 'Videonya gagal dibuat di perangkat ini. Tutup app lain, lalu coba lagi.'); } finally { kunciLayar?.release().catch(() => {}); }
+  } catch (x) { await out.cancel().catch(() => {}); if (x.kind) throw x; console.warn(x); throw gagal('browser', 'Videonya gagal dibuat di perangkat ini. Tutup app lain, lalu coba lagi.'); } finally { f.ekspor = null; masuk.forEach((m) => m.dispose()); kunciLayar?.release().catch(() => {}); }
 }

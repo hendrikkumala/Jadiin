@@ -1,5 +1,7 @@
 import { tanya } from './otak.js';
 import { labelGaya } from './gaya.js';
+import { kalimat, modeGerak, sudahDipilih, jumlahSemi, adeganVideo, adaRencana } from './gerak.js';
+import { tinggi } from './tinggi.js';
 
 export const JENIS = [
   ['anak', 'Cerita anak', 'cerita anak usia 4–9 tahun: hangat, aman, kalimat pendek, satu pesan baik tanpa menggurui, tidak ada yang menakutkan'],
@@ -19,7 +21,7 @@ const arr = (items) => ({ type: 'array', items });
 const IDE = obj({ ide: arr(obj({ judul: S, cerita: S, kejutan: S })) });
 const CERITA = obj({
   judul: S,
-  karakter: arr(obj({ nama: S, ciri: S, ciri_en: S, kunci_en: S })),
+  karakter: arr(obj({ nama: S, ciri: S, ciri_en: S, kunci_en: S, tinggi: { type: 'integer' } })),
   adegan: arr(obj({ narasi: S, gambar: S, latar_en: S, aksi_en: S, siapa: arr(S) })),
   caption: S, tagar: arr(S), cek: arr(S),
 });
@@ -37,13 +39,13 @@ export function tokohTetap(p, e) {
   p.tokoh.filter((k) => k.dari !== e.id).forEach(tambah);
   const i = p.episode.indexOf(e);
   p.episode.slice(0, i < 0 ? undefined : i).forEach((x) => x.cerita?.karakter.forEach(tambah));
-  return [...m.values()].map(({ nama, ciri, ciri_en, kunci_en }) => ({ nama, ciri, ciri_en, kunci_en }));
+  return [...m.values()].map(({ nama, ciri, ciri_en, kunci_en, tinggi: t }) => ({ nama, ciri, ciri_en, kunci_en, ...(t && { tinggi: t }) }));
 }
 function serial(p, e) {
   const n = p.episode.indexOf(e), tetap = tokohTetap(p, e), lalu = p.episode.slice(0, n).map((x, i) => [i + 1, x.cerita]).filter(([, c]) => c).slice(-3);
   if (!tetap.length) return '';
   return `Ini EPISODE ${n + 1} dari sebuah serial. Penonton baru harus tetap paham tanpa menonton episode lain.
-Tokoh tetap (pakai minimal satu, nama dan cirinya TIDAK BOLEH berubah): ${kutip(JSON.stringify(tetap.map(({ nama, ciri }) => ({ nama, ciri }))))}
+Tokoh tetap (pakai minimal satu, nama dan cirinya TIDAK BOLEH berubah): ${kutip(JSON.stringify(tetap.map((k) => ({ nama: k.nama, ciri: k.ciri, ...(tinggi(p, k) && { tinggi: tinggi(p, k) }) }))))}
 ${lalu.length ? `Episode sebelumnya, jangan diulang: ${kutip(lalu.map(([i, c]) => `${i}. ${c.judul}: ${c.adegan.map((a) => a.narasi).join(' ')}`).join('\n'))}` : ''}`;
 }
 
@@ -65,11 +67,11 @@ export const hitungKata = (t) => teks(t).split(/\s+/).filter(Boolean).length;
 export const lama = (cerita) => Math.round(cerita.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0) / KATA_PER_DETIK);
 
 function rapikan(out, tetap = []) {
-  let karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en) })).filter((k) => k.nama).slice(0, 4);
+  let karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en), tinggi: Number(k.tinggi) > 0 ? Math.min(100, Math.max(5, Math.round(k.tinggi))) : 0 })).filter((k) => k.nama).slice(0, 4);
   // Tokoh lama selalu memakai ciri yang sudah tersimpan, apa pun yang ditulis AI.
   const lama = new Map(tetap.map((k) => [k.nama.toLowerCase(), k])), muncul = new Set((out.adegan || []).flatMap((a) => a.siapa || []).map((s) => teks(s).toLowerCase()));
-  karakter = karakter.map((k) => lama.get(k.nama.toLowerCase()) || k);
-  tetap.forEach((k) => { if (muncul.has(k.nama.toLowerCase()) && !karakter.includes(k)) karakter.push(k); });
+  karakter = karakter.map((k) => { const l = lama.get(k.nama.toLowerCase()); return l ? { ...l, tinggi: l.tinggi || k.tinggi } : k; });
+  tetap.forEach((k) => { if (muncul.has(k.nama.toLowerCase()) && !karakter.some((x) => x.nama === k.nama)) karakter.push(k); });
   const nama = new Map(karakter.map((k) => [k.nama.toLowerCase(), k.nama]));
   return {
     judul: teks(out.judul), karakter,
@@ -120,7 +122,7 @@ Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan
 - "latar_en": bahasa Inggris, HANYA tempat, waktu, dan cahaya, tanpa tokoh sama sekali. Waktu dan tempatnya sama antar-adegan kecuali ceritanya memang berpindah.
 - "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.
 - "siapa": nama tokoh yang terlihat, sama persis dengan di "karakter".
-- "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun.
+- "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun; "tinggi" = angka 5–100, perbandingan tinggi badan antar-tokoh (dewasa paling tinggi = 100, anak kecil sekitar 55, hewan mungil bisa 15).
 - "caption": 1–2 kalimat untuk unggahan. "tagar": 3–6 kata tanpa tanda pagar.
 - "cek": klaim fakta di narasi yang harus dicek kebenarannya sebelum diunggah. Kosongkan kalau semuanya fiksi.
 ${DASAR}`;
@@ -139,6 +141,26 @@ ${DASAR}`;
   if (!c.adegan.length) throw Object.assign(new Error('Naskahnya kosong. Coba lagi.'), { kind: 'rusak' });
   if (berulang(c)) throw Object.assign(new Error('Penulis mengulang adegan yang sama, jadi naskahnya kutolak. Coba lagi, atau pilih model lain.'), { kind: 'model' });
   return c;
+}
+
+// Untuk adegan yang akan jadi video: pilih adegannya (mode semi), momen tepat sebelum aksi, dan gerakan per kalimat narasi.
+const RENCANA = obj({ adegan: arr(obj({ nomor: { type: 'integer' }, awal_en: S, gerak_en: arr(S) })) });
+export async function susunGerak(p, e, opt) {
+  const l = e.cerita.adegan, bebas = modeGerak(p, e) === 'semi' && !sudahDipilih(e), n = jumlahSemi(e);
+  const mau = bebas ? null : adeganVideo(p, e).filter((a) => !adaRencana(a)).map((a) => l.indexOf(a) + 1);
+  if (mau && !mau.length) return;
+  const out = await tanya(`Kamu SUTRADARA GERAK. Sebagian adegan cerita ini akan jadi video sungguhan: AI menggerakkan satu gambar diam.
+CERITA: ${kutip(JSON.stringify({ judul: e.cerita.judul, tokoh: e.cerita.karakter.map((k) => ({ nama: k.nama, ciri_en: k.ciri_en })), adegan: l.map((a, i) => ({ nomor: i + 1, kalimat: kalimat(a.narasi), gambar_en: a.aksi_en, tempat: a.latar_en, tokoh: a.siapa })) }))}
+${bebas ? `Pilih TEPAT ${n} adegan yang gerakannya paling seru dilihat: adegan 1 (pembuka), puncak cerita, dan ${n > 2 ? 'satu lagi yang paling heboh. ' : ''}Jangan pilih adegan yang isinya cuma diam atau berbicara.` : `Kerjakan HANYA adegan nomor ${mau.join(', ')}.`}
+Untuk tiap adegan itu isi, dalam bahasa Inggris:
+- "nomor": nomor adegannya.
+- "awal_en": 1–2 kalimat untuk pelukis: keadaan TEPAT SEBELUM aksi utama terjadi. Contoh: orang yang akan melompat masih menekuk lutut, benda yang akan terbang masih di tempatnya. Sebut posisi tokoh dan benda penting beserta ciri bendanya (warna, motif, bentuk) dengan kata yang sama seperti di gambar_en.
+- "gerak_en": satu gerakan per kalimat narasi, urutannya sama dan JUMLAHNYA HARUS SAMA dengan jumlah "kalimat". Tiap isi 1 kalimat: siapa bergerak bagaimana, dan apa yang terjadi pada benda. Gerakannya mengikuti arti kalimat itu. Yang diceritakan melayang harus masih melayang saat kalimatnya dibacakan, jangan sudah jatuh. Tanpa dialog, tanpa tulisan, tanpa tokoh baru.
+${DASAR}`, RENCANA, opt);
+  const hasil = (out.adegan || []).map((x) => ({ a: l[Math.round(Number(x.nomor)) - 1], awal: teks(x.awal_en), gerak: (x.gerak_en || []).map(teks).filter(Boolean) })).filter((x) => x.a && x.gerak.length && (!mau || mau.includes(l.indexOf(x.a) + 1)));
+  if (!hasil.length) throw Object.assign(new Error('Susunan gerakannya kosong. Coba lagi.'), { kind: 'rusak' });
+  if (bebas) { const pilih = new Set(hasil.slice(0, 3).map((x) => x.a)); l.forEach((a) => { a.vid = pilih.has(a); }); }
+  hasil.forEach(({ a, awal, gerak }) => { a.rencana = { awal, gerak, teks: a.narasi }; });
 }
 
 export function naskahTeks(c) {

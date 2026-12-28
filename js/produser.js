@@ -12,9 +12,12 @@ const PANDUAN = `CARA KERJA JADIIN
 - Di papan adegan: ketuk adegan untuk mengubah narasinya, "Mau diubah Penulis?" untuk minta perbaikan, "Salin naskah", "Ganti ide", lalu "Setujui naskah".
 - Tahap Karakter: tiap tokoh digambar sekali dulu, disetujui, lalu dipakai sebagai contoh di semua adegan dan episode supaya wajahnya tetap sama.
 - Tahap Gambar: satu gambar per adegan. Bisa "Gambar semua", "Gambar ulang" dengan catatan, atau "Masukkan gambar" dari perangkat.
+- Gerakan video ada tiga, dipilih saat membuat proyek dan bisa diganti di tahap Gambar atau Video: "Gambar bergerak" (gratis, otomatis), "Semi video" (2 atau 3 adegan paling seru jadi video sungguhan, disarankan untuk video pendek), "Full video" (semua adegan). Penulis memilih adegannya dan menyusun gerakannya; pengguna boleh mengubah tandanya dengan "Jadikan video".
+- Video adegan dibuat pengguna di Google Flow atau app lain: di tahap Video ketuk "Simpan gambar" dan "Salin perintah", buat videonya di sana, lalu "Masukkan video". Adegan tanpa video tetap memakai gambar bergerak. Suara bawaan video dimatikan.
+- Tahap Karakter punya "Perbandingan tinggi" supaya ukuran tokoh sama di semua adegan.
 - Dua cara menggambar, dipilih di Tim & provider bagian Pelukis: "Gambar sendiri" (gratis: salin perintah ke ChatGPT/Gemini, lalu masukkan hasilnya) atau otomatis lewat provider (perkiraan biayanya tampil di tombol sebelum dimulai).
 - Tahap Suara: tiap adegan dibacakan AI, direkam sendiri lewat mikrofon, atau diisi file suara. Suara narator tetap sama di semua episode. Kalau narasinya diubah, suara adegan itu perlu dibuat ulang.
-- Tahap Video: gambar, suara, teks, dan musik digabung jadi file MP4 tegak di perangkat pengguna, tanpa biaya. Bisa diputar dulu, pilih musik latar, nyalakan atau matikan teks dan judul, lalu Buat video, Simpan video, atau Bagikan. Video AI yang benar-benar bergerak belum tersedia.
+- Tahap Video: gambar, suara, teks, dan musik digabung jadi file MP4 tegak di perangkat pengguna, tanpa biaya. Bisa diputar dulu, pilih musik latar, nyalakan atau matikan teks dan judul, lalu Buat video, Simpan video, atau Bagikan. Jadiin belum bisa membuat video AI sendiri secara otomatis.
 - Tahap yang sudah lewat bisa dibuka lagi dengan mengetuk namanya di deretan tahap.
 - Episode baru: buka proyeknya, isi "Ide untuk episode berikutnya". Tokoh lama otomatis dipakai lagi.
 - Menu Tim & provider: menyambungkan provider AI dan memilih model per tugas, dibagi Gratis, Saldo gratis, Berbayar. "Praktis" = satu provider untuk semua; "Atur sendiri" = pilih per tugas. Suara gratis yang disarankan: Fish Audio S3 Pro di OpenRouter. Produser memakai model yang sama dengan Penulis.

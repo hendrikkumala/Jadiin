@@ -1,6 +1,7 @@
 // Status proyek dihitung dari data, bukan ditebak AI. Dipakai layar Proyek dan Produser.
 import { JENIS, DURASI } from './penulis.js';
 import { labelGaya } from './gaya.js';
+import { adeganVideo } from './gerak.js';
 
 export const jenisOf = (p) => (JENIS.find((j) => j[0] === p.jenis) || JENIS[0])[1];
 export const nomor = (p, e) => p.episode.indexOf(e) + 1;
@@ -17,7 +18,8 @@ export function status(p, e, bekerja = false) {
   if (bekerja) return ['Tim sedang bekerja', 'Tunggu sampai selesai'];
   if (e.gambarOk) {
     const n = sudahSuara(e), semua = e.cerita.adegan.length;
-    if (e.suaraOk && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', 'Buat videonya'];
+    const klip = adeganVideo(p, e).filter((a) => !a.video).length;
+    if (e.suaraOk && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', klip ? `Masukkan ${klip} video adegan, lalu buat videonya` : 'Buat videonya'];
     return n === semua ? ['Suara siap dicek', 'Dengarkan suaranya, lalu setujui'] : n ? [`Suara ${n} dari ${semua} adegan`, 'Lengkapi suaranya'] : ['Gambar disetujui', 'Buat suaranya'];
   }
   if (e.karakterOk) { const n = sudahGambar(e), semua = e.cerita.adegan.length; return n < semua ? [`Gambar ${n} dari ${semua} adegan`, 'Lengkapi gambar adegannya'] : ['Gambar siap dicek', 'Cek gambarnya, lalu setujui']; }
