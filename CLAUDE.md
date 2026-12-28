@@ -142,8 +142,16 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
 - Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
 - Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
-- `petunjuk()` = satu kalimat di tiap tahap episode, bisa ditutup (`jadiin.petunjuk`).
 - Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
+
+## Alur & folder proyek (28 Des 2026, keluhan pemilik: "flow nya agak ngebingungin, karena bisa bolak balik")
+- **Satu tombol oranye (`utama`) per layar = langkah berikutnya**, selalu di bilah bawah (`js/langkah.js`). Pengecualian: memilih satu dari tiga ide. Tombol lain `biasa`. Tombol langkah baru ditambahkan di `isi()`, jangan di tengah layar. Dijaga `tes/t23.js`.
+- Tahap lama yang dibuka lagi hanya menampilkan "Lanjut ke <tahap kini>". Kabar pekerjaan juga tampil di bilah.
+- Yang jarang dipakai (gerakan, nama model, biaya, laporan Pemeriksa yang tenang, usulan Buku) dilipat di "Detail dan pengaturan". Laporan yang perlu tindakan (`dataset.penting`) tetap di atas.
+- Belum tersambung → `#/sambung` (`js/sambung.js`): pilih paket + login di tempat, lalu idenya langsung dikerjakan. Rencana disimpan di sessionStorage `jadiin.rencana`; asal sebelum ke Tim di `jadiin.asal` (tombol "Kembali ke episode").
+- Gambar sendiri: `pandu()` menuntun satu gambar demi satu gambar; setelah masuk, bagian kosong berikutnya terbuka (`bukaKosong`).
+- **Proyek = folder** (`js/proyek.js`): `details.folder` dengan sampul gambar cerita, isinya episode. Episode baru dibuat dari menu Buat (pilihan "Untuk"), bukan formulir di halaman proyek. Nama proyek tanpa `p.nama` = "Serial <tokoh utama>" (`namaBawaan`), supaya tidak sama dengan judul episode. Memindahkan episode antarproyek sengaja tidak ada.
+- Tinggi menu bawah = `--nav` di CSS; bilah menempel di atasnya.
 
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
@@ -152,9 +160,12 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Peta kode
 | File | Isi |
 |---|---|
-| `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
+| `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim`, `#/sambung` |
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
-| `js/panduan.js` | Panduan bertahap dan petunjuk satu kalimat di tiap tahap |
+| `js/langkah.js` | Bilah bawah: tahap kini dan satu tombol langkah berikutnya |
+| `js/sambung.js` | Pilih paket dan login di tempat, lalu melanjutkan yang tertunda; tombol kembali dari Tim |
+| `js/proyek.js` | Daftar proyek (folder), halaman proyek, kotak cadangan |
+| `js/panduan.js` | Panduan bertahap |
 | `js/video.js` | Video AI per adegan: harga, pesan, tunggu, ambil hasil, potongan suara dan gambar dekat untuk adegan bicara |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |

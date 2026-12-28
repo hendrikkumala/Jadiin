@@ -71,16 +71,11 @@ export function kartuSuara(p, e, siapa, k) {
   }).catch(() => {});
   return el('div', { class: 'suaratokoh' }, el('h4', {}, 'Suara', ok ? el('span', { class: 'k0' }, 'Terkunci untuk semua episode') : null),
     ok ? el('p', {}, c.arah || 'Dipakai di episode sebelumnya.') : [el('label', { for: id }, 'Seperti apa suaranya?'), arah], pilih,
-    el('div', { class: 'aksi' }, ada ? app.tombolPutar('Dengarkan', [c.acuan.id]) : null, ok ? tombol('Ganti suara', ganti, 'tautan') : tombol(ada ? 'Cari suara lain' : 'Buat contoh suara', ganti, ada ? 'biasa' : 'utama')));
+    el('div', { class: 'aksi' }, ada ? app.tombolPutar('Dengarkan', [c.acuan.id]) : null, ok ? tombol('Ganti suara', ganti, 'tautan') : tombol(ada ? 'Cari suara lain' : 'Buat contoh suara', ganti)));
 }
 export function kartuNarator(p, e, k) {
   if (!otomatis(p) || !perluSuara(e).length) return null;
   return el('article', { class: 'narator' }, el('figure', {}, alat('mik')), el('div', {}, el('h3', {}, NARATOR), el('p', {}, 'Yang bercerita di sela-sela dialog.'), kartuSuara(p, e, '', k)));
-}
-export function tombolContoh(p, e, k) {
-  if (k || !otomatis(p)) return null;
-  const l = perluSuara(e).filter((s) => !adaContoh(p, s)), h = hargaCerita(p);
-  return l.length > 1 ? tombol(`Buat ${l.length} contoh suara${h ? ` (paling banyak ${h})` : ''}`, () => buatContoh(p, e, l)) : null;
 }
 
 // ---------- Model suara proyek ----------

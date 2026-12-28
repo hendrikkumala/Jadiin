@@ -9,7 +9,7 @@ Butuh Node.js, ffmpeg, dan Python 3.
 cd tes
 npm install
 npx playwright install chromium
-node jalan.js            # semua tes, sekitar satu menit
+node jalan.js            # semua tes, sekitar satu setengah menit
 node jalan.js t8 t20     # sebagian saja
 ```
 
@@ -27,9 +27,11 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t15, t16, t18 | Buku proyek, dialog, suara tetap per tokoh |
 | t17 | Paket Praktis, saran model |
 | t20 | Tombol "Jadikan video": harga, pesanan, gagal, lanjut setelah halaman ditutup |
-| t21, t22 | Panduan dan petunjuk tahap |
-| t14, t19, t21 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t21 | Panduan |
+| t22 | Lipatan "Detail", kembali dari Tim, folder proyek, episode baru di proyek yang ada |
+| t23 | **Alur utuh** pengguna baru dari ide sampai video, hanya mengetuk tombol utama, jalur Hemat dan Gratis. Di tiap layar: satu tombol oranye, bilahnya terlihat, tidak melebar |
+| t14, t19, t21, t23 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan, `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t23.js`, nanti ikut dijalankan sendiri.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t24.js`, nanti ikut dijalankan sendiri.
 
 Lulus di sini belum berarti cocok dengan akun asli atau iPhone. Lihat "Belum dites" di `../STATUS.md`.

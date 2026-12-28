@@ -21,3 +21,11 @@ export function tanyaDulu(teks, tombolYa, ya) {
 }
 // Kotak tulisan yang tingginya mengikuti isi, supaya tidak pernah terpotong.
 export function tumbuh(t) { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = `${t.scrollHeight + 2}px`; }
+// Bagian yang dilipat. Yang sudah dibuka tetap terbuka walau layarnya digambar ulang.
+const terbuka = new Set();
+export function lipat(judul, id, ...isi) {
+  const l = isi.flat(Infinity).filter(Boolean);
+  if (!l.length) return null;
+  return el('details', { class: 'lipat', open: terbuka.has(id), ontoggle: (x) => { if (x.target.open) { terbuka.add(id); x.target.querySelectorAll('textarea').forEach(tumbuh); } else terbuka.delete(id); } }, el('summary', {}, judul), el('div', {}, l));
+}
+export const bukaLipat = (id) => terbuka.add(id);

@@ -4,11 +4,20 @@ import { labelGaya } from './gaya.js';
 import { adeganVideo } from './gerak.js';
 import { tulisan } from './ucap.js';
 import { suaraSiap, suaraDisetujui } from './kartusuara.js';
+import { semua } from './simpan.js';
 
 export const jenisOf = (p) => (JENIS.find((j) => j[0] === p.jenis) || JENIS[0])[1];
 export const nomor = (p, e) => p.episode.indexOf(e) + 1;
 export const judulEp = (p, e) => e.cerita?.judul || (e.pilih !== null && e.ideas[e.pilih]?.judul) || e.ide.slice(0, 60) || `Episode ${nomor(p, e)}`;
-export const namaProyek = (p) => p.nama || (p.episode[0] ? judulEp(p, p.episode[0]) : 'Proyek baru');
+// Proyek yang belum diberi nama memakai nama tokoh utamanya, supaya tidak tertukar dengan judul episodenya.
+const utama = (p) => p.tokoh[0]?.nama || p.episode.find((e) => e.cerita)?.cerita.karakter[0]?.nama || '';
+export function namaBawaan(p) {
+  const n = utama(p);
+  if (!n) return 'Proyek baru';
+  const kembar = semua().filter((x) => !x.nama && x.dibuat < p.dibuat && utama(x) === n).length;
+  return `Serial ${n}${kembar ? ` ${kembar + 1}` : ''}`;
+}
+export const namaProyek = (p) => p.nama || namaBawaan(p);
 export const sebutan = (p, e) => { const j = judulEp(p, e), n = `Episode ${nomor(p, e)}`; return j === n ? n : `${n}: ${j}`; };
 export const tokohLengkap = (p, e) => !!e.cerita && e.cerita.karakter.every((k) => p.foto[k.nama.toLowerCase()]);
 // Suara dianggap ada hanya kalau isinya dan pembicaranya masih sama dengan naskahnya.

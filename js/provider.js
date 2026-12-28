@@ -83,7 +83,7 @@ export async function selesaiLogin() {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(LOGIN)); sessionStorage.removeItem(LOGIN); } catch {}
   if (!s) throw gagal('login', 'Login belum selesai. Ulangi dari halaman ini.');
-  if (/^#\/panduan/.test(s.balik)) history.replaceState(null, '', location.pathname + s.balik); // login dimulai dari Panduan: kembali ke sana
+  if (/^#\/(panduan|sambung)/.test(s.balik)) history.replaceState(null, '', location.pathname + s.balik); // login dimulai dari Panduan atau pilihan paket: kembali ke sana
   const nama = PROV[s.prov].nama;
   if (!code) throw gagal('login', `Login ${nama} dibatalkan.`);
   // OpenRouter tidak mengirim state; di sana verifier yang menjaga kode dari orang lain.

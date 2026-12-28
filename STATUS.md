@@ -14,7 +14,9 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Gambar bergerak, semi video, full video | Jadi |
 | Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik |
 | Paket Gratis, Hemat, Bagus, dan Atur sendiri | Jadi |
-| Panduan (gratis, praktis, API sendiri, pilih model) | Jadi. Sedang dicoba pemilik di HP |
+| Panduan (gratis, praktis, API sendiri, pilih model) | Jadi |
+| Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
+| Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54.
@@ -23,10 +25,12 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
 - Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
 
+- Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
+
 ## Belum dites
-- Tombol login OpenRouter dan Pollinations dengan akun asli (tes sejauh ini memakai kunci langsung).
+- Tombol login Pollinations dengan akun asli, dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
-- Membuat file video di HP, terutama iPhone (Safari). Tes otomatis hanya memakai Chromium.
+- iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.
 - Dua tokoh yang bicara dalam satu video.
 
 ## Kekurangan yang diketahui
@@ -35,7 +39,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Perbaiki temuan pemilik dari percobaan di HP.
+1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
 2. Minta 5 sampai 10 orang mencoba.
 3. Mode otomatis untuk gambar bergerak, dengan batas biaya.
 4. Perintah lewat chat Produser selain mencatat.

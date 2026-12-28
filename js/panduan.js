@@ -7,21 +7,6 @@ import { el, alat, tombol } from './ui.js';
 const JALUR = { gratis: ['Gratis', '$0. Gambarnya kamu buat di ChatGPT atau Gemini'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
 const luar = (url, teks, kelas) => el('a', { href: url, target: '_blank', rel: 'noopener', class: kelas }, teks);
 
-// ---------- Petunjuk satu kalimat di tiap tahap ----------
-const TUTUP = 'jadiin.petunjuk', PETUNJUK = {
-  1: 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar atau video.',
-  2: 'Pastikan wajah dan suaranya sudah cocok. Keduanya dipakai di semua adegan dan episode.',
-  3: 'Lihat gambarnya satu per satu. Kalau ada yang aneh, gambar ulang adegan itu saja.',
-  4: 'Pastikan ucapannya jelas di tiap adegan. Kalau suaranya diganti nanti, video tokoh yang bicara harus dibuat ulang.',
-  5: 'Video adegan tidak wajib. Adegan tanpa video tetap bergerak halus, dan menggabungkannya gratis.',
-};
-const ditutup = () => { try { return (localStorage.getItem(TUTUP) || '').split(','); } catch { return []; } };
-export function petunjuk(tahap, e) {
-  if (!PETUNJUK[tahap] || ditutup().includes(String(tahap)) || tahap === 5 && e.videoOk) return null;
-  const kotak = el('div', { class: 'tip' }, el('p', {}, PETUNJUK[tahap]), tombol('Mengerti', () => { try { localStorage.setItem(TUTUP, [...ditutup(), tahap].filter(Boolean).join(',')); } catch {} kotak.remove(); }, 'tautan'));
-  return kotak;
-}
-
 // ---------- Langkah ----------
 let tempat = 0, prov = 'google', cek = null, waktu = 0; // tempat = langkah yang terakhir diketuk; kabarnya muncul di sana
 function langkah(l) {
@@ -41,7 +26,7 @@ function isiAkun(e, tulis) {
 }
 const login = (tambahan) => ['Login ke OpenRouter', tersambung('openrouter'),
   p('OpenRouter adalah satu akun untuk banyak AI. ', tambahan, ' Setelah kamu izinkan, halamannya kembali ke sini.'), tersambung('openrouter') ? null : sambungan('openrouter')];
-const mulai = ['Tulis idemu', false, p('Tim langsung bekerja, dan kamu menyetujui hasilnya di tiap tahap.'), el('div', { class: 'aksi' }, el('a', { class: 'utama', href: '#/' }, 'Mulai dari ide'))];
+const mulai = ['Tulis idemu', false, p('Tim langsung bekerja. Setelah itu ikuti saja tombol oranye di bawah layar sampai videonya jadi.'), el('div', { class: 'aksi' }, el('a', { class: 'utama', href: '#/' }, 'Mulai dari ide'))];
 
 function gratis() {
   const siap = tersambung('openrouter'), pasang = tim().paket === 'gratis';
@@ -50,7 +35,7 @@ function gratis() {
     ['Izinkan model gratis', false, p('Model gratis baru bisa dipakai kalau kamu mengizinkannya di pengaturan privasi OpenRouter. Gantinya, tulisanmu boleh dipakai untuk melatih AI, jadi jangan menulis hal rahasia.'),
       isiAkun(el('p', { hidden: true }), (a) => (a.tolak ? el('b', { class: 'k1' }, 'Di akunmu izinnya masih mati.') : el('b', { class: 'k0' }, 'Di akunmu sudah diizinkan.'))), el('div', { class: 'aksi' }, luar('https://openrouter.ai/settings/privacy', 'Buka pengaturan privasi', 'biasa'))],
     ['Pasang paket Gratis', pasang, p('Penulis, Pemeriksa, dan Narator terisi dengan model yang harganya nol.'), pasang ? null : tombol('Pasang paket Gratis', () => kerjakan(async () => { await pasangPaket('gratis'); beriKabar('Timmu memakai paket Gratis.'); }), 'utama', { disabled: !siap })],
-    ['Buat gambarnya di ChatGPT atau Gemini', false, p('Di tahap Karakter dan Gambar, ketuk "Salin perintah", tempel di app itu, simpan hasilnya, lalu ketuk "Masukkan gambar". Untuk adegan, lampirkan juga gambar tokohnya supaya wajahnya tetap sama.')],
+    ['Buat gambarnya di ChatGPT atau Gemini', false, p('Kamu dituntun satu gambar demi satu gambar oleh tombol di bawah layar: salin perintahnya, tempel di app itu, simpan hasilnya, lalu masukkan. Untuk adegan, lampirkan juga gambar tokohnya supaya wajahnya tetap sama.')],
     ['Tambah video kalau mau', false, p('Gambarnya sudah bergerak halus tanpa ini. Kalau mau adegan yang benar-benar bergerak, buat di Google Flow dengan kuota akun Google-mu, lalu masukkan di tahap Video.')],
     mulai,
   ]), el('p', { class: 'catatan' }, 'Kalau belum pernah membeli saldo, OpenRouter memberi 50 permintaan gratis per hari. Itu kira-kira satu sampai dua video. Kalau total pembelianmu sudah $10, jatahnya jadi 1.000 per hari. Jatah kembali penuh jam 07.00 WIB.')];

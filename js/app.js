@@ -1,46 +1,48 @@
-import { semua, ambil, simpan, hapus, buatId, episodeBaru, tim, simpanTim, catatanCadangan } from './simpan.js';
+import { semua, ambil, simpan, buatId, episodeBaru, tim, simpanTim } from './simpan.js';
 import { GAYA, SENDIRI } from './gaya.js';
 import { JENIS, DURASI, cariIde, tulisCerita, susunGerak, tokohTetap, lama, hitungKata, naskahTeks } from './penulis.js';
-import { pasangStudio, tombolPutar, hentikan, batalRekam, atasSuara, alatSuara, layarVideo } from './studio.js';
-import { status, nomor, judulEp, namaProyek, sebutan, ringkas, pending, rincian, tokohLengkap, sudahGambar, sudahSuara, bersuara } from './status.js';
+import { pasangStudio, tombolPutar, hentikan, batalRekam, atasSuara, alatSuara, siapaNarator, layarVideo } from './studio.js';
+import { status, nomor, namaProyek, sebutan, pending, rincian, tokohLengkap, sudahGambar, bersuara } from './status.js';
 import { otomatis, fotoTokoh, perintahTokoh, perintahAdegan, pakaiAwal, hargaSatu, kiraKira, lukis } from './pelukis.js';
 import { simpanFoto, ambilFoto, hapusFoto, gambarFoto, unduhFoto, guntingPutih } from './foto.js';
-import { GERAK, modeGerak, jadiVideo, adaRencana, sudahDipilih, perluRencana } from './gerak.js';
-import { pasangKlip, pilihGerak, tandaVideo, susun } from './klip.js';
+import { GERAK, modeGerak, jadiVideo, adaRencana, sudahDipilih } from './gerak.js';
+import { pasangKlip, pilihGerak, tandaVideo } from './klip.js';
+import { pasangLangkah, bilah, tahapKini, NAMA } from './langkah.js';
+import { pasangSambung, sambungDulu, pasangLaluLanjut, layarSambung, adaRencana as adaTujuan, keAsal } from './sambung.js';
+import { pasangProyek, semuaProyek, satuProyek } from './proyek.js';
 import { tinggi } from './tinggi.js';
 import { siap as pemeriksaSiap, bisaLihat, periksaNaskah, periksaGambar, catatDulu, adaCatatan, perluDilihat, semuaTemuan, perluUlang, koreksi, letakTeks } from './pemeriksa.js';
-import { buatCadangan, pulihkan } from './cadangan.js';
 import { KATEGORI, tersambung, selesaiLogin, uang } from './provider.js';
 import { tulisan, bacaTulisan, bertokoh, tokohBicara } from './ucap.js';
-import { pasangKartu, kartuSuara, kartuNarator, tombolContoh, suaraSiap, suaraDisetujui, setujuiSuara, catatanMesin } from './kartusuara.js';
+import { pasangKartu, kartuSuara, kartuNarator, suaraSiap, suaraDisetujui, catatanMesin } from './kartusuara.js';
 import { cocokkan, jejak } from './buku.js';
-import { layarBuku, catat, isiUsul, usulBaru } from './layarbuku.js';
+import { layarBuku, catat, isiUsul } from './layarbuku.js';
 import { layarProduser, lihatDulu } from './produser.js';
-import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, segarkanPaket } from './tim.js';
-import { layarPanduan, petunjuk } from './panduan.js';
-import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
+import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, segarkanPaket, catatAsal } from './tim.js';
+import { layarPanduan } from './panduan.js';
+import { el, alat, tombol, tanyaDulu, tumbuh, lipat } from './ui.js';
 
 const layar = document.getElementById('layar');
-const TAHAP = [['lampu', 'Ide'], ['naskah', 'Cerita'], ['manekin', 'Karakter'], ['kamera', 'Gambar'], ['mik', 'Suara'], ['klaper', 'Video']];
+const IKON = ['lampu', 'naskah', 'manekin', 'kamera', 'mik', 'klaper']; // sejajar dengan NAMA di js/langkah.js
 const kerja = new Map(); // id episode -> { ctl, siapa, teks }
 const galat = new Map(); // id episode -> { teks, ulang, tim }
 const buka = new Map(); // id episode -> adegan yang sedang dibuka
 const lihatTahap = new Map(); // id episode -> tahap yang sedang dilihat (1 Cerita, 2 Karakter, 3 Gambar, 4 Suara, 5 Video)
 const catatanGambar = new Map(); // id episode + bagian -> catatan untuk Pelukis
 const bekerja = (id) => kerja.has(id);
-const tanggal = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 
 // Isian layar depan disimpan sementara, supaya tidak hilang saat pindah halaman untuk login.
-const DRAF = 'jadiin.draf', draf = { ide: '', jenis: 'anak', durasi: '45', gaya: 'kartun', gayaTeks: '', gerak: 'gambar', bicara: '' };
+const DRAF = 'jadiin.draf', draf = { untuk: '', ide: '', jenis: 'anak', durasi: '45', gaya: 'kartun', gayaTeks: '', gerak: 'gambar', bicara: '' };
 try { Object.assign(draf, JSON.parse(sessionStorage.getItem(DRAF))); } catch {}
 const simpanDraf = () => { try { sessionStorage.setItem(DRAF, JSON.stringify(draf)); } catch {} };
 
-const drafEp = new Map(); // id proyek -> ide episode yang sedang diketik
 const alamat = (p, e) => `#/p/${p.id}/${e.id}`;
-function keTim(teks) { beriKabar(teks, true); location.hash = '#/tim'; }
+// Dari layar pilih tim, langkah berikutnya menggantikan layar itu, supaya tombol Kembali di HP tidak kembali ke sana.
+const pergi = (h) => { if (location.hash === '#/sambung') location.replace(h); else location.hash = h; };
 function siapaPenulis() {
-  const p = tim().pilih.penulis, siap = tersambung(p.prov);
-  return el('p', { class: 'siapa' }, siap ? `Penulis: ${p.nama}, ` : 'Penulis belum tersambung. ', siap ? el('b', { class: `k${p.kat}` }, `${KATEGORI[p.kat][0].toLowerCase()} (${p.harga})`) : null, siap ? '. ' : null, el('a', { href: '#/tim' }, siap ? 'Ganti' : 'Sambungkan'));
+  const p = tim().pilih.penulis;
+  if (!tersambung(p.prov)) return el('p', { class: 'siapa' }, 'Baru pertama kali? Setelah ini kamu memilih tim: gratis atau berbayar.');
+  return el('p', { class: 'siapa' }, `Penulis: ${p.nama}, `, el('b', { class: `k${p.kat}` }, `${KATEGORI[p.kat][0].toLowerCase()} (${p.harga})`), '. ', el('a', { href: '#/tim', onclick: () => bukaTugas('penulis') }, 'Ganti'));
 }
 // Perkiraan satu video, ditulis sebelum pengguna mulai.
 function kiraBiaya(durasi, tokohBaru) {
@@ -53,92 +55,62 @@ function kiraBiaya(durasi, tokohBaru) {
 const BICARA = [['narator', 'Narator saja'], ['tokoh', 'Narator dan tokoh']];
 const bicaraDraf = () => draf.bicara || (draf.gerak === 'gambar' ? 'narator' : 'tokoh'); // video sungguhan lebih hidup kalau tokohnya bicara
 function pilihan(nama, judul, opsi) {
-  const s = el('select', { onchange: () => { draf[nama] = s.value; simpanDraf(); const g = document.getElementById('gaya-sendiri'); g.hidden = draf.gaya !== SENDIRI; if (nama === 'gerak' && !draf.bicara) document.getElementById('bicara').value = bicaraDraf(); if (nama === 'gerak') draf.gerakku = true; if (nama === 'durasi' || nama === 'gerak') document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, opsi.map(([v, label]) => el('option', { value: v }, label)));
+  const s = el('select', { onchange: () => { draf[nama] = s.value; simpanDraf(); const g = document.getElementById('gaya-sendiri'); g.hidden = draf.gaya !== SENDIRI; if (nama === 'gerak' && !draf.bicara) document.getElementById('bicara').value = bicaraDraf(); if (nama === 'gerak') draf.gerakku = true; simpanDraf(); if (nama === 'durasi' || nama === 'gerak') hitungLagi(); } }, opsi.map(([v, label]) => el('option', { value: v }, label)));
   s.value = draf[nama];
   return el('label', {}, judul, s);
 }
 const lembar = (a, i) => el('span', { class: a.foto ? 'bk foto' : 'bk' }, a.foto ? gambarFoto(a.foto) : null, el('b', {}, String(i + 1)), a.foto ? null : el('span', {}, a.gambar || a.narasi));
+// Gerakan yang belum dipilih pengguna mengikuti timnya: tim yang punya video AI langsung diajak memakainya.
+const gerakBawaan = () => { if (!draf.gerakku) draf.gerak = tim().pilih.video.prov === 'jadiin' ? 'gambar' : 'semi'; };
+const tujuan = () => (draf.untuk && ambil(draf.untuk)) || null; // proyek yang ditambah episodenya; null = proyek baru
+const hitungLagi = () => { const p = tujuan(); document.getElementById('kira').replaceWith(kiraBiaya(p ? p.durasi : draf.durasi, p ? 0 : 2)); };
+// Tokoh, gaya, dan durasi ikut proyeknya. Gerakan dan suara boleh dibedakan untuk episode ini.
+function pilihTujuan(p) {
+  Object.assign(draf, p ? { untuk: p.id, gerak: p.gerak || 'gambar', gerakku: true, bicara: tokohBicara(p) ? 'tokoh' : 'narator' } : { untuk: '', gerakku: false, bicara: '' });
+  simpanDraf();
+}
+const keEpisodeBaru = (p) => { pilihTujuan(p); location.hash = '#/'; };
+// Mengerjakan ide di layar depan. Mengembalikan pesan kalau belum bisa.
+function mulaiIde(pakaiIde) {
+  const lama = tujuan();
+  if (pakaiIde && draf.ide.trim().length < 5) return 'Tulis idemu dulu, atau ketuk Carikan ide.';
+  if (!lama && draf.gaya === SENDIRI && !draf.gayaTeks.trim()) return 'Tulis dulu gaya gambarnya.';
+  if (!tersambung(tim().pilih.penulis.prov)) { sambungDulu({ jenis: 'mulai', pakaiIde }); return ''; }
+  gerakBawaan();
+  const e = episodeBaru(pakaiIde ? draf.ide.trim() : ''), p = lama || { id: buatId(), dibuat: Date.now(), nama: '', jenis: draf.jenis, durasi: draf.durasi, gaya: draf.gaya, gayaTeks: draf.gayaTeks.trim(), gerak: draf.gerak, ucap: bicaraDraf() === 'tokoh', tokoh: [], foto: {}, episode: [] };
+  if (lama) { lama.episode.forEach((x) => { x.gerak ||= lama.gerak || 'gambar'; }); e.gerak = lama.gerak = draf.gerak; lama.ucap = bicaraDraf() === 'tokoh'; }
+  p.episode.push(e);
+  if (!simpan(p)) { p.episode.pop(); return 'Penyimpanan browser penuh atau dimatikan, jadi belum bisa disimpan.'; }
+  draf.ide = ''; pilihTujuan(null);
+  pergi(alamat(p, e));
+  mintaIde(p, e);
+  return '';
+}
 function depan() {
-  if (!draf.gerakku) draf.gerak = tim().pilih.video.prov === 'jadiin' ? 'gambar' : 'semi'; // tim yang punya video AI langsung diajak memakainya
+  const p = tujuan(), daftar = semua();
+  if (draf.untuk && !p) pilihTujuan(null);
+  gerakBawaan();
   document.title = 'Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' });
-  const ide = el('textarea', { id: 'ide', rows: 4, maxlength: 1000, value: draf.ide, placeholder: 'Kucing yang takut air harus menyeberang sungai', oninput: () => { draf.ide = ide.value; pesan.textContent = ''; simpanDraf(); } });
-  const mulai = (pakaiIde) => {
-    pesan.textContent = '';
-    if (pakaiIde && draf.ide.trim().length < 5) { pesan.textContent = 'Tulis idemu dulu, atau ketuk Carikan ide.'; ide.focus(); return; }
-    if (draf.gaya === SENDIRI && !draf.gayaTeks.trim()) { pesan.textContent = 'Tulis dulu gaya gambarnya.'; return; }
-    if (!tersambung(tim().pilih.penulis.prov)) { keTim('Sambungkan dulu satu provider untuk Penulis. Idemu tetap tersimpan.'); return; }
-    const e = episodeBaru(pakaiIde ? draf.ide.trim() : '');
-    const p = { id: buatId(), dibuat: Date.now(), nama: '', jenis: draf.jenis, durasi: draf.durasi, gaya: draf.gaya, gayaTeks: draf.gayaTeks.trim(), gerak: draf.gerak, ucap: bicaraDraf() === 'tokoh', tokoh: [], foto: {}, episode: [e] };
-    if (!simpan(p)) { pesan.textContent = 'Penyimpanan browser penuh atau dimatikan, jadi proyek belum bisa dibuat.'; return; }
-    draf.ide = ''; simpanDraf();
-    location.hash = alamat(p, e);
-    mintaIde(p, e);
-  };
-  const akhir = semua()[0], ep = akhir && (pending(akhir, bekerja) || akhir.episode.at(-1));
+  const ide = el('textarea', { id: 'ide', rows: 4, maxlength: 1000, value: draf.ide, placeholder: p ? 'Oyen harus berenang karena perahunya bocor' : 'Kucing yang takut air harus menyeberang sungai', oninput: () => { draf.ide = ide.value; pesan.textContent = ''; simpanDraf(); } });
+  const mulai = (pakaiIde) => { pesan.textContent = mulaiIde(pakaiIde); if (pesan.textContent.startsWith('Tulis idemu')) ide.focus(); };
+  const untuk = el('select', { id: 'untuk', onchange: () => { pilihTujuan(ambil(untuk.value)); gambarUlang(); document.getElementById('untuk')?.focus({ preventScroll: true }); } }, el('option', { value: '' }, 'Proyek baru'), daftar.map((x) => el('option', { value: x.id }, `${namaProyek(x)}, episode ${x.episode.length + 1}`)));
+  untuk.value = p ? p.id : '';
+  const suara = el('select', { id: 'bicara', onchange: () => { draf.bicara = suara.value; simpanDraf(); hitungLagi(); } }, BICARA.map(([v, n]) => el('option', { value: v }, n)));
+  suara.value = bicaraDraf();
+  const akhir = daftar[0], ep = akhir && (pending(akhir, bekerja) || akhir.episode.at(-1));
   layar.replaceChildren(el('section', { class: 'depan' },
     el('div', { class: 'tulis' }, el('h1', {}, el('label', { for: 'ide' }, 'Ceritakan idemu.')),
-      el('div', { class: 'kotak' }, ide,
-        el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); } })),
-        el('div', { class: 'atur' }, pilihan('jenis', 'Jenis', JENIS), pilihan('gaya', 'Gaya', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`])), pilihan('gerak', 'Gerakan', GERAK), (() => { const s = el('select', { id: 'bicara', onchange: () => { draf.bicara = s.value; simpanDraf(); document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, BICARA.map(([v, n]) => el('option', { value: v }, n))); s.value = bicaraDraf(); return el('label', {}, 'Suara', s); })())),
-      pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(draf.durasi, 2),
+      el('div', { class: 'kotak' }, daftar.length ? el('label', { class: 'untuk' }, 'Untuk', untuk) : null, ide,
+        el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: !!p || draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); } })),
+        p ? el('p', { class: 'ikut' }, `Mengikuti proyeknya: ${rincian(p)}. Wajah dan suara tokohnya tetap sama.`) : null,
+        el('div', { class: p ? 'atur dua' : 'atur' }, p ? null : [pilihan('jenis', 'Jenis', JENIS), pilihan('gaya', 'Gaya', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`]))], pilihan('gerak', 'Gerakan', GERAK), el('label', {}, 'Suara', suara))),
+      pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(p ? p.durasi : draf.durasi, p ? 0 : 2),
       akhir && tersambung(tim().pilih.penulis.prov) ? el('p', { class: 'siapa' }, el('a', { href: '#/panduan' }, 'Buka panduan')) : el('a', { class: 'kebuku', href: '#/panduan' }, alat('rambu'), el('span', {}, el('b', {}, 'Panduan'), 'Cara menyambungkan AI, gratis atau berbayar'))),
     ep ? el('a', { class: 'lanjut', href: alamat(akhir, ep) },
       ep.cerita ? el('div', { class: 'pita' }, ep.cerita.adegan.slice(0, 4).map(lembar)) : null,
-      el('div', {}, el('h2', {}, `Lanjutkan ${namaProyek(akhir)}`), el('p', {}, `Episode ${nomor(akhir, ep)}. ${status(akhir, ep, bekerja(ep.id))[0]}.`)))
+      el('div', {}, el('h2', {}, `Lanjutkan ${namaProyek(akhir)}`), el('p', {}, `${sebutan(akhir, ep)}. ${status(akhir, ep, bekerja(ep.id))[0]}.`)))
       : el('figure', { class: 'lanjut contoh' }, el('video', { src: 'aset/film/contoh.mp4', poster: 'aset/film/contoh.webp', controls: true, playsinline: true, preload: 'none', 'aria-label': 'Potongan video contoh, Gembul si gajah kecil menahan bersin' }), el('figcaption', {}, 'Dibuat di Jadiin: potongan cerita Gembul. Gambar, suara, dan gerak bibirnya dari AI.'))));
-}
-
-// ---------- Proyek ----------
-function semuaProyek() {
-  document.title = 'Proyek - Jadiin';
-  const list = semua();
-  if (!list.length) { layar.replaceChildren(el('section', { class: 'kosong' }, alat('rol'), el('h1', {}, 'Belum ada proyek'), el('p', {}, 'Satu proyek berisi satu serial: tokohnya tetap, episodenya bisa banyak.'), el('a', { class: 'utama', href: '#/' }, 'Mulai dari ide'), kotakCadangan(null))); return; }
-  layar.replaceChildren(el('section', {}, el('header', {}, el('h1', {}, 'Proyek'), el('a', { class: 'utama', href: '#/' }, 'Proyek baru')),
-    el('div', { class: 'daftar' }, list.map((p) => el('a', { class: 'proyek', href: `#/p/${p.id}` }, el('span', {}, el('b', {}, namaProyek(p)), ringkas(p, bekerja)), el('time', {}, tanggal(p.diubah))))), kotakCadangan(list)));
-}
-// l = proyek yang dicadangkan; null = hanya memulihkan.
-function kotakCadangan(l, satu = false) {
-  const pesan = el('p', { role: 'status' }), t = l && catatanCadangan.baca(l), sibuk = (ya) => kotak.querySelectorAll('button').forEach((b) => { b.disabled = ya; });
-  const kerjakan = async (f) => { sibuk(true); pesan.className = ''; pesan.textContent = 'Menyiapkan'; try { await f((x) => { pesan.textContent = x; }); } catch (x) { pesan.className = 'salah'; pesan.textContent = x.kind ? x.message : 'Ada yang salah. Coba lagi.'; if (!x.kind) console.warn(x); } sibuk(false); };
-  const simpanFile = () => kerjakan(async (kabar) => {
-    const { blob, hilang } = await buatCadangan(l, kabar), u = URL.createObjectURL(blob), nama = `jadiin-${satu ? namaProyek(l[0]).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) : 'semua'}-${new Date().toLocaleDateString('sv-SE')}.zip`, a = el('a', { href: u, download: nama }, 'Unduh lagi');
-    a.click(); catatanCadangan.isi(l);
-    pesan.replaceChildren(`Cadangan ${(blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB sudah dibuat. Simpan filenya di Google Drive atau tempat aman lain. `, a, hilang ? `. ${hilang} berkas sudah hilang dari browser ini, jadi tidak ikut.` : '');
-  });
-  const ambilFile = () => { const f = el('input', { type: 'file', accept: '.zip,application/zip' }); f.onchange = () => { if (f.files[0]) kerjakan(async (kabar) => { const m = await pulihkan(f.files[0], kabar); gambarUlang(); const s = layar.querySelector('.cadangan [role=status]'); if (s) s.textContent = `${m.length} proyek dipulihkan: ${m.map(namaProyek).join(', ')}.`; }); }; f.click(); };
-  const kotak = el('div', { class: 'cadangan' }, el('h2', {}, 'Cadangan'),
-    el('p', {}, l ? `${satu ? 'Naskah, tokoh, gambar, suara, dan video proyek ini' : 'Semua proyekmu'} hanya ada di browser ini. Simpan cadangan supaya tidak hilang. Kunci provider tidak ikut disimpan.` : 'Punya file cadangan Jadiin? Pulihkan di sini.'),
-    l ? el('p', { class: t ? undefined : 'k1' }, t ? `Cadangan terakhir ${tanggal(t)}.` : 'Belum pernah dicadangkan.') : null,
-    el('div', { class: 'aksi' }, l ? tombol(satu ? 'Simpan cadangan' : 'Simpan semua', simpanFile) : null, satu ? null : tombol('Pulihkan dari file', ambilFile)), pesan);
-  return kotak;
-}
-function satuProyek(p) {
-  document.title = `${namaProyek(p)} - Jadiin`;
-  lihatDulu(p);
-  const nama = el('input', { id: 'nama', maxlength: 60, value: p.nama, placeholder: namaProyek(p), onchange: () => { p.nama = nama.value.trim(); simpan(p); document.title = `${namaProyek(p)} - Jadiin`; } });
-  const n = p.episode.length + 1, tokoh = tokohTetap(p, {}), pesan = el('p', { role: 'status', class: 'salah' });
-  const ide = el('textarea', { id: 'ide-ep', rows: 3, maxlength: 1000, value: drafEp.get(p.id) || '', placeholder: 'Oyen harus berenang karena perahunya bocor', oninput: () => { drafEp.set(p.id, ide.value); pesan.textContent = ''; tumbuh(ide); } });
-  const mulai = (pakaiIde) => {
-    if (pakaiIde && ide.value.trim().length < 5) { pesan.textContent = 'Tulis idenya dulu, atau ketuk Carikan ide.'; ide.focus(); return; }
-    if (!tersambung(tim().pilih.penulis.prov)) { keTim('Sambungkan dulu satu provider untuk Penulis. Idemu tetap tersimpan.'); return; }
-    const e = episodeBaru(pakaiIde ? ide.value.trim() : '');
-    p.episode.push(e);
-    if (!simpan(p)) { p.episode.pop(); pesan.textContent = 'Penyimpanan browser penuh, jadi episodenya belum bisa dibuat.'; return; }
-    drafEp.delete(p.id);
-    location.hash = alamat(p, e);
-    mintaIde(p, e);
-  };
-  layar.replaceChildren(el('section', { class: 'serial' },
-    el('header', {}, el('div', {}, el('a', { class: 'balik', href: '#/proyek' }, 'Semua proyek'), el('h1', {}, el('label', { for: 'nama', class: 'sr' }, 'Nama proyek'), nama), el('p', {}, rincian(p))), el('a', { class: 'biasa', href: '#/tanya' }, 'Tanya Produser')),
-    el('div', { class: 'daftar' }, el('h2', {}, 'Episode'), p.episode.map((e, i) => { const [s, perlu] = status(p, e, bekerja(e.id)); return el('div', { class: 'proyek' }, el('b', { class: 'no' }, String(i + 1)),
-      el('a', { href: alamat(p, e) }, el('b', {}, judulEp(p, e)), el('span', { class: s === 'Video selesai' ? 'k0' : 'k1' }, s), perlu && !bekerja(e.id) ? `. ${perlu}.` : null),
-      tombol('Hapus', () => tanyaDulu(`Hapus "${sebutan(p, e)}"? Ini tidak bisa dibatalkan.`, 'Hapus', () => { kerja.get(e.id)?.ctl.abort(); galat.delete(e.id); hapusFoto(fotoAdegan(e)); p.episode = p.episode.filter((x) => x !== e); simpan(p); gambarUlang(); }), 'tautan', { 'aria-label': `Hapus ${sebutan(p, e)}` })); })),
-    el('div', { class: 'tambah' }, el('h2', {}, el('label', { for: 'ide-ep' }, `Ide untuk episode ${n}`)), ide, pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), el('label', { class: 'bicara' }, 'Suara', (() => { const s = el('select', { class: 'kotakpilih', onchange: () => { p.ucap = s.value === 'tokoh'; simpan(p); } }, BICARA.map(([v, n]) => el('option', { value: v }, n))); s.value = tokohBicara(p) ? 'tokoh' : 'narator'; return s; })()), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(p.durasi, 0)),
-    el('div', { class: 'tokoh' }, el('a', { class: 'kebuku', href: `#/p/${p.id}/buku` }, alat('buku'), el('span', {}, el('b', {}, 'Buku proyek'), usulBaru(p) ? `${usulBaru(p)} usulan menunggu kamu` : 'Tokoh, dunia, ingatan cerita, dan aturanmu')), el('h2', {}, 'Tokoh tetap'), tokoh.length ? [el('p', {}, 'Dipakai lagi di episode berikutnya, dengan wajah dan suara yang sama.'), tokoh.map((k) => el('div', { class: 'orang' }, fotoTokoh(p, k.nama) ? gambarFoto(fotoTokoh(p, k.nama).id) : null, el('p', {}, el('b', {}, k.nama), `: ${k.ciri}`)))] : el('p', {}, 'Muncul setelah naskah pertama jadi.')),
-    kotakCadangan([p], true),
-    el('div', {}, tombol('Hapus proyek', () => tanyaDulu(`Hapus "${namaProyek(p)}" dan semua episodenya? Ini tidak bisa dibatalkan.`, 'Hapus', () => { p.episode.forEach((e) => { kerja.get(e.id)?.ctl.abort(); galat.delete(e.id); }); hapusFoto([...p.episode.flatMap(fotoAdegan), ...Object.values(p.foto).map((f) => f.id), p.narator?.acuan?.id, ...Object.values(p.suara || {}).map((s) => s.acuan?.id)]); hapus(p.id); location.hash = '#/proyek'; }), 'tautan'))));
-  layar.querySelectorAll('textarea').forEach(tumbuh);
 }
 
 // ---------- Kerja tim ----------
@@ -146,11 +118,11 @@ const fotoAdegan = (e) => (e.cerita?.adegan || []).flatMap((a) => [a.foto, a.sua
 // sedang: Set berisi bagian yang sedang digambar. Kalau ada, layarnya tetap tampil selama tim bekerja.
 async function jalankan(p, e, siapa, teks, tugas, sedang = null, peran = sedang ? 'pelukis' : 'penulis') {
   if (kerja.has(e.id)) return;
-  if (!sedang && !tersambung(tim().pilih.penulis.prov)) { keTim('Sambungkan dulu satu provider untuk Penulis.'); return; }
+  if (!sedang && !tersambung(tim().pilih.penulis.prov)) { sambungDulu({ jenis: 'buka', ke: alamat(p, e) }); return; }
   const ctl = new AbortController(), k = { ctl, siapa, teks, sedang }, disini = () => location.hash === alamat(p, e);
   galat.delete(e.id); kerja.set(e.id, k); gambarUlang(!sedang);
   // Dipanggil saat harus menunggu, misalnya model gratis sedang penuh.
-  const kabar = (t) => { k.teks = t; if (disini()) { const s = layar.querySelector('.kerja [role=status]'); if (s) s.textContent = t; } };
+  const kabar = (t) => { k.teks = t; if (disini()) { const s = layar.querySelector('.kerja [role=status], .pita-kerja [role=status]'); if (s) s.textContent = t; } };
   try {
     await tugas({ signal: ctl.signal, kabar, tagih: (n) => { if (n) e.biaya = (e.biaya || 0) + n; }, segar: () => { if (disini()) gambarUlang(); } });
     if (ambil(p.id)?.episode.some((x) => x.id === e.id) && !simpan(p, e)) galat.set(e.id, { teks: 'Hasilnya belum tersimpan karena penyimpanan browser penuh. Salin naskahnya dulu.' });
@@ -200,7 +172,23 @@ function segarkanUsul(p) {
   if (location.hash === `#/p/${p.id}/buku` && !document.activeElement?.closest('textarea,input')) gambarUlang();
 }
 
-pasangStudio({ jalankan, galat, gambarUlang: () => gambarUlang(), keTokoh: (e) => { lihatTahap.set(e.id, 2); gambarUlang(true); } });
+// Bilah di bawah layar diperbarui sendiri, tanpa menggambar ulang seluruh layar.
+function segarkanBilah(p, e) {
+  const lama = layar.querySelector('.proyekku > .bilah'), baru = location.hash === alamat(p, e) ? isiBilah(p, e) : null;
+  if (lama && baru) lama.replaceWith(baru);
+}
+const tahapDilihat = (e) => Math.min(lihatTahap.get(e.id) ?? 9, tahapKini(e));
+const isiBilah = (p, e) => bilah(p, e, { lihat: tahapDilihat(e), kini: tahapKini(e), k: kerja.get(e.id), g: galat.get(e.id) });
+// Setelah satu bagian terisi, buka bagian berikutnya yang masih kosong.
+function bukaKosong(e, cek) {
+  const l = e.cerita.adegan, dari = buka.get(e.id) || 0, i = [...l.keys()].map((n) => (dari + n) % l.length).find((n) => !cek(l[n]));
+  if (i !== undefined) buka.set(e.id, i);
+}
+const keTahap = (e, n) => { if (n === null) lihatTahap.delete(e.id); else lihatTahap.set(e.id, n); gambarUlang(true); };
+pasangLangkah({ setujui: (p, e) => setujui(p, e), mintaIde: (p, e) => mintaIde(p, e), tombolGambar: (...x) => tombolGambar(...x), pilihFile: (...x) => pilihFile(...x), ke: keTahap, buka, segarkan: segarkanBilah, catatan: (k) => catatanGambar.get(k) || '' });
+pasangSambung((r) => { if (r.jenis !== 'mulai') pergi(r.ke); else if (mulaiIde(r.pakaiIde)) pergi('#/'); });
+pasangProyek({ bekerja, berhenti: (e) => { kerja.get(e.id)?.ctl.abort(); galat.delete(e.id); }, fotoAdegan, episodeBaru: keEpisodeBaru, gambarUlang: () => gambarUlang() });
+pasangStudio({ jalankan, galat, gambarUlang: () => gambarUlang(), segarkan: segarkanBilah, episodeBaru: keEpisodeBaru });
 pasangKartu({ jalankan, gambarUlang: () => gambarUlang(), tombolPutar });
 pasangKlip({ jalankan, galat, gambarUlang: () => gambarUlang() });
 
@@ -278,7 +266,7 @@ function pilihFile(p, e, b) {
   f.onchange = async () => {
     if (!f.files[0]) return;
     galat.delete(e.id);
-    try { pasang(p, e, b, await simpanFoto(f.files[0])); } catch (x) { galat.set(e.id, { teks: x.kind ? x.message : 'Gambarnya gagal dimasukkan. Coba lagi.' }); }
+    try { pasang(p, e, b, await simpanFoto(f.files[0])); if (b[0] === 'a') bukaKosong(e, (a) => a.foto); } catch (x) { galat.set(e.id, { teks: x.kind ? x.message : 'Gambarnya gagal dimasukkan. Coba lagi.' }); }
     if (location.hash === alamat(p, e)) gambarUlang();
   };
   f.click();
@@ -300,10 +288,9 @@ function alatGambar(p, e, b, punya, nama, prompt) {
   const salin = async () => { try { await navigator.clipboard.writeText(prompt(catatan.value)); pesan.textContent = 'Perintah tersalin. Tempel di ChatGPT atau Gemini.'; } catch { pesan.textContent = 'Browser menolak menyalin.'; } };
   const oto = otomatis(), masuk = tombol(punya ? 'Ganti dari perangkat' : 'Masukkan gambar', () => pilihFile(p, e, b));
   return el('div', { class: 'alatgambar' }, punya || !oto ? [el('label', { for: `c-${b}` }, 'Mau diubah apa?'), catatan] : null,
-    el('div', { class: 'aksi' }, oto ? [tombolGambar(punya ? 'Gambar ulang' : 'Gambar', p, e, [b], punya ? 'biasa' : 'utama'), masuk] : [tombol('Salin perintah', salin, punya ? 'biasa' : 'utama'), masuk]),
+    el('div', { class: 'aksi' }, oto ? [tombolGambar(punya ? 'Gambar ulang' : 'Gambar', p, e, [b], 'biasa'), masuk] : [tombol('Salin perintah', salin), masuk]),
     el('div', { class: 'kecil' }, oto ? tombol('Salin perintah', salin, 'tautan') : null, punya ? tombol('Simpan ke perangkat', () => unduhFoto(punya, nama), 'tautan') : null), pesan);
 }
-const CARA_SENDIRI = 'Salin perintahnya, tempel di ChatGPT atau Gemini, simpan hasilnya, lalu masukkan ke sini. Gratis, tergantung jatah akunmu di sana.';
 // Tokoh dijajarkan sesuai tingginya. Angkanya dikirim ke Pelukis di setiap adegan.
 function jajaran(p, e, k) {
   const l = e.cerita.karakter.map((x) => [x, fotoTokoh(p, x.nama)]).filter(([, f]) => f);
@@ -317,10 +304,9 @@ function jajaran(p, e, k) {
     })));
 }
 function layarTokoh(p, e, k) {
-  const l = e.cerita.karakter, belum = l.filter((x) => !fotoTokoh(p, x.nama));
+  const l = e.cerita.karakter;
   return [
-    el('div', { class: 'atas' }, el('div', {}, el('h2', {}, l.length > 1 ? 'Kenalan dulu dengan tokohnya' : 'Kenalan dulu dengan tokohmu'), el('p', {}, `Gambar ini jadi contoh untuk semua adegan dan episode, supaya wajah${suaraDisetujui(p, e) && suaraSiap(p, e) ? '' : ' dan suara'}nya tidak berubah. ${otomatis() ? '' : CARA_SENDIRI}`), siapaPelukis(p, e), catatanMesin(p, e, k)),
-      el('div', { class: 'aksi' }, otomatis() && !k && belum.length > 1 ? tombolGambar(`Gambar ${belum.length} tokoh`, p, e, belum.map((x) => `t${x.nama}`), 'utama') : null, tombolContoh(p, e, k))),
+    el('div', { class: 'atas' }, el('div', {}, el('h2', {}, l.length > 1 ? 'Kenalan dulu dengan tokohnya' : 'Kenalan dulu dengan tokohmu'), el('p', {}, `Gambar ini jadi contoh untuk semua adegan dan episode, supaya wajah${suaraDisetujui(p, e) && suaraSiap(p, e) ? '' : ' dan suara'}nya tidak berubah.`), catatanMesin(p, e, k))),
     el('div', { class: 'potret' }, l.map((x) => {
       const f = fotoTokoh(p, x.nama), b = `t${x.nama}`, sibuk = k?.sedang?.has(b);
       return el('article', {}, el('figure', { class: sibuk ? 'sibuk' : '' }, f ? gambarFoto(f.id, x.nama) : el('p', {}, sibuk ? 'Sedang digambar' : 'Belum ada gambar')),
@@ -341,12 +327,14 @@ function laporanGambar(p, e, k) {
   const kotak = (...isi) => el('div', { class: 'laporan' }, alat('lup'), el('div', {}, isi));
   if (perluDilihat(p, e)) return kotak(el('h2', {}, 'Gambarnya belum diperiksa'), el('p', {}, 'Pemeriksa melihat tiap gambar, lalu mencocokkan letak benda, jumlah tokoh, dan tingginya dengan adegan lain.'), el('div', { class: 'aksi' }, tombol('Periksa gambar', () => cekGambar(p, e))), siapaPemeriksa());
   const l = semuaTemuan(p, e), berat = [...new Set(l.filter((x) => x.berat).map((x) => x.i))], ringan = [...new Set(l.map((x) => x.i))].filter((i) => !berat.includes(i)), ulang = perluUlang(p, e);
+  // Yang tidak nyambung tampil di atas papan; sisanya cukup di Detail.
+  const penting = (x) => { if (berat.length) x.dataset.penting = '1'; return x; };
   const daftar = (n) => el('ol', { class: 'daftartemuan' }, n.map((i) => temuanBaris(p, e, i, l.filter((x) => x.i === i), el('div', { class: 'kecil' }, e.cerita.adegan[i].video ? el('span', {}, 'Sudah jadi video, jadi tidak diganti otomatis.') : null, tombol('Biarkan saja', () => { const a = e.cerita.adegan[i]; a.biar = a.foto; simpan(p, e); gambarUlang(); }, 'tautan', { 'aria-label': `Biarkan adegan ${i + 1}` })))));
   if (!l.length) return kotak(el('h2', {}, 'Semua gambar nyambung'), el('p', {}, `Pemeriksa sudah mencocokkan ${e.cerita.benda.map((b) => b.nama.toLowerCase()).join(', ')}, serta jumlah dan tinggi tokohnya. Tetap lihat sekali lagi sebelum setuju.`), siapaPemeriksa());
-  return kotak(el('h2', {}, berat.length ? `${berat.length} adegan tidak nyambung` : 'Adegannya nyambung'),
+  return penting(kotak(el('h2', {}, berat.length ? `${berat.length} adegan tidak nyambung` : 'Adegannya nyambung'),
     berat.length ? daftar(berat) : null,
-    ulang.length && otomatis() ? el('div', { class: 'aksi' }, tombolGambar(`Perbaiki ${ulang.length === 1 ? `adegan ${ulang[0] + 1}` : `${ulang.length} adegan`}`, p, e, ulang.map((i) => `a${i}`), 'utama')) : ulang.length ? el('p', {}, 'Salin perintah adegan itu lagi. Catatan perbaikannya sudah ikut di dalamnya.') : null,
-    ringan.length ? el('details', { class: 'aturklip' }, el('summary', {}, `Catatan kecil di ${ringan.length} adegan`), daftar(ringan)) : null, siapaPemeriksa());
+    ulang.length && !otomatis() ? el('p', {}, 'Salin perintah adegan itu lagi. Catatan perbaikannya sudah ikut di dalamnya.') : null,
+    ringan.length ? el('details', { class: 'aturklip' }, el('summary', {}, `Catatan kecil di ${ringan.length} adegan`), daftar(ringan)) : null, siapaPemeriksa()));
 }
 function laporanNaskah(p, e, k) {
   const c = e.cerita, n = c.nyambung, lawan = (c.buku || []).filter((x) => c.adegan[x.i]?.narasi === x.teks);
@@ -354,10 +342,11 @@ function laporanNaskah(p, e, k) {
   const kotak = (...isi) => el('div', { class: 'laporan' }, alat('lup'), el('div', {}, isi));
   if (!adaCatatan(c) || !n) return kotak(el('h2', {}, n ? 'Naskahnya berubah sejak diperiksa' : 'Naskahnya belum diperiksa'), el('p', {}, 'Pemeriksa mencari benda, tempat, atau waktu yang tidak nyambung antar adegan, lalu membetulkannya.'), el('div', { class: 'aksi' }, tombol('Periksa naskah', () => cekNaskah(p, e))), siapaPemeriksa());
   const daftar = (l) => el('ol', { class: 'daftartemuan' }, l.filter((x) => c.adegan[x.i]).map((x) => temuanBaris(p, e, x.i, [{ masalah: x.masalah, berat: true }])));
-  if (lawan.length) return kotak(el('h2', {}, 'Tidak cocok dengan Buku proyek'), daftar(lawan),
-    el('div', { class: 'aksi' }, e.setuju ? null : tombol('Minta Penulis perbaiki', () => mintaCerita(p, e, lawan.map((x) => `Adegan ${x.i + 1}: ${x.masalah}`).join(' '))), tombol('Biarkan saja', () => { c.buku = []; simpan(p, e); gambarUlang(); }, 'tautan'), el('a', { class: 'tautan', href: `#/p/${p.id}/buku` }, 'Buka bukunya')), siapaPemeriksa());
-  return kotak(el('h2', {}, n.sisa.length ? 'Cek lagi bagian ini' : n.sudah.length ? `${n.sudah.length} bagian sudah dibetulkan` : 'Adegannya nyambung'),
-    n.sisa.length ? daftar(n.sisa) : n.sudah.length ? daftar(n.sudah) : el('p', {}, `Pemeriksa mencatat letak ${c.benda.map((b) => b.nama.toLowerCase()).join(', ')} di tiap adegan. Tidak ada yang berpindah tanpa diceritakan.`), siapaPemeriksa());
+  const penting = (x) => { x.dataset.penting = '1'; return x; };
+  if (lawan.length) return penting(kotak(el('h2', {}, 'Tidak cocok dengan Buku proyek'), daftar(lawan),
+    el('div', { class: 'aksi' }, e.setuju ? null : tombol('Minta Penulis perbaiki', () => mintaCerita(p, e, lawan.map((x) => `Adegan ${x.i + 1}: ${x.masalah}`).join(' '))), tombol('Biarkan saja', () => { c.buku = []; simpan(p, e); gambarUlang(); }, 'tautan'), el('a', { class: 'tautan', href: `#/p/${p.id}/buku` }, 'Buka bukunya')), siapaPemeriksa()));
+  return (n.sisa.length ? penting : (x) => x)(kotak(el('h2', {}, n.sisa.length ? 'Cek lagi bagian ini' : n.sudah.length ? `${n.sudah.length} bagian sudah dibetulkan` : 'Adegannya nyambung'),
+    n.sisa.length ? daftar(n.sisa) : n.sudah.length ? daftar(n.sudah) : el('p', {}, `Pemeriksa mencatat letak ${c.benda.map((b) => b.nama.toLowerCase()).join(', ')} di tiap adegan. Tidak ada yang berpindah tanpa diceritakan.`), siapaPemeriksa()));
 }
 // Saklar perbaikan otomatis, dengan biaya terbanyaknya.
 function saklarPerbaiki() {
@@ -367,29 +356,34 @@ function saklarPerbaiki() {
 }
 
 // ---------- Papan adegan ----------
+// Yang jarang dibutuhkan dikumpulkan di satu tempat, sama di semua tahap.
+function detail(p, e, k, lihat, laporan) {
+  if (!e.cerita) return null;
+  const u = el('div', { id: 'usul', 'data-p': p.id, 'data-e': e.id }, isiUsul(p, e)); u.hidden = !u.childElementCount;
+  const siapa = lihat === 2 || lihat === 3 ? siapaPelukis(p, e) : lihat === 4 ? siapaNarator(p, e) : [lihat === 1 ? siapaPenulis() : null, e.biaya ? el('p', { class: 'siapa' }, `Episode ini sudah memakai ${uang(e.biaya)}.`) : null];
+  return lipat('Detail dan pengaturan', `detail${e.id}${lihat}`, pilihGerak(p, e, k), siapa, lihat === 3 && otomatis() && !k ? saklarPerbaiki() : null, laporan, e.setuju ? u : null);
+}
 function episode(p, e) {
   document.title = `${sebutan(p, e)} - Jadiin`;
   lihatDulu(p, e);
-  const k = kerja.get(e.id), g = galat.get(e.id), kini = e.gambarOk ? (e.suaraOk && sudahSuara(e) === e.cerita.adegan.length ? 5 : 4) : e.karakterOk ? 3 : e.setuju ? 2 : e.cerita || e.pilih !== null ? 1 : 0, isi = [];
-  const lihat = Math.min(lihatTahap.get(e.id) ?? 9, kini), penuh = k && !k.sedang;
-  if (k?.sedang) isi.push(el('div', { class: 'pita-kerja' }, alat(k.siapa), el('p', { role: 'status' }, k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), tombol('Berhenti', () => k.ctl.abort())));
-  if (e.setuju && !penuh) { const u = el('div', { id: 'usul', 'data-p': p.id, 'data-e': e.id }, isiUsul(p, e)); u.hidden = !u.childElementCount; isi.push(u); }
+  const k = kerja.get(e.id), g = galat.get(e.id), kini = tahapKini(e), lihat = tahapDilihat(e), penuh = k && !k.sedang, isi = [];
   if (penuh) {
     isi.push(el('div', { class: 'kerja' }, alat(k.siapa), el('p', { role: 'status' }, k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), el('p', {}, 'Biarkan halaman ini terbuka sampai selesai.'), tombol('Berhenti', () => k.ctl.abort())));
   } else {
-    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, 'utama') : null, tombolPengganti(p, e, g), g.tim ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null)));
+    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, e.cerita ? 'biasa' : 'utama') : null, tombolPengganti(p, e, g), g.tim ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null)));
+    const laporan = !e.cerita ? null : lihat === 1 ? laporanNaskah(p, e, k) : lihat === 3 ? laporanGambar(p, e, k) : null, penting = laporan?.dataset.penting;
+    if (penting) isi.push(laporan);
     if (e.cerita && lihat === 2) isi.push(...layarTokoh(p, e, k));
     else if (e.cerita && lihat === 5) isi.push(...layarVideo(p, e, k));
     else if (e.cerita) isi.push(...papan(p, e, { 3: 'gambar', 4: 'suara' }[lihat], k));
     else if (e.ideas.length) isi.push(...pilihIde(p, e));
-    else if (!g) isi.push(el('p', {}, 'Idenya belum sempat dibuat.'), el('div', { class: 'aksi' }, tombol('Buat ide', () => mintaIde(p, e), 'utama')));
+    isi.push(detail(p, e, k, lihat, penting ? null : laporan));
   }
-  layar.replaceChildren(el('section', { class: 'proyekku' }, [
-    el('header', {}, el('div', {}, el('a', { class: 'balik', href: `#/p/${p.id}` }, namaProyek(p)), el('h1', {}, sebutan(p, e))),
-      e.cerita && !k ? persetujuan(p, e, lihat) : null),
-    el('ol', { class: 'tahap', 'aria-label': 'Tahap' }, TAHAP.map(([ikon, nama], i) => el('li', { class: i === 5 && e.videoOk && i === kini ? 'ok' : i === kini ? 'kini' : i > kini ? 'nanti' : 'ok', 'aria-current': i === kini ? 'step' : undefined }, e.cerita && !penuh && i > 0 && i <= kini
-      ? el('button', { type: 'button', 'aria-pressed': String(i === lihat), onclick: () => { lihatTahap.set(e.id, i); gambarUlang(true); } }, alat(ikon), nama) : el('span', {}, alat(ikon), nama)))),
-    e.cerita && !k && lihat === kini ? petunjuk(lihat, e) : null, ...isi.filter(Boolean)].filter(Boolean)));
+  layar.replaceChildren(el('section', { class: 'proyekku adabilah' }, [
+    el('header', {}, el('div', {}, el('a', { class: 'balik', href: `#/p/${p.id}` }, namaProyek(p)), el('h1', {}, sebutan(p, e)))),
+    el('ol', { class: 'tahap', 'aria-label': 'Tahap' }, NAMA.map((nama, i) => el('li', { class: i === 5 && e.videoOk && i === kini ? 'ok' : i === kini ? 'kini' : i > kini ? 'nanti' : 'ok', 'aria-current': i === kini ? 'step' : undefined }, e.cerita && !penuh && i > 0 && i <= kini
+      ? el('button', { type: 'button', 'aria-pressed': String(i === lihat), onclick: () => keTahap(e, i) }, alat(IKON[i]), nama) : el('span', {}, alat(IKON[i]), nama)))),
+    ...isi, isiBilah(p, e)].filter(Boolean)));
   layar.querySelectorAll('textarea').forEach(tumbuh);
 }
 // Modelnya bermasalah: tawarkan pengganti yang sudah dites, lengkap dengan harganya. Dipasang hanya kalau diketuk.
@@ -397,14 +391,6 @@ function tombolPengganti(p, e, g) {
   const t = tombol('', () => {}, 'biasa', { hidden: true }), peran = g.peran || 'penulis';
   if (g.tim && ['penulis', 'pemeriksa', 'pelukis', 'video'].includes(peran)) pengganti(peran).then((m) => { if (!m) return; t.textContent = `Ganti ke ${m.nama} (${m.harga})`; t.onclick = () => { m.pasang(); galat.delete(e.id); if (g.ulang) g.ulang(); else gambarUlang(); }; t.hidden = false; }).catch(() => {});
   return t;
-}
-function persetujuan(p, e, lihat) {
-  const oke = (t) => el('strong', { class: 'k0' }, t), ya = (teks, f) => tombol(teks, () => { f(); lihatTahap.delete(e.id); simpan(p, e); gambarUlang(true); }, 'utama');
-  if (lihat === 1) return e.setuju ? oke('Naskah disetujui') : tombol('Setujui naskah', () => setujui(p, e), 'utama');
-  if (lihat === 2) return e.karakterOk ? oke('Karakter disetujui') : tokohLengkap(p, e) && suaraSiap(p, e) ? ya('Setujui karakter', () => { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${e.cerita.karakter.map((x) => x.nama).join(', ')} disetujui`); }) : null;
-  if (lihat === 5) return e.videoOk ? oke('Video selesai') : null;
-  if (lihat === 4) return e.suaraOk && sudahSuara(e) === e.cerita.adegan.length ? oke('Suara disetujui') : sudahSuara(e) === e.cerita.adegan.length ? ya('Setujui suara', () => { e.suaraOk = true; }) : null;
-  return e.gambarOk ? oke('Gambar disetujui') : sudahGambar(e) === e.cerita.adegan.length ? ya('Setujui gambar', () => { e.gambarOk = true; }) : null;
 }
 function pilihIde(p, e) {
   return [el('h2', {}, 'Pilih satu cerita'),
@@ -439,6 +425,7 @@ function papan(p, ep, mode = '', k = null) {
   function buat(i) {
     n = i; buka.set(ep.id, i);
     const a = adegan[i];
+    if (kartu[i].isConnected) segarkanBilah(p, ep); // tombol di bawah layar mengikuti adegan yang dibuka
     judul.textContent = `Adegan ${i + 1}`; nomor.textContent = i + 1; besar.textContent = a.gambar; teks.textContent = a.narasi; narasi.value = tulisan(a); kanvas.replaceChildren(...(a.foto ? [gambarFoto(a.foto, a.gambar)] : [])); kanvas.parentNode?.classList.toggle('foto', !!a.foto);
     batalRekam();
     if (modeGambar) alatnya.replaceChildren(...alatAdegan(a, i));
@@ -463,9 +450,7 @@ function papan(p, ep, mode = '', k = null) {
   const belum = adegan.map((a, i) => (a.foto ? null : `a${i}`)).filter(Boolean), adaGambar = belum.length < adegan.length;
   const yakinkan = (teks, ya, f) => (adaGambar ? tanyaDulu(teks, ya, f) : f());
   return [
-    modeSuara ? atasSuara(p, ep, k) : modeGambar ? el('div', { class: 'atas' }, el('div', {}, el('h2', {}, belum.length ? `${adegan.length - belum.length} dari ${adegan.length} adegan sudah bergambar` : 'Semua adegan sudah bergambar'), otomatis() ? null : el('p', {}, CARA_SENDIRI), siapaPelukis(p, ep), pilihGerak(p, ep, k), otomatis() && !k && belum.length > 1 ? saklarPerbaiki() : null),
-      otomatis() && !k && belum.length ? tombolGambar(belum.length === adegan.length ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, ep, belum, 'utama') : !otomatis() && !k && perluRencana(p, ep) ? tombol('Susun gerakan', () => susun(p, ep), 'utama') : null) : null,
-    modeSuara ? null : modeGambar ? laporanGambar(p, ep, k) : laporanNaskah(p, ep, k),
+    modeSuara ? atasSuara(p, ep, k) : modeGambar ? el('div', { class: 'atas' }, el('div', {}, el('h2', {}, belum.length ? `${adegan.length - belum.length} dari ${adegan.length} adegan sudah bergambar` : 'Semua adegan sudah bergambar'))) : null,
     el('div', { class: 'papan' },
       lembaran,
       el('div', { class: 'adegan' }, kartu),
@@ -484,15 +469,23 @@ function papan(p, ep, mode = '', k = null) {
 function gambarUlang(keAtas = false) {
   hentikan(); batalRekam();
   const [, l1, id, eid] = location.hash.split('/'), p = l1 === 'p' && ambil(id), e = p && p.episode.find((x) => x.id === eid);
-  const l = ['tim', 'tanya', 'panduan'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
-  if (l === 'tim') layarTim(layar, () => { if (location.hash === '#/tim') gambarUlang(); });
+  const l = ['tim', 'tanya', 'panduan', 'sambung'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
+  if (l === 'sambung' && !adaTujuan()) { location.replace('#/'); return; }
+  if (l === 'sambung') layarSambung(layar, () => { if (location.hash === '#/sambung') gambarUlang(); });
+  else if (l === 'tim') layarTim(layar, () => { if (location.hash === '#/tim') gambarUlang(); });
   else if (l === 'panduan') layarPanduan(layar, id, () => { if (location.hash.startsWith('#/panduan')) gambarUlang(); });
   else if (l === 'tanya') layarProduser(layar, bekerja);
-  else if (p && eid === 'buku') layarBuku(layar, p, () => gambarUlang()); else if (e) episode(p, e); else if (p) satuProyek(p); else if (l === 'proyek') semuaProyek(); else depan();
-  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  else if (p && eid === 'buku') layarBuku(layar, p, () => gambarUlang()); else if (e) episode(p, e); else if (p) satuProyek(layar, p); else if (l === 'proyek') semuaProyek(layar); else depan();
+  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === (l === 'sambung' ? 'depan' : l)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (keAtas) { if (l !== 'tanya') scrollTo(0, 0); layar.focus({ preventScroll: true }); }
 }
-addEventListener('hashchange', () => { if (!/^#\/(tim|panduan)/.test(location.hash)) beriKabar(''); gambarUlang(true); });
+addEventListener('hashchange', (x) => {
+  const dari = new URL(x.oldURL).hash, ke = location.hash, bantu = /^#\/(tim|panduan)/;
+  // Masuk ke Tim & provider dari sebuah episode: di sana ada tombol untuk kembali.
+  if (!bantu.test(ke)) catatAsal(''); else if (!bantu.test(dari)) catatAsal(/^#\/p\/[^/]+\/(?!buku$)./.test(dari) ? dari : dari === '#/sambung' ? keAsal() : draf.ide.trim() && /^(#\/)?$/.test(dari) ? '#/' : '');
+  if (!/^#\/(tim|panduan|sambung)/.test(ke)) beriKabar('');
+  gambarUlang(true);
+});
 let lebar = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidth; layar.querySelectorAll('.proyekku textarea').forEach(tumbuh); } });
 
@@ -501,10 +494,11 @@ addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidt
     const kembali = /[?&](code|error)=/.test(location.search);
     if (kembali) beriKabar('Menyelesaikan login.');
     const selesai = selesaiLogin();
-    if (kembali && !/^#\/(tim|panduan)/.test(location.hash)) history.replaceState(null, '', '#/tim');
+    if (kembali && !/^#\/(tim|panduan|sambung)/.test(location.hash)) history.replaceState(null, '', '#/tim');
     gambarUlang();
     const prov = await selesai;
-    if (prov) { await setelahSambung(prov); gambarUlang(); }
+    if (prov && location.hash === '#/sambung') await pasangLaluLanjut();
+    else if (prov) { await setelahSambung(prov); gambarUlang(); }
     segarkanPaket();
   } catch (e) { beriKabar(e.kind ? e.message : 'Login belum selesai. Coba lagi.', true); gambarUlang(); }
 })();

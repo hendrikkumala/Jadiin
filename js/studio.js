@@ -9,14 +9,14 @@ import { simpanBerkas, hapusFoto, urlFoto } from './foto.js';
 import { SUASANA, suasanaUntuk } from './musik.js';
 import { siapkan, lukis, buatVideo, bisaBuat, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
 import { jadiVideo, bibirBasi } from './gerak.js';
-import { pilihGerak, daftarVideo } from './klip.js';
+import { daftarVideo, langkahKlip } from './klip.js';
 import { hitungKata } from './penulis.js';
 import { bersuara } from './status.js';
 import { bukaTugas } from './tim.js';
 import { el, tombol, tanyaDulu } from './ui.js';
 
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
-let app = null; // { jalankan, gambarUlang, galat, disini }
+let app = null; // { jalankan, gambarUlang, galat, segarkan, episodeBaru }
 export const pasangStudio = (x) => { app = x; };
 
 // ---------- Memutar ----------
@@ -84,6 +84,11 @@ async function pakaiGratis() {
   const t = tim(); t.pilih.narator = { prov: 'openrouter', id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, biaya: m.biaya };
   simpanTim(t);
 }
+// Tombol utama tahap Suara.
+export function tombolBacakan(p, e, belum) {
+  const h = hargaCerita(p), semua = belum.length === e.cerita.adegan.length;
+  return tombol(`${semua ? 'Buat semua suara' : `Buat ${belum.length} sisanya`}${h && semua ? ` (${h})` : ''}`, () => bacakan(p, e, belum), 'utama');
+}
 export function siapaNarator(p, e) {
   const oto = otomatis(p), m = rekamSendiri() ? { nama: 'Suara sendiri', kat: 0 } : mesinProyek(p), putus = !rekamSendiri() && !oto;
   return el('p', { class: 'siapa' }, putus ? 'Narator belum tersambung. ' : `Narator: ${m.nama}, `, putus ? null : [el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()), hargaCerita(p) ? ` (${hargaCerita(p)} per cerita). ` : '. '],
@@ -105,11 +110,10 @@ export function atasSuara(p, e, k) {
       pilih.hidden = !pilih.childElementCount;
     }).catch((x) => { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca.'; });
   }
-  const tawar = !oto && tersambung('openrouter') ? el('div', { class: 'tawar' }, el('p', {}, 'Mau dibacakan AI? Ada suara gratis yang bagus untuk bahasa Indonesia.'), tombol('Pakai suara gratis', async () => { try { await pakaiGratis(); app.gambarUlang(); } catch (x) { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca. Coba lagi.'; } }, 'utama')) : null;
+  const tawar = !oto && tersambung('openrouter') ? el('div', { class: 'tawar' }, el('p', {}, 'Mau dibacakan AI? Ada suara gratis yang bagus untuk bahasa Indonesia.'), tombol('Pakai suara gratis', async () => { try { await pakaiGratis(); app.gambarUlang(); } catch (x) { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca. Coba lagi.'; } })) : null;
   return el('div', { class: 'atas' }, el('div', {}, el('h2', {}, belum.length ? `${a.length - belum.length} dari ${a.length} adegan sudah bersuara` : 'Semua adegan sudah bersuara'),
-    oto ? null : el('p', {}, 'Rekam tiap adegan lewat mikrofon, atau masukkan file suara dari app lain. Gratis.'), siapaNarator(p, e), siap ? null : el('div', { class: 'tawar' }, el('p', {}, 'Suara tokohnya belum disetujui. Dengarkan contohnya di tahap Karakter, lalu setujui.'), k ? null : tombol('Buka tahap Karakter', () => app.keTokoh(e), 'utama')), pilih, pesan, catatanMesin(p, e, k), tawar),
-  k ? null : el('div', { class: 'aksi' }, oto && siap && belum.length ? tombol(`${belum.length === a.length ? 'Buat semua suara' : `Buat ${belum.length} sisanya`}${h && belum.length === a.length ? ` (${h})` : ''}`, () => bacakan(p, e, belum), 'utama') : null,
-    belum.length < a.length ? tombolPutar('Dengarkan semua', a.filter(bersuara).map((x) => x.suara.id)) : null));
+    oto ? null : el('p', {}, 'Rekam tiap adegan lewat mikrofon, atau masukkan file suara dari app lain. Gratis.'), siap ? null : el('p', { class: 'k1' }, 'Suara tokohnya belum disetujui. Dengarkan contohnya di tahap Karakter, lalu setujui.'), pilih, pesan, catatanMesin(p, e, k), tawar),
+  !k && belum.length < a.length ? el('div', { class: 'aksi' }, tombolPutar('Dengarkan semua', a.filter(bersuara).map((x) => x.suara.id))) : null);
 }
 let merekam = null; // { e, i, mulai }
 export function alatSuara(p, e, a, i, k) {
@@ -120,10 +124,10 @@ export function alatSuara(p, e, a, i, k) {
     if (merekam) { merekam = null; const b = await selesaiRekam(); if (b) masuk(b); return; }
     hentikan();
     try { await mulaiRekam(); merekam = { id: e.id, i }; rekam.textContent = 'Selesai merekam'; rekam.classList.add('rekam'); pesan.textContent = 'Sedang merekam. Bacakan narasinya.'; } catch (x) { pesan.textContent = x.message; }
-  }, otomatis(p) || ada ? 'biasa' : 'utama');
+  });
   const file = tombol('Masukkan file suara', () => { const f = el('input', { type: 'file', accept: 'audio/*' }); f.onchange = () => { if (f.files[0]) masuk(f.files[0]); }; f.click(); }, 'tautan');
   return [el('div', { class: 'alatgambar' }, basi ? el('p', { class: 'k1' }, 'Narasinya berubah. Suaranya perlu dibuat ulang.') : null,
-    el('div', { class: 'aksi' }, otomatis(p) ? tombol(ada ? 'Bacakan ulang' : 'Bacakan', () => bacakan(p, e, [i]), ada && !basi ? 'biasa' : 'utama', { disabled: !suaraDisetujui(p, e) }) : rekam, ada ? tombolPutar('Dengarkan', [a.suara.id]) : null),
+    el('div', { class: 'aksi' }, otomatis(p) ? tombol(ada ? 'Bacakan ulang' : 'Bacakan', () => bacakan(p, e, [i]), 'biasa', { disabled: !suaraDisetujui(p, e) }) : rekam, ada ? tombolPutar('Dengarkan', [a.suara.id]) : null),
     el('div', { class: 'kecil' }, otomatis(p) ? tombol('Rekam sendiri', async () => { const t = tim(); t.pilih.narator = { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' }; simpanTim(t); app.gambarUlang(); }, 'tautan') : null, file), pesan)];
 }
 // Pindah layar atau adegan saat merekam: mikrofon harus dimatikan.
@@ -156,6 +160,22 @@ function rakit(p, e) {
     e.videoOk = Date.now();
   }, new Set(['v']), 'video');
 }
+const namaFile = (e) => `${e.cerita.judul.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'video'}.mp4`;
+const teksUnggah = (e) => `${e.cerita.caption}\n${e.cerita.tagar.join(' ')}`.trim();
+const videoKini = (p, e) => { const h = jadi.get(e.id); return h?.kunci === kunciVideo(p, e) ? h : null; };
+// Langkah berikutnya di tahap Video: siapkan video adegan (boleh dilewati), gabungkan, lalu simpan.
+export function langkahVideo(p, e) {
+  if (!bisaBuat()) return null;
+  e.film ||= { musik: suasanaUntuk(p.jenis), teks: true, judul: true };
+  const h = videoKini(p, e), klip = h ? null : langkahKlip(p, e), buat = (kelas, teks) => tombol(teks, () => rakit(p, e), kelas);
+  if (h) {
+    const file = new File([h.blob], namaFile(e), { type: 'video/mp4' }), bagi = !!navigator.canShare?.({ files: [file] });
+    return { teks: 'Simpan sekarang, karena videonya hilang kalau halaman ditutup.', tombol: [el('a', { class: 'utama', href: h.url, download: namaFile(e) }, 'Simpan video'), bagi ? tombol('Bagikan', () => navigator.share({ files: [file], text: teksUnggah(e) }).catch(() => {})) : null, tombol('Episode baru', () => app.episodeBaru(p))].filter(Boolean) };
+  }
+  if (klip) return { teks: klip.teks, tombol: [klip.tombol, buat('biasa', e.videoOk ? 'Buat ulang video' : 'Lewati, buat video')] };
+  if (e.videoOk && !jadi.has(e.id)) return { teks: 'Video ini sudah pernah dibuat. Filenya tidak disimpan app, tapi bisa dibuat lagi gratis.', tombol: [buat('utama', 'Buat ulang video'), tombol('Episode baru', () => app.episodeBaru(p))] };
+  return { teks: jadi.has(e.id) ? 'Pilihannya berubah sejak video terakhir dibuat.' : 'Dibuat di perangkatmu, tanpa biaya. Biarkan halaman ini terbuka sampai selesai.', tombol: [buat('utama', jadi.has(e.id) || e.videoOk ? 'Buat ulang video' : 'Buat video')] };
+}
 export function layarVideo(p, e, k) {
   e.film ||= { musik: suasanaUntuk(p.jenis), teks: true, judul: true };
   const kanvas = el('canvas', { width: 540, height: 960, role: 'img', 'aria-label': 'Pratinjau video' }), c = kanvas.getContext('2d', { alpha: false }), info = el('p', { class: 'tunggu', role: 'status' }, 'Menyiapkan pratinjau'), waktu = el('span', { class: 'jam' }, '0:00');
@@ -185,21 +205,20 @@ export function layarVideo(p, e, k) {
   const musik = el('select', { id: 'musik', onchange: () => ubah('musik', musik.value) }, [...SUASANA, ['tanpa', 'Tanpa musik']].map(([v, n]) => el('option', { value: v }, n)));
   musik.value = e.film.musik;
   const saklar = (nama, teks) => el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film[nama], onchange: (x) => ubah(nama, x.target.checked) }), el('span', {}), teks);
-  const kotak = el('div', { class: 'hasil' }), cap = `${e.cerita.caption}\n${e.cerita.tagar.join(' ')}`.trim(), pesan = el('p', { role: 'status' });
-  const namaFile = `${e.cerita.judul.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'video'}.mp4`;
+  const kotak = el('div', { class: 'hasil' }), cap = teksUnggah(e), pesan = el('p', { role: 'status' });
+  let awal = true;
   function hasil() {
-    const h = jadi.get(e.id), sama = h?.kunci === kunciVideo(p, e);
+    const h = videoKini(p, e);
+    if (!awal) app.segarkan(p, e); // tombol di bawah layar ikut berubah
+    awal = false;
     if (k) { kotak.replaceChildren(); return; }
     if (!bisaBuat()) { kotak.replaceChildren(el('p', { class: 'salah' }, 'Browser ini belum bisa membuat video. Buka Jadiin di Chrome atau Safari versi terbaru.')); return; }
-    if (!sama) { kotak.replaceChildren(...[h ? el('p', {}, 'Pilihannya berubah sejak video terakhir dibuat.') : null, tombol(h || e.videoOk ? 'Buat ulang video' : 'Buat video', () => rakit(p, e), 'utama'), el('p', {}, 'Dibuat di perangkatmu, tanpa biaya. Biarkan halaman ini terbuka sampai selesai.')].filter(Boolean)); return; }
-    const file = new File([h.blob], namaFile, { type: 'video/mp4' }), bagi = !!navigator.canShare?.({ files: [file] });
-    kotak.replaceChildren(...[el('h2', {}, 'Videomu jadi'), el('p', {}, `${h.w} x ${h.h}, ${Math.round(h.detik)} detik, ${(h.blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB. Simpan sekarang, karena videonya hilang kalau halaman ditutup.`),
-      el('div', { class: 'aksi' }, el('a', { class: 'utama', href: h.url, download: namaFile }, 'Simpan video'), bagi ? tombol('Bagikan', () => navigator.share({ files: [file], text: cap }).catch(() => {})) : null)].filter(Boolean));
+    kotak.replaceChildren(...(h ? [el('h2', {}, 'Videomu jadi'), el('p', {}, `${h.w} x ${h.h}, ${Math.round(h.detik)} detik, ${(h.blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB.`)] : []));
   }
   hasil();
   return [el('div', { class: 'studio' },
     el('div', { class: 'tonton' }, el('figure', {}, kanvas, info), el('div', { class: 'kendali' }, putar, geser, waktu)),
-    el('div', { class: 'aturan' }, pilihGerak(p, e, k), daftarVideo(p, e, k, keAdegan), kotak,
+    el('div', { class: 'aturan' }, kotak, daftarVideo(p, e, k, keAdegan),
       k ? null : el('div', { class: 'pilihan' }, el('label', { for: 'musik' }, 'Musik latar'), musik, el('p', {}, 'Dibuat Jadiin sendiri, jadi aman dari klaim hak cipta.'), saklar('teks', 'Teks mengikuti suara'), saklar('judul', 'Judul di awal')),
-      el('div', { class: 'pilihan' }, el('h2', {}, 'Untuk unggahan'), el('p', {}, e.cerita.caption), el('p', {}, e.cerita.tagar.join(' ')), el('div', { class: 'aksi' }, tombol('Salin caption', async () => { try { await navigator.clipboard.writeText(cap); pesan.textContent = 'Caption tersalin.'; } catch { pesan.textContent = 'Browser menolak menyalin.'; } }), e.videoOk ? el('a', { class: 'biasa', href: `#/p/${p.id}` }, 'Buat episode berikutnya') : null), pesan)))];
+      el('div', { class: 'pilihan' }, el('h2', {}, 'Untuk unggahan'), el('p', {}, e.cerita.caption), el('p', {}, e.cerita.tagar.join(' ')), el('div', { class: 'aksi' }, tombol('Salin caption', async () => { try { await navigator.clipboard.writeText(cap); pesan.textContent = 'Caption tersalin.'; } catch { pesan.textContent = 'Browser menolak menyalin.'; } })), pesan)))];
 }

@@ -232,6 +232,14 @@ export function kembalikanFokus() {
   const e = [...document.querySelectorAll('.tim button, .tim input')].find((x) => tanda(x) === fokus);
   if (e) { fokus = ''; e.focus({ preventScroll: true }); }
 }
+// Tempat asal pengguna, supaya bisa kembali ke pekerjaannya. Disimpan karena login memuat ulang halaman.
+const ASAL = 'jadiin.asal';
+export const catatAsal = (h) => { try { if (h) sessionStorage.setItem(ASAL, h); else sessionStorage.removeItem(ASAL); } catch {} };
+function kembali() {
+  let h = '';
+  try { h = sessionStorage.getItem(ASAL) || ''; } catch {}
+  return h ? el('div', { class: 'bilah' }, el('div', { class: 'aksi' }, el('a', { class: tersambung(tim().pilih.penulis.prov) ? 'utama' : 'biasa', href: h }, h === '#/' ? 'Kembali ke idemu' : 'Kembali ke episode'))) : null;
+}
 export function layarTim(layar, ulang) {
   pakaiLayar(ulang);
   document.title = 'Tim & provider - Jadiin';
@@ -239,7 +247,7 @@ export function layarTim(layar, ulang) {
   layar.replaceChildren(el('section', { class: `tim ${cara}` },
     el('header', {}, el('div', {}, el('h1', {}, 'Tim & provider'), el('p', {}, cara === 'praktis' ? 'Kami yang memilihkan model terbaik untuk tiap tugas.' : 'Pilih sendiri modelnya. Hanya yang cocok untuk tugasnya yang tampil.', ' ', el('a', { href: cara === 'praktis' ? '#/panduan' : '#/panduan/model' }, 'Bingung? Buka panduan'))),
       el('div', { class: 'segmen' }, [['praktis', 'Praktis'], ['sendiri', 'Atur sendiri']].map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'cara', checked: cara === v, onchange: () => ganti(v) }), el('span', {}, n))))),
-    ...(cara === 'praktis' ? praktis() : sendiri())));
+    ...(cara === 'praktis' ? praktis() : sendiri()), kembali()));
   kembalikanFokus();
   const strip = layar.querySelector('.prov'), kini = strip.querySelector('[aria-pressed=true]');
   if (kini) strip.scrollLeft = kini.offsetLeft - strip.offsetLeft - 16;

@@ -11,7 +11,8 @@ const cekJawab=(j,t,m,no)=>{if(j=='PENJAGA KESINAMBUNGAN'){if(m.catatan)return m
  if(j=='PEMERIKSA VIDEO')return{benda:ob(b,'b',()=>({awal:1,terbanyak:1})),tokoh:ob(k,'t',()=>1),asing:'',berubah:'tidak ada',cocok:true,alasan:'',...(m.tonton?m.tonton(t):{})};
  return{terlihat:'x',benda:ob(b,'b',()=>({letak:'lantai',jumlah:1})),tokoh:ob(k,'t',()=>1),tinggi:'bahu',waktu:'siang',tulisan:'',janggal:'',cocok:true,alasan:'',...(m.lihat?m.lihat(t,no):{})}};
 exports.KATALOG=[['openai/gpt-6-luna','GPT-6 Luna','0.0000005','0.000003'],['anthropic/claude-haiku-5.5','Claude Haiku 5.5','0.0000001','0.0000005'],['qwen/qwen4-35b-a3b','Qwen4 35B','0.0000001','0.0000004']].map(([id,name,prompt,completion])=>({id,name,pricing:{prompt,completion},supported_parameters:['structured_outputs','reasoning'],architecture:{input_modalities:['text','image'],output_modalities:['text']}}));
-exports.mulai=async(opt={})=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},permissions:['clipboard-read','clipboard-write'],...opt});
+// lipatan:true = bagian "Detail" dibiarkan tertutup seperti aslinya. Selain itu dibuka otomatis supaya isinya bisa diuji.
+exports.mulai=async({lipatan,...opt}={})=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},permissions:['clipboard-read','clipboard-write'],...opt});
  const m={mode:'ok',calls:[],errs:[],bocor:false,hold:null,pendek:false};
  await c.route(u=>!u.href.startsWith(exports.U),async r=>{const q=r.request(),u=q.url(),o=new URL(u);if(/RAHASIA/.test(u))m.bocor=true;if(q.method()=='OPTIONS')return r.fulfill({status:204,headers:H});
   const J=(json,status=200)=>r.fulfill({status,headers:H,json}).catch(()=>{});
@@ -65,7 +66,7 @@ exports.mulai=async(opt={})=>{const b=await chromium.launch(),c=await b.newConte
   if(g)return J({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'mikir'},{text:out}]}}]});
   if(o.host=='api.anthropic.com')return J(m.mode=='refusal'?{stop_reason:'refusal',content:[]}:{stop_reason:'end_turn',content:[{type:'thinking',thinking:''},{type:'text',text:out}]});
   return J({choices:[{finish_reason:m.mode=='potong'?'length':'stop',message:{content:out}}]});});
- const p=await c.newPage();await p.addInitScript(()=>{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms===4000||ms===10000?120:ms,...a)});p.setDefaultTimeout(8000);p.on('pageerror',e=>m.errs.push(e.message));p.on('console',x=>x.type()=='error'&&!/status of 4/.test(x.text())&&m.errs.push(x.text()));
+ if(!lipatan)await c.addInitScript(()=>new MutationObserver(()=>document.querySelectorAll('.lipat:not([open])').forEach(x=>{x.open=true})).observe(document,{childList:true,subtree:true}));const p=await c.newPage();await p.addInitScript(()=>{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms===4000||ms===10000?120:ms,...a)});p.setDefaultTimeout(8000);p.on('pageerror',e=>m.errs.push(e.message));p.on('console',x=>x.type()=='error'&&!/status of 4/.test(x.text())&&m.errs.push(x.text()));
  let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
  const selesai=async()=>{ok('kunci tak pernah di alamat',!m.bocor);ok('tanpa error halaman '+m.errs.join('|'),!m.errs.length);console.log('GAGAL',bad);await b.close()};
  return{b,c,p,m,ok,selesai}};

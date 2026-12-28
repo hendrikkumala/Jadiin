@@ -2,7 +2,7 @@
 const {siap}=require('./siap.js');const fs=require('fs');(async()=>{const x=await siap(4);global.X=x;const {p,U,S,proyek,m,ok,ep,selesai,diam}=x;
 const FISH={prov:'openrouter',id:'fish-audio/s3-pro:free',nama:'Fish Audio S3 Pro',kat:0,harga:'$0'};m.dialog=true;
 await proyek(FISH);await p.evaluate(()=>{const l=JSON.parse(localStorage['jadiin.projects']);l[0].ucap=true;l[0].foto={};l[0].episode=[];localStorage['jadiin.projects']=JSON.stringify(l)});await p.goto(U+'#/p/px');await p.reload();
-await p.locator('textarea').first().fill('Oyen takut air');await p.locator('button.utama:text-is("Jadiin")').first().click();const pi=p.locator('button:text-is("Pilih ini")').first();await pi.waitFor({timeout:4000}).then(()=>pi.click()).catch(()=>{});
+await p.click('text=Episode baru');await p.waitForSelector('#untuk');await p.fill('#ide','Oyen takut air');await p.locator('button.utama:text-is("Jadiin")').first().click();const pi=p.locator('button:text-is("Pilih ini")').first();await pi.waitFor({timeout:4000}).then(()=>pi.click()).catch(()=>{});
 await p.waitForSelector('text=Setujui naskah',{timeout:15000});await diam().catch(()=>{});
 let e=(await ep()).episode[0];ok('dialog tersimpan',e.cerita.adegan[1].ucap[1].siapa=='Oyen'&&e.cerita.adegan[1].narasi.endsWith('aku takut air.'));ok('adegan tanpa tokoh tetap narasi',!e.cerita.adegan[0].ucap);
 await p.evaluate(()=>{});await p.screenshot({path:S+'/s1.png',fullPage:true});
@@ -31,4 +31,4 @@ m.suara=[];await p.click('button:has-text("Buat 3 contoh suara")');await p.waitF
 await p.click('text=Setujui karakter');d=await ep();ok('disetujui lagi',d.suara.oyen.ok&&d.narator.model.includes('gemini-3.8-flash-tts'));
 // ganti satu suara
 await p.goto(U+'#/p/px');await p.goto(U+'#/p/px/'+d.episode[0].id);await p.locator('.tahap >> text=Karakter').click();await p.waitForSelector('.suaratokoh');await p.locator('.suaratokoh >> text=Ganti suara').first().click();await p.waitForSelector('dialog[open]');ok('ganti suara minta konfirmasi',true);
-await selesai()})().catch(async e=>{console.log('ERR',e.message.slice(0,300),e.stack.match(/t1\d.js:\d+/)?.[0],X.m.errs.join('|'),X.p.url());await X.p.screenshot({path:'gagal-t16.png'});console.log((await X.p.innerText('body')).slice(0,900));process.exit(1)});
+await selesai()})().catch(async e=>{console.log('ERR',e.message.slice(0,300),e.stack.match(/t1\d.js:\d+/)?.[0],X.m.errs.join('|'),X.p.url());await X.p.screenshot({path:X.S+'/gagal-t16.png'});console.log((await X.p.innerText('body')).slice(0,900));process.exit(1)});
