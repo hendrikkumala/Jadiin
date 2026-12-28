@@ -1,0 +1,139 @@
+// Panduan: menyambungkan AI, gratis atau berbayar, memilih paket atau model sendiri, dan cara memakai app.
+import { tim, simpanTim } from './simpan.js';
+import { TUGAS, PROV, uang, tersambung, akun, daftar } from './provider.js';
+import { beriKabar, bukaTugas, kerjakan, pesan, sambungan, statusProv, pilihPaket, pasangPaket, susunPraktis, intipPaket, pakaiLayar, kembalikanFokus } from './tim.js';
+import { el, alat, tombol } from './ui.js';
+
+const JALUR = { gratis: ['Gratis', '$0. Gambarnya kamu buat di ChatGPT atau Gemini'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
+const luar = (url, teks, kelas) => el('a', { href: url, target: '_blank', rel: 'noopener', class: kelas }, teks);
+
+// ---------- Petunjuk satu kalimat di tiap tahap ----------
+const TUTUP = 'jadiin.petunjuk', PETUNJUK = {
+  1: 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar atau video.',
+  2: 'Pastikan wajah dan suaranya sudah cocok. Keduanya dipakai di semua adegan dan episode.',
+  3: 'Lihat gambarnya satu per satu. Kalau ada yang aneh, gambar ulang adegan itu saja.',
+  4: 'Pastikan ucapannya jelas di tiap adegan. Kalau suaranya diganti nanti, video tokoh yang bicara harus dibuat ulang.',
+  5: 'Video adegan tidak wajib. Adegan tanpa video tetap bergerak halus, dan menggabungkannya gratis.',
+};
+const ditutup = () => { try { return (localStorage.getItem(TUTUP) || '').split(','); } catch { return []; } };
+export function petunjuk(tahap, e) {
+  if (!PETUNJUK[tahap] || ditutup().includes(String(tahap)) || tahap === 5 && e.videoOk) return null;
+  const kotak = el('div', { class: 'tip' }, el('p', {}, PETUNJUK[tahap]), tombol('Mengerti', () => { try { localStorage.setItem(TUTUP, [...ditutup(), tahap].filter(Boolean).join(',')); } catch {} kotak.remove(); }, 'tautan'));
+  return kotak;
+}
+
+// ---------- Langkah ----------
+let tempat = 0, prov = 'google', cek = null, waktu = 0; // tempat = langkah yang terakhir diketuk; kabarnya muncul di sana
+function langkah(l) {
+  return el('ol', { class: 'langkah' }, l.filter(Boolean).map(([judul, beres, ...isi], i) => {
+    const li = el('li', { class: beres ? 'beres' : undefined }, el('b', { class: 'no', 'aria-hidden': 'true' }, String(i + 1)), el('div', {}, el('h3', {}, judul, beres ? el('span', { class: 'k0' }, ' Sudah') : null), isi, tempat === i + 1 ? pesan() : null));
+    for (const x of ['click', 'keydown']) li.addEventListener(x, () => { tempat = i + 1; }, true);
+    return li;
+  }));
+}
+const p = (...isi) => el('p', {}, isi);
+// Saldo dan jatah gratis dari OpenRouter, paling sering tiap setengah menit.
+function isiAkun(e, tulis) {
+  if (!tersambung('openrouter')) return e;
+  if (!cek || Date.now() - waktu > 30000) { cek = akun(); waktu = Date.now(); cek.catch(() => { cek = null; }); }
+  cek.then((a) => { const t = tulis(a); if (t) { e.replaceChildren(...[t].flat()); e.hidden = false; } }).catch(() => {});
+  return e;
+}
+const login = (tambahan) => ['Login ke OpenRouter', tersambung('openrouter'),
+  p('OpenRouter adalah satu akun untuk banyak AI. ', tambahan, ' Setelah kamu izinkan, halamannya kembali ke sini.'), tersambung('openrouter') ? null : sambungan('openrouter')];
+const mulai = ['Tulis idemu', false, p('Tim langsung bekerja, dan kamu menyetujui hasilnya di tiap tahap.'), el('div', { class: 'aksi' }, el('a', { class: 'utama', href: '#/' }, 'Mulai dari ide'))];
+
+function gratis() {
+  const siap = tersambung('openrouter'), pasang = tim().paket === 'gratis';
+  return [langkah([
+    [...login('Daftarnya tidak perlu isi saldo.'), isiAkun(el('p', { hidden: true }), (a) => (a.jatah ? `Jatah model gratis hari ini: ${a.pakai || 0} dari ${a.jatah.toLocaleString('id-ID')} permintaan sudah terpakai.` : ''))],
+    ['Izinkan model gratis', false, p('Model gratis baru bisa dipakai kalau kamu mengizinkannya di pengaturan privasi OpenRouter. Gantinya, tulisanmu boleh dipakai untuk melatih AI, jadi jangan menulis hal rahasia.'),
+      isiAkun(el('p', { hidden: true }), (a) => (a.tolak ? el('b', { class: 'k1' }, 'Di akunmu izinnya masih mati.') : el('b', { class: 'k0' }, 'Di akunmu sudah diizinkan.'))), el('div', { class: 'aksi' }, luar('https://openrouter.ai/settings/privacy', 'Buka pengaturan privasi', 'biasa'))],
+    ['Pasang paket Gratis', pasang, p('Penulis, Pemeriksa, dan Narator terisi dengan model yang harganya nol.'), pasang ? null : tombol('Pasang paket Gratis', () => kerjakan(async () => { await pasangPaket('gratis'); beriKabar('Timmu memakai paket Gratis.'); }), 'utama', { disabled: !siap })],
+    ['Buat gambarnya di ChatGPT atau Gemini', false, p('Di tahap Karakter dan Gambar, ketuk "Salin perintah", tempel di app itu, simpan hasilnya, lalu ketuk "Masukkan gambar". Untuk adegan, lampirkan juga gambar tokohnya supaya wajahnya tetap sama.')],
+    ['Tambah video kalau mau', false, p('Gambarnya sudah bergerak halus tanpa ini. Kalau mau adegan yang benar-benar bergerak, buat di Google Flow dengan kuota akun Google-mu, lalu masukkan di tahap Video.')],
+    mulai,
+  ]), el('p', { class: 'catatan' }, 'Kalau belum pernah membeli saldo, OpenRouter memberi 50 permintaan gratis per hari. Itu kira-kira satu sampai dua video. Kalau total pembelianmu sudah $10, jatahnya jadi 1.000 per hari. Jatah kembali penuh jam 07.00 WIB.')];
+}
+
+function praktis() {
+  const cukup = el('p', { hidden: true });
+  Promise.all([intipPaket('hemat'), intipPaket('bagus')]).then(([h, b]) => { cukup.textContent = `Saldo $5 cukup untuk kira-kira ${Math.floor(5 / h.total)} video Hemat, atau ${Math.floor(5 / b.total)} video Bagus.`; cukup.hidden = false; }).catch(() => {});
+  return [langkah([
+    login('Daftarnya gratis.'),
+    ['Isi saldo di situs OpenRouter', false, p('Mulai dari $5 saja. Dengan kartu ada biaya tambahan 5,5%, paling sedikit $0,80, jadi totalnya $5,80 sebelum pajak. Biarkan isi ulang otomatis (auto top up) mati supaya pengeluaranmu tidak lebih dari itu.'), cukup,
+      isiAkun(el('p', { hidden: true }), (a) => (a.saldo === null ? '' : ['Saldomu sekarang ', el('b', { class: a.saldo > 0.05 ? 'k0' : 'k1' }, uang(Math.max(0, a.saldo))), '.'])), el('div', { class: 'aksi' }, luar('https://openrouter.ai/settings/credits', 'Buka halaman saldo', 'biasa'))],
+    ['Pilih paket', !!tim().paket && tim().paket !== 'gratis', p('Modelnya sudah kami tes dan pilihkan. Baru pertama kali? Mulai dari Hemat, lalu naik ke Bagus setelah kamu puas dengan ceritanya.'), pilihPaket()],
+    mulai,
+  ]), el('p', { class: 'catatan' }, 'Harganya perkiraan untuk video 45 detik dengan dua tokoh baru. Gambar dan video baru dibuat setelah kamu mengetuk tombolnya, dan perkiraan harganya tertulis di situ.')];
+}
+
+// Yang dikerjakan tiap provider di Jadiin, dan mana yang gratis.
+const INFO = {
+  google: ['Naskah, pengecekan, gambar, dan suara.', 'Naskah dan pengecekan dengan model Flash punya jatah gratis. Gambar perlu akun Google AI yang berbayar. Untuk suara, cek harganya dulu.'],
+  openai: ['Naskah, pengecekan, gambar, dan suara.', 'Semuanya berbayar. Isi saldo API paling sedikit $5.'],
+  claude: ['Naskah dan pengecekan. Untuk gambar dan suara, pakai provider lain.', 'Berbayar. Saldo API diisi dulu di Claude Console.'],
+  pollinations: ['Naskah, pengecekan, gambar, dan suara.', 'Sebagian model bisa dibayar dengan saldo Quest, hadiah dari tugas di situs mereka. Sisanya perlu isi saldo. Loginnya berlaku 30 hari.'],
+  openrouter: ['Semua tugas, termasuk video AI dan gerak bibir.', 'Ada model gratis. Model lainnya memakai saldo yang kamu isi. Ini yang paling banyak kami tes.'],
+};
+function api() {
+  const siap = tersambung(prov), x = PROV[prov], [bisa, biaya] = INFO[prov], dipakai = tim().pilih.penulis.prov === prov;
+  return [el('p', {}, 'API adalah pintu supaya app ini bisa memakai AI milikmu. Langganan ChatGPT, Gemini, atau Claude tidak otomatis termasuk API, karena biayanya dihitung terpisah.'),
+    langkah([
+      ['Pilih provider', false, el('div', { class: 'prov' }, Object.keys(INFO).map((id) => el('button', { type: 'button', class: tersambung(id) ? 'on' : '', 'aria-pressed': String(id === prov), onclick: () => { prov = id; beriKabar(''); gambar(); } }, PROV[id].nama, el('small', {}, statusProv(id))))),
+        p(el('b', {}, 'Bisa: '), bisa), p(el('b', {}, 'Biaya: '), biaya, ' ', luar(x.harga, 'Lihat harga resminya'))],
+      siap ? null : x.cara === 'login' ? null : ['Buat kunci API', false, p(`Login di situs ${x.nama}, buat kunci baru (create API key), lalu salin. Kalau ada pilihan batas belanja, isi juga supaya aman.`), el('div', { class: 'aksi' }, luar(x.ambil, `Buka situs kunci ${x.nama}`, 'biasa'))],
+      [siap || x.cara === 'login' ? `Sambungkan ${x.nama}` : 'Tempel kuncinya di sini', siap, p('Kunci itu seperti kata sandi. Jadiin menyimpannya hanya di perangkat ini. Jangan kirim ke siapa pun, dan jangan tulis di obrolan Produser.'), sambungan(prov)],
+      ['Pakai untuk timmu', siap && dipakai, p('Pakai satu provider untuk semua yang bisa ia kerjakan, atau campur: misalnya naskah dari Google dan suara dari OpenRouter.'),
+        el('div', { class: 'aksi' }, dipakai ? null : tombol(`Pakai ${x.nama} untuk semua`, () => kerjakan(async () => { if (prov === 'openrouter') await pasangPaket('gratis'); else await susunPraktis(prov); beriKabar(`Timmu sekarang memakai ${x.nama}.`); }), 'utama', { disabled: !siap }), el('a', { class: 'biasa', href: '#/panduan/model' }, 'Pilih per tugas'))],
+      mulai,
+    ]), el('p', { class: 'catatan' }, 'Kami baru mencoba semua tahap dengan akun OpenRouter. Gambar dan suara lewat provider lain belum dicoba dengan akun asli.')];
+}
+
+const TIPS = {
+  penulis: ['Paling menentukan mutu ceritanya, dan biayanya kecil. Kalau mau membayar satu tugas saja, bayar yang ini.'],
+  pemeriksa: ['Harus bisa melihat gambar. Tugasnya menangkap tokoh atau benda yang berubah di tiap adegan.'],
+  pelukis: ['Dihitung per gambar, dan satu video butuh sekitar 9 gambar. Modelnya harus menerima gambar contoh supaya wajah tokohnya sama.', 'Gambar sendiri di ChatGPT atau Gemini'],
+  video: ['Paling mahal karena dihitung per detik. Dua atau tiga adegan sudah cukup untuk video pendek. Saat tokoh bicara, bibirnya selalu dikerjakan HeyGen Avatar.', 'Gambar bergerak, atau Google Flow'],
+  narator: ['Suara gratisnya sudah bagus di tes kami, jadi tidak perlu bayar dulu.'],
+};
+function model() {
+  const buka = (t) => { bukaTugas(t); const x = tim(); x.cara = 'sendiri'; simpanTim(x); };
+  return [el('p', {}, 'Aturan gampangnya: ikuti saran kami dulu, lalu ganti satu tugas saja kalau hasilnya kurang cocok. Dengan begitu kamu tahu model mana yang berpengaruh.'),
+    el('div', { class: 'perTugas' }, Object.entries(TUGAS).map(([t, x]) => {
+      const nol = el('dd', {}, TIPS[t][1] ? `${TIPS[t][1]}, $0` : 'Memuat'), saran = el('dd', {}, 'Memuat'), tulis = (m) => (m ? `${m.nama}, ${m.harga}` : 'Lihat di daftar');
+      daftar('openrouter', t).then((l) => { if (!TIPS[t][1]) nol.textContent = tulis(l.find((m) => m.gratisan) || l.find((m) => m.saran && m.kat === 0) || l.find((m) => m.kat === 0) || (t === 'pemeriksa' ? { nama: 'Ikut Penulis', harga: '$0' } : null)); saran.textContent = tulis(l.find((m) => m.saran)); }).catch(() => { if (!TIPS[t][1]) nol.textContent = 'Daftarnya belum bisa dibaca'; saran.textContent = 'Daftarnya belum bisa dibaca'; });
+      return el('article', {}, alat(x.ikon), el('div', {}, el('h3', {}, x.nama), p(TIPS[t][0]), el('dl', {}, el('dt', {}, 'Gratis'), nol, el('dt', {}, 'Saran kami'), saran), el('a', { class: 'biasa', href: '#/tim', onclick: () => buka(t) }, `Pilih model ${x.nama}`)));
+    })),
+    el('h2', {}, 'Arti tanda di daftar model'),
+    el('dl', { class: 'arti' }, [['Saran Jadiin', 'Paling cocok di tes kami untuk tugas itu.'], ['Sudah dites', 'Sudah kami coba dan bisa dipakai.'], ['Belum dites', 'Harusnya bisa, tapi hasilnya belum kami lihat. Coba di satu adegan dulu.'], ['Gratis', 'Harganya nol, tapi jumlah pemakaian per hari dibatasi.'], ['Saldo gratis', 'Dipotong dari saldo hadiah di akunmu.'], ['Berbayar', 'Dipotong dari saldo yang kamu isi.'], ['Tanda ±', 'Perkiraan. Biaya aslinya bisa sedikit berbeda.'], ['Cek harga', 'Provider tidak mengirim harganya. Buka harga resminya sebelum memakai.']].map(([a, b]) => [el('dt', {}, a), el('dd', {}, b)])),
+    el('p', { class: 'catatan' }, 'Model yang tidak bisa mengerjakan tugasnya sudah kami saring dari daftar, jadi kamu tidak akan salah memilih model gambar untuk suara.')];
+}
+
+// ---------- Cara memakai dan kalau macet ----------
+const TAHAP = [['lampu', 'Ide', 'Tulis idemu, atau minta dicarikan. Pilih satu dari tiga cerita.'], ['naskah', 'Cerita', 'Baca dan ubah naskah tiap adegan, lalu setujui.'], ['manekin', 'Karakter', 'Tokohnya digambar dan diberi suara sekali, lalu dipakai terus.'], ['kamera', 'Gambar', 'Satu gambar untuk tiap adegan. Pemeriksa menandai yang tidak nyambung.'], ['mik', 'Suara', 'Narator dan tokoh membacakan ceritanya.'], ['klaper', 'Video', 'Jadikan beberapa adegan video kalau mau, lalu buat file MP4 dan simpan.']];
+const MACET = [
+  ['Saldo OpenRouter tiba-tiba turun banyak', 'Saat video dibuat, OpenRouter menahan saldo lebih besar dari harganya, lalu mengembalikan sisanya. Lihat lagi setelah videonya jadi.'],
+  ['Model gratis sedang penuh', 'Banyak orang memakainya bersamaan. Tunggu beberapa menit, atau ketuk tombol ganti model yang muncul di bawah pesannya.'],
+  ['Jatah gratis harian habis', 'Lanjutkan setelah jam 07.00 WIB. Pekerjaanmu tetap tersimpan.'],
+  ['Kunci ditolak', 'Salin ulang kuncinya tanpa spasi. Kalau tetap ditolak, buat kunci baru di situs providernya.'],
+  ['Halaman tertutup saat video dibuat', 'Buka lagi episodenya di tahap Video, lalu ketuk "Ambil videonya". Kamu tidak membayar dua kali.'],
+  ['Ganti HP atau laptop', 'Proyekmu hanya ada di browser ini. Buka menu Proyek, ketuk "Simpan semua", lalu pulihkan filenya di perangkat baru. Kunci tidak ikut, jadi login lagi di sana.'],
+];
+let gambar = () => {}, terakhir = '';
+export function layarPanduan(layar, jalur, ulang) {
+  if (!JALUR[jalur]) jalur = tim().paket && tim().paket !== 'gratis' ? 'praktis' : 'gratis';
+  if (jalur !== terakhir) { if (terakhir) beriKabar(''); terakhir = jalur; tempat = 0; }
+  pakaiLayar(ulang); gambar = ulang;
+  document.title = 'Panduan - Jadiin';
+  const buka = [...layar.querySelectorAll('.macet[open] summary')].map((x) => x.textContent), kabar = pesan();
+  layar.replaceChildren(el('section', { class: 'tim panduan' },
+    el('header', {}, alat('rambu'), el('div', {}, el('h1', {}, 'Panduan'), el('p', {}, 'Pilih cara yang cocok untukmu. Semuanya bisa diganti kapan saja.'))),
+    el('nav', { class: 'jalur', 'aria-label': 'Cara memakai AI' }, Object.entries(JALUR).map(([id, [nama, ket]]) => el('a', { href: `#/panduan/${id}`, 'aria-current': id === jalur ? 'page' : undefined }, el('b', {}, nama), el('span', {}, ket)))),
+    el('div', { class: 'isijalur' }, tempat ? null : kabar, { gratis, praktis, api, model }[jalur]()),
+    el('div', { class: 'carapakai' },
+      el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket))))),
+      el('div', {}, el('h2', {}, 'Kalau macet'), MACET.map(([a, b]) => el('details', { class: 'macet', open: buka.includes(a) }, el('summary', {}, a), el('p', {}, b))),
+        el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '.')))));
+  kembalikanFokus();
+}

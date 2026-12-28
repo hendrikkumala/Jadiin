@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: buku lup kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: rambu buku lup kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -256,7 +256,15 @@ def buku(m):
     o += [box(kertas, (1.0, .03, .5), (-.16, -.33, .5), bevel=.03), box(hitam, (.74, .02, .05), (-.16, -.352, .59), bevel=.01), box(hitam, (.5, .02, .05), (-.28, -.352, .43), bevel=.01)]
     o += [box(hitam, (.17, .68, 2.54), (.62, 0, 0), bevel=.03), box(emas, (.1, .02, .4), (-.5, 0, -1.36), bevel=.01)]
     group(o, (0, 0, 0), (4, 12, -34)); return (.5, -8, 2.6), 3.6
-ICON = dict(buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def rambu(m):
+    # Papan penunjuk arah: tiang kayu, satu papan oranye ke kanan, satu papan putih ke kiri.
+    kayu = mat('kayu', (.36, .19, .08), .6, bump=.18, scale=40, var=.25); putih = mat('putih', (.9, .88, .83), .45, coat=.2); tinta = mat('tinta', (.05, .05, .06), .5)
+    o = [cyl(kayu, .13, 3.0, (0, 0, -.1), b=.04), ell(m['steel'], (.17, .17, .12), (0, 0, 1.44)), cyl(m['steel'], .42, .12, (0, 0, -1.6), b=.04)]
+    for p, x, z in ((m['orange'], 1, .86), (putih, -1, .02)):
+        o += [box(p, (1.7, .16, .62), (x * .12, -.2, z), bevel=.05), box(p, (.44, .155, .44), (x * .97, -.2, z), (0, 45, 0), bevel=.05), box(tinta, (.9, .02, .1), (x * .05, -.29, z), bevel=.01)]
+        o += [cyl(m['steel'], .05, .04, (x * -.55, -.29, z), (90, 0, 0), .01)]
+    group(o, (0, 0, .05), (0, 0, -16)); return (1.2, -8, 1.9), 3.7
+ICON = dict(rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

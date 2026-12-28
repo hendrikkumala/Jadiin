@@ -54,6 +54,13 @@ export async function tes(prov) {
   return 'Tersambung.';
 }
 
+// Keadaan akun OpenRouter untuk Panduan. Yang tidak dikirim OpenRouter dibiarkan kosong.
+export async function akun() {
+  const j = (x) => ambilJson(`https://openrouter.ai/api/v1/${x}`, 'openrouter', kepala('openrouter')).then((d) => d.data || {});
+  const [k, s] = await Promise.all([j('key'), j('credits').catch(() => ({}))]), g = k.free_model_daily_requests || {};
+  return { saldo: Number.isFinite(s.total_credits) && Number.isFinite(s.total_usage) ? s.total_credits - s.total_usage : null, pakai: g.used, jatah: g.limit, tolak: k.data_policy?.free_model_training_disabled === true };
+}
+
 // ---------- Login (OAuth PKCE): provider mengirim kode sekali pakai, ditukar jadi kunci di browser ini ----------
 const LOGIN = 'jadiin.login';
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -62,7 +69,7 @@ const alamatPulang = () => location.origin + location.pathname;
 export async function login(prov) {
   const verifier = acak(), state = acak();
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(LOGIN, JSON.stringify({ prov, verifier, state }));
+  sessionStorage.setItem(LOGIN, JSON.stringify({ prov, verifier, state, balik: location.hash }));
   const q = { code_challenge: challenge, code_challenge_method: 'S256' };
   location.assign(prov === 'openrouter'
     ? `https://openrouter.ai/auth?${new URLSearchParams({ callback_url: alamatPulang(), ...q })}`
@@ -76,6 +83,7 @@ export async function selesaiLogin() {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(LOGIN)); sessionStorage.removeItem(LOGIN); } catch {}
   if (!s) throw gagal('login', 'Login belum selesai. Ulangi dari halaman ini.');
+  if (/^#\/panduan/.test(s.balik)) history.replaceState(null, '', location.pathname + s.balik); // login dimulai dari Panduan: kembali ke sana
   const nama = PROV[s.prov].nama;
   if (!code) throw gagal('login', `Login ${nama} dibatalkan.`);
   // OpenRouter tidak mengirim state; di sana verifier yang menjaga kode dari orang lain.

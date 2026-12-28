@@ -17,6 +17,7 @@ import { cocokkan, jejak } from './buku.js';
 import { layarBuku, catat, isiUsul, usulBaru } from './layarbuku.js';
 import { layarProduser, lihatDulu } from './produser.js';
 import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, segarkanPaket } from './tim.js';
+import { layarPanduan, petunjuk } from './panduan.js';
 import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
 
 const layar = document.getElementById('layar');
@@ -80,11 +81,12 @@ function depan() {
       el('div', { class: 'kotak' }, ide,
         el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); } })),
         el('div', { class: 'atur' }, pilihan('jenis', 'Jenis', JENIS), pilihan('gaya', 'Gaya', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`])), pilihan('gerak', 'Gerakan', GERAK), (() => { const s = el('select', { id: 'bicara', onchange: () => { draf.bicara = s.value; simpanDraf(); document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, BICARA.map(([v, n]) => el('option', { value: v }, n))); s.value = bicaraDraf(); return el('label', {}, 'Suara', s); })())),
-      pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(draf.durasi, 2)),
+      pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(draf.durasi, 2),
+      akhir && tersambung(tim().pilih.penulis.prov) ? el('p', { class: 'siapa' }, el('a', { href: '#/panduan' }, 'Buka panduan')) : el('a', { class: 'kebuku', href: '#/panduan' }, alat('rambu'), el('span', {}, el('b', {}, 'Panduan'), 'Cara menyambungkan AI, gratis atau berbayar'))),
     ep ? el('a', { class: 'lanjut', href: alamat(akhir, ep) },
       ep.cerita ? el('div', { class: 'pita' }, ep.cerita.adegan.slice(0, 4).map(lembar)) : null,
       el('div', {}, el('h2', {}, `Lanjutkan ${namaProyek(akhir)}`), el('p', {}, `Episode ${nomor(akhir, ep)}. ${status(akhir, ep, bekerja(ep.id))[0]}.`)))
-      : el('figure', { class: 'lanjut contoh' }, el('div', { class: 'pita' }, [1, 2, 3, 4].map((n) => el('img', { src: `aset/film/f${n}.webp`, alt: '' }))), el('figcaption', {}, 'Contoh suasana cerita misteri. Proyekmu nanti muncul di sini.'))));
+      : el('figure', { class: 'lanjut contoh' }, el('video', { src: 'aset/film/contoh.mp4', poster: 'aset/film/contoh.webp', controls: true, playsinline: true, preload: 'none', 'aria-label': 'Potongan video contoh, Gembul si gajah kecil menahan bersin' }), el('figcaption', {}, 'Dibuat di Jadiin: potongan cerita Gembul. Gambar, suara, dan gerak bibirnya dari AI.'))));
 }
 
 // ---------- Proyek ----------
@@ -382,12 +384,12 @@ function episode(p, e) {
     else if (e.ideas.length) isi.push(...pilihIde(p, e));
     else if (!g) isi.push(el('p', {}, 'Idenya belum sempat dibuat.'), el('div', { class: 'aksi' }, tombol('Buat ide', () => mintaIde(p, e), 'utama')));
   }
-  layar.replaceChildren(el('section', { class: 'proyekku' },
+  layar.replaceChildren(el('section', { class: 'proyekku' }, [
     el('header', {}, el('div', {}, el('a', { class: 'balik', href: `#/p/${p.id}` }, namaProyek(p)), el('h1', {}, sebutan(p, e))),
       e.cerita && !k ? persetujuan(p, e, lihat) : null),
     el('ol', { class: 'tahap', 'aria-label': 'Tahap' }, TAHAP.map(([ikon, nama], i) => el('li', { class: i === 5 && e.videoOk && i === kini ? 'ok' : i === kini ? 'kini' : i > kini ? 'nanti' : 'ok', 'aria-current': i === kini ? 'step' : undefined }, e.cerita && !penuh && i > 0 && i <= kini
       ? el('button', { type: 'button', 'aria-pressed': String(i === lihat), onclick: () => { lihatTahap.set(e.id, i); gambarUlang(true); } }, alat(ikon), nama) : el('span', {}, alat(ikon), nama)))),
-    ...isi.filter(Boolean)));
+    e.cerita && !k && lihat === kini ? petunjuk(lihat, e) : null, ...isi.filter(Boolean)].filter(Boolean)));
   layar.querySelectorAll('textarea').forEach(tumbuh);
 }
 // Modelnya bermasalah: tawarkan pengganti yang sudah dites, lengkap dengan harganya. Dipasang hanya kalau diketuk.
@@ -482,14 +484,15 @@ function papan(p, ep, mode = '', k = null) {
 function gambarUlang(keAtas = false) {
   hentikan(); batalRekam();
   const [, l1, id, eid] = location.hash.split('/'), p = l1 === 'p' && ambil(id), e = p && p.episode.find((x) => x.id === eid);
-  const l = l1 === 'tim' || l1 === 'tanya' ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
+  const l = ['tim', 'tanya', 'panduan'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
   if (l === 'tim') layarTim(layar, () => { if (location.hash === '#/tim') gambarUlang(); });
+  else if (l === 'panduan') layarPanduan(layar, id, () => { if (location.hash.startsWith('#/panduan')) gambarUlang(); });
   else if (l === 'tanya') layarProduser(layar, bekerja);
   else if (p && eid === 'buku') layarBuku(layar, p, () => gambarUlang()); else if (e) episode(p, e); else if (p) satuProyek(p); else if (l === 'proyek') semuaProyek(); else depan();
   document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (keAtas) { if (l !== 'tanya') scrollTo(0, 0); layar.focus({ preventScroll: true }); }
 }
-addEventListener('hashchange', () => { if (location.hash !== '#/tim') beriKabar(''); gambarUlang(true); });
+addEventListener('hashchange', () => { if (!/^#\/(tim|panduan)/.test(location.hash)) beriKabar(''); gambarUlang(true); });
 let lebar = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidth; layar.querySelectorAll('.proyekku textarea').forEach(tumbuh); } });
 
@@ -498,7 +501,7 @@ addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidt
     const kembali = /[?&](code|error)=/.test(location.search);
     if (kembali) beriKabar('Menyelesaikan login.');
     const selesai = selesaiLogin();
-    if (kembali && location.hash !== '#/tim') history.replaceState(null, '', '#/tim');
+    if (kembali && !/^#\/(tim|panduan)/.test(location.hash)) history.replaceState(null, '', '#/tim');
     gambarUlang();
     const prov = await selesai;
     if (prov) { await setelahSambung(prov); gambarUlang(); }

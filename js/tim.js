@@ -41,7 +41,7 @@ export async function isiPaket(id) {
   for (const [t, m] of Object.entries(cari)) pilih[t] = m ? or(m) : await bawaan(t);
   return { pilih, total: (pilih.penulis.biaya || 0) + (pilih.pemeriksa.biaya || 0) + (pilih.pelukis.biaya || 0) * banyakGambar() + (pilih.narator.biaya || 0) + (id === 'bagus' ? await hargaKlip(video, 2, 1) : 0) };
 }
-async function pasangPaket(id) {
+export async function pasangPaket(id) {
   const { pilih, total } = await isiPaket(id), t = tim();
   Object.assign(t, { cara: 'praktis', paket: id, versi: SARAN.versi, total, pilih });
   if (!simpanTim(t)) throw new Error('Browser menolak menyimpan pilihanmu.');
@@ -67,7 +67,7 @@ export async function pengganti(tugas) {
 }
 
 // Praktis dengan provider lain: satu provider untuk semua yang bisa ia kerjakan. Video tetap gambar bergerak (gratis) karena video AI mahal.
-async function susunPraktis(prov) {
+export async function susunPraktis(prov) {
   const t = tim();
   t.cara = 'praktis'; delete t.paket;
   for (const tugas of Object.keys(TUGAS)) {
@@ -101,15 +101,15 @@ export async function setelahSambung(prov) {
   }
   beriKabar(teks);
 }
-async function kerjakan(tugas) {
+export async function kerjakan(tugas) {
   beriKabar('Sebentar, sedang dicek.'); gambarLayar();
   try { await tugas(); } catch (e) { beriKabar(e.kind || e.message ? e.message : 'Ada yang salah. Coba lagi.', true); }
   gambarLayar();
 }
 
-const statusProv = (id) => ({ bawaan: 'Bawaan', pc: 'Khusus versi PC' }[PROV[id].cara] || (tersambung(id) ? 'Tersambung' : PROV[id].cara === 'login' ? 'Login' : 'Isi kunci'));
+export const statusProv = (id) => ({ bawaan: 'Bawaan', pc: 'Khusus versi PC' }[PROV[id].cara] || (tersambung(id) ? 'Tersambung' : PROV[id].cara === 'login' ? 'Login' : 'Isi kunci'));
 
-function sambungan(id) {
+export function sambungan(id) {
   const p = PROV[id];
   if (p.cara === 'bawaan') return null;
   if (p.cara === 'pc') return el('p', {}, 'Login dengan langganan ChatGPT direncanakan untuk versi PC, karena aturannya butuh app yang berjalan di komputermu.');
@@ -193,11 +193,11 @@ function sendiri() {
         el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: lihat.bebas, onchange: (e) => { lihat.bebas = e.target.checked; segarkan(); } }), el('span', {}), 'Tanpa isi saldo')), kotak),
   ];
 }
-const pesan = () => el('p', { role: 'status', class: kabar.salah ? 'salah' : 'kabar', hidden: !kabar.teks }, kabar.teks);
+export const pesan = () => el('p', { role: 'status', class: kabar.salah ? 'salah' : 'kabar', hidden: !kabar.teks }, kabar.teks);
 
 const ISI = new Map(); // paket -> janji isinya, supaya totalnya bisa ditampilkan sebelum dipilih
-const intipPaket = (id) => { if (!ISI.has(id)) { const j = isiPaket(id); j.catch(() => ISI.delete(id)); ISI.set(id, j); } return ISI.get(id); };
-function pilihPaket() {
+export const intipPaket = (id) => { if (!ISI.has(id)) { const j = isiPaket(id); j.catch(() => ISI.delete(id)); ISI.set(id, j); } return ISI.get(id); };
+export function pilihPaket() {
   const t = tim(), siap = tersambung('openrouter');
   return el('div', { class: 'paket', role: 'group', 'aria-label': 'Paket' }, PAKET.map(([id, nama, ket]) => {
     const harga = el('em', {}, '');
@@ -224,21 +224,20 @@ function praktis() {
 }
 
 // Layar digambar ulang setelah tiap pilihan; kembalikan fokus supaya pemakai keyboard tidak terlempar ke atas.
+export const pakaiLayar = (ulang) => { const a = document.activeElement; fokus = a?.closest('.tim') ? tanda(a) : ''; gambarLayar = ulang; };
 const tanda = (e) => `${e.tagName}|${e.type === 'radio' ? e.name + e.value : ''}|${e.firstChild?.textContent || ''}${e.children[1]?.textContent || ''}`;
 let fokus = '';
-function kembalikanFokus() {
+export function kembalikanFokus() {
   if (!fokus || (document.activeElement && document.activeElement !== document.body && document.activeElement.id !== 'layar')) return;
   const e = [...document.querySelectorAll('.tim button, .tim input')].find((x) => tanda(x) === fokus);
   if (e) { fokus = ''; e.focus({ preventScroll: true }); }
 }
 export function layarTim(layar, ulang) {
-  const a = document.activeElement;
-  fokus = a?.closest('.tim') ? tanda(a) : '';
-  gambarLayar = ulang;
+  pakaiLayar(ulang);
   document.title = 'Tim & provider - Jadiin';
   const cara = tim().cara, ganti = (c) => { const t = tim(); t.cara = c; simpanTim(t); lihat.prov = null; beriKabar(''); gambarLayar(); };
   layar.replaceChildren(el('section', { class: `tim ${cara}` },
-    el('header', {}, el('div', {}, el('h1', {}, 'Tim & provider'), el('p', {}, cara === 'praktis' ? 'Kami yang memilihkan model terbaik untuk tiap tugas.' : 'Pilih sendiri modelnya. Hanya yang cocok untuk tugasnya yang tampil.')),
+    el('header', {}, el('div', {}, el('h1', {}, 'Tim & provider'), el('p', {}, cara === 'praktis' ? 'Kami yang memilihkan model terbaik untuk tiap tugas.' : 'Pilih sendiri modelnya. Hanya yang cocok untuk tugasnya yang tampil.', ' ', el('a', { href: cara === 'praktis' ? '#/panduan' : '#/panduan/model' }, 'Bingung? Buka panduan'))),
       el('div', { class: 'segmen' }, [['praktis', 'Praktis'], ['sendiri', 'Atur sendiri']].map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'cara', checked: cara === v, onchange: () => ganti(v) }), el('span', {}, n))))),
     ...(cara === 'praktis' ? praktis() : sendiri())));
   kembalikanFokus();

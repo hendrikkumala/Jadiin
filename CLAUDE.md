@@ -136,6 +136,13 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Adu model (adegan bersin yang sama, dan adegan bicara): Mischief 2 $0,10/5 dtk paling hidup dan termurah; HeyGen Video bagus, satu mata sempat putih; Veo 3.1 Lite gerakannya kecil; Grok Imagine Lite bentuk belalai berubah; Wan 3.0 480p baju mengecil. Bibir: hanya Avatar 6 Turbo dan HeyGen Video yang memakai suara kita persis. Tiap model baru dites satu kali per adegan; dua tokoh bicara dalam satu gambar belum dites.
 - Tes asli Gembul episode 2 (7 gambar + 3 video, dari app): $0,48, tiga video jadi dalam 41 detik, biaya persis seperti di tombol.
 
+## Panduan (28 Des 2026, permintaan pemilik: bukan hanya cara memakai, tapi juga API, model, gratis atau berbayar)
+- `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
+- Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
+- Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
+- `petunjuk()` = satu kalimat di tiap tahap episode, bisa ditutup (`jadiin.petunjuk`).
+- Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
+
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
@@ -145,6 +152,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 |---|---|
 | `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
+| `js/panduan.js` | Panduan bertahap dan petunjuk satu kalimat di tiap tahap |
 | `js/video.js` | Video AI per adegan: harga, pesan, tunggu, ambil hasil, potongan suara dan gambar dekat untuk adegan bicara |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
