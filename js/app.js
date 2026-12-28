@@ -44,7 +44,7 @@ function siapaPenulis() {
 // Perkiraan satu video, ditulis sebelum pengguna mulai.
 function kiraBiaya(durasi, tokohBaru) {
   const s = el('p', { class: 'siapa', id: 'kira' });
-  if (tersambung(tim().pilih.penulis.prov)) kiraVideo(durasi, tokohBaru).then((n) => { s.textContent = n === null ? '' : n ? `Satu video ${durasi} detik kira-kira ${uang(n)} dari saldo providermu.` : 'Tim ini gratis.'; }).catch(() => {});
+  if (tersambung(tim().pilih.penulis.prov)) kiraVideo(durasi, tokohBaru, draf.gerak, bicaraDraf() === 'tokoh').then((n) => { s.textContent = n === null ? '' : n ? `Satu video ${durasi} detik kira-kira ${uang(n)} dari saldo providermu.` : 'Tim ini gratis.'; }).catch(() => {});
   return s;
 }
 
@@ -52,12 +52,13 @@ function kiraBiaya(durasi, tokohBaru) {
 const BICARA = [['narator', 'Narator saja'], ['tokoh', 'Narator dan tokoh']];
 const bicaraDraf = () => draf.bicara || (draf.gerak === 'gambar' ? 'narator' : 'tokoh'); // video sungguhan lebih hidup kalau tokohnya bicara
 function pilihan(nama, judul, opsi) {
-  const s = el('select', { onchange: () => { draf[nama] = s.value; simpanDraf(); const g = document.getElementById('gaya-sendiri'); g.hidden = draf.gaya !== SENDIRI; if (nama === 'gerak' && !draf.bicara) document.getElementById('bicara').value = bicaraDraf(); if (nama === 'durasi') document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, opsi.map(([v, label]) => el('option', { value: v }, label)));
+  const s = el('select', { onchange: () => { draf[nama] = s.value; simpanDraf(); const g = document.getElementById('gaya-sendiri'); g.hidden = draf.gaya !== SENDIRI; if (nama === 'gerak' && !draf.bicara) document.getElementById('bicara').value = bicaraDraf(); if (nama === 'gerak') draf.gerakku = true; if (nama === 'durasi' || nama === 'gerak') document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, opsi.map(([v, label]) => el('option', { value: v }, label)));
   s.value = draf[nama];
   return el('label', {}, judul, s);
 }
 const lembar = (a, i) => el('span', { class: a.foto ? 'bk foto' : 'bk' }, a.foto ? gambarFoto(a.foto) : null, el('b', {}, String(i + 1)), a.foto ? null : el('span', {}, a.gambar || a.narasi));
 function depan() {
+  if (!draf.gerakku) draf.gerak = tim().pilih.video.prov === 'jadiin' ? 'gambar' : 'semi'; // tim yang punya video AI langsung diajak memakainya
   document.title = 'Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' });
   const ide = el('textarea', { id: 'ide', rows: 4, maxlength: 1000, value: draf.ide, placeholder: 'Kucing yang takut air harus menyeberang sungai', oninput: () => { draf.ide = ide.value; pesan.textContent = ''; simpanDraf(); } });
@@ -78,7 +79,7 @@ function depan() {
     el('div', { class: 'tulis' }, el('h1', {}, el('label', { for: 'ide' }, 'Ceritakan idemu.')),
       el('div', { class: 'kotak' }, ide,
         el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); } })),
-        el('div', { class: 'atur' }, pilihan('jenis', 'Jenis', JENIS), pilihan('gaya', 'Gaya', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`])), pilihan('gerak', 'Gerakan', GERAK), (() => { const s = el('select', { id: 'bicara', onchange: () => { draf.bicara = s.value; simpanDraf(); } }, BICARA.map(([v, n]) => el('option', { value: v }, n))); s.value = bicaraDraf(); return el('label', {}, 'Suara', s); })())),
+        el('div', { class: 'atur' }, pilihan('jenis', 'Jenis', JENIS), pilihan('gaya', 'Gaya', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`])), pilihan('gerak', 'Gerakan', GERAK), (() => { const s = el('select', { id: 'bicara', onchange: () => { draf.bicara = s.value; simpanDraf(); document.getElementById('kira').replaceWith(kiraBiaya(draf.durasi, 2)); } }, BICARA.map(([v, n]) => el('option', { value: v }, n))); s.value = bicaraDraf(); return el('label', {}, 'Suara', s); })())),
       pesan, el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(true), 'utama'), tombol('Carikan ide', () => mulai(false))), siapaPenulis(), kiraBiaya(draf.durasi, 2)),
     ep ? el('a', { class: 'lanjut', href: alamat(akhir, ep) },
       ep.cerita ? el('div', { class: 'pita' }, ep.cerita.adegan.slice(0, 4).map(lembar)) : null,
@@ -162,7 +163,7 @@ const mintaIde = (p, e) => jalankan(p, e, 'lampu', 'Pencari ide sedang menyiapka
 const mintaCerita = (p, e, catatan) => jalankan(p, e, 'naskah', catatan ? 'Penulis sedang memperbaiki naskah' : 'Penulis sedang menyusun naskah', async (o) => { 
   const lama = e.cerita?.adegan || [], baru = await tulisCerita(p, e, o, catatan);
   // Adegan yang gambarannya tidak berubah tetap memakai gambarnya; sisanya dibuang.
-  baru.adegan.forEach((a) => { const s = lama.find((x) => x.foto && x.gambar === a.gambar && x.siapa.join() === a.siapa.join()); if (s) { Object.assign(a, { foto: s.foto, awal: s.awal, vid: s.vid, rencana: s.rencana, video: s.video }); s.foto = s.video = null; } });
+  baru.adegan.forEach((a) => { const s = lama.find((x) => x.foto && x.gambar === a.gambar && x.siapa.join() === a.siapa.join()); if (s) { Object.assign(a, { foto: s.foto, awal: s.awal, vid: s.vid, cara: s.cara, rencana: s.rencana, video: s.video }); s.foto = s.video = null; } });
   baru.adegan.forEach((a) => { const s = lama.find((x) => bersuara(x) && tulisan(x) === tulisan(a)); if (s) { a.suara = s.suara; s.suara = null; } });
   hapusFoto(lama.flatMap((a) => [a.foto, a.suara?.id, a.video?.id]));
   Object.assign(e, { cerita: baru, setuju: false, karakterOk: false, gambarOk: false, suaraOk: false, videoOk: 0 }); buka.set(e.id, 0); lihatTahap.delete(e.id);
@@ -392,7 +393,7 @@ function episode(p, e) {
 // Modelnya bermasalah: tawarkan pengganti yang sudah dites, lengkap dengan harganya. Dipasang hanya kalau diketuk.
 function tombolPengganti(p, e, g) {
   const t = tombol('', () => {}, 'biasa', { hidden: true }), peran = g.peran || 'penulis';
-  if (g.tim && ['penulis', 'pemeriksa', 'pelukis'].includes(peran)) pengganti(peran).then((m) => { if (!m) return; t.textContent = `Ganti ke ${m.nama} (${m.harga})`; t.onclick = () => { m.pasang(); galat.delete(e.id); if (g.ulang) g.ulang(); else gambarUlang(); }; t.hidden = false; }).catch(() => {});
+  if (g.tim && ['penulis', 'pemeriksa', 'pelukis', 'video'].includes(peran)) pengganti(peran).then((m) => { if (!m) return; t.textContent = `Ganti ke ${m.nama} (${m.harga})`; t.onclick = () => { m.pasang(); galat.delete(e.id); if (g.ulang) g.ulang(); else gambarUlang(); }; t.hidden = false; }).catch(() => {});
   return t;
 }
 function persetujuan(p, e, lihat) {

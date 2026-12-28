@@ -22,7 +22,7 @@ export function status(p, e, bekerja = false) {
     if (!e.videoOk && sudahSuara(e) < e.cerita.adegan.length && !suaraDisetujui(p, e)) return ['Suara tokoh belum disetujui', 'Dengarkan contohnya di tahap Karakter, lalu setujui'];
     const n = sudahSuara(e), semua = e.cerita.adegan.length;
     const klip = adeganVideo(p, e).filter((a) => !a.video).length;
-    if (e.suaraOk && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', klip ? `Masukkan ${klip} video adegan, lalu buat videonya` : 'Buat videonya'];
+    if (e.suaraOk && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', klip ? `Buat atau masukkan ${klip} video adegan, lalu buat videonya` : 'Buat videonya'];
     return n === semua ? ['Suara siap dicek', 'Dengarkan suaranya, lalu setujui'] : n ? [`Suara ${n} dari ${semua} adegan`, 'Lengkapi suaranya'] : ['Gambar disetujui', 'Buat suaranya'];
   }
   if (e.karakterOk) { const n = sudahGambar(e), semua = e.cerita.adegan.length; return n < semua ? [`Gambar ${n} dari ${semua} adegan`, 'Lengkapi gambar adegannya'] : ['Gambar siap dicek', 'Cek gambarnya, lalu setujui']; }

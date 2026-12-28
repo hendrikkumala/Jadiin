@@ -5,7 +5,7 @@
 import { tanya, modelPeran, pakaiPenulis } from './otak.js';
 import { tersambung, daftar } from './provider.js';
 import { ambilFoto, kecilkanData } from './foto.js';
-import { bingkaiKlip } from './gerak.js';
+import { bingkaiKlip, pembicaraUtama } from './gerak.js';
 import { tinggi } from './tinggi.js';
 import { hitungKata } from './kata.js';
 
@@ -123,7 +123,9 @@ function pasangan(p, e, a) {
   const l = orang(e, a).map((k) => ({ nama: k.nama, t: tinggi(p, k) })).filter((x) => x.t).sort((x, y) => x.t - y.t);
   return l.length > 1 && l[0].t / l.at(-1).t < 0.85 ? [l[0].nama, l.at(-1).nama] : null;
 }
-const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi]);
+// Adegan bicara: mulut tokohnya harus terlihat, supaya bibirnya bisa digerakkan.
+const bicaranya = (a) => (a.cara === 'bicara' && a.awal ? pembicaraUtama(a)?.siapa : '') || '';
+const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : [])]);
 export const sudahDilihat = (p, e, a) => !!a.lihat && a.lihat.sig === sigGambar(p, e, a);
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
@@ -136,14 +138,14 @@ async function lihatGambar(p, e, a, o) {
 - "benda": untuk tiap benda di bawah, "letak" = di mana benda itu di gambar, "jumlah" = berapa yang terlihat (0 kalau tidak ada).
 ${c.benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}
   Pilihan letak: lantai (tergeletak atau berdiri di tanah atau lantai), meja (di atas meja), dipegang (di tangan, belalai, atau mulut tokoh), dipakai (di badan atau kepala tokoh), melayang (di udara), lainnya, tidak ada (tidak terlihat). Kalau ada beberapa, pilih letak kebanyakan.
-${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}- "waktu": waktu di gambar.
+${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}${bicaranya(a) ? `- "mulut": apakah bibir atau mulut ${bicaranya(a)} terlihat jelas? false kalau tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.\n` : ''}- "waktu": waktu di gambar.
 - "tulisan": huruf atau kata yang terbaca di gambar, kosong kalau tidak ada.
 - "janggal": anggota badan yang jelas salah, misalnya tangan tiga. Kosong kalau tidak ada.
 - "cocok": apakah gambar ini cocok dipasang saat kalimat ini dibacakan: ${kutip(a.narasi)}${a.awal ? ' Gambar ini momen TEPAT SEBELUM aksinya, jadi aksinya memang belum terlihat.' : ''} "alasan": satu kalimat bahasa Indonesia sederhana.`,
-  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
+  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), ...(bicaranya(a) && { mulut: B }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
   o, [await kecilkanData(blob)]);
   a.lihat = { sig, foto: a.foto, terlihat: teks(out.terlihat), benda: c.benda.map((_, i) => { const x = out.benda?.[`b${i + 1}`] || {}; return { letak: LETAK[x.letak] ? x.letak : 'lainnya', jumlah: Math.max(0, Number(x.jumlah) || 0) }; }),
-    tokoh: t.map((_, i) => (Number.isFinite(out.tokoh?.[`t${i + 1}`]) ? out.tokoh[`t${i + 1}`] : 1)), ...(dua && { dua, tinggi: TINGGI.includes(out.tinggi) ? out.tinggi : 'tidak bisa dibandingkan' }),
+    tokoh: t.map((_, i) => (Number.isFinite(out.tokoh?.[`t${i + 1}`]) ? out.tokoh[`t${i + 1}`] : 1)), ...(dua && { dua, tinggi: TINGGI.includes(out.tinggi) ? out.tinggi : 'tidak bisa dibandingkan' }), ...(bicaranya(a) && { mulut: out.mulut !== false }),
     waktu: WAKTU.includes(out.waktu) ? out.waktu : 'tidak jelas', tulisan: kosong(out.tulisan), janggal: kosong(out.janggal), cocok: out.cocok !== false, alasan: kosong(out.alasan) };
 }
 const bersama = async (l, n, f) => { const antre = [...l]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = antre.shift());) await f(x); })); };
@@ -183,6 +185,7 @@ export function temuan(p, e, i) {
   selintas(c, terlihat(c)).filter((x) => x.i === i && !out.some((y) => y.k === x.k && y.berat)).forEach(({ k }) => tambah(true, `${c.benda[k].nama} hanya muncul di adegan ini. Adegan sebelum dan sesudahnya tidak ada.`, `There must be no ${c.benda[k].ciri_en} anywhere in this picture.`, k));
   orang(e, a).forEach((k, n) => { const x = l.tokoh[n]; if (x === 0) tambah(true, `${k.nama} tidak terlihat.`, `${k.nama} must be clearly visible.`); else if (x > 1) tambah(true, `${k.nama} muncul ${x} kali.`, `Show ${k.nama} exactly once.`); });
   if (l.dua && ['lebih tinggi', 'sama tinggi'].includes(l.tinggi)) tambah(true, `${l.dua[0]} digambar ${l.tinggi === 'sama tinggi' ? 'sama tinggi dengan' : 'lebih tinggi dari'} ${l.dua[1]}.`, `${l.dua[0]} must be clearly much shorter than ${l.dua[1]}.`);
+  if (l.mulut === false && bicaranya(a)) tambah(true, `Mulut ${bicaranya(a)} tidak terlihat, jadi bibirnya belum bisa digerakkan.`, `${bicaranya(a)}'s head is turned in three-quarter view and the open mouth is clearly visible. Nothing covers the mouth: no object, no hand, and a trunk is lifted up to the side.`);
   const w = a.catat?.waktu;
   if (w === 'malam' && l.waktu === 'siang' || w === 'siang' && l.waktu === 'malam') tambah(true, `Di gambar ${l.waktu}, padahal ceritanya ${w}.`, `It must clearly be ${w === 'malam' ? 'night' : 'daytime'}.`);
   if (l.tulisan) tambah(false, `Ada tulisan di gambar: "${l.tulisan.slice(0, 40)}".`, 'No letters or writing anywhere.');
@@ -206,6 +209,18 @@ export const koreksi = (p, e, i) => { const l = temuan(p, e, i).map((x) => x.sar
 export const letakTeks = (c, i) => (c.benda && c.adegan[i].catat ? c.benda.map((b, k) => [b.nama, c.adegan[i].catat.saat[k]?.letak]).filter(([, l]) => l && l !== 'tidak ada').map(([n, l]) => `${n} ${LETAK[l]}`).join(', ') : '');
 
 // ---------- Video ----------
+// Letak kepala tokoh di gambar, 0–1: [kiri, atas, kanan, bawah]. Dipakai untuk mendekatkan gambar ke tokoh yang bicara.
+export async function cariWajah(e, a, blob, siapa, o) {
+  const k = e.cerita.karakter.find((x) => x.nama === siapa), lain = e.cerita.karakter.filter((x) => x.nama !== siapa && a.siapa.includes(x.nama));
+  const x = await bertanya(`Cari KEPALA satu tokoh di gambar ini: ${kutip(`${siapa}: ${k?.ciri_en || ''}`)}${lain.length ? `\nJangan tertukar dengan ${lain.map((y) => kutip(`${y.nama}: ${y.ciri_en}`)).join(' atau ')}.` : ''}
+Kepala = dari ujung atas (termasuk telinga dan rambut) sampai dagu, termasuk moncong atau belalainya.
+- "ada": tokohnya ada di gambar.
+- "wajah": mata DAN mulutnya terlihat jelas. false kalau mulutnya tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.
+- "kiri", "atas", "kanan", "bawah": batas kepalanya dalam permil gambar. 0 = tepi kiri atau atas, 1000 = tepi kanan atau bawah.`, obj({ ada: B, wajah: B, kiri: I, atas: I, kanan: I, bawah: I }), o, [await kecilkanData(blob)]);
+  const l = [x.kiri, x.atas, x.kanan, x.bawah].map((n) => Math.min(1, Math.max(0, Number(n) / 1000)));
+  if (!x.ada || !x.wajah || !(l[2] - l[0] > 0.04 && l[3] - l[1] > 0.02)) throw Object.assign(new Error(`Mulut ${siapa} tidak terlihat jelas di gambar ini, jadi bibirnya belum bisa digerakkan. Ganti adegannya ke Aksi, atau gambar ulang di tahap Gambar.`), { kind: 'rusak' });
+  return l;
+}
 const sigVideo = (a) => JSON.stringify([a.video.id, a.video.mulai || 0, a.video.besar || 1, a.video.potong || '', a.narasi]);
 export const videoDilihat = (a) => a.video?.lihat?.sig === sigVideo(a);
 export async function periksaVideo(p, e, a, o) {

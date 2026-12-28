@@ -1,6 +1,9 @@
-// Tampilan pilihan gerakan dan video per adegan. Aturannya di js/gerak.js.
-import { simpan } from './simpan.js';
-import { GERAK, modeGerak, aturGerak, jadiVideo, tandai, adeganVideo, perluRencana, adaRencana, lamaVideo, perintahVideo, ukurVideo } from './gerak.js';
+// Tampilan pilihan gerakan dan video per adegan. Aturannya di js/gerak.js, pembuatnya di js/video.js.
+import { simpan, tim } from './simpan.js';
+import { GERAK, modeGerak, aturGerak, jadiVideo, tandai, adeganVideo, perluRencana, adaRencana, lamaVideo, perintahVideo, ukurVideo, caraVideo, bagianBicara, bibirBasi } from './gerak.js';
+import { buatKlip, tontonKlip, hargaKlip, adaTugas } from './video.js';
+import { tersambung, uang } from './provider.js';
+import { pengganti } from './tim.js';
 import { susunGerak } from './penulis.js';
 import { periksaVideo, videoDilihat, bisaLihat } from './pemeriksa.js';
 import { simpanBerkas, hapusFoto, gambarFoto, unduhFoto } from './foto.js';
@@ -52,35 +55,83 @@ function aturKlip(p, e, a, i, film) {
   const geser = (nama, isi, min, max, step, nilai, tulis, f) => { const id = `${nama}-${i}`, n = el('output', { for: id }, tulis(nilai)), s = el('input', { id, type: 'range', min, max, step, value: nilai, 'aria-valuetext': tulis(nilai), oninput: () => { n.textContent = tulis(s.value); s.setAttribute('aria-valuetext', tulis(s.value)); f(Number(s.value)); }, onchange: () => { simpan(p, e); film.berubah(); } }); return el('div', { class: 'geser' }, el('label', { for: id }, isi), n, s); };
   const potong = el('div', { class: 'potong', hidden: (v.besar || 1) <= 1 }, el('p', { id: `ptg-${i}` }, 'Yang dibuang'), el('div', { class: 'segmen', role: 'group', 'aria-labelledby': `ptg-${i}` }, [['rata', 'Semua sisi'], ['bawah', 'Bawah'], ['atas', 'Atas']].map(([x, n]) => el('label', {}, el('input', { type: 'radio', name: `potong-${i}`, checked: (v.potong || 'rata') === x, onchange: () => { ubah({ potong: x }); simpan(p, e); film.berubah(); } }), el('span', {}, n)))));
   return el('details', { class: 'aturklip', open: terbuka.has(v.id), ontoggle: (x) => { if (x.target.open) terbuka.add(v.id); else terbuka.delete(v.id); } }, el('summary', {}, 'Atur potongan'),
-    geser('mulai', 'Mulai dari detik', 0, akhir, 0.1, Math.min(akhir, v.mulai || 0), jam, (x) => ubah({ mulai: x })),
+    v.di !== undefined ? null : geser('mulai', 'Mulai dari detik', 0, akhir, 0.1, Math.min(akhir, v.mulai || 0), jam, (x) => ubah({ mulai: x })),
     geser('besar', 'Perbesar', 1, 1.5, 0.01, v.besar || 1, persen, (x) => { ubah({ besar: x }); potong.hidden = x <= 1; }), potong,
     el('div', { class: 'aksi' }, tombol('Putar adegan ini', () => film.putar(i))));
 }
 const terbuka = new Set(); // pengaturan potongan yang sedang dibuka
+
+// ---------- Video AI ----------
+const videoAi = () => { const v = tim().pilih.video; return v.prov === 'openrouter' && tersambung(v.prov); };
+const uangKira = (n) => `±${uang(n)}`;
+// Beberapa adegan dikerjakan bersamaan. Satu yang gagal tidak menghentikan yang lain, kecuali masalahnya sama untuk semua (saldo, kunci).
+const jadikan = (p, e, l) => app.jalankan(p, e, 'klaper', l.length > 1 ? `Videografer membuat ${l.length} video adegan. Biasanya 1 sampai 3 menit` : `Videografer membuat video adegan ${e.cerita.adegan.indexOf(l[0]) + 1}. Biasanya 1 sampai 2 menit`, async (o) => {
+  const antre = [...l], salah = [], baru = [];
+  let jadi = 0, henti = false;
+  const pekerja = async () => {
+    while (antre.length && !henti && !o.signal.aborted) {
+      const a = antre.shift(), n = e.cerita.adegan.indexOf(a) + 1;
+      try { await buatKlip(p, e, a, { ...o, kabar: (t) => o.kabar(l.length > 1 ? `Adegan ${n}: ${t}` : t) }); jadi++; if (a.video.di === undefined) baru.push(a); if (l.length > 1) o.kabar(`Videografer membuat video, ${jadi} dari ${l.length} jadi`); } catch (x) { salah.push(x); henti ||= ['saldo', 'key', 'model', 'simpan', 'stop'].includes(x.kind); }
+    }
+  };
+  await Promise.all([pekerja(), pekerja(), pekerja()]);
+  if (!o.signal.aborted) await tontonKlip(p, e, baru, o);
+  if (salah.length) { const x = salah.find((y) => y.kind !== 'stop') || salah[0]; throw Object.assign(new Error(l.length > 1 ? `${jadi} dari ${l.length} video jadi. ${x.message}` : x.message), { kind: x.kind || 'rusak' }); }
+}, new Set(['k']), 'video');
+// Tombol berbayar: harganya dihitung dulu, dan sebelum ada harganya tombolnya tidak bisa diketuk.
+function tombolHarga(p, e, l, teks, kelas, tanya = '') {
+  const t = tombol(teks, () => (tanya ? tanyaDulu(`${tanya} Biayanya ${t.dataset.harga}.`, 'Buat ulang', () => jadikan(p, e, l)) : jadikan(p, e, l)), kelas, { disabled: true });
+  Promise.all(l.map((a) => (adaTugas(a) ? { biaya: 0 } : hargaKlip(e, a)))).then((h) => {
+    if (h.some((x) => x.biaya === null)) { t.textContent = 'Harganya belum bisa dipastikan'; return; }
+    t.dataset.harga = uangKira(h.reduce((n, x) => n + x.biaya, 0)); t.textContent = `${teks} (${t.dataset.harga})`; t.disabled = false;
+  }).catch((x) => { t.textContent = x.kind === 'model' ? 'Model videonya tidak tersedia' : 'Harganya gagal dibaca'; });
+  return t;
+}
+function pilihCara(p, e, a, i) {
+  const b = bagianBicara(a), kini = caraVideo(a);
+  if (!b) return null;
+  return el('div', { class: 'segmen', role: 'group', 'aria-label': `Jenis video adegan ${i + 1}` }, [['aksi', 'Aksi'], ['bicara', `${b.siapa} bicara`]].map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: `cara-${i}`, value: v, checked: kini === v, onchange: () => { if (v === 'bicara') a.cara = v; else delete a.cara; simpan(p, e); app.gambarUlang(); document.querySelector(`[name=cara-${i}]:checked`)?.focus({ preventScroll: true }); } }), el('span', {}, n))));
+}
+// Tim belum punya video AI: ditawari sekali di atas daftar, dengan harganya.
+function tawaranAi() {
+  const kotak = el('div', { class: 'tawar', hidden: true });
+  if (videoAi() || !tersambung('openrouter')) return null;
+  pengganti('video').then((m) => {
+    if (!m) return;
+    kotak.append(el('p', {}, `Videonya juga bisa dibuat AI langsung di sini dengan ${m.nama}, ${m.harga}. Harga tiap adegan tampil dulu sebelum dibuat.`), tombol(`Pakai ${m.nama}`, () => { m.pasang(); app.gambarUlang(); }));
+    kotak.hidden = false;
+  }).catch(() => {});
+  return kotak;
+}
+
 function satu(p, e, a, film) {
-  const i = e.cerita.adegan.indexOf(a), { pilih } = lamaVideo(a), pesan = el('p', { role: 'status' });
+  const i = e.cerita.adegan.indexOf(a), ai = videoAi(), pesanan = ai && adaTugas(a), bicara = a.video?.di !== undefined, { pilih } = lamaVideo(a), pesan = el('p', { role: 'status' });
   const salin = async () => { try { await navigator.clipboard.writeText(perintahVideo(p, e, a)); pesan.textContent = `Perintah adegan ${i + 1} tersalin.`; } catch { pesan.textContent = 'Browser menolak menyalin.'; } };
   // Potongannya diubah = hasil pemeriksaan lama tidak berlaku lagi.
   const hasil = el('div', { class: 'hasilcek' }), cekLagi = tombol('Periksa video', () => cek(p, e, a), 'tautan');
-  const tulisHasil = () => { const sudah = a.video && videoDilihat(a), l = sudah ? a.video.lihat.masalah : []; cekLagi.hidden = !!sudah; hasil.replaceChildren(...(l.length ? [el('ul', { class: 'temuan' }, l.map((x) => el('li', {}, x)))] : sudah ? [el('p', {}, 'Pemeriksa tidak menemukan yang janggal.')] : [])); };
+  const tulisHasil = () => { const sudah = a.video && videoDilihat(a), l = sudah ? a.video.lihat.masalah : []; cekLagi.hidden = !!sudah || bicara; hasil.replaceChildren(...(l.length ? [el('ul', { class: 'temuan' }, l.map((x) => el('li', {}, x)))] : sudah ? [el('p', {}, 'Pemeriksa tidak menemukan yang janggal.')] : [])); };
   tulisHasil();
   const atur = a.video && aturKlip(p, e, a, i, { ...film, berubah: () => { tulisHasil(); film.berubah(); } });
+  const gambar = (kelas) => tombol('Simpan gambar', () => unduhFoto(a.foto, `${e.cerita.judul} ${i + 1}`), kelas), perintah = (kelas) => tombol('Salin perintah', salin, kelas), berkas = (kelas) => tombol(a.video ? 'Ganti video' : 'Masukkan video', () => masukkan(p, e, a), kelas);
+  const keadaan = pesanan ? 'Videonya sudah dipesan. Ambil hasilnya, tanpa biaya tambahan.' : a.video ? `${bicara ? 'Video bicara' : 'Video'} ${Math.round(a.video.detik)} detik sudah masuk` : ai ? 'Belum ada videonya' : `Butuh video ${pilih} detik`;
   return el('article', {}, el('figure', {}, gambarFoto(a.foto)),
-    el('div', {}, el('h3', {}, `Adegan ${i + 1}`), el('p', { class: a.video ? 'k0' : undefined }, a.video ? `Video ${Math.round(a.video.detik)} detik sudah masuk` : `Butuh video ${pilih} detik`),
-      a.video ? hasil : null,
+    el('div', {}, el('h3', {}, `Adegan ${i + 1}`), el('p', { class: a.video && !pesanan ? 'k0' : undefined }, keadaan),
+      a.video && !bicara ? hasil : null,
       a.video && a.video.foto !== a.foto ? el('p', { class: 'k1' }, 'Gambarnya sudah diganti sejak video ini dibuat.') : null,
-      el('div', { class: 'aksi' }, a.video ? null : [tombol('Simpan gambar', () => unduhFoto(a.foto, `${e.cerita.judul} ${i + 1}`)), tombol('Salin perintah', salin)], tombol(a.video ? 'Ganti video' : 'Masukkan video', () => masukkan(p, e, a))),
+      bibirBasi(a) ? el('p', { class: 'k1' }, 'Suaranya sudah diganti, jadi bibirnya tidak pas lagi. Untuk sementara adegan ini memakai gambar bergerak.') : null,
+      ai && !pesanan && (!a.video || bibirBasi(a)) ? pilihCara(p, e, a, i) : null,
+      el('div', { class: 'aksi' }, pesanan ? tombol('Ambil videonya', () => jadikan(p, e, [a]), 'utama') : ai && (!a.video || bibirBasi(a)) ? tombolHarga(p, e, [a], 'Jadikan video', 'biasa') : null, ai && !a.video ? null : [a.video ? null : [gambar(), perintah()], berkas()]),
       atur,
-      a.video ? el('div', { class: 'kecil' }, cekLagi, tombol('Salin perintah', salin, 'tautan'), tombol('Simpan gambar', () => unduhFoto(a.foto, `${e.cerita.judul} ${i + 1}`), 'tautan'), tombol('Hapus video', () => tanyaDulu(`Hapus video adegan ${i + 1}? Adegannya kembali memakai gambar bergerak.`, 'Hapus', () => { const id = a.video.id; delete a.video; e.videoOk = 0; simpan(p, e); hapusFoto([id]); app.gambarUlang(); }), 'tautan')) : null, pesan));
+      a.video || ai ? el('div', { class: 'kecil' }, a.video ? cekLagi : null, perintah('tautan'), gambar('tautan'), ai && !a.video ? berkas('tautan') : null, ai && a.video && !pesanan && !bibirBasi(a) ? tombolHarga(p, e, [a], 'Buat ulang', 'tautan', `Buat ulang video adegan ${i + 1}? Video yang sekarang diganti.`) : null, a.video ? tombol('Hapus video', () => tanyaDulu(`Hapus video adegan ${i + 1}? Adegannya kembali memakai gambar bergerak.`, 'Hapus', () => { const id = a.video.id; delete a.video; e.videoOk = 0; simpan(p, e); hapusFoto([id]); app.gambarUlang(); }), 'tautan') : null) : null, pesan));
 }
 // Di tahap Video.
 export function daftarVideo(p, e, k, film) {
-  const l = adeganVideo(p, e), ada = l.filter((a) => a.video).length;
+  const l = adeganVideo(p, e), belum = l.filter((a) => !a.video || bibirBasi(a)), ada = l.length - belum.length, ai = videoAi();
   if (k || modeGerak(p, e) === 'gambar') return null;
-  if (perluRencana(p, e)) return el('div', { class: 'klipku' }, el('h2', {}, 'Siapkan adegan videonya'), el('p', {}, 'Penulis menyusun gerakan yang pas dengan narasinya, supaya kamu tinggal menyalin perintahnya.'), el('div', { class: 'aksi' }, tombol('Susun gerakan', () => susun(p, e), 'utama')));
+  if (perluRencana(p, e)) return el('div', { class: 'klipku' }, el('h2', {}, 'Siapkan adegan videonya'), el('p', {}, 'Penulis menyusun gerakan yang pas dengan narasinya untuk tiap adegan video.'), el('div', { class: 'aksi' }, tombol('Susun gerakan', () => susun(p, e), 'utama')));
   if (!l.length) return el('div', { class: 'klipku' }, el('p', {}, 'Belum ada adegan yang ditandai jadi video. Tandai di tahap Gambar.'));
-  return el('div', { class: 'klipku' }, el('h2', {}, ada === l.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`),
-    ada === l.length ? null : [el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
-      el('p', {}, 'Suara bawaan videonya dimatikan. Adegan yang belum ada videonya tetap memakai gambar bergerak.')],
-    l.map((a) => satu(p, e, a, film)));
+  const cara = !belum.length ? null : ai ? [el('p', {}, 'Dibuat AI dari gambar yang sudah kamu setujui, memakai saldo OpenRouter. Biarkan halaman ini terbuka. Adegan yang belum ada videonya tetap memakai gambar bergerak.'), belum.length > 1 ? el('div', { class: 'aksi' }, tombolHarga(p, e, belum, `Jadikan ${belum.length} video`, 'utama')) : null]
+    : [tawaranAi(), el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
+      el('p', {}, 'Suara bawaan videonya dimatikan. Adegan yang belum ada videonya tetap memakai gambar bergerak.')];
+  return el('div', { class: 'klipku' }, el('h2', {}, !belum.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`), cara, l.map((a) => satu(p, e, a, film)));
 }

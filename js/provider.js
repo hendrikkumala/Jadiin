@@ -136,13 +136,20 @@ const TES_SUARA = { [SUARA_GRATIS]: 'Suara gratis terbaik di tes Jadiin', 'googl
 // Tidak bisa bahasa Indonesia, atau berlogat berat di tes.
 const BUKAN_INDONESIA = /deepgram|orpheus|csm-1b|kokoro|chatterbox|mai-voice-2(-flash)?$|eleven-(turbo|flash)-v2$|s2\.1-pro-free/;
 // Pilihan Jadiin untuk tiap tugas, urut dari yang paling disarankan. Semuanya sudah kami tes sendiri. Naikkan versi kalau isinya berubah: tim Praktis ikut memakai yang baru.
-export const SARAN = { versi: 1, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS] } };
+export const SARAN = { versi: 2, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS], video: ['tbc/mischief-2', 'heygen/heygen-video-1'] }, bibir: ['heygen/heygen-avatar-6-turbo', 'heygen/heygen-avatar-6'] };
+// Hasil adu video kita sendiri, 28 Des 2026: adegan yang sama untuk semua model.
+const TES_VIDEO = { 'tbc/mischief-2': 'Paling hidup dan paling hemat di tes Jadiin', 'heygen/heygen-video-1': 'Gerakannya bagus di tes Jadiin', 'google/veo-3.1-lite': 'Rapi, tapi gerakannya kecil di tes Jadiin', 'x-ai/grok-imagine-video-1.5-lite': 'Bentuk tokohnya sempat berubah di tes Jadiin', 'alibaba/wan-3.0': 'Pakaian tokohnya sempat berubah di tes Jadiin' };
 // Video AI yang bisa kita pakai: mulai dari gambar kita, bentuk 9:16, dan panjang 4–10 detik. Harga = per detik di 720p, tanpa suara kalau bisa.
 const bisaVideo = (m) => (m.supported_frame_images || []).includes('first_frame') && (m.supported_aspect_ratios || []).includes('9:16') && (m.supported_durations || []).some((d) => d >= 4 && d <= 10);
 function perDetik(h = {}) {
   const l = Object.entries(h).filter(([k]) => /^(duration_seconds|cents_per_(video_output_second|second_output))/.test(k)).map(([k, v]) => [k, Number(v) * (k.startsWith('cents') ? 0.01 : 1)]).filter(([, v]) => v > 0);
   const hd = l.filter(([k]) => /7(20|68)p/.test(k)), pilih = (hd.length ? hd : l).map(([, v]) => v);
   return pilih.length ? { biaya: Math.min(...pilih), harga: `${uang(Math.min(...pilih))} / detik` } : { harga: CEK };
+}
+// Model yang menggerakkan bibir mengikuti suara kita. Ia tidak menerima perintah durasi, jadi tidak ada di daftar pilihan Video.
+export async function mesinBibir() {
+  const l = await sumber('openrouter', '/videos'), m = SARAN.bibir.map((id) => l.find((x) => x.id === id)).find(Boolean), biaya = Number(m?.pricing_skus?.duration_seconds_1080p);
+  return m && biaya > 0 ? { id: m.id, nama: m.name, biaya } : null;
 }
 const perGambar = (n) => ({ biaya: n, harga: `±${uang(n)} / gambar` });
 const hargaOR = new Map();
@@ -202,7 +209,7 @@ const BACA = {
         .map((m) => ({ id: m.id, nama: m.name, tanda: TES_GAMBAR[m.id]?.[1], maks: m.supported_parameters?.input_references?.max || 1, r1k: (m.supported_parameters?.resolution?.values || []).includes('1K'), ...(TES_GAMBAR[m.id] ? perGambar(TES_GAMBAR[m.id][0]) : { harga: CEK }), kat: 2 }))
         .sort((a, b) => ke(a) - ke(b));
     }
-    if (tugas === 'video') return raw.filter(bisaVideo).map((m) => ({ id: m.id, nama: m.name, ...perDetik(m.pricing_skus), kat: 2 })).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
+    if (tugas === 'video') return raw.filter(bisaVideo).map((m) => ({ id: m.id, nama: m.name.replace(/^[^:]+:\s*/, '').replace(/^./, (x) => x.toUpperCase()), tanda: TES_VIDEO[m.id], ...perDetik(m.pricing_skus), kat: 2, detik: m.supported_durations.filter((d) => d >= 4).sort((a, b) => a - b), res: ['720p', '768p', '1080p', '480p'].find((x) => (m.supported_resolutions || []).includes(x)), bisu: !!m.generate_audio, sekali: Number(m.pricing_skus?.cents_per_image_input || 0) / 100 })).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
     const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text') && (!periksa || (m.architecture?.input_modalities || []).includes('image'))).map((m) => {
       const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
       return { id: m.id, nama: m.name, tanda: tanda[m.id], pikir: m.supported_parameters.includes('reasoning'), lihat: (m.architecture?.input_modalities || []).includes('image'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b, periksa) : { harga: CEK }), kat: 2 }) };

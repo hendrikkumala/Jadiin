@@ -11,7 +11,7 @@ function berkas(p, ganti) {
   Object.values(p.foto).forEach((f) => g(f, 'id'));
   g(p.narator?.acuan, 'id');
   Object.values(p.suara || {}).forEach((s) => g(s.acuan, 'id'));
-  p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { g(a, 'foto'); g(a.suara, 'id'); g(a.video, 'id'); g(a.video, 'foto'); g(a.lihat, 'foto'); g(a, 'biar'); }));
+  p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { g(a, 'foto'); g(a.suara, 'id'); g(a.video, 'id'); g(a.video, 'foto'); g(a.lihat, 'foto'); g(a.tugas, 'foto'); g(a.wajah, 'foto'); g(a, 'biar'); }));
 }
 
 // ---------- ZIP tanpa kompresi (isinya sudah JPG, MP3, dan MP4) ----------
@@ -87,15 +87,17 @@ function bukuS(b) {
 }
 const letak = (x) => ({ benda: T(x.benda, 80), letak: T(x.letak, 20), rinci_en: T(x.rinci_en, 400) });
 const catat = (v) => ({ saat: L(v.saat, 8).map(O).map(letak), akhir: L(v.akhir, 8).map(O).map(letak), waktu: T(v.waktu, 20), teks: T(v.teks) });
-const lihat = (v) => ({ sig: T(v.sig, 20000), foto: ID(v.foto), terlihat: T(v.terlihat, 600), benda: L(v.benda, 8).map(O).map((x) => ({ letak: T(x.letak, 20), jumlah: N(x.jumlah, 0, 99) })), tokoh: L(v.tokoh, 8).map((x) => N(x, 0, 99)), ...(Array.isArray(v.dua) && { dua: teksL(v.dua, 2), tinggi: T(v.tinggi, 40) }), waktu: T(v.waktu, 20), tulisan: T(v.tulisan, 200), janggal: T(v.janggal, 400), cocok: v.cocok !== false, alasan: T(v.alasan, 600) });
+const lihat = (v) => ({ sig: T(v.sig, 20000), foto: ID(v.foto), terlihat: T(v.terlihat, 600), benda: L(v.benda, 8).map(O).map((x) => ({ letak: T(x.letak, 20), jumlah: N(x.jumlah, 0, 99) })), tokoh: L(v.tokoh, 8).map((x) => N(x, 0, 99)), ...(Array.isArray(v.dua) && { dua: teksL(v.dua, 2), tinggi: T(v.tinggi, 40) }), ...(typeof v.mulut === 'boolean' && { mulut: v.mulut }), waktu: T(v.waktu, 20), tulisan: T(v.tulisan, 200), janggal: T(v.janggal, 400), cocok: v.cocok !== false, alasan: T(v.alasan, 600) });
 const masalah = (v) => L(v, 40).map(O).map((x) => ({ i: N(x.i, 0, 50), masalah: T(x.masalah, 600) }));
 function adegan(a) {
-  const s = O(a.suara), v = O(a.video), r = O(a.rencana);
+  const s = O(a.suara), v = O(a.video), r = O(a.rencana), j = O(a.tugas), w = O(a.wajah);
   const ucap = L(a.ucap, 12).map(O).map((x) => ({ siapa: T(x.siapa, 80), teks: T(x.teks) })).filter((x) => x.teks);
-  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }),
+  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }), ...(a.cara === 'bicara' && { cara: 'bicara' }), ...(a.ke > 0 && { ke: N(a.ke, 0, 1e4) }),
+    ...(/^[\w-]{1,120}$/.test(j.id) && ID(j.foto) && { tugas: { id: j.id, cara: j.cara === 'bicara' ? 'bicara' : 'aksi', foto: j.foto, waktu: N(j.waktu), ...(j.cara === 'bicara' && { di: N(j.di, -5, 300), nada: N(j.nada, 0, 300) }) } }),
+    ...(ID(w.foto) && L(w.kotak, 4).filter(Number.isFinite).length === 4 && { wajah: { foto: w.foto, siapa: T(w.siapa, 80), kotak: w.kotak.slice(0, 4).map((x) => N(x, 0, 1)) } }),
     ...(a.catat && { catat: catat(O(a.catat)) }), ...(a.lihat && { lihat: lihat(O(a.lihat)) }), ...(ID(a.biar) && { biar: a.biar }), ...(r.teks && { rencana: { awal: T(r.awal), gerak: teksL(r.gerak), teks: T(r.teks) } }),
     ...(ID(s.id) && s.detik > 0 && { suara: { id: s.id, detik: N(s.detik, 0.1, 300), kata: Array.isArray(s.kata) ? L(s.kata, 400).filter((k) => Array.isArray(k) && typeof k[0] === 'string' && Number.isFinite(k[1]) && Number.isFinite(k[2])).map((k) => k.slice(0, 3)) : null, teks: T(s.teks) } }),
-    ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
+    ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(Number.isFinite(v.di) && { di: N(v.di, -5, 300), nada: N(v.nada, 0, 300) }), ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
 }
 function episode(e) {
   const c = e.cerita && L(e.cerita.adegan, 40).map(O).map(adegan).filter((a) => a.narasi), f = O(e.film), ideas = L(e.ideas, 9).map(O).map((i) => ({ judul: T(i.judul, 200), cerita: T(i.cerita), kejutan: T(i.kejutan) })), ada = c?.length > 0;
@@ -133,7 +135,7 @@ export async function pulihkan(file, kabar = () => {}) {
       const sig = (o) => { if (o?.sig) o.sig = o.sig.replace(/[\w-]{8,40}/g, (x) => peta.get(x) || x); }; // tanda "sudah diperiksa" memuat id berkasnya
       p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { sig(a.lihat); sig(a.video?.lihat); }));
       for (const [k, f] of Object.entries(p.foto)) if (!f.id) delete p.foto[k];
-      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { if (!a.foto) delete a.foto; if (!a.suara?.id) delete a.suara; if (!a.video?.id) delete a.video; if (!a.lihat?.foto) delete a.lihat; if (!a.biar) delete a.biar; }));
+      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { if (!a.foto) delete a.foto; if (!a.suara?.id) delete a.suara; if (!a.video?.id) delete a.video; if (!a.lihat?.foto) delete a.lihat; if (!a.tugas?.foto) delete a.tugas; if (!a.wajah?.foto) delete a.wajah; if (!a.biar) delete a.biar; }));
       [p.narator, ...Object.values(p.suara || {})].forEach((s) => { if (s?.acuan && !s.acuan.id) { delete s.acuan; delete s.ok; } });
       // Proyek yang sudah ada tidak pernah ditimpa: yang dari cadangan masuk sebagai salinan.
       if (semua().some((x) => x.id === p.id)) { p.id = buatId(); p.nama = `${p.nama || p.episode[0]?.cerita?.judul || 'Proyek'}`.slice(0, 49) + ' (salinan)'; }

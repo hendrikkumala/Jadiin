@@ -83,7 +83,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Alasan: contoh pertama terasa "cerita bergambar". Pemilik mencoba satu adegan di Google Flow dan menilai **2–3 video per short paling pas** → "semi video". Pengguna memilih sendiri (`js/gerak.js`, layar di `js/klip.js`), saat membuat proyek atau di tahap Gambar/Video.
 - `e.gerak` / `p.gerak` = `gambar` (bawaan) | `semi` | `video`. Adegan: `vid` (ditandai), `rencana = {awal, gerak[], teks}`, `awal` (gambarnya momen sebelum aksi), `video = {id, detik, foto}`.
 - `susunGerak()` (`js/penulis.js`): Penulis memilih 2–3 adegan (pembuka, paling heboh, puncak), menulis **momen tepat sebelum aksi** untuk Pelukis dan satu gerakan per kalimat narasi. `perintahVideo()` memasang gerakannya di detik kalimat itu dibacakan. Dulu tikar sudah jatuh saat narator berkata "melayang".
-- Video dibuat pengguna di Google Flow / app lain (gratis dari kuotanya), lalu dimasukkan. Suara bawaannya dimatikan, yang kependekan diperlambat (min. 0,6x) lalu ditahan. Tanpa video → gambar bergerak.
+- Video dibuat AI dari app (bagian "Video AI" di bawah), atau dibuat pengguna di Google Flow / app lain (gratis dari kuotanya), lalu dimasukkan. Suara bawaannya dimatikan, yang kependekan diperlambat (min. 0,6x) lalu ditahan. Tanpa video → gambar bergerak.
 - Pratinjau memakai elemen `<video>` (`sinkron`), file akhir membaca bingkainya lewat Mediabunny `CanvasSink`. Belum dites di iPhone.
 - **Tinggi tokoh dikunci** (`js/tinggi.js`): Penulis mengisi `tinggi` 5–100, pengguna bisa menggesernya di tahap Karakter (`p.tinggi`). Tanpa ini ukuran Gembul berubah-ubah tiap adegan; dengan ini 6 dari 6 gambar ulang benar.
 - Belum ada: tombol otomatis "Jadikan video" lewat OpenRouter (Veo 3.1 Lite ±$0,03/dtk) dengan biaya ditampilkan dulu.
@@ -120,10 +120,21 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Suara bawaan model video selalu dimatikan. Gerak bibir belum ada.
 
 ## Paket Praktis & saran model (28 Des 2026)
-- `PAKET` di `js/tim.js`, model terpilih di `SARAN` (`js/provider.js`). **Gratis** (dipasang otomatis setelah login), **Hemat** (±$0,088 per video 45 detik, harus diketuk pengguna), **Bagus** (segera; menunggu adu model video).
+- `PAKET` di `js/tim.js`, model terpilih di `SARAN` (`js/provider.js`). **Gratis** (dipasang otomatis setelah login), **Hemat** (±$0,088 per video 45 detik, harus diketuk pengguna), **Bagus** (±$0,54: Hemat + 2 adegan aksi Mischief 2 + 1 adegan bicara HeyGen Avatar 6 Turbo).
 - Mengganti model rekomendasi: ubah `SARAN.model` lalu naikkan `SARAN.versi`. Pengguna Praktis ikut otomatis hanya kalau totalnya tidak naik lebih dari 5%; kalau naik, layar Tim memberi tahu.
 - Atur sendiri: di OpenRouter ada tanda "Saran Jadiin" / "Sudah dites" / "Belum dites". Video disaring (`bisaVideo`: `first_frame`, 9:16, 4–10 detik) dengan harga per detik, tapi belum bisa dipilih.
 - Model mati / saldo / jatah → tombol "Ganti ke <saran> (harga)". Tidak pernah pindah sendiri.
+
+## Video AI: tombol "Jadikan video" (28 Des 2026, `js/video.js`, layar di `js/klip.js`)
+- Harga dihitung dulu dan tertulis di tombol; tanpa harga pasti tombolnya mati. Tidak pernah jalan sendiri. "Buat ulang" bertanya dulu. Jalan Google Flow tetap ada.
+- Dua jenis (`adegan.cara`): **aksi** = model Video pilihan (saran Mischief 2) menggerakkan gambar; **bicara** = gambar didekatkan ke wajah tokoh (Pemeriksa mencari kepalanya, `cariWajah` + `bidikWajah`), lalu HeyGen Avatar 6 Turbo menggerakkan bibirnya mengikuti suara yang sudah disetujui. Penulis memilih jenisnya (semi video 3 adegan: 2 aksi + 1 bicara), pengguna bisa mengganti.
+- Video bicara hanya selama ucapan satu tokoh (yang terpanjang); bagian narator memakai gambar adegannya. Yang dikirim hanya potongan suara itu (`potongBicara`), jadi murah. `video.di` = detik suara saat klip mulai, dipakai `film.js` supaya bibirnya pas; laju selalu 1. Suaranya diganti (`video.nada` beda) → klip tidak dipakai lagi (`bibirBasi`). Selisih bibir-suara di film uji < 0,05 detik.
+- Gambar untuk adegan bicara harus memperlihatkan mulut. Belalai yang menghadap depan menutupinya, jadi ada perintah khusus untuk Pelukis dan pertanyaan "mulut" di Pemeriksa; tidak terlihat = digambar ulang.
+- Tidak dibayar dua kali: `Idempotency-Key` dari isi pesanan + `adegan.ke`; nomor pesanan disimpan di `adegan.tugas` sebelum menunggu → halaman tertutup tinggal "Ambil videonya".
+- **OpenRouter menahan saldo lebih besar dari harganya selama video dibuat** (3 video $0,35 sempat menahan ±$2,85), lalu dilepas. Permintaan lain bisa ditolak 402 "in-flight requests": itu bukan saldo habis, jadi ditunggu. Karena itu Pemeriksa menonton setelah semua video jadi.
+- Video lebih pendek dari adegannya boleh diperlambat (`pilihDetik`, ≥ 0,65x), supaya tidak membayar durasi yang lebih panjang.
+- Adu model (adegan bersin yang sama, dan adegan bicara): Mischief 2 $0,10/5 dtk paling hidup dan termurah; HeyGen Video bagus, satu mata sempat putih; Veo 3.1 Lite gerakannya kecil; Grok Imagine Lite bentuk belalai berubah; Wan 3.0 480p baju mengecil. Bibir: hanya Avatar 6 Turbo dan HeyGen Video yang memakai suara kita persis. Tiap model baru dites satu kali per adegan; dua tokoh bicara dalam satu gambar belum dites.
+- Tes asli Gembul episode 2 (7 gambar + 3 video, dari app): $0,48, tiga video jadi dalam 41 detik, biaya persis seperti di tombol.
 
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
@@ -134,6 +145,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 |---|---|
 | `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
+| `js/video.js` | Video AI per adegan: harga, pesan, tunggu, ambil hasil, potongan suara dan gambar dekat untuk adegan bicara |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
@@ -172,4 +184,4 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Jadi: Ide → Naskah → Karakter → Gambar → Suara → Video per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai file MP4.
 - Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; suara lewat Google/OpenAI/Pollinations dengan akun asli; membuat video di HP, Safari, dan iPhone.
 - Tes asli 28 Des: episode 2 Gembul (naskah berdialog yang ingat episode 1, dicek, 3 kartu suara, 7 adegan) = ±$0,012 dengan tes ulangnya.
-- Berikutnya: adu model video (termasuk gerak bibir) untuk paket Bagus; perintah lewat chat selain mencatat; video AI per adegan, misalnya Wan (biaya tampil dulu); mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).
+- Berikutnya: perintah lewat chat selain mencatat; mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).

@@ -8,7 +8,7 @@ import { jejak } from './buku.js';
 import { simpanBerkas, hapusFoto, urlFoto } from './foto.js';
 import { SUASANA, suasanaUntuk } from './musik.js';
 import { siapkan, lukis, buatVideo, bisaBuat, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
-import { jadiVideo } from './gerak.js';
+import { jadiVideo, bibirBasi } from './gerak.js';
 import { pilihGerak, daftarVideo } from './klip.js';
 import { hitungKata } from './penulis.js';
 import { bersuara } from './status.js';
@@ -132,7 +132,7 @@ export function batalRekam() { if (merekam) { merekam = null; selesaiRekam(); } 
 // ---------- Video ----------
 const jadi = new Map(); // id episode -> { url, blob, w, h, detik, kunci }. Hanya di memori: filenya besar dan bisa dibuat lagi gratis.
 let film = null; // { kunci, janji }
-const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && a.video) || null);
+const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && !bibirBasi(a) && a.video) || null);
 const kunciFilm = (p, e) => JSON.stringify([e.id, e.film.musik, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
 const kunciVideo = (p, e) => kunciFilm(p, e) + e.film.teks + e.film.judul + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
 function ambilFilm(p, e) {

@@ -1,6 +1,7 @@
 import { tanya } from './otak.js';
 import { labelGaya } from './gaya.js';
-import { kalimat, modeGerak, sudahDipilih, jumlahSemi, adeganVideo, adaRencana } from './gerak.js';
+import { kalimat, modeGerak, sudahDipilih, jumlahSemi, adeganVideo, adaRencana, pembicaraUtama } from './gerak.js';
+import { tim } from './simpan.js';
 import { tinggi } from './tinggi.js';
 import { harapan } from './pemeriksa.js';
 import { hitungKata } from './kata.js';
@@ -160,23 +161,26 @@ ${DASAR}`;
 }
 
 // Untuk adegan yang akan jadi video: pilih adegannya (mode semi), momen tepat sebelum aksi, dan gerakan per kalimat narasi.
-const RENCANA = obj({ adegan: arr(obj({ nomor: { type: 'integer' }, awal_en: S, gerak_en: arr(S) })) });
+const RENCANA = obj({ adegan: arr(obj({ nomor: { type: 'integer' }, jenis: { type: 'string', enum: ['aksi', 'bicara'] }, awal_en: S, gerak_en: arr(S) })) });
 export async function susunGerak(p, e, opt) {
   const l = e.cerita.adegan, bebas = modeGerak(p, e) === 'semi' && !sudahDipilih(e), n = jumlahSemi(e);
+  // Bibir yang mengikuti suara hanya bisa dibuat AI dari app ini, jadi jenis bicara dipakai kalau tim Videonya AI.
+  const bibir = tim().pilih.video.prov === 'openrouter' && l.some(pembicaraUtama);
   const mau = bebas ? null : adeganVideo(p, e).filter((a) => !adaRencana(a)).map((a) => l.indexOf(a) + 1);
   if (mau && !mau.length) return;
   const out = await tanya(`Kamu SUTRADARA GERAK. Sebagian adegan cerita ini akan jadi video sungguhan: AI menggerakkan satu gambar diam.
-CERITA: ${kutip(JSON.stringify({ judul: e.cerita.judul, tokoh: e.cerita.karakter.map((k) => ({ nama: k.nama, ciri_en: k.ciri_en })), adegan: l.map((a, i) => ({ nomor: i + 1, kalimat: kalimat(a.narasi), gambar_en: a.aksi_en, tempat: a.latar_en, tokoh: a.siapa, ...(a.catat && { letak_benda_di_awal: Object.fromEntries(harapan(e.cerita, i, true).map((x) => [x.benda, x.letak === 'tidak ada' ? 'not here' : x.rinci_en || x.letak])) }) })) }))}
-${bebas ? `Pilih TEPAT ${n} adegan yang gerakannya paling seru dilihat: adegan 1 (pembuka), puncak cerita, dan ${n > 2 ? 'satu lagi yang paling heboh. ' : ''}Jangan pilih adegan yang isinya cuma diam atau berbicara.` : `Kerjakan HANYA adegan nomor ${mau.join(', ')}.`}
+CERITA: ${kutip(JSON.stringify({ judul: e.cerita.judul, tokoh: e.cerita.karakter.map((k) => ({ nama: k.nama, ciri_en: k.ciri_en })), adegan: l.map((a, i) => ({ nomor: i + 1, kalimat: kalimat(a.narasi), gambar_en: a.aksi_en, tempat: a.latar_en, tokoh: a.siapa, ...(bibir && pembicaraUtama(a) && { ...(!bebas && a.cara === 'bicara' && { jenis: 'bicara (sudah ditentukan, jangan diganti)' }), yang_bicara: pembicaraUtama(a).siapa, ucapannya: pembicaraUtama(a).teks }), ...(a.catat && { letak_benda_di_awal: Object.fromEntries(harapan(e.cerita, i, true).map((x) => [x.benda, x.letak === 'tidak ada' ? 'not here' : x.rinci_en || x.letak])) }) })) }))}
+${bebas ? `Pilih TEPAT ${n} adegan yang gerakannya paling seru dilihat: adegan 1 (pembuka), puncak cerita, dan ${n > 2 ? 'satu lagi yang paling heboh. ' : ''}${bibir && n > 2 ? 'SATU dari pilihanmu harus adegan yang punya "yang_bicara", dengan ucapan paling lucu atau paling penting, dan "jenis"-nya "bicara". Yang lain "aksi": jangan yang isinya cuma diam atau berbicara.' : 'Jangan pilih adegan yang isinya cuma diam atau berbicara.'}` : `Kerjakan HANYA adegan nomor ${mau.join(', ')}.`}
 Untuk tiap adegan itu isi, dalam bahasa Inggris:
 - "nomor": nomor adegannya.
-- "awal_en": 1–2 kalimat untuk pelukis: keadaan TEPAT SEBELUM aksi utama terjadi. Contoh: orang yang akan melompat masih menekuk lutut, benda yang akan terbang masih di tempatnya. Kalau ada "letak_benda_di_awal", letaknya harus persis itu. Sebut posisi tokoh dan benda penting beserta ciri bendanya (warna, motif, bentuk) dengan kata yang sama seperti di gambar_en.
+- "jenis": ${bibir ? '"bicara" hanya kalau adegannya punya "yang_bicara" dan inti adegannya memang ucapan itu: videonya mendekat ke wajahnya saat ia bicara. Selain itu "aksi".' : 'selalu "aksi".'}
+- "awal_en": 1–2 kalimat untuk pelukis: keadaan TEPAT SEBELUM aksi utama terjadi. Contoh: orang yang akan melompat masih menekuk lutut, benda yang akan terbang masih di tempatnya. Kalau ada "letak_benda_di_awal", letaknya harus persis itu. Sebut posisi tokoh dan benda penting beserta ciri bendanya (warna, motif, bentuk) dengan kata yang sama seperti di gambar_en.${bibir ? ' Untuk jenis bicara: "yang_bicara" berdiri atau duduk paling dekat dengan penonton, kepalanya agak serong ke penonton, mulutnya sedikit terbuka dan terlihat jelas. Tidak ada benda, tangan, atau belalai yang menutupi mulutnya; kalau punya belalai, belalainya terangkat ke samping. Yang dipegang boleh ada, asal jauh dari mulut.' : ''}
 - "gerak_en": satu gerakan per kalimat narasi, urutannya sama dan JUMLAHNYA HARUS SAMA dengan jumlah "kalimat". Tiap isi 1 kalimat: siapa bergerak bagaimana, dan apa yang terjadi pada benda. Gerakannya mengikuti arti kalimat itu. Yang diceritakan melayang harus masih melayang saat kalimatnya dibacakan, jangan sudah jatuh. Tanpa dialog, tanpa tulisan, tanpa tokoh baru.
 ${DASAR}`, RENCANA, opt);
-  const hasil = (out.adegan || []).map((x) => ({ a: l[Math.round(Number(x.nomor)) - 1], awal: teks(x.awal_en), gerak: (x.gerak_en || []).map(teks).filter(Boolean) })).filter((x) => x.a && x.gerak.length && (!mau || mau.includes(l.indexOf(x.a) + 1)));
+  const hasil = (out.adegan || []).map((x) => ({ a: l[Math.round(Number(x.nomor)) - 1], cara: x.jenis, awal: teks(x.awal_en), gerak: (x.gerak_en || []).map(teks).filter(Boolean) })).filter((x) => x.a && x.gerak.length && (!mau || mau.includes(l.indexOf(x.a) + 1)));
   if (!hasil.length) throw Object.assign(new Error('Susunan gerakannya kosong. Coba lagi.'), { kind: 'rusak' });
   if (bebas) { const pilih = new Set(hasil.slice(0, 3).map((x) => x.a)); l.forEach((a) => { a.vid = pilih.has(a); }); }
-  hasil.forEach(({ a, awal, gerak }) => { a.rencana = { awal, gerak, teks: a.narasi }; });
+  hasil.forEach(({ a, awal, gerak, cara }) => { a.rencana = { awal, gerak, teks: a.narasi }; if (bibir && (cara === 'bicara' || !bebas && a.cara === 'bicara') && pembicaraUtama(a)) a.cara = 'bicara'; else delete a.cara; });
 }
 
 export function naskahTeks(c) {
