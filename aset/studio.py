@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: lup kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: buku lup kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -250,7 +250,13 @@ def lup(m):
     neck = cyl(m['steel'], .13, .4, (0, -1.42, 0), (90, 0, 0)); collar = cyl(m['orange'], .23, .3, (0, -1.72, 0), (90, 0, 0), .05)
     grip = lathe(m['black'], [(0, 0), (.2, 0), (.27, .12), (.25, .5), (.29, .95), (.23, 1.12), (0, 1.16)], (0, -1.84, 0), (90, 0, 0))
     group([ring, lens, neck, collar, grip], (-.62, .1, .62), (62, 0, 38)); return (3, -8, 4.6), 5.1
-ICON = dict(lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def buku(m):
+    kulit = mat('kulit', (.74, .15, .04), .42, coat=.25, bump=.12, scale=90); kertas = mat('kertas', (.88, .83, .72), .8); hitam = mat('hitam', (.03, .03, .035), .4); emas = mat('emas', (.95, .72, .32), .3, 1)
+    o = [box(kulit, (1.9, .1, 2.5), (0, -.27, 0), bevel=.05), box(kulit, (1.9, .1, 2.5), (0, .27, 0), bevel=.05), box(kulit, (.12, .62, 2.5), (-.93, 0, 0), bevel=.05), box(kertas, (1.74, .46, 2.34), (.02, 0, 0), bevel=.02)]
+    o += [box(kertas, (1.0, .03, .5), (-.16, -.33, .5), bevel=.03), box(hitam, (.74, .02, .05), (-.16, -.352, .59), bevel=.01), box(hitam, (.5, .02, .05), (-.28, -.352, .43), bevel=.01)]
+    o += [box(hitam, (.17, .68, 2.54), (.62, 0, 0), bevel=.03), box(emas, (.1, .02, .4), (-.5, 0, -1.36), bevel=.01)]
+    group(o, (0, 0, 0), (4, 12, -34)); return (.5, -8, 2.6), 3.6
+ICON = dict(buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

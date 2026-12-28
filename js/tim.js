@@ -1,6 +1,8 @@
 // Layar Tim & provider: tugas -> provider -> model.
 import { kunci, tim, simpanTim } from './simpan.js';
-import { TUGAS, PROV, KATEGORI, tersambung, tes, login, daftar, daftarTerbuka, lupakanDaftar, lengkapiHarga } from './provider.js';
+import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, uang, tersambung, tes, login, daftar, daftarTerbuka, lupakanDaftar, lengkapiHarga } from './provider.js';
+import { DURASI } from './penulis.js';
+import { hargaSatu } from './pelukis.js';
 import { el, alat, tombol, tanyaDulu } from './ui.js';
 
 const lihat = { tugas: 'penulis', prov: null, cari: '', bebas: false, semua: false, isiKunci: false };
@@ -9,12 +11,56 @@ export const bukaTugas = (tugas) => Object.assign(lihat, { tugas, prov: null, ca
 export const beriKabar = (teks, salah = false) => { kabar = { teks, salah }; };
 
 const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir, biaya: m.biaya, maks: m.maks, r1k: m.r1k, lihat: m.lihat });
-function pakai(tugas, prov, m) { const t = tim(); t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
+function pakai(tugas, prov, m) { const t = tim(); delete t.paket; t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
 
-// Cara praktis: satu provider untuk semua yang bisa ia kerjakan. Video tetap gambar bergerak (gratis) karena video AI mahal.
+// ---------- Paket Praktis ----------
+// Model tiap tugas kami yang tentukan. Total = satu video 45 detik dengan dua tokoh baru.
+export const PAKET = [
+  ['gratis', 'Gratis', 'Naskah dan suara dari model gratis. Gambarnya kamu buat di ChatGPT atau Gemini, lalu dimasukkan ke sini.'],
+  ['hemat', 'Hemat', 'Naskah, pengecekan, gambar, dan suara semuanya otomatis. Videonya gambar bergerak.'],
+  ['bagus', 'Bagus', 'Seperti Hemat, ditambah adegan paling seru jadi video AI. Model videonya masih kami tes.'],
+];
+const banyakGambar = () => DURASI[45].adegan + 2;
+export async function isiPaket(id) {
+  const ambil = (tugas, prov = 'openrouter') => daftar(prov, tugas), bawaan = async (tugas) => ringkas((await ambil(tugas, 'jadiin'))[0], 'jadiin'), or = (m) => ringkas(m, 'openrouter');
+  const [tulis, periksa, gambar, suara, video] = await Promise.all([ambil('penulis'), ambil('pemeriksa'), ambil('pelukis'), ambil('narator'), bawaan('video')]);
+  const saran = (tugas, l) => l.find((m) => m.saran), gratis = id === 'gratis', cari = {
+    penulis: gratis ? tulis.find((m) => m.gratisan) : saran('penulis', tulis), pemeriksa: gratis ? periksa.find((m) => m.kat === 0) : saran('pemeriksa', periksa),
+    pelukis: gratis ? null : saran('pelukis', gambar), narator: suara.find((m) => m.id === SUARA_GRATIS) || (gratis ? suara.find((m) => m.kat === 0) : null) };
+  if (!cari.penulis) throw new Error('Model Penulis untuk paket ini sedang tidak tersedia di OpenRouter. Coba lagi nanti, atau pilih lewat Atur sendiri.');
+  if (!gratis && !cari.pelukis) throw new Error('Model gambar untuk paket ini sedang tidak tersedia di OpenRouter. Coba lagi nanti, atau pilih lewat Atur sendiri.');
+  const pilih = { video };
+  for (const [t, m] of Object.entries(cari)) pilih[t] = m ? or(m) : await bawaan(t);
+  return { pilih, total: (pilih.penulis.biaya || 0) + (pilih.pemeriksa.biaya || 0) + (pilih.pelukis.biaya || 0) * banyakGambar() + (pilih.narator.biaya || 0) };
+}
+async function pasangPaket(id) {
+  const { pilih, total } = await isiPaket(id), t = tim();
+  Object.assign(t, { cara: 'praktis', paket: id, versi: SARAN.versi, total, pilih });
+  if (!simpanTim(t)) throw new Error('Browser menolak menyimpan pilihanmu.');
+}
+// Pilihan Jadiin berubah: tim Praktis ikut, asal biayanya tidak naik. Kalau naik, pengguna yang memutuskan di layar Tim.
+export async function segarkanPaket() {
+  const t = tim();
+  if (t.cara !== 'praktis' || !t.paket || t.versi === SARAN.versi || !tersambung('openrouter')) return;
+  try { const { total } = await isiPaket(t.paket); if (total <= (t.total || 0) * 1.05 + 1e-6) await pasangPaket(t.paket); } catch {}
+}
+// Perkiraan biaya satu video dengan tim sekarang. null = ada yang harganya tidak diketahui.
+export async function kiraVideo(durasi = 45, tokohBaru = 2) {
+  const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * (DURASI[durasi].adegan + tokohBaru)]];
+  return l.some(([t, n]) => p[t].kat > 0 && !n) ? null : l.reduce((n, [t, x]) => n + (p[t].kat > 0 ? x : 0), 0);
+}
+// Model yang dipakai bermasalah: tawarkan satu pengganti yang sudah dites. Tidak pernah pindah sendiri.
+export async function pengganti(tugas) {
+  const kini = tim().pilih[tugas];
+  if (!tersambung('openrouter') || !SARAN.model[tugas]) return null;
+  const l = await daftar('openrouter', tugas), m = SARAN.model[tugas].map((id) => l.find((x) => x.id === id)).find((x) => x && !(kini.prov === 'openrouter' && kini.id === x.id));
+  return m ? { nama: m.nama, harga: m.harga, kat: m.kat, pasang: () => pakai(tugas, 'openrouter', m) } : null;
+}
+
+// Praktis dengan provider lain: satu provider untuk semua yang bisa ia kerjakan. Video tetap gambar bergerak (gratis) karena video AI mahal.
 async function susunPraktis(prov) {
   const t = tim();
-  t.cara = 'praktis';
+  t.cara = 'praktis'; delete t.paket;
   for (const tugas of Object.keys(TUGAS)) {
     const p = tugas !== 'video' && PROV[prov].bisa.includes(tugas) ? prov : 'jadiin';
     if (p === 'jadiin' && tugas === 'penulis') continue;
@@ -37,9 +83,11 @@ export async function setelahSambung(prov) {
   if (!PROV[prov].bisa.includes(lihat.tugas)) lihat.tugas = PROV[prov].bisa[0];
   if (PROV[prov].nanti) { beriKabar(`Kunci ${PROV[prov].nama} tersimpan. Belum dipakai: sambungannya masih kami siapkan.`); return; }
   let teks = await tes(prov);
-  if (tim().cara === 'praktis') { await susunPraktis(prov); teks += ' Timmu sekarang memakai provider ini.'; }
+  if (tim().cara === 'praktis' && prov === 'openrouter') {
+    if (!tersambung(tim().pilih.penulis.prov) || tim().pilih.penulis.prov === 'openrouter' && !tim().paket) { await pasangPaket('gratis'); teks += ' Timmu memakai paket Gratis. Pilih paket lain kalau mau semuanya otomatis.'; }
+  } else if (tim().cara === 'praktis') { await susunPraktis(prov); teks += ' Timmu sekarang memakai provider ini.'; }
   else if (PROV[prov].bisa.includes('penulis') && !tersambung(tim().pilih.penulis.prov)) {
-    const m = (await daftar(prov, 'penulis'))[0];
+    const m = (await daftar(prov, 'penulis')).find((x, i) => (prov === 'openrouter' ? x.gratisan : !i));
     if (m && m.kat < 2) { pakai('penulis', prov, m); teks += ` Penulis sekarang memakai ${m.nama}.`; } else teks += ' Pilih modelnya di daftar.';
   }
   beriKabar(teks);
@@ -82,10 +130,10 @@ function sambungan(id) {
 }
 
 function barisModel(m, prov, tugas) {
-  const kini = tim().pilih[tugas], ket = [m.saran && 'Disarankan', m.tanda, m.ket].filter(Boolean).join('. ');
-  return el('label', { class: 'baris' }, el('input', { type: 'radio', name: 'model', value: m.id, checked: kini.prov === prov && kini.id === m.id, disabled: !tersambung(prov),
+  const kini = tim().pilih[tugas], ket = [m.tanda, m.ket, m.gratisan && !m.tanda && 'Pilihan kami untuk yang gratis'].filter(Boolean).join('. '), cap = m.saran ? 'Saran Jadiin' : m.dites === false ? 'Belum dites' : m.dites ? 'Sudah dites' : '';
+  return el('label', { class: 'baris' }, el('input', { type: 'radio', name: 'model', value: m.id, checked: kini.prov === prov && kini.id === m.id, disabled: !tersambung(prov) || tugas === 'video' && prov !== 'jadiin',
     onchange: () => { beriKabar(pakai(tugas, prov, m) ? `${TUGAS[tugas].nama} memakai ${m.nama}.` : 'Browser menolak menyimpan pilihanmu.'); gambarLayar(); } }),
-  el('span', {}, m.nama, ket ? el('small', {}, ket) : null), el('em', { 'data-id': m.id }, m.harga));
+  el('span', {}, m.nama, cap ? ' ' : null, cap ? el('i', { class: m.saran ? 'cap saran' : 'cap' }, cap) : null, ket ? el('small', {}, ket) : null), el('em', { 'data-id': m.id }, m.harga));
 }
 async function isiModel(kotak, prov, tugas) {
   const g = ++giliran, p = PROV[prov];
@@ -131,25 +179,38 @@ function sendiri() {
     el('div', { class: 'tugas' }, Object.entries(TUGAS).map(([id, x]) => el('button', { type: 'button', 'aria-pressed': String(id === lihat.tugas), onclick: () => { Object.assign(lihat, { tugas: id, prov: null, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, alat(x.ikon), el('b', {}, x.nama), el('small', {}, t.pilih[id].nama)))),
     el('div', { class: 'prov' }, bisa.map((id) => el('button', { type: 'button', class: tersambung(id) ? 'on' : '', 'aria-pressed': String(id === lihat.prov), onclick: () => { Object.assign(lihat, { prov: id, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, PROV[id].nama, el('small', {}, statusProv(id))))),
     el('div', { class: 'model' }, pesan(), sambungan(lihat.prov),
-      lihat.tugas === 'video' && lihat.prov !== 'jadiin' ? el('p', { class: 'catatan' }, 'Video AI belum bisa dipakai. Untuk sekarang videonya selalu memakai Gambar bergerak, yang gratis.') : null,
+      lihat.tugas === 'video' && lihat.prov !== 'jadiin' ? el('p', { class: 'catatan' }, 'Daftar ini hanya berisi model yang bisa memulai video dari gambarmu, dalam bentuk tegak. Belum bisa dipakai langsung dari sini: untuk sekarang buat videonya di Google Flow atau app lain, lalu masukkan di tahap Video.') : null,
       PROV[lihat.prov].cara === 'pc' || PROV[lihat.prov].nanti ? null : el('div', { class: 'saring' }, el('input', { type: 'search', 'aria-label': 'Cari model', placeholder: 'Cari model', value: lihat.cari, oninput: (e) => { lihat.cari = e.target.value; segarkan(); } }),
         el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: lihat.bebas, onchange: (e) => { lihat.bebas = e.target.checked; segarkan(); } }), el('span', {}), 'Tanpa isi saldo')), kotak),
   ];
 }
 const pesan = () => el('p', { role: 'status', class: kabar.salah ? 'salah' : 'kabar', hidden: !kabar.teks }, kabar.teks);
 
+const ISI = new Map(); // paket -> janji isinya, supaya totalnya bisa ditampilkan sebelum dipilih
+const intipPaket = (id) => { if (!ISI.has(id)) { const j = isiPaket(id); j.catch(() => ISI.delete(id)); ISI.set(id, j); } return ISI.get(id); };
+function pilihPaket() {
+  const t = tim(), siap = tersambung('openrouter');
+  return el('div', { class: 'paket', role: 'group', 'aria-label': 'Paket' }, PAKET.map(([id, nama, ket]) => {
+    const harga = el('em', {}, id === 'bagus' ? 'Segera' : '');
+    if (id !== 'bagus') intipPaket(id).then(({ total }) => { harga.textContent = total ? `±${uang(total)} per video` : '$0'; }).catch(() => {});
+    return el('button', { type: 'button', disabled: !siap || id === 'bagus', 'aria-pressed': String(t.paket === id), onclick: () => kerjakan(async () => { await pasangPaket(id); beriKabar(`Timmu memakai paket ${nama}.`); }) }, el('b', {}, nama), harga, el('span', {}, ket));
+  }));
+}
 function praktis() {
-  const t = tim(), bisa = Object.keys(PROV).filter((id) => PROV[id].bisa.includes('penulis') && PROV[id].cara !== 'pc');
-  const id = bisa.includes(lihat.prov) ? lihat.prov : t.pilih.penulis.prov;
+  const t = tim(), bisa = Object.keys(PROV).filter((id) => PROV[id].bisa.includes('penulis') && PROV[id].cara !== 'pc').sort((a, b) => (b === 'openrouter') - (a === 'openrouter'));
+  const id = bisa.includes(lihat.prov) ? lihat.prov : t.paket || !tersambung(t.pilih.penulis.prov) ? 'openrouter' : t.pilih.penulis.prov, or = id === 'openrouter';
   lihat.prov = id;
-  const dipakai = t.pilih.penulis.prov === id && t.cara === 'praktis';
+  const dipakai = t.pilih.penulis.prov === id && !t.paket;
   return [
     el('div', { class: 'prov' }, bisa.map((x) => el('button', { type: 'button', class: tersambung(x) ? 'on' : '', 'aria-pressed': String(x === id), onclick: () => { lihat.prov = x; lihat.isiKunci = false; beriKabar(''); gambarLayar(); } }, PROV[x].nama, el('small', {}, statusProv(x))))),
-    el('div', { class: 'model' }, pesan(), sambungan(id),
-      tersambung(id) && !dipakai ? tombol(`Pakai ${PROV[id].nama} untuk semua`, () => kerjakan(async () => { await susunPraktis(id); beriKabar(`Timmu sekarang memakai ${PROV[id].nama}.`); }), 'utama') : null,
+    el('div', { class: 'model' }, pesan(),
+      or && !tersambung(id) ? el('p', {}, 'Login sekali, lalu semua tugas terisi dengan model yang sudah kami tes.') : null, sambungan(id),
+      or ? [pilihPaket(), t.paket && t.versi !== SARAN.versi ? el('p', { class: 'k1' }, 'Ada susunan baru untuk paketmu, tapi biayanya naik. Ketuk paketnya lagi kalau mau memakainya.') : null,
+        el('p', { class: 'catatan' }, 'Perkiraan untuk video 45 detik dengan dua tokoh baru. Paket Hemat memakai saldo OpenRouter-mu.')]
+        : tersambung(id) && !dipakai ? tombol(`Pakai ${PROV[id].nama} untuk semua`, () => kerjakan(async () => { await susunPraktis(id); beriKabar(`Timmu sekarang memakai ${PROV[id].nama}.`); }), 'utama') : null,
       el('h2', {}, 'Timmu sekarang'),
       Object.entries(TUGAS).map(([k, x]) => el('div', { class: 'baris' }, alat(x.ikon), el('span', {}, x.nama, el('small', {}, `${t.pilih[k].nama}, ${PROV[t.pilih[k].prov].nama}`)), el('em', { class: `k${t.pilih[k].kat}` }, KATEGORI[t.pilih[k].kat][0], el('small', {}, t.pilih[k].harga)))),
-      el('p', { class: 'catatan' }, 'Video memakai gambar bergerak karena gratis. Suaranya bisa rekaman sendiri atau AI.')),
+      el('p', { class: 'catatan' }, 'Mengedit video dan musiknya dikerjakan Jadiin sendiri di perangkatmu, tanpa biaya.')),
   ];
 }
 
@@ -168,7 +229,7 @@ export function layarTim(layar, ulang) {
   document.title = 'Tim & provider - Jadiin';
   const cara = tim().cara, ganti = (c) => { const t = tim(); t.cara = c; simpanTim(t); lihat.prov = null; beriKabar(''); gambarLayar(); };
   layar.replaceChildren(el('section', { class: `tim ${cara}` },
-    el('header', {}, el('div', {}, el('h1', {}, 'Tim & provider'), el('p', {}, cara === 'praktis' ? 'Satu provider untuk semua yang bisa ia kerjakan.' : 'Pilih siapa mengerjakan apa.')),
+    el('header', {}, el('div', {}, el('h1', {}, 'Tim & provider'), el('p', {}, cara === 'praktis' ? 'Kami yang memilihkan model terbaik untuk tiap tugas.' : 'Pilih sendiri modelnya. Hanya yang cocok untuk tugasnya yang tampil.')),
       el('div', { class: 'segmen' }, [['praktis', 'Praktis'], ['sendiri', 'Atur sendiri']].map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'cara', checked: cara === v, onchange: () => ganti(v) }), el('span', {}, n))))),
     ...(cara === 'praktis' ? praktis() : sendiri())));
   kembalikanFokus();

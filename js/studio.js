@@ -1,7 +1,10 @@
 // Layar tahap Suara dan Video. Suaranya dari js/narator.js, filmnya dari js/film.js.
 import { simpan, tim, simpanTim } from './simpan.js';
 import { KATEGORI, SUARA_GRATIS, tersambung, daftar, uang } from './provider.js';
-import { mesin, otomatis, hargaCerita, pilihanSuara, suaraProyek, suarakan, mulaiRekam, selesaiRekam } from './narator.js';
+import { mesinProyek, rekamSendiri, otomatis, hargaCerita, pilihanSuara, suaraProyek, suarakan, mulaiRekam, selesaiRekam } from './narator.js';
+import { bacaDialog, catatanMesin, suaraDisetujui } from './kartusuara.js';
+import { bertokoh, tulisan } from './ucap.js';
+import { jejak } from './buku.js';
 import { simpanBerkas, hapusFoto, urlFoto } from './foto.js';
 import { SUASANA, suasanaUntuk } from './musik.js';
 import { siapkan, lukis, buatVideo, bisaBuat, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
@@ -19,7 +22,7 @@ export const pasangStudio = (x) => { app = x; };
 // ---------- Memutar ----------
 let pemutar = null; // hanya satu yang berbunyi
 export function hentikan() { const x = pemutar; pemutar = null; x?.(); }
-function tombolPutar(teks, ids, kelas = 'biasa') {
+export function tombolPutar(teks, ids, kelas = 'biasa') {
   const t = tombol(teks, async () => {
     const lagi = t.dataset.main;
     hentikan();
@@ -41,7 +44,7 @@ async function pasangSuara(p, e, i, blob, kata) {
   if (!u.keras) throw gagal('rusak', 'Suaranya kosong. Coba lagi.');
   if (kata !== undefined && hitungKata(a.narasi) / detik > 6.5) throw gagal('rusak', 'Suaranya terpotong. Coba lagi, atau pilih model lain.');
   const lama = a.suara?.id;
-  a.suara = { id: await simpanBerkas(blob), detik, kata: kata || null, teks: a.narasi };
+  a.suara = { id: await simpanBerkas(blob), detik, kata: kata || null, teks: tulisan(a) };
   e.suaraOk = false; e.videoOk = 0;
   if (!simpan(p, e)) throw gagal('simpan', 'Penyimpanan browser penuh, jadi suaranya belum tersimpan.');
   hapusFoto([lama]);
@@ -54,11 +57,13 @@ function bacakan(p, e, nomor) {
       const i = antre.shift(), a = e.cerita.adegan[i];
       sedang.add(`s${i}`); o.segar();
       try {
-        const h = await suarakan(p, a.narasi, o);
+        const dialog = bertokoh(a), h = dialog ? await bacaDialog(p, a, o) : await suarakan(p, a.narasi, o);
         e.biaya = (e.biaya || 0) + (h.biaya || 0);
         await pasangSuara(p, e, i, h.blob, h.kata);
         const n = suaraProyek(p);
-        if (n.butuhAcuan && !n.acuan) { n.acuan = { id: await simpanBerkas(h.blob), teks: a.narasi }; simpan(p, e); }
+        n.tetap = true; // mulai sekarang model suara proyek ini terkunci
+        if (n.butuhAcuan && !n.acuan && !dialog) n.acuan = { id: await simpanBerkas(h.blob), teks: a.narasi };
+        simpan(p, e);
         jadi++;
       } catch (x) { salah = Object.assign(x, { henti: !['ditolak', 'rusak', 'sibuk', 'lama'].includes(x.kind) }); }
       sedang.delete(`s${i}`);
@@ -68,7 +73,7 @@ function bacakan(p, e, nomor) {
     const pekerja = async () => { while (antre.length && !o.signal.aborted && !salah?.henti) await satu(); };
     suaraProyek(p).butuhAcuan = !!(await pilihanSuara(p))?.acuan;
     // Mesin yang suaranya acak: rekaman pertama harus jadi dulu, karena dipakai sebagai contoh yang lain.
-    while (suaraProyek(p).butuhAcuan && !suaraProyek(p).acuan && antre.length && !o.signal.aborted && !salah?.henti) await satu();
+    while (suaraProyek(p).butuhAcuan && !suaraProyek(p).acuan && antre.some((i) => !bertokoh(e.cerita.adegan[i])) && antre.length && !o.signal.aborted && !salah?.henti) await satu();
     await Promise.all([pekerja(), pekerja()]);
     if (salah) throw gagal(salah.kind || 'rusak', semua > 1 ? `${jadi} dari ${semua} suara jadi. ${salah.message}` : salah.message);
   }, sedang, 'narator');
@@ -79,31 +84,31 @@ async function pakaiGratis() {
   const t = tim(); t.pilih.narator = { prov: 'openrouter', id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, biaya: m.biaya };
   simpanTim(t);
 }
-export function siapaNarator(e) {
-  const m = mesin(), oto = otomatis(), putus = m.prov !== 'jadiin' && !oto;
-  return el('p', { class: 'siapa' }, putus ? 'Narator belum tersambung. ' : `Narator: ${m.nama}, `, putus ? null : [el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()), hargaCerita() ? ` (${hargaCerita()} per cerita). ` : '. '],
+export function siapaNarator(p, e) {
+  const oto = otomatis(p), m = rekamSendiri() ? { nama: 'Suara sendiri', kat: 0 } : mesinProyek(p), putus = !rekamSendiri() && !oto;
+  return el('p', { class: 'siapa' }, putus ? 'Narator belum tersambung. ' : `Narator: ${m.nama}, `, putus ? null : [el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()), hargaCerita(p) ? ` (${hargaCerita(p)} per cerita). ` : '. '],
     el('a', { href: '#/tim', onclick: () => bukaTugas('narator') }, putus ? 'Sambungkan' : 'Ganti'), e.biaya ? `. Episode ini sudah memakai ${uang(e.biaya)}.` : null);
 }
 export function atasSuara(p, e, k) {
-  const a = e.cerita.adegan, belum = a.map((x, i) => (bersuara(x) ? -1 : i)).filter((i) => i >= 0), semua = a.map((_, i) => i), oto = otomatis(), h = hargaCerita(), pesan = el('p', { role: 'status', class: 'salah' });
+  const a = e.cerita.adegan, belum = a.map((x, i) => (bersuara(x) ? -1 : i)).filter((i) => i >= 0), semua = a.map((_, i) => i), oto = otomatis(p), h = hargaCerita(p), siap = suaraDisetujui(p, e), pesan = el('p', { role: 'status', class: 'salah' });
   const pilih = el('div', { class: 'pilihsuara', hidden: true });
   if (oto && !k) {
     pilihanSuara(p).then((s) => {
       if (!s) return;
       const ulangi = () => bacakan(p, e, semua);
-      if (s.daftar.length > 1) {
+      if (s.daftar.length > 1 && !a.some(bertokoh)) {
         const l = el('select', { id: 'suara', onchange: () => { suaraProyek(p).suara = l.value; simpan(p, e); app.gambarUlang(); } }, s.daftar.map(([v, n]) => el('option', { value: v }, n)));
         l.value = s.kini;
         pilih.append(el('label', { for: 'suara' }, 'Suara'), l);
       }
-      if (belum.length < a.length) pilih.append(tombol(s.acuan ? 'Cari suara lain' : 'Buat ulang semua', () => tanyaDulu(s.acuan ? 'Ganti suara narator? Semua adegan di episode ini dibacakan ulang dengan suara baru.' : `Bacakan ulang semua adegan${h ? ` (${h})` : ''}?`, 'Bacakan ulang', () => { if (s.acuan) { hapusFoto([suaraProyek(p).acuan?.id]); delete suaraProyek(p).acuan; } ulangi(); }), 'tautan'));
+      if (belum.length < a.length && !a.some(bertokoh)) pilih.append(tombol(s.acuan ? 'Cari suara lain' : 'Buat ulang semua', () => tanyaDulu(s.acuan ? 'Ganti suara narator? Semua adegan di episode ini dibacakan ulang, dan episode berikutnya memakai suara baru itu. Episode lama tidak berubah.' : `Bacakan ulang semua adegan${h ? ` (${h})` : ''}?`, 'Bacakan ulang', () => { if (s.acuan) { hapusFoto([suaraProyek(p).acuan?.id]); delete suaraProyek(p).acuan; jejak(p, 'Suara narator diganti'); } ulangi(); }), 'tautan'));
       pilih.hidden = !pilih.childElementCount;
     }).catch((x) => { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca.'; });
   }
   const tawar = !oto && tersambung('openrouter') ? el('div', { class: 'tawar' }, el('p', {}, 'Mau dibacakan AI? Ada suara gratis yang bagus untuk bahasa Indonesia.'), tombol('Pakai suara gratis', async () => { try { await pakaiGratis(); app.gambarUlang(); } catch (x) { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca. Coba lagi.'; } }, 'utama')) : null;
   return el('div', { class: 'atas' }, el('div', {}, el('h2', {}, belum.length ? `${a.length - belum.length} dari ${a.length} adegan sudah bersuara` : 'Semua adegan sudah bersuara'),
-    oto ? null : el('p', {}, 'Rekam tiap adegan lewat mikrofon, atau masukkan file suara dari app lain. Gratis.'), siapaNarator(e), pilih, pesan, tawar),
-  k ? null : el('div', { class: 'aksi' }, oto && belum.length ? tombol(`${belum.length === a.length ? 'Buat semua suara' : `Buat ${belum.length} sisanya`}${h && belum.length === a.length ? ` (${h})` : ''}`, () => bacakan(p, e, belum), 'utama') : null,
+    oto ? null : el('p', {}, 'Rekam tiap adegan lewat mikrofon, atau masukkan file suara dari app lain. Gratis.'), siapaNarator(p, e), siap ? null : el('div', { class: 'tawar' }, el('p', {}, 'Suara tokohnya belum disetujui. Dengarkan contohnya di tahap Karakter, lalu setujui.'), k ? null : tombol('Buka tahap Karakter', () => app.keTokoh(e), 'utama')), pilih, pesan, catatanMesin(p, e, k), tawar),
+  k ? null : el('div', { class: 'aksi' }, oto && siap && belum.length ? tombol(`${belum.length === a.length ? 'Buat semua suara' : `Buat ${belum.length} sisanya`}${h && belum.length === a.length ? ` (${h})` : ''}`, () => bacakan(p, e, belum), 'utama') : null,
     belum.length < a.length ? tombolPutar('Dengarkan semua', a.filter(bersuara).map((x) => x.suara.id)) : null));
 }
 let merekam = null; // { e, i, mulai }
@@ -115,11 +120,11 @@ export function alatSuara(p, e, a, i, k) {
     if (merekam) { merekam = null; const b = await selesaiRekam(); if (b) masuk(b); return; }
     hentikan();
     try { await mulaiRekam(); merekam = { id: e.id, i }; rekam.textContent = 'Selesai merekam'; rekam.classList.add('rekam'); pesan.textContent = 'Sedang merekam. Bacakan narasinya.'; } catch (x) { pesan.textContent = x.message; }
-  }, otomatis() || ada ? 'biasa' : 'utama');
+  }, otomatis(p) || ada ? 'biasa' : 'utama');
   const file = tombol('Masukkan file suara', () => { const f = el('input', { type: 'file', accept: 'audio/*' }); f.onchange = () => { if (f.files[0]) masuk(f.files[0]); }; f.click(); }, 'tautan');
   return [el('div', { class: 'alatgambar' }, basi ? el('p', { class: 'k1' }, 'Narasinya berubah. Suaranya perlu dibuat ulang.') : null,
-    el('div', { class: 'aksi' }, otomatis() ? tombol(ada ? 'Bacakan ulang' : 'Bacakan', () => bacakan(p, e, [i]), ada && !basi ? 'biasa' : 'utama') : rekam, ada ? tombolPutar('Dengarkan', [a.suara.id]) : null),
-    el('div', { class: 'kecil' }, otomatis() ? tombol('Rekam sendiri', async () => { const t = tim(); t.pilih.narator = { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' }; simpanTim(t); app.gambarUlang(); }, 'tautan') : null, file), pesan)];
+    el('div', { class: 'aksi' }, otomatis(p) ? tombol(ada ? 'Bacakan ulang' : 'Bacakan', () => bacakan(p, e, [i]), ada && !basi ? 'biasa' : 'utama', { disabled: !suaraDisetujui(p, e) }) : rekam, ada ? tombolPutar('Dengarkan', [a.suara.id]) : null),
+    el('div', { class: 'kecil' }, otomatis(p) ? tombol('Rekam sendiri', async () => { const t = tim(); t.pilih.narator = { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' }; simpanTim(t); app.gambarUlang(); }, 'tautan') : null, file), pesan)];
 }
 // Pindah layar atau adegan saat merekam: mikrofon harus dimatikan.
 export function batalRekam() { if (merekam) { merekam = null; selesaiRekam(); } }

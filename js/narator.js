@@ -1,56 +1,80 @@
-// Narator: suara AI dari provider pilihan pengguna, rekaman sendiri, atau file.
+// Narator dan suara tokoh: suara AI dari provider pilihan pengguna, rekaman sendiri, atau file.
+// Kartu suara: p.narator dan p.suara[<nama kecil>] = { arah: seperti apa suaranya, suara: nama suara di provider, acuan: { id, teks } contoh yang disetujui, ok }.
+// Satu proyek = satu model suara (p.narator.model, .m). Begitu dipakai, modelnya terkunci: mengganti Narator di Tim tidak mengubah proyek ini sampai pengguna setuju.
 import { tim } from './simpan.js';
 import { PROV, kepala, gagal, daftar, tersambung, uang } from './provider.js';
 import { masalah, dariB64, keB64, jeda } from './pelukis.js';
 import { ambilFoto } from './foto.js';
 
 export const mesin = () => tim().pilih.narator;
-export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
-export const hargaCerita = () => (otomatis() && mesin().biaya ? `±${uang(mesin().biaya)}` : '');
-const kode = () => `${mesin().prov}/${mesin().id}`;
+const kode = (m = mesin()) => `${m.prov}/${m.id}`;
+const urai = (k) => { const i = k.indexOf('/'), id = k.slice(i + 1); return { prov: k.slice(0, i), id, nama: id.split('/').pop(), kat: /:free$/.test(id) ? 0 : 2 }; };
+const terkunci = (p) => { const n = p?.narator; return !!n?.model && PROV[urai(n.model).prov] && (n.tetap || !!n.acuan || Object.values(p.suara || {}).some((k) => k.acuan) || !!n.suara && p.episode.some((e) => e.cerita?.adegan.some((a) => a.suara))); };
+export const mesinProyek = (p) => (!terkunci(p) ? mesin() : p.narator.m || (kode() === p.narator.model ? mesin() : urai(p.narator.model)));
+export const rekamSendiri = () => mesin().prov === 'jadiin';
+export const otomatis = (p) => !rekamSendiri() && tersambung(mesinProyek(p).prov);
+export const bedaMesin = (p) => !rekamSendiri() && terkunci(p) && kode() !== p.narator.model;
+export const hargaCerita = (p) => (otomatis(p) && mesinProyek(p).biaya ? `±${uang(mesinProyek(p).biaya)}` : '');
 
 // ---------- Pilihan suara ----------
 const WANITA = ['Leda', 'Aoede', 'Kore', 'Zephyr', 'Callirrhoe', 'Autonoe', 'Despina', 'Erinome', 'Laomedeia', 'Achernar', 'Gacrux', 'Pulcherrima', 'Vindemiatrix', 'Sulafat'];
 const PRIA = ['Puck', 'Charon', 'Fenrir', 'Orus', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba', 'Algenib', 'Rasalgethi', 'Alnilam', 'Schedar', 'Achird', 'Zubenelgenubi', 'Sadachbia', 'Sadaltager'];
 const GOOGLE = [...WANITA, ...PRIA], OPENAI = ['nova', 'shimmer', 'alloy', 'echo', 'fable', 'onyx'];
 const label = (v) => v.replace(/^id-ID-([^:]+).*/, '$1 (Indonesia)') + (WANITA.includes(v) ? ' (perempuan)' : PRIA.includes(v) ? ' (laki-laki)' : '');
-async function sifat() {
-  const m = mesin();
+async function sifat(m) {
   if (m.prov === 'google') return { suara: GOOGLE, arahan: true };
   if (m.prov === 'openai') return { suara: OPENAI, arahan: /gpt/.test(m.id), format: 'mp3' };
   const s = (await daftar(m.prov, 'narator')).find((x) => x.id === m.id);
-  if (!s) throw gagal('model', `${m.nama} sudah tidak ada di ${PROV[m.prov].nama}. Pilih model lain.`);
+  if (!s) throw gagal('model', `${m.nama} sudah tidak ada di ${PROV[m.prov].nama}. Pilih model lain di Tim & provider, lalu setujui suara barunya.`);
   return { ...s, suara: (s.suara || []).includes('Leda') ? GOOGLE.filter((x) => s.suara.includes(x)) : s.suara || [], format: s.format || 'mp3' };
 }
-// Suara satu proyek harus tetap: { model, suara, acuan: { id, teks } }. Ganti model = suaranya dipilih lagi.
-export function suaraProyek(p) { if (p.narator?.model !== kode()) p.narator = { model: kode() }; return p.narator; }
-export async function pilihanSuara(p) {
-  if (!otomatis()) return null;
-  const s = await sifat(), n = suaraProyek(p), l = s.suara;
-  const baku = l.find((x) => ['Leda', 'nova', 'sarah'].includes(x) || /Harper/.test(x)) || l[0];
-  if (l.length && !l.includes(n.suara)) n.suara = baku;
+export function suaraProyek(p) {
+  if (!terkunci(p) && p.narator?.model !== kode()) { p.narator = { model: kode(), ...(p.narator?.arah && { arah: p.narator.arah }) }; Object.values(p.suara || {}).forEach((k) => { delete k.suara; }); }
+  p.narator.m ||= { prov: mesinProyek(p).prov, id: mesinProyek(p).id, nama: mesinProyek(p).nama, kat: mesinProyek(p).kat, biaya: mesinProyek(p).biaya };
+  return p.narator;
+}
+export function kartu(p, siapa = '') { return siapa ? ((p.suara ||= {})[siapa.toLowerCase()] ||= {}) : suaraProyek(p); }
+export const disetujui = (p, siapa = '') => { const k = siapa ? p.suara?.[siapa.toLowerCase()] : p.narator; return !!k?.acuan && (k.ok ?? !siapa); };
+// Suara bawaan: laki-laki atau perempuan sesuai keterangannya, dan belum dipakai tokoh lain.
+const PEREMPUAN = /perempuan|wanita|nenek|ibu|mama|gadis|putri|kakak pr/i;
+function pilihBaku(p, l, siapa, arah) {
+  if (!siapa) return l.find((x) => ['Leda', 'nova', 'sarah'].includes(x) || /Harper/.test(x)) || l[0];
+  const pakai = new Set([p.narator?.suara, ...Object.values(p.suara || {}).map((k) => k.suara)]), cewek = PEREMPUAN.test(arah), cocok = l.filter((x) => (cewek ? WANITA : PRIA).includes(x) || (cewek ? ['nova', 'shimmer', 'sarah'] : ['echo', 'onyx', 'fable']).includes(x));
+  return cocok.find((x) => !pakai.has(x)) || l.find((x) => !pakai.has(x)) || cocok[0] || l[0];
+}
+export async function pilihanSuara(p, siapa = '', arah = '') {
+  if (!otomatis(p)) return null;
+  suaraProyek(p);
+  const s = await sifat(mesinProyek(p)), n = kartu(p, siapa), l = s.suara;
+  if (l.length && !l.includes(n.suara)) n.suara = pilihBaku(p, l, siapa, n.arah || arah);
   return { daftar: l.map((v) => [v, label(v)]), kini: n.suara, acuan: !!s.acuan };
 }
 
 // ---------- Kirim ----------
 const ARAH = { anak: 'hangat, lembut, dan ceria untuk anak kecil', lucu: 'jenaka dan bersemangat', inspiratif: 'hangat dan menyentuh', fakta: 'antusias dan penasaran', misteri: 'pelan, tenang, dan bikin penasaran', olahraga: 'heboh seperti komentator pertandingan' };
-const arahan = (p) => `Pendongeng Indonesia, pelafalan bahasa Indonesia baku yang jelas. Nada bercerita: ${ARAH[p.jenis] || ARAH.anak}. Tempo hidup, tidak datar, tidak terburu-buru.`;
-function jadiWav(pcm, hz, kanal = 1) {
+// Tokoh yang sudah punya contoh. Contoh saja tidak cukup: di tes kami nada Nenek 178 Hz naik jadi 222-271, dengan perintah ini 193-232.
+const arahanTetap = (n) => `Keep exactly the same voice, pitch and age as the reference speaker${n.arah ? `: ${n.arah.replace(/[.\s]+$/, '')}` : ''}. Natural, expressive storytelling.`;
+const arahan = (p, n, siapa) => (siapa ? `${n.arah || 'suara alami'}. Bicara alami dan ekspresif seperti tokoh cerita, pelafalan bahasa Indonesia jelas.`
+  : `Pendongeng Indonesia, pelafalan bahasa Indonesia baku yang jelas. ${n.arah ? `Suaranya: ${n.arah}. ` : ''}Nada bercerita: ${ARAH[p.jenis] || ARAH.anak}. Tempo hidup, tidak datar, tidak terburu-buru.`);
+// Kalimat contoh yang sama untuk semua tokoh, supaya suaranya mudah dibandingkan dan cukup panjang untuk ditiru.
+export const kalimatContoh = (siapa) => (siapa ? `Halo, namaku ${siapa}. Hari ini aku punya cerita yang seru sekali. Ayo, dengarkan sampai selesai, ya!` : 'Halo! Aku akan bercerita untukmu. Pagi itu langit cerah sekali, dan semua orang sedang bersiap-siap.');
+export function jadiWav(pcm, hz, kanal = 1) {
   const h = new DataView(new ArrayBuffer(44)), t = (i, s) => [...s].forEach((c, k) => h.setUint8(i + k, c.charCodeAt(0)));
   t(0, 'RIFF'); h.setUint32(4, 36 + pcm.size, true); t(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, kanal, true); h.setUint32(24, hz, true); h.setUint32(28, hz * kanal * 2, true); h.setUint16(32, kanal * 2, true); h.setUint16(34, 16, true); t(36, 'data'); h.setUint32(40, pcm.size, true);
   return new Blob([h, pcm], { type: 'audio/wav' });
 }
 const rapi = (blob, jenis) => { const hz = /(?:pcm|L16)/i.test(jenis) ? Number(/rate=(\d+)/.exec(jenis)?.[1]) || 24000 : 0; return hz ? jadiWav(blob, hz, Number(/channels=(\d)/.exec(jenis)?.[1]) || 1) : new Blob([blob], { type: jenis.split(';')[0] || 'audio/mpeg' }); };
 
-async function minta(p, teks, s, n) {
-  const m = mesin(), J = { ...kepala(m.prov), 'Content-Type': 'application/json' };
-  if (m.prov === 'google') return [`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, J, { contents: [{ role: 'user', parts: [{ text: `${arahan(p)}\nBacakan persis teks ini:\n${teks}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: n.suara } } } } }];
-  const isi = { model: m.id, input: teks, response_format: s.format, ...(n.suara && { voice: n.suara }), ...(s.arahan && { instructions: arahan(p) }) };
+async function minta(p, teks, s, n, siapa, contoh) {
+  const m = mesinProyek(p), J = { ...kepala(m.prov), 'Content-Type': 'application/json' };
+  if (m.prov === 'google') return [`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, J, { contents: [{ role: 'user', parts: [{ text: `${arahan(p, n, siapa)}\nBacakan persis teks ini:\n${teks}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: n.suara } } } } }];
+  const isi = { model: m.id, input: teks, response_format: s.format, ...(n.suara && { voice: n.suara }), ...(s.arahan && { instructions: siapa && s.acuan && !contoh ? arahanTetap(n) : arahan(p, n, siapa) }) };
   if (m.prov !== 'openrouter') return [`${m.prov === 'openai' ? 'https://api.openai.com' : 'https://gen.pollinations.ai'}/v1/audio/speech`, J, isi];
   if (s.waktu) isi.timestamp_granularities = ['word'];
-  // Mesin tanpa daftar suara memilih suara acak. Contohnya adalah rekaman AI pertama di proyek ini sendiri.
-  const contoh = s.acuan && n.acuan && await ambilFoto(n.acuan.id).catch(() => null);
-  if (contoh) isi.input_references = [{ type: 'input_audio', input_audio: { data: (await keB64(contoh)).split(',')[1], format: /wav/.test(contoh.type) ? 'wav' : 'mp3' } }, { type: 'text', text: n.acuan.teks }];
+  // Mesin tanpa daftar suara memilih suara sendiri tiap kali. Contoh yang disetujui dikirim supaya suaranya sama.
+  const acuan = !contoh && s.acuan && n.acuan && await ambilFoto(n.acuan.id).catch(() => null);
+  if (!contoh && s.acuan && n.acuan && !acuan) throw gagal('simpan', `Contoh suara ${siapa || 'narator'} hilang dari browser ini. Buat contoh baru di tahap Karakter.`);
+  if (acuan) isi.input_references = [{ type: 'input_audio', input_audio: { data: (await keB64(acuan)).split(',')[1], format: /wav/.test(acuan.type) ? 'wav' : 'mp3' } }, { type: 'text', text: n.acuan.teks }];
   return ['https://openrouter.ai/api/v1/audio/speech', J, isi];
 }
 async function biayaAsli(id, signal) {
@@ -61,14 +85,16 @@ async function biayaAsli(id, signal) {
   return null;
 }
 // Hasil: { blob, kata: [[kata, dari, sampai]] | null, biaya }. biaya null = tidak diberi tahu.
-export async function suarakan(p, teks, { signal, kabar = () => {} }) {
-  const m = mesin(), nama = PROV[m.prov].nama;
-  if (!otomatis()) throw gagal('key', `${nama} belum tersambung. Sambungkan dulu di Tim & provider.`);
+// siapa = nama tokoh, '' narator. contoh = sedang membuat contoh suaranya, jadi belum ada yang ditiru.
+export async function suarakan(p, teks, { signal, kabar = () => {}, siapa = '', contoh = false }) {
+  const m = mesinProyek(p), nama = PROV[m.prov].nama;
+  if (!otomatis(p)) throw gagal('key', `${nama} belum tersambung. Sambungkan dulu di Tim & provider.`);
   const waktu = AbortSignal.timeout(90000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
   try {
-    const s = await sifat();
-    await pilihanSuara(p);
-    const [url, headers, isi] = await minta(p, teks, s, suaraProyek(p));
+    if (siapa && !contoh && !disetujui(p, siapa)) throw gagal('suara', `Suara ${siapa} belum disetujui. Dengarkan dan setujui dulu di tahap Karakter.`);
+    const s = await sifat(m);
+    await pilihanSuara(p, siapa);
+    const [url, headers, isi] = await minta(p, teks, s, kartu(p, siapa), siapa, contoh);
     for (let i = 0; ; i++) {
       const res = await fetch(url, { method: 'POST', signal: batas, headers, body: JSON.stringify(isi) });
       if (!res.ok) {

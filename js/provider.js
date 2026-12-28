@@ -135,6 +135,15 @@ export const SUARA_GRATIS = 'fish-audio/s3-pro:free';
 const TES_SUARA = { [SUARA_GRATIS]: 'Suara gratis terbaik di tes Jadiin', 'google/gemini-3.8-flash-tts': 'Paling hidup di tes Jadiin', 'google/gemini-3.8-flash-lite-tts': 'Hidup dan hemat di tes Jadiin', 'microsoft/mai-voice-2.1': 'Lafal Indonesia rapi, gaya pembaca berita', 'heygen/heygen-voice-1-turbo:free': 'Enak didengar, tapi sebagian kata berlogat asing' };
 // Tidak bisa bahasa Indonesia, atau berlogat berat di tes.
 const BUKAN_INDONESIA = /deepgram|orpheus|csm-1b|kokoro|chatterbox|mai-voice-2(-flash)?$|eleven-(turbo|flash)-v2$|s2\.1-pro-free/;
+// Pilihan Jadiin untuk tiap tugas, urut dari yang paling disarankan. Semuanya sudah kami tes sendiri. Naikkan versi kalau isinya berubah: tim Praktis ikut memakai yang baru.
+export const SARAN = { versi: 1, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS] } };
+// Video AI yang bisa kita pakai: mulai dari gambar kita, bentuk 9:16, dan panjang 4–10 detik. Harga = per detik di 720p, tanpa suara kalau bisa.
+const bisaVideo = (m) => (m.supported_frame_images || []).includes('first_frame') && (m.supported_aspect_ratios || []).includes('9:16') && (m.supported_durations || []).some((d) => d >= 4 && d <= 10);
+function perDetik(h = {}) {
+  const l = Object.entries(h).filter(([k]) => /^(duration_seconds|cents_per_(video_output_second|second_output))/.test(k)).map(([k, v]) => [k, Number(v) * (k.startsWith('cents') ? 0.01 : 1)]).filter(([, v]) => v > 0);
+  const hd = l.filter(([k]) => /7(20|68)p/.test(k)), pilih = (hd.length ? hd : l).map(([, v]) => v);
+  return pilih.length ? { biaya: Math.min(...pilih), harga: `${uang(Math.min(...pilih))} / detik` } : { harga: CEK };
+}
 const perGambar = (n) => ({ biaya: n, harga: `±${uang(n)} / gambar` });
 const hargaOR = new Map();
 // Harga satu gambar dari daftar resmi OpenRouter. null = dihitung per token, jadi tidak bisa dipastikan.
@@ -193,14 +202,14 @@ const BACA = {
         .map((m) => ({ id: m.id, nama: m.name, tanda: TES_GAMBAR[m.id]?.[1], maks: m.supported_parameters?.input_references?.max || 1, r1k: (m.supported_parameters?.resolution?.values || []).includes('1K'), ...(TES_GAMBAR[m.id] ? perGambar(TES_GAMBAR[m.id][0]) : { harga: CEK }), kat: 2 }))
         .sort((a, b) => ke(a) - ke(b));
     }
-    if (tugas === 'video') return raw.map((m) => ({ id: m.id, nama: m.name, harga: CEK, kat: 2 }));
+    if (tugas === 'video') return raw.filter(bisaVideo).map((m) => ({ id: m.id, nama: m.name, ...perDetik(m.pricing_skus), kat: 2 })).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
     const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text') && (!periksa || (m.architecture?.input_modalities || []).includes('image'))).map((m) => {
       const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
       return { id: m.id, nama: m.name, tanda: tanda[m.id], pikir: m.supported_parameters.includes('reasoning'), lihat: (m.architecture?.input_modalities || []).includes('image'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b, periksa) : { harga: CEK }), kat: 2 }) };
     });
     const s = l.find((m) => m.kat === 0 && /nemotron|gpt-oss|qwen|deepseek|gemma/.test(m.id)) || l.find((m) => m.kat === 0);
-    if (s) s.saran = true;
-    return l.sort((a, b) => !!b.tanda - !!a.tanda);
+    if (s) s.gratisan = true; // yang dipakai paket Gratis
+    return l.sort((a, b) => !!b.tanda - !!a.tanda || !!b.gratisan - !!a.gratisan);
   },
   pollinations(raw, tugas) {
     const periksa = tugas === 'pemeriksa';
@@ -210,7 +219,7 @@ const BACA = {
       && (tugas !== 'penulis' || (m.supported_parameters || []).includes('response_format') && !/audio|midijourney|search|codex/.test(m.name))
       && (!periksa || (m.input_modalities || []).includes('image'))
       && (tugas !== 'pelukis' || ['text', 'image'].every((x) => (m.input_modalities || []).includes(x)))
-      && (tugas !== 'video' || !/edit|lipsync|replace|upscale|sfx|avatar/.test(m.name))
+      && (tugas !== 'video' || !/edit|lipsync|replace|upscale|sfx|avatar/.test(m.name) && (m.input_modalities || []).includes('image'))
       && (tugas !== 'narator' || (m.supported_endpoints || []).includes('/v1/audio/speech') && !/sound|sfx|lyria|music|stable-audio/.test(m.name)));
     const out = l.map((m) => {
       const h = m.pricing || {}, img = Number(h.completionImageTokens), dtk = Number(h.completionVideoSeconds);
@@ -242,7 +251,15 @@ const BACA = {
   },
 };
 export async function daftar(prov, tugas) {
-  if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket, harga = '$0'], i) => ({ id, nama, ket, harga, kat: 0, saran: i === 0 }));
+  if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket, harga = '$0']) => ({ id, nama, ket, harga, kat: 0, bawaan: true }));
+  const l = await daftarMentah(prov, tugas);
+  if (prov !== 'openrouter') return l;
+  // Di OpenRouter kami punya hasil tes sendiri: satu yang disarankan di paling atas, sisanya ditandai sudah atau belum dites.
+  const id = (SARAN.model[tugas] || []).find((x) => l.some((m) => m.id === x));
+  l.forEach((m) => { m.saran = m.id === id; m.dites = !!(m.tanda || TES_GAMBAR[m.id] || m.saran); });
+  return l.sort((a, b) => b.saran - a.saran);
+}
+async function daftarMentah(prov, tugas) {
   if (prov === 'openrouter' && tugas === 'narator') { // kemampuan suara dan harganya ada di dua daftar yang berbeda
     const [sifat, harga] = await Promise.all([sumber(prov, '/audio/speech'), sumber(prov, '?output_modalities=speech')]), h = new Map(harga.map((m) => [m.id, m.pricing]));
     return BACA.openrouter(sifat.map((m) => ({ ...m, pricing: h.get(m.id) })), tugas);

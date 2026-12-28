@@ -2,6 +2,8 @@
 import { JENIS, DURASI } from './penulis.js';
 import { labelGaya } from './gaya.js';
 import { adeganVideo } from './gerak.js';
+import { tulisan } from './ucap.js';
+import { suaraSiap, suaraDisetujui } from './kartusuara.js';
 
 export const jenisOf = (p) => (JENIS.find((j) => j[0] === p.jenis) || JENIS[0])[1];
 export const nomor = (p, e) => p.episode.indexOf(e) + 1;
@@ -9,21 +11,22 @@ export const judulEp = (p, e) => e.cerita?.judul || (e.pilih !== null && e.ideas
 export const namaProyek = (p) => p.nama || (p.episode[0] ? judulEp(p, p.episode[0]) : 'Proyek baru');
 export const sebutan = (p, e) => { const j = judulEp(p, e), n = `Episode ${nomor(p, e)}`; return j === n ? n : `${n}: ${j}`; };
 export const tokohLengkap = (p, e) => !!e.cerita && e.cerita.karakter.every((k) => p.foto[k.nama.toLowerCase()]);
-// Suara dianggap ada hanya kalau isinya masih sama dengan narasinya.
-export const bersuara = (a) => !!a.suara && a.suara.teks === a.narasi;
+// Suara dianggap ada hanya kalau isinya dan pembicaranya masih sama dengan naskahnya.
+export const bersuara = (a) => !!a.suara && a.suara.teks === tulisan(a);
 export const sudahSuara = (e) => (e.cerita?.adegan || []).filter(bersuara).length;
 export const sudahGambar = (e) => (e.cerita?.adegan || []).filter((a) => a.foto).length;
 // [status, yang perlu dilakukan pengguna]
 export function status(p, e, bekerja = false) {
   if (bekerja) return ['Tim sedang bekerja', 'Tunggu sampai selesai'];
   if (e.gambarOk) {
+    if (!e.videoOk && sudahSuara(e) < e.cerita.adegan.length && !suaraDisetujui(p, e)) return ['Suara tokoh belum disetujui', 'Dengarkan contohnya di tahap Karakter, lalu setujui'];
     const n = sudahSuara(e), semua = e.cerita.adegan.length;
     const klip = adeganVideo(p, e).filter((a) => !a.video).length;
     if (e.suaraOk && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', klip ? `Masukkan ${klip} video adegan, lalu buat videonya` : 'Buat videonya'];
     return n === semua ? ['Suara siap dicek', 'Dengarkan suaranya, lalu setujui'] : n ? [`Suara ${n} dari ${semua} adegan`, 'Lengkapi suaranya'] : ['Gambar disetujui', 'Buat suaranya'];
   }
   if (e.karakterOk) { const n = sudahGambar(e), semua = e.cerita.adegan.length; return n < semua ? [`Gambar ${n} dari ${semua} adegan`, 'Lengkapi gambar adegannya'] : ['Gambar siap dicek', 'Cek gambarnya, lalu setujui']; }
-  if (e.setuju) return tokohLengkap(p, e) ? ['Karakter siap dicek', 'Cek gambar tokohnya, lalu setujui'] : ['Naskah disetujui', 'Buat gambar tokohnya'];
+  if (e.setuju) return !tokohLengkap(p, e) ? ['Naskah disetujui', 'Buat gambar tokohnya'] : suaraSiap(p, e) ? ['Karakter siap dicek', 'Cek tokohnya, lalu setujui'] : ['Wajah tokoh sudah ada', 'Buat contoh suara tokohnya'];
   if (e.cerita) return ['Naskah siap dicek', 'Baca naskahnya, lalu setujui'];
   if (e.pilih !== null) return ['Naskah belum jadi', 'Minta Penulis menyusun naskah'];
   if (e.ideas.length) return ['Pilih idenya', 'Pilih satu dari tiga cerita'];

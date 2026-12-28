@@ -48,7 +48,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Tampilan app berbeda dari **gaya video** (`js/gaya.js`). Satu proyek = satu gaya. "Seperti foto" hanya tokoh karangan.
 
 ## Tim & provider (layar `#/tim`)
-- Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = satu provider untuk semua (video tetap gambar bergerak, gratis) / "Atur sendiri" per tugas.
+- Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = paket (di bawah) / "Atur sendiri" per tugas.
 - Kategori: **Gratis / Saldo gratis / Berbayar**. Daftar diambil langsung dari provider; harga hanya kalau datanya ada ("cek harga" / "tergantung akun" kalau tidak).
   Tidak pernah pindah sendiri ke model lain; hanya "Gemini Flash otomatis" yang bergilir antar-Flash. Model berbayar tidak pernah dipilihkan setelah menyambung (Atur sendiri).
 - **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. **Narator** (`js/narator.js`) juga. Pilihan model Video disimpan saja; videonya selalu gambar bergerak. fal.ai: kunci disimpan saja, belum dites.
@@ -105,6 +105,26 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `a.video.mulai` (detik), `besar` (1–1,5), `potong` ('rata' | 'bawah' | 'atas'). Dipakai pratinjau, file akhir, dan Pemeriksa lewat `bingkai()`/`pasangGambar()` di `js/film.js`.
 - `js/cadangan.js`: ZIP tanpa kompresi (`proyek.json` + `berkas/`), CRC dicek, isi disaring dengan daftar putih, id berkas diganti baru, proyek kembar jadi "(salinan)". **Kunci provider tidak pernah ikut.** Data adegan baru harus ditambahkan ke daftar putihnya, kalau tidak akan hilang saat dipulihkan.
 
+## Buku proyek (28 Des 2026, permintaan pemilik: "tiap project harus ada catatan, memory")
+- `js/buku.js` (aturan) dan `js/layarbuku.js` (`#/p/<id>/buku`). `p.buku = {tokoh, dunia, ingatan, aturan, catatan, riwayat, usul, dicatat}`. **AI hanya mengusulkan (`usul`), masuk buku lewat `terima()` yang dipanggil dari ketukan pengguna.** Wajah, suara, dan aturan tidak bisa diubah AI.
+- Setelah naskah disetujui: `catatEpisode()` di belakang layar (bukan `jalankan`). Belum tercatat (halaman ditutup) → baris "belum dicatat" di papan adegan.
+- Dibaca Penulis, Pemeriksa (`cocokkan()` → `cerita.buku`), dan Produser lewat `isiBuku()`: hanya bagian yang nyambung + yang terbaru, jadi biaya tidak membesar bersama jumlah episode. Naskah lama yang belum punya ingatan masih dikirim utuh (3 terakhir).
+- Tes GPT-6 Luna: 3 naskah benar = 0 salah tuduh, 3 naskah dirusak = 9 dari 9 kesalahan ketahuan. Tanpa kalimat "Episode ini terjadi di waktu lain ...", benda yang pindah tempat dianggap salah.
+
+## Suara tetap per tokoh (28 Des 2026, syarat pemilik: "suara harus sama dari awal episode sampai terus")
+- `p.ucap` = tokoh ikut bicara (bawaan: ya untuk semi/full video, tidak untuk gambar bergerak). `adegan.ucap = [{siapa, teks}]`, siapa '' = narator; `adegan.narasi` selalu gabungannya, jadi teks di video dan pengecekan lain tidak berubah (`js/ucap.js`). Pengguna mengeditnya sebagai "Gembul: Maaf, Nek."
+- Kartu suara `p.narator` dan `p.suara[nama kecil] = {arah, suara, acuan, ok}`, dibuat dan disetujui di tahap Karakter (`js/kartusuara.js`). Tokoh yang belum disetujui tidak bisa dibacakan. Mengganti suara minta konfirmasi dan menyebut adegan yang harus diulang; episode yang videonya selesai tidak disentuh.
+- **Satu proyek = satu model suara** (`p.narator.model/.m/.tetap`). Mengganti Narator di Tim tidak mengubah proyek yang sudah berjalan sampai pengguna mengetuk "Ganti ke ...".
+- Dialog satu adegan: tiap ucapan dibuat sendiri, kerasnya disamakan, disambung (`bacaDialog`).
+- Fish S3 Pro gratis: tanpa arahan suaranya selalu mirip anak-anak; dengan `arah` jadi berbeda, tapi berubah tiap percobaan ("Cari suara lain"). **Contoh saja tidak cukup menjaga nada** (Nenek 178 Hz → 222–271); contoh + "Keep exactly the same voice, pitch and age ..." → 193–232 dan tetap ekspresif. Saat tokohnya panik nadanya tetap naik, itu wajar.
+- Suara bawaan model video selalu dimatikan. Gerak bibir belum ada.
+
+## Paket Praktis & saran model (28 Des 2026)
+- `PAKET` di `js/tim.js`, model terpilih di `SARAN` (`js/provider.js`). **Gratis** (dipasang otomatis setelah login), **Hemat** (±$0,088 per video 45 detik, harus diketuk pengguna), **Bagus** (segera; menunggu adu model video).
+- Mengganti model rekomendasi: ubah `SARAN.model` lalu naikkan `SARAN.versi`. Pengguna Praktis ikut otomatis hanya kalau totalnya tidak naik lebih dari 5%; kalau naik, layar Tim memberi tahu.
+- Atur sendiri: di OpenRouter ada tanda "Saran Jadiin" / "Sudah dites" / "Belum dites". Video disaring (`bisaVideo`: `first_frame`, 9:16, 4–10 detik) dengan harga per detik, tapi belum bisa dipilih.
+- Model mati / saldo / jatah → tombol "Ganti ke <saran> (harga)". Tidak pernah pindah sendiri.
+
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
@@ -116,6 +136,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
+| `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
+| `js/ucap.js`, `js/kartusuara.js` | Dialog per tokoh; kartu suara, ganti model suara, penyambung dialog |
 | `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
 | `js/tim.js` | Layar Tim & provider |
 | `js/provider.js` | Daftar provider, login, tes sambungan, daftar model + harga + kategori |
@@ -149,4 +171,5 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Status (28 Des 2026)
 - Jadi: Ide → Naskah → Karakter → Gambar → Suara → Video per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai file MP4.
 - Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; suara lewat Google/OpenAI/Pollinations dengan akun asli; membuat video di HP, Safari, dan iPhone.
-- Berikutnya: perintah lewat chat; video AI per adegan, misalnya Wan (biaya tampil dulu); mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).
+- Tes asli 28 Des: episode 2 Gembul (naskah berdialog yang ingat episode 1, dicek, 3 kartu suara, 7 adegan) = ±$0,012 dengan tes ulangnya.
+- Berikutnya: adu model video (termasuk gerak bibir) untuk paket Bagus; perintah lewat chat selain mencatat; video AI per adegan, misalnya Wan (biaya tampil dulu); mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).

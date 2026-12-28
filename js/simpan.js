@@ -1,6 +1,7 @@
 // Semua data di perangkat. Awalan "jadiin." wajib: alamat ini dipakai bersama Gaby.
 // Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], foto: { <nama huruf kecil>: { id, dari } }, episode: [...] }
 // Episode: { id, ide, ideas, pilih, cerita, setuju, karakterOk, gambarOk, suaraOk, videoOk, film: { musik, teks, judul }, biaya }.
+// p.buku = buku proyek (js/buku.js), p.ucap = tokoh ikut bicara, adegan.ucap = dialognya (js/ucap.js), p.suara = kartu suara tiap tokoh (js/narator.js).
 // p.gerak & e.gerak = 'gambar' | 'semi' | 'video' (js/gerak.js); p.tinggi = { <nama huruf kecil>: 5–100 }, ukuran tokoh pilihan pengguna (js/tinggi.js).
 // Pemeriksa (js/pemeriksa.js): cerita.benda, .mula, .nyambung; adegan.catat, .lihat, .biar; adegan.video = { id, detik, foto, mulai, besar, potong, lihat }. Data baru wajib ditambahkan juga di js/cadangan.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
@@ -29,7 +30,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; }
   kini.diubah = Date.now();
   return tulis();
 }
@@ -41,7 +42,7 @@ export const episodeBaru = (ide = '') => ({ id: buatId(), dibuat: Date.now(), id
 const nama = (prov) => KUNCI + (prov === 'google' ? 'gemini' : prov);
 export const kunci = { ambil: (prov) => get(nama(prov)) || '', isi: (prov, v) => set(nama(prov), v) };
 
-// Susunan tim: { cara: 'praktis' | 'sendiri', perbaiki: gambar yang tidak nyambung digambar ulang otomatis, pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
+// Susunan tim: { cara: 'praktis' | 'sendiri', paket: 'gratis' | 'hemat' (js/tim.js), versi & total: susunan saat paketnya dipasang, perbaiki: gambar yang tidak nyambung digambar ulang otomatis, pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
 const BAWAAN = {
   penulis: { prov: 'google', id: 'auto', nama: 'Gemini Flash otomatis', kat: 0, harga: 'tergantung akun' },
   pemeriksa: { prov: 'jadiin', id: 'ikut', nama: 'Ikut Penulis', kat: 0, harga: 'ikut Penulis' },
@@ -53,7 +54,7 @@ export function tim() {
   let t = {};
   try { t = JSON.parse(get(TIM)) || {}; } catch {}
   if (t.pilih?.pelukis?.id === 'koleksi') delete t.pilih.pelukis; // koleksi belum ada; dulu sempat bisa dipilih
-  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, pilih: { ...BAWAAN, ...t.pilih } };
+  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, ...(t.paket && { paket: t.paket, versi: t.versi, total: t.total }), pilih: { ...BAWAAN, ...t.pilih } };
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));
 
