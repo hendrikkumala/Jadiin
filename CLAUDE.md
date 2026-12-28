@@ -51,16 +51,22 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = satu provider untuk semua (video tetap gambar bergerak, gratis) / "Atur sendiri" per tugas.
 - Kategori: **Gratis / Saldo gratis / Berbayar**. Daftar diambil langsung dari provider; harga hanya kalau datanya ada ("cek harga" / "tergantung akun" kalau tidak).
   Tidak pernah pindah sendiri ke model lain; hanya "Gemini Flash otomatis" yang bergilir antar-Flash. Model berbayar tidak pernah dipilihkan setelah menyambung (Atur sendiri).
-- Baru **Penulis** yang dipakai sungguhan (`js/otak.js`). Pilihan Pelukis/Video/Narator disimpan untuk tahap berikutnya. fal.ai: kunci disimpan saja, belum dites.
+- **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. Pilihan Video/Narator disimpan untuk tahap berikutnya. fal.ai: kunci disimpan saja, belum dites.
 - Login PKCE: OpenRouter (`/auth?callback_url`, tukar di `/api/v1/auth/keys`) dan Pollinations (`enter.pollinations.ai/authorize`, tukar di `/api/oauth/token`, tanpa client_id,
   scope `usage`, berlaku 30 hari). Tes sambungan memakai alamat yang tidak membuat apa pun: `/api/v1/key`, `/account/key`, daftar model.
 - Claude: hanya API key, versi `2026-10-21` (tidak menerima `temperature`), jawaban lewat `output_config.format`. ChatGPT login: butuh app lokal, lisensi nonkomersial → versi PC.
 - Video Pollinations semua `paid_only` (27 Des 2026): Wan 2.2 $0,01/dtk, Seedance 2.0 Fast $0,07, Veo 3.1 Fast $0,08, Kling 4.0 Flash $0,094, Seedance 2.5 $0,103.
 - Rencana bungkus: web → APK → PC (Windows), satu isi.
 
-## Biaya gambar
-- Saldo gratis pemilik $0,141 (sebelum tes kedua). 1 karakter + 5 pose ±$0,029; 1 cerita ±$0,053. Karena kecil, gambar punya 3 jalan:
-  koleksi bawaan (karakter & latar clay buatan sendiri, gratis), bawa gambar sendiri (perintah disalin ke ChatGPT/Gemini), Pollinations otomatis.
+## Karakter & Gambar (28 Des 2026)
+- Alur: naskah disetujui → tahap **Karakter** (tiap tokoh digambar sekali, 1:1, latar putih) → disetujui → tahap **Gambar** (satu gambar 9:16 per adegan, gambar tokoh dikirim sebagai contoh). Tokoh + latar digambar sekaligus, tidak ditempel.
+- `p.foto[nama huruf kecil] = {id, dari}` dipakai semua episode; `cerita.adegan[i].foto = id`. Berkasnya di IndexedDB `jadiin-gambar` (`js/foto.js`), JPEG maks 1536 px. Menghapus episode/proyek ikut menghapus gambarnya.
+- Dua jalan: **Gambar sendiri** (bawaan, gratis: salin perintah ke ChatGPT/Gemini, masukkan hasilnya) atau otomatis (OpenRouter, Google, OpenAI, Pollinations). Tidak pernah pindah ke berbayar sendiri. Perkiraan biaya ada di tombol, biaya asli dicatat di `e.biaya` (hanya OpenRouter yang memberi tahu).
+- "Koleksi Jadiin" (karakter/latar siap pakai) **belum dibuat**, jadi tidak ditampilkan.
+- Hasil tes per gambar adegan: FLUX 3 Klein $0,009 (7 dtk, konsisten), MAI Image 2.7 Flash $0,013–0,016 (paling hidup), FLUX.2 Klein $0,016 (tempurung jadi dua), Seedream 5.0 Flash $0,018, Gemini 3.1 Flash Lite $0,034. Satu episode 45 dtk dengan FLUX 3 Klein ±$0,08.
+- **Jangan kirim kalimat Indonesia sebagai deskripsi adegan**: FLUX menuliskannya ke dalam gambar (6 dari 7 adegan). Pakai `aksi_en`. Catatan pengguna ditaruh paling akhir dan disebut mengalahkan yang lain; tanpa itu diabaikan.
+- Ciri benda penting harus ditulis ulang di setiap `aksi_en`, karena pelukis tidak melihat adegan lain.
+- Mesin yang menerima sedikit gambar contoh (`maks`) mendapat satu lembar berisi semua tokoh berjajar (`lembarAcuan`).
 
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
@@ -79,7 +85,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/ui.js` | Pembuat elemen (`el`), tombol, dialog konfirmasi |
 | `js/gaya.js` | Daftar gaya video |
 | `uji/`, `js/uji.js` | Halaman uji karakter |
-| `js/pollinations.js` | Daftar model + buat gambar dari teks / gambar contoh, menunggu jatah |
+| `js/pelukis.js` | Perintah gambar tokoh/adegan, kirim ke provider, perkiraan biaya |
+| `js/foto.js` | Simpan/ambil/hapus gambar di perangkat |
+| `js/pollinations.js` | Hanya untuk `uji.html`: daftar model + buat gambar, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
 | `sketsa/` | Sketsa tampilan profesional: `index.html` (pemilih), `layar.*` (depan, papan adegan, tim & provider) |
 | `aset/studio.py` | Alat studio 3D & cuplikan film contoh |
@@ -96,6 +104,6 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Teks dari AI selalu lewat `textContent` / `value` (fungsi `el`), tidak pernah `innerHTML`.
 
 ## Status (28 Des 2026)
-- Jadi: Ide → Naskah per episode, proyek berisi episode, Produser, tampilan Studio gelap, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung).
-- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli, kunci Gemini/OpenAI/Claude asli di browser, Safari.
-- Berikutnya: tahap Karakter & Gambar (pakai `ciri_en`, `kunci_en`, `pose_en`, `latar_en`), termasuk "Gambar sendiri"; lalu Suara, Video, perintah lewat chat. Nanti: cari konten viral (YouTube Data API).
+- Jadi: Ide → Naskah → Karakter → Gambar per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai semua adegan bergambar.
+- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; Safari.
+- Berikutnya: tahap Suara, lalu Video (gambar bergerak); perintah lewat chat. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).

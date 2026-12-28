@@ -20,7 +20,7 @@ const IDE = obj({ ide: arr(obj({ judul: S, cerita: S, kejutan: S })) });
 const CERITA = obj({
   judul: S,
   karakter: arr(obj({ nama: S, ciri: S, ciri_en: S, kunci_en: S })),
-  adegan: arr(obj({ narasi: S, gambar: S, latar_en: S, pose_en: S, siapa: arr(S) })),
+  adegan: arr(obj({ narasi: S, gambar: S, latar_en: S, aksi_en: S, siapa: arr(S) })),
   caption: S, tagar: arr(S), cek: arr(S),
 });
 
@@ -74,7 +74,7 @@ function rapikan(out, tetap = []) {
   return {
     judul: teks(out.judul), karakter,
     adegan: (out.adegan || []).map((a) => ({
-      narasi: teks(a.narasi), gambar: teks(a.gambar), latar_en: teks(a.latar_en), pose_en: teks(a.pose_en),
+      narasi: teks(a.narasi), gambar: teks(a.gambar), latar_en: teks(a.latar_en), aksi_en: teks(a.aksi_en || a.pose_en),
       siapa: [...new Set((a.siapa || []).map((s) => nama.get(teks(s).toLowerCase())).filter(Boolean))],
     })).filter((a) => a.narasi),
     caption: teks(out.caption),
@@ -117,8 +117,8 @@ Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan
 - Setiap adegan mengubah keadaan. Adegan terakhir berisi kejutannya.
 - "narasi": yang dibacakan narator, tanpa petunjuk panggung.
 - "gambar": 1 kalimat bahasa Indonesia, apa yang terlihat.
-- "latar_en": bahasa Inggris, HANYA tempat dan cahaya, tanpa tokoh sama sekali.
-- "pose_en": bahasa Inggris, gerak dan ekspresi tokoh, tanpa menyebut jumlah mata atau tangan.
+- "latar_en": bahasa Inggris, HANYA tempat, waktu, dan cahaya, tanpa tokoh sama sekali. Waktu dan tempatnya sama antar-adegan kecuali ceritanya memang berpindah.
+- "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.
 - "siapa": nama tokoh yang terlihat, sama persis dengan di "karakter".
 - "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun.
 - "caption": 1–2 kalimat untuk unggahan. "tagar": 3–6 kata tanpa tanda pagar.
@@ -126,7 +126,9 @@ Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan
 ${DASAR}`;
   const minta = catatan && e.cerita
     ? `${dasar}\n\nNaskah sekarang (JSON): ${JSON.stringify(e.cerita)}\nPerbaiki sesuai catatan pengguna: ${kutip(catatan)}\nPertahankan bagian lain yang tidak disinggung. Kembalikan naskah lengkap.` : dasar;
-  let c = rapikan(await tanya(minta, CERITA, opt), tetap);
+  // Jawaban yang terpotong diulang sekali; biasanya cukup.
+  const tulis = (t) => tanya(t, CERITA, opt).catch((x) => { if (x.kind !== 'rusak') throw x; opt.kabar?.('Jawabannya terpotong. Penulis mengulang sekali'); return tanya(t, CERITA, opt); });
+  let c = rapikan(await tulis(minta), tetap);
   const salah = kurang(c, p);
   if (salah.length) {
     try {

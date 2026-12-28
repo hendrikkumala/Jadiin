@@ -1,15 +1,16 @@
 // Semua data di perangkat. Awalan "jadiin." wajib: alamat ini dipakai bersama Gaby.
-// Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], episode: [{ id, ide, ideas, pilih, cerita, setuju }] }
+// Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], foto: { <nama huruf kecil>: { id, dari } }, episode: [...] }
+// Episode: { id, ide, ideas, pilih, cerita, setuju, karakterOk, gambarOk, biaya }. Gambar adegan = cerita.adegan[i].foto (id di js/foto.js).
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
 
 // Proyek versi pertama = satu cerita. Sekarang cerita itu menjadi episode 1; alamat proyeknya tetap.
 function rapi(p) {
-  if (Array.isArray(p.episode)) return p;
+  if (Array.isArray(p.episode)) { p.foto ||= {}; return p; }
   const { id, dibuat, diubah, jenis, durasi, gaya, gayaTeks, ide, ideas, pilih, cerita, setuju } = p;
   const e = { id: `${id}e`, dibuat, ide: ide || '', ideas: ideas || [], pilih: pilih ?? null, cerita: cerita || null, setuju: !!setuju };
-  return { id, dibuat, diubah, nama: '', jenis, durasi, gaya, gayaTeks: gayaTeks || '', tokoh: setuju && cerita ? cerita.karakter.map((k) => ({ ...k, dari: e.id })) : [], episode: [e] };
+  return { id, dibuat, diubah, nama: '', jenis, durasi, gaya, gayaTeks: gayaTeks || '', tokoh: setuju && cerita ? cerita.karakter.map((k) => ({ ...k, dari: e.id })) : [], foto: {}, episode: [e] };
 }
 function baca(teks) {
   try { const a = JSON.parse(teks); return Array.isArray(a) ? a.filter((p) => p && p.id) : []; } catch { return []; }
@@ -25,7 +26,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; }
   kini.diubah = Date.now();
   return tulis();
 }
@@ -47,6 +48,7 @@ const BAWAAN = {
 export function tim() {
   let t = {};
   try { t = JSON.parse(get(TIM)) || {}; } catch {}
+  if (t.pilih?.pelukis?.id === 'koleksi') delete t.pilih.pelukis; // koleksi belum ada; dulu sempat bisa dipilih
   return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', pilih: { ...BAWAAN, ...t.pilih } };
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));

@@ -3,7 +3,7 @@ import { kunci } from './simpan.js';
 
 export const TUGAS = {
   penulis: { nama: 'Penulis', ikon: 'naskah', siap: true },
-  pelukis: { nama: 'Pelukis', ikon: 'kamera' },
+  pelukis: { nama: 'Pelukis', ikon: 'kamera', siap: true },
   video: { nama: 'Video', ikon: 'klaper' },
   narator: { nama: 'Narator', ikon: 'mik' },
 };
@@ -93,10 +93,10 @@ export async function selesaiLogin() {
 }
 
 // ---------- Daftar model ----------
-// Hasil: { id, nama, ket, harga, kat, saran, acuan, biaya }. kat: 0 gratis, 1 saldo gratis, 2 berbayar.
+// Hasil: { id, nama, ket, harga, kat, saran, tanda, biaya, maks, r1k }. maks = jumlah gambar contoh. kat: 0 gratis, 1 saldo gratis, 2 berbayar.
 export const KATEGORI = [['Gratis', 'Harganya nol. Jumlah pemakaiannya bisa dibatasi provider.'], ['Saldo gratis', 'Dipotong dari saldo gratis akunmu.'], ['Berbayar', 'Perlu isi saldo di provider.']];
 const CEK = 'cek harga';
-const uang = (n) => `$${n.toLocaleString('id-ID', { maximumSignificantDigits: 2 })}`;
+export const uang = (n) => `$${n.toLocaleString('id-ID', { maximumSignificantDigits: 2 })}`;
 // Satu cerita: kira-kira 4 ribu token dibaca, 6 ribu ditulis (termasuk sekali perbaikan).
 const perCerita = (masuk, keluar) => { const n = Number(masuk || 0) * 4000 + Number(keluar || 0) * 6000; return n > 0 ? { biaya: n, harga: `±${uang(n)} / cerita` } : { harga: CEK }; };
 const mentah = new Map();
@@ -117,12 +117,38 @@ export const daftarTerbuka = (prov) => prov === 'openrouter' || prov === 'pollin
 
 const versi = (n) => parseFloat(n.match(/\d+(?:\.\d+)?/)?.[0] || 0);
 const JADIIN = {
-  pelukis: [['koleksi', 'Koleksi Jadiin', 'Karakter dan latar siap pakai'], ['sendiri', 'Gambar sendiri', 'Salin perintah ke ChatGPT atau Gemini, lalu masukkan hasilnya']],
+  pelukis: [['sendiri', 'Gambar sendiri', 'Salin perintah ke ChatGPT atau Gemini, lalu masukkan hasilnya']],
   video: [['gerak', 'Gambar bergerak', 'Mendekat, geser, dan transisi'], ['sendiri', 'Video sendiri', 'Masukkan hasil dari app lain']],
   narator: [['rekam', 'Rekam suara sendiri', 'Pakai mikrofon HP atau laptop']],
 };
 // Hasil tes naskah kita sendiri, 28 Des 2026 (cerita anak, misteri, lucu).
 const TANDA = { 'deepseek/deepseek-v4.1-flash-1214': 'Kualitas terbaik di tes Jadiin', 'qwen/qwen4-35b-a3b': 'Paling hemat di tes Jadiin' };
+// Hasil tes gambar kita sendiri, 28 Des 2026: dua tokoh harus tetap sama di dua adegan. Angka = biaya asli per gambar.
+const TES_GAMBAR = { 'black-forest-labs/flux-3-image-klein': [0.009, 'Paling hemat di tes Jadiin'], 'microsoft/mai-image-2.7-flash': [0.016, 'Paling hidup di tes Jadiin'], 'bytedance-seed/seedream-5-0-flash': [0.018], 'google/gemini-3.1-flash-lite-image': [0.035] };
+const perGambar = (n) => ({ biaya: n, harga: `±${uang(n)} / gambar` });
+const hargaOR = new Map();
+// Harga satu gambar dari daftar resmi OpenRouter. null = dihitung per token, jadi tidak bisa dipastikan.
+export function hargaGambar(id) {
+  if (TES_GAMBAR[id]) return Promise.resolve(TES_GAMBAR[id][0]);
+  if (!hargaOR.has(id)) {
+    const janji = ambilJson(`https://openrouter.ai/api/v1/images/models/${id}/endpoints`, 'openrouter').then((d) => {
+      const satu = (d.endpoints || d.data?.endpoints || []).map((e) => {
+        const h = e.pricing || [], keluar = h.filter((x) => x.billable === 'output_image' && (!x.variant || /^1k$/i.test(x.variant)));
+        if (!keluar.length || h.some((x) => x.unit === 'token')) return null;
+        return [...keluar, ...h.filter((x) => x.billable === 'input_image')].reduce((n, x) => n + Number(x.cost_usd || 0), 0);
+      });
+      return satu.length && satu.every((x) => x > 0) ? Math.max(...satu) : null;
+    });
+    janji.catch(() => hargaOR.delete(id));
+    hargaOR.set(id, janji);
+  }
+  return hargaOR.get(id).catch(() => null);
+}
+// Melengkapi harga model yang tampil di layar, beberapa sekaligus.
+export async function lengkapiHarga(l, tiap) {
+  const antre = l.filter((m) => m.harga === CEK);
+  await Promise.all(Array.from({ length: 5 }, async () => { for (let m; (m = antre.shift());) { const n = await hargaGambar(m.id); if (n) { Object.assign(m, perGambar(n)); tiap(m); } } }));
+}
 const BACA = {
   google(raw, tugas) {
     const n = raw.map((m) => ({ id: m.name.replace(/^models\//, ''), nama: m.displayName, cara: m.supportedGenerationMethods || [] }));
@@ -132,11 +158,18 @@ const BACA = {
         ...l.map((m) => ({ ...m, ...(/flash/.test(m.id) ? { harga: 'tergantung akun', kat: 0 } : { harga: CEK, kat: 2 }) }))];
     }
     const re = { pelukis: /image/, video: /veo|video/, narator: /tts/ }[tugas];
-    return n.filter((m) => re.test(m.id)).map((m) => ({ ...m, harga: CEK, kat: 2, acuan: /^gemini.*image/.test(m.id) && tugas === 'pelukis' }));
+    return n.filter((m) => re.test(m.id) && (tugas !== 'pelukis' || /^gemini/.test(m.id))).map((m) => ({ ...m, harga: CEK, kat: 2 }));
   },
   openrouter(semua, tugas) {
     const raw = semua.filter((m) => !/:batch$|\(batch\)/i.test(`${m.id} ${m.name}`)); // batch = antrean berjam-jam, bukan untuk dipakai langsung
-    if (tugas !== 'penulis') return raw.map((m) => ({ id: m.id, nama: m.name, harga: CEK, kat: 2, acuan: tugas === 'pelukis' && (m.architecture?.input_modalities || []).includes('image') }));
+    if (tugas === 'pelukis') {
+      // Harus menerima gambar contoh dan bentuk 9:16, supaya tokohnya tetap sama.
+      const urut = Object.keys(TES_GAMBAR), ke = (m) => (urut.indexOf(m.id) + 1 || 99);
+      return raw.filter((m) => { const i = m.architecture?.input_modalities || [], a = m.supported_parameters?.aspect_ratio?.values; return i.includes('image') && i.includes('text') && (!a || (a.includes('9:16') && a.includes('1:1'))) && !/vector/.test(m.id); })
+        .map((m) => ({ id: m.id, nama: m.name, tanda: TES_GAMBAR[m.id]?.[1], maks: m.supported_parameters?.input_references?.max || 1, r1k: (m.supported_parameters?.resolution?.values || []).includes('1K'), ...(TES_GAMBAR[m.id] ? perGambar(TES_GAMBAR[m.id][0]) : { harga: CEK }), kat: 2 }))
+        .sort((a, b) => ke(a) - ke(b));
+    }
+    if (tugas === 'video') return raw.map((m) => ({ id: m.id, nama: m.name, harga: CEK, kat: 2 }));
     const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text')).map((m) => {
       const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
       return { id: m.id, nama: m.name, tanda: TANDA[m.id], pikir: m.supported_parameters.includes('reasoning'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b) : { harga: CEK }), kat: 2 }) };
@@ -149,7 +182,7 @@ const BACA = {
     const jenis = { penulis: 'text', pelukis: 'image', video: 'video', narator: 'audio' }[tugas];
     const l = raw.filter((m) => m.category === jenis && !m.community && !/^community\//.test(m.name)
       && (tugas !== 'penulis' || (m.supported_parameters || []).includes('response_format') && !/audio|midijourney|search|codex/.test(m.name))
-      && (tugas !== 'pelukis' || (m.input_modalities || []).includes('text'))
+      && (tugas !== 'pelukis' || ['text', 'image'].every((x) => (m.input_modalities || []).includes(x)))
       && (tugas !== 'video' || !/edit|lipsync|replace|upscale|sfx|avatar/.test(m.name))
       && (tugas !== 'narator' || (m.supported_endpoints || []).includes('/v1/audio/speech') && !/sound|sfx|lyria|music|stable-audio/.test(m.name)));
     const out = l.map((m) => {
@@ -157,18 +190,18 @@ const BACA = {
       const harga = tugas === 'penulis' ? perCerita(h.promptTextTokens, h.completionTextTokens)
         : tugas === 'pelukis' && m.flat_rate && img >= 0.0005 ? /* lebih kecil dari ini = harga per piksel/token, bukan per gambar */ { biaya: img, harga: `${uang(img)} / gambar` }
         : tugas === 'video' && dtk > 0 ? { biaya: dtk, harga: `${uang(dtk)} / detik` } : { harga: 'per pemakaian' };
-      return { id: m.name, nama: m.title || m.name, ...harga, kat: m.paid_only ? 2 : 1, acuan: tugas === 'pelukis' && (m.input_modalities || []).includes('image') };
+      return { id: m.name, nama: m.title || m.name, ...harga, kat: m.paid_only ? 2 : 1 };
     });
     const mau = { penulis: ['openai/gpt-6-luna', 'openai/gpt-5.4-nano'], pelukis: ['black-forest-labs/flux.2-klein-4b'], narator: ['openai/tts-1'] }[tugas] || [];
     const s = mau.map((id) => out.find((m) => m.id === id && m.kat === 1)).find(Boolean) || out.filter((m) => m.kat === 1).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9))[0];
     if (s) s.saran = true;
-    if (tugas !== 'penulis') out.sort((a, b) => (tugas === 'pelukis' ? (b.acuan || false) - (a.acuan || false) : 0) || (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
+    if (tugas !== 'penulis') out.sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
     return out;
   },
   openai(raw, tugas) {
-    const re = { penulis: /^(gpt-[4-9]|o\d)/, pelukis: /^(gpt-image|dall-e)/, video: /^sora/, narator: /tts/ }[tugas];
+    const re = { penulis: /^(gpt-[4-9]|o\d)/, pelukis: /^gpt-image/, video: /^sora/, narator: /tts/ }[tugas];
     const l = raw.filter((m) => re.test(m.id) && !/\d{4}-\d{2}-\d{2}/.test(m.id) && (tugas !== 'penulis' || !/audio|realtime|image|search|transcribe|tts|codex|live|decision|deep-research|^gpt-4($|-)/.test(m.id)))
-      .sort((a, b) => (b.created || 0) - (a.created || 0)).map((m) => ({ id: m.id, nama: m.id, harga: CEK, kat: 2, acuan: tugas === 'pelukis' && /^gpt-image/.test(m.id) }));
+      .sort((a, b) => (b.created || 0) - (a.created || 0)).map((m) => ({ id: m.id, nama: m.id, harga: CEK, kat: 2 }));
     const s = tugas === 'penulis' && (l.find((m) => /mini|luna/.test(m.id)) || l[0]);
     if (s) s.saran = true;
     return l;
@@ -181,7 +214,7 @@ const BACA = {
   },
 };
 export async function daftar(prov, tugas) {
-  if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket], i) => ({ id, nama, ket, harga: '$0', kat: 0, saran: i === 0 && tugas !== 'pelukis' }));
+  if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket], i) => ({ id, nama, ket, harga: '$0', kat: 0, saran: i === 0 }));
   const bagian = prov === 'openrouter' ? { pelukis: '/images', video: '/videos' }[tugas] || '' : '';
   const l = BACA[prov](await sumber(prov, bagian), tugas);
   return l.sort((a, b) => (b.saran || false) - (a.saran || false));
