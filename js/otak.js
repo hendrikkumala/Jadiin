@@ -1,22 +1,24 @@
 // Mengirim pertanyaan ke model yang dipilih di Tim & provider. Tidak pernah pindah sendiri ke model berbayar.
 import { kunci, tim } from './simpan.js';
-import { PROV, kepala, gagal } from './provider.js';
+import { PROV, kepala, gagal, daftar } from './provider.js';
 import { tanya as tanyaGemini } from './gemini.js';
 
 const CHAT = { openrouter: 'https://openrouter.ai/api/v1/chat/completions', pollinations: 'https://gen.pollinations.ai/v1/chat/completions', openai: 'https://api.openai.com/v1/chat/completions' };
 
-function isiPesan(prov, model, prompt, schema) {
+function isiPesan(prov, model, prompt, schema, pikir) {
   const messages = [{ role: 'user', content: prompt }];
   if (prov === 'claude') return { model, max_tokens: 16000, messages, output_config: { format: { type: 'json_schema', schema } } };
   return { model, messages, response_format: { type: 'json_schema', json_schema: { name: 'jawaban', strict: true, schema } },
     // OpenRouter menahan saldo sebesar max_tokens, jadi dibatasi; provider yang tidak mendukung bentuk jawaban dilewati.
-    ...(prov === 'openrouter' ? { max_tokens: 12000, provider: { require_parameters: true } } : {}) };
+    ...(prov === 'openrouter' ? { max_tokens: 12000, provider: { require_parameters: true }, ...(pikir && { reasoning: pikir === 'mati' ? { enabled: false } : { effort: 'low' } }) } : {}) };
 }
-function masalah(prov, status, info) {
+function masalah(prov, status, info, gratis) {
   const n = PROV[prov].nama;
   if (status === 401) return gagal('key', `${n} menolak kuncinya. Sambungkan lagi di Tim & provider.`);
   if (/data policy|privacy/i.test(info)) return gagal('model', 'OpenRouter butuh izin untuk model gratis. Nyalakan di openrouter.ai/settings/privacy, lalu coba lagi.');
   if (status === 402 || /insufficient_quota|credit balance/i.test(info)) return gagal('model', `Saldo ${n} tidak cukup untuk model ini. Isi saldo, atau pilih model lain.`);
+  if (status === 429 && /per-day/i.test(info)) return gagal('model', `Jatah gratis harian ${n} sudah habis. Coba lagi besok, atau pilih model lain.`);
+  if (status === 429 && gratis) return gagal('model', 'Model gratis ini sedang penuh dipakai banyak orang. Coba lagi beberapa menit lagi, atau pilih model lain.');
   if (status === 429) return gagal('model', `Jatah ${n} untuk model ini sedang habis. Tunggu sebentar, atau pilih model lain.`);
   if (status === 403) return gagal('model', `Akun ${n} belum boleh memakai model ini. Pilih model lain.`);
   if (status === 404) return gagal('model', `Model ini tidak tersedia di ${n}. Pilih model lain.`);
@@ -24,17 +26,37 @@ function masalah(prov, status, info) {
   return gagal('sibuk', `${n} sedang bermasalah (${status}). Coba lagi sebentar.`);
 }
 
-export async function tanya(prompt, schema, { signal, suhu }) {
-  const { prov, id } = tim().pilih.penulis, key = kunci.ambil(prov), n = PROV[prov]?.nama || prov;
+const tidur = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true }); });
+const JEDA = [4000, 10000]; // model gratis yang penuh biasanya lega lagi dalam hitungan detik
+
+// pikir: 'mati' = langsung jawab, 'singkat' = berpikir sebentar. kabar(teks) dipanggil saat harus menunggu.
+export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', kabar = () => {} }) {
+  const { prov, id, kat, pikir: bisaPikir } = tim().pilih.penulis, key = kunci.ambil(prov), n = PROV[prov]?.nama || prov;
   if (!key) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
   if (prov === 'google') return tanyaGemini(prompt, schema, { key, signal, suhu, model: id });
   const waktu = AbortSignal.timeout(180000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
-  let data;
-  try {
-    const res = await fetch(CHAT[prov] || 'https://api.anthropic.com/v1/messages', { method: 'POST', signal: batas, headers: { 'Content-Type': 'application/json', ...kepala(prov, key) }, body: JSON.stringify(isiPesan(prov, id, prompt, schema)) });
+  let data, cara = false;
+  if (prov === 'openrouter') {
+    const bisa = bisaPikir ?? (await daftar(prov, 'penulis').catch(() => [])).find((m) => m.id === id)?.pikir;
+    // Model gratis lambat saat berpikir, jadi "mati" hanya dipakai di sana; model berbayar yang cepat boleh berpikir singkat.
+    if (bisa) cara = pikir === 'mati' && kat === 0 ? 'mati' : 'singkat';
+  }
+  const kirim = async () => {
+    const res = await fetch(CHAT[prov] || 'https://api.anthropic.com/v1/messages', { method: 'POST', signal: batas, headers: { 'Content-Type': 'application/json', ...kepala(prov, key) }, body: JSON.stringify(isiPesan(prov, id, prompt, schema, cara)) });
     const teks = await res.text();
     try { data = JSON.parse(teks); } catch { data = {}; }
-    if (!res.ok || data.error) throw masalah(prov, res.ok ? Number(data.error.code) || 500 : res.status, JSON.stringify(data.error || teks).slice(0, 2000));
+    return !res.ok || data.error ? { status: res.ok ? Number(data.error.code) || 500 : res.status, info: JSON.stringify(data.error || teks).slice(0, 2000) } : null;
+  };
+  try {
+    let salah = await kirim();
+    if (salah?.status === 400 && cara === 'mati' && /reasoning/i.test(salah.info)) { cara = 'singkat'; salah = await kirim(); }
+    for (let i = 0; salah?.status === 429 && kat === 0 && !/per-day/i.test(salah.info) && i < JEDA.length; i++) {
+      kabar('Model gratisnya sedang penuh. Mencoba lagi sebentar');
+      await tidur(JEDA[i], signal);
+      if (signal.aborted) throw 0;
+      salah = await kirim();
+    }
+    if (salah) throw masalah(prov, salah.status, salah.info, kat === 0);
   } catch (e) {
     if (signal.aborted) throw gagal('stop', 'Dihentikan.');
     if (e.kind) throw e;

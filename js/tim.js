@@ -7,7 +7,7 @@ const lihat = { tugas: 'penulis', prov: null, cari: '', bebas: false, semua: fal
 let kabar = { teks: '', salah: false }, giliran = 0, gambarLayar = () => {};
 export const beriKabar = (teks, salah = false) => { kabar = { teks, salah }; };
 
-const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga });
+const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir });
 function pakai(tugas, prov, m) { const t = tim(); t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
 
 // Cara praktis: satu provider untuk semua yang bisa ia kerjakan. Video tetap gambar bergerak (gratis) karena video AI mahal.
@@ -76,7 +76,7 @@ function sambungan(id) {
 }
 
 function barisModel(m, prov, tugas) {
-  const kini = tim().pilih[tugas], ket = [m.saran && 'Disarankan', m.acuan && 'Menerima gambar contoh', m.ket].filter(Boolean).join('. ');
+  const kini = tim().pilih[tugas], ket = [m.saran && 'Disarankan', m.tanda, m.acuan && 'Menerima gambar contoh', m.ket].filter(Boolean).join('. ');
   return el('label', { class: 'baris' }, el('input', { type: 'radio', name: 'model', value: m.id, checked: kini.prov === prov && kini.id === m.id, disabled: !tersambung(prov),
     onchange: () => { beriKabar(pakai(tugas, prov, m) ? `${TUGAS[tugas].nama} memakai ${m.nama}.` : 'Browser menolak menyimpan pilihanmu.'); gambarLayar(); } }),
   el('span', {}, m.nama, ket ? el('small', {}, ket) : null), el('em', {}, m.harga));

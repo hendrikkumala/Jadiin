@@ -7,6 +7,7 @@ Pemilik: Hendrik (GitHub `hendrikkumala`). Berbahasa Indonesia, pengalaman codin
 - Rekomendasi **to the point**, jangan muter-muter, bahasa sederhana. Istilah teknis dijelaskan.
 - Kalau pekerjaan butuh model lain (Sonnet / Opus), **kabari dulu** supaya pemilik mengganti model.
 - Jangan pernah minta atau terima API key di chat. Key hanya diisi di dalam app.
+- **Tes AI:** model gratis langsung jalan; model berbayar **kabari perkiraan biaya dulu**, lalu laporkan biaya asli setelahnya.
 - Uji dulu sebelum terbit. Repo `gaby` tidak ikut diubah saat mengerjakan Jadiin.
 
 ## Apa ini
@@ -24,6 +25,20 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Karakter harus orisinal (bukan Doraemon dll.). Konten viral: ambil idenya, buat versi baru; bukan retouch video orang.
 - **Otak:** pengguna memilih provider dan model sendiri (lihat Tim & provider).
 - Menyusul: cari cerita viral, jadwal konten, upload otomatis.
+
+## Proyek, episode, Produser (28 Des 2026)
+- **Proyek = serial**: jenis, gaya, durasi, dan `tokoh` tetap; isinya banyak `episode` (`{id, ide, ideas, pilih, cerita, setuju}`). Proyek lama (satu cerita) otomatis jadi episode 1, salinannya di `jadiin.projects.v1`.
+- Ciri tokoh dikunci lewat kode (`tokohTetap` + `rapikan`), bukan hanya lewat perintah AI. Tokoh masuk `p.tokoh` saat naskah disetujui.
+- **Produser** (`#/tanya`): tombol cepat dihitung dari data (`js/status.js`), tanpa AI dan gratis. Pertanyaan bebas memakai model Penulis; AI mendapat data status + PANDUAN app.
+  AI hanya mengusulkan kode tempat (`P1E2`, `TIM`, ...) yang diperiksa `aksi()`. **Perintah lewat chat (rencana pemilik) ditambahkan di `aksi()`, dengan konfirmasi untuk yang mengubah data.**
+  Kalau fitur app berubah, perbarui `PANDUAN` di `js/produser.js`.
+
+## Hasil tes model Penulis (OpenRouter, 28 Des 2026, naskah 45 detik)
+- DeepSeek V4.1 Flash 1214: terbaik, 8–40 dtk, ±$0,0015. Qwen4 35B: 7–16 dtk, ±$0,0003. GPT-6 Luna 10 dtk $0,0007. Claude Haiku 5.5 13 dtk $0,0015. Gemini 3.8 Flash 9 dtk $0,005. Muse Ember 1.1 8 dtk $0,001. Llama 4 Maverick datar.
+  Hy4.1 Flash & Qwen3.8 Flash > 75 dtk. Tanda di daftar model: `TANDA` di `js/provider.js`.
+- Gratis: Nemotron 3.5 Super jalan tapi naskahnya tidak stabil (42 dtk sampai > 95 dtk), bahasa kadang janggal; GLM 5.3, INTELLECT-4, Particle-1 sering 429 (penuh).
+- Tanpa berpikir, Nemotron pernah menulis 7 adegan identik → `berulang()` menolak. Ide tanpa berpikir (6–8 dtk), naskah berpikir singkat. Sebagian model menolak berpikir dimatikan → diulang dengan `effort: low`.
+- Model gratis penuh (429): dicoba lagi 4 dtk lalu 10 dtk (`JEDA`). Model `:batch` disembunyikan.
 
 ## Tampilan (permintaan pemilik: ikon, menu, tombol harus dirender, tidak kaku seperti "AI slop")
 - **Terpilih: A "Studio gelap"** (28 Des 2026). Abu arang, satu aksen oranye, huruf Archivo (OFL), ikon alat studio 3D (`aset/alat/`, dibuat `aset/studio.py`).
@@ -54,7 +69,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Peta kode
 | File | Isi |
 |---|---|
-| `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/p/<id>` papan adegan, `#/papan` proyek terakhir, `#/tim` |
+| `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
+| `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
 | `js/tim.js` | Layar Tim & provider |
 | `js/provider.js` | Daftar provider, login, tes sambungan, daftar model + harga + kategori |
 | `js/otak.js` | Kirim pertanyaan ke model Penulis (OpenRouter, Pollinations, OpenAI, Claude); Google lewat `js/gemini.js` |
@@ -80,5 +96,6 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Teks dari AI selalu lewat `textContent` / `value` (fungsi `el`), tidak pernah `innerHTML`.
 
 ## Status (28 Des 2026)
-- Jadi: Ide → Naskah di papan adegan, tampilan Studio gelap, Tim & provider. Diuji dengan provider tiruan di 6 ukuran layar; **belum** dengan login/kunci asli, belum di Safari.
-- Berikutnya: tahap Karakter & Gambar di dalam proyek (pakai `ciri_en`, `kunci_en`, `pose_en`, `latar_en` dari naskah), termasuk "Gambar sendiri"; lalu Suara, Video.
+- Jadi: Ide → Naskah per episode, proyek berisi episode, Produser, tampilan Studio gelap, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung).
+- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli, kunci Gemini/OpenAI/Claude asli di browser, Safari.
+- Berikutnya: tahap Karakter & Gambar (pakai `ciri_en`, `kunci_en`, `pose_en`, `latar_en`), termasuk "Gambar sendiri"; lalu Suara, Video, perintah lewat chat. Nanti: cari konten viral (YouTube Data API).

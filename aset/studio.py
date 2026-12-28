@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: kamera mik klaper lampu naskah manekin rol   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -156,6 +156,12 @@ def rol(k):
     pipe(k['rubber'], [(.0, 0, -.97), (.5, 0, -1.02), (.95, 0, -1.12), (1.35, 0, -1.1)], .03); return (3.2, -7.5, 1.6), 3.0
 
 # ---------- Film ----------
+def megafon(k):
+    p = [lathe(k['white'], [(.24, 0), (.27, .3), (.36, .75), (.56, 1.2), (.86, 1.5), (.9, 1.5), (.9, 1.46), (.6, 1.13), (.4, .7), (.31, .28), (.29, 0)]), lathe(k['black'], [(.02, .42), (.235, .32), (.262, .3)]),
+        lathe(k['orange'], [(.85, 1.5), (.88, 1.56), (.95, 1.55), (.97, 1.48), (.92, 1.42)]), cyl(k['black'], .36, .72, (0, 0, -.3), b=.06), cyl(k['orange'], .368, .07, (0, 0, -.06)), cyl(k['dark'], .3, .12, (0, 0, -.7), b=.03)]
+    for r in (.09, .16, .23): p.append(lathe(k['steel'], [(r, -.765), (r + .02, -.775), (r + .035, -.76)]))
+    p += [box(k['black'], (.24, 1.0, .3), (0, -.78, -.3), (0, 0, 0), .08), box(k['orange'], (.12, .2, .12), (0, -.62, -.09), bevel=.04), cyl(k['steel'], .05, .5, (0, -.36, -.3), (0, 90, 0))]
+    group(p, (.52, 0, .12), (76, 0, -48)); return (.4, -8, 1.6), 3.15
 def sky(stops, strength=1, stars=False):
     w = bpy.context.scene.world; n, l = w.node_tree.nodes, w.node_tree.links; bg = n['Background']; bg.inputs[1].default_value = strength
     c = n.new('ShaderNodeTexCoord'); s = n.new('ShaderNodeSeparateXYZ'); r = n.new('ShaderNodeValToRGB'); l.new(c.outputs['Generated'], s.inputs[0]); l.new(s.outputs['Z'], r.inputs[0]); e = r.color_ramp.elements
@@ -237,7 +243,7 @@ def f5():
 def f6():
     sky([(.44, (.95, .42, .14)), (.52, (1, .56, .24)), (.62, (.62, .4, .38)), (.9, (.13, .2, .36))], .95); sea((.02, .045, .06), .5); cliffs(); lighthouse((0, 0, .3)); light('SUN', (-9, 5, 2.2), 4.2, 1.5, (1, .55, .26)); light('AREA', (7, -8, 5), 260, 6, (.6, .75, 1), (0, 0, 4)); return (-3.4, -9.8, .9), (.25, 0, 5.4), 24
 
-ICON = dict(kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+ICON = dict(kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

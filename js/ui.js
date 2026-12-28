@@ -5,7 +5,7 @@ export function el(tag, attr = {}, ...isi) {
     if (v === undefined || v === false) continue;
     if (k.startsWith('on')) e[k] = v; else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
   }
-  e.append(...isi.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  e.append(...isi.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false));
   return e;
 }
 export const alat = (n, attr = {}) => el('img', { src: `aset/alat/${n}.webp`, alt: '', ...attr });

@@ -121,6 +121,8 @@ const JADIIN = {
   video: [['gerak', 'Gambar bergerak', 'Mendekat, geser, dan transisi'], ['sendiri', 'Video sendiri', 'Masukkan hasil dari app lain']],
   narator: [['rekam', 'Rekam suara sendiri', 'Pakai mikrofon HP atau laptop']],
 };
+// Hasil tes naskah kita sendiri, 28 Des 2026 (cerita anak, misteri, lucu).
+const TANDA = { 'deepseek/deepseek-v4.1-flash-1214': 'Kualitas terbaik di tes Jadiin', 'qwen/qwen4-35b-a3b': 'Paling hemat di tes Jadiin' };
 const BACA = {
   google(raw, tugas) {
     const n = raw.map((m) => ({ id: m.name.replace(/^models\//, ''), nama: m.displayName, cara: m.supportedGenerationMethods || [] }));
@@ -132,15 +134,16 @@ const BACA = {
     const re = { pelukis: /image/, video: /veo|video/, narator: /tts/ }[tugas];
     return n.filter((m) => re.test(m.id)).map((m) => ({ ...m, harga: CEK, kat: 2, acuan: /^gemini.*image/.test(m.id) && tugas === 'pelukis' }));
   },
-  openrouter(raw, tugas) {
+  openrouter(semua, tugas) {
+    const raw = semua.filter((m) => !/:batch$|\(batch\)/i.test(`${m.id} ${m.name}`)); // batch = antrean berjam-jam, bukan untuk dipakai langsung
     if (tugas !== 'penulis') return raw.map((m) => ({ id: m.id, nama: m.name, harga: CEK, kat: 2, acuan: tugas === 'pelukis' && (m.architecture?.input_modalities || []).includes('image') }));
     const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text')).map((m) => {
       const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
-      return { id: m.id, nama: m.name, ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b) : { harga: CEK }), kat: 2 }) };
+      return { id: m.id, nama: m.name, tanda: TANDA[m.id], pikir: m.supported_parameters.includes('reasoning'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b) : { harga: CEK }), kat: 2 }) };
     });
     const s = l.find((m) => m.kat === 0 && /nemotron|gpt-oss|qwen|deepseek|gemma/.test(m.id)) || l.find((m) => m.kat === 0);
     if (s) s.saran = true;
-    return l;
+    return l.sort((a, b) => !!b.tanda - !!a.tanda);
   },
   pollinations(raw, tugas) {
     const jenis = { penulis: 'text', pelukis: 'image', video: 'video', narator: 'audio' }[tugas];

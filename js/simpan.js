@@ -1,21 +1,37 @@
 // Semua data di perangkat. Awalan "jadiin." wajib: alamat ini dipakai bersama Gaby.
-const PROYEK = 'jadiin.projects', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.';
+// Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], episode: [{ id, ide, ideas, pilih, cerita, setuju }] }
+const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
 
-let list = [];
-try { const a = JSON.parse(get(PROYEK)); if (Array.isArray(a)) list = a.filter((p) => p && p.id); } catch {}
+// Proyek versi pertama = satu cerita. Sekarang cerita itu menjadi episode 1; alamat proyeknya tetap.
+function rapi(p) {
+  if (Array.isArray(p.episode)) return p;
+  const { id, dibuat, diubah, jenis, durasi, gaya, gayaTeks, ide, ideas, pilih, cerita, setuju } = p;
+  const e = { id: `${id}e`, dibuat, ide: ide || '', ideas: ideas || [], pilih: pilih ?? null, cerita: cerita || null, setuju: !!setuju };
+  return { id, dibuat, diubah, nama: '', jenis, durasi, gaya, gayaTeks: gayaTeks || '', tokoh: setuju && cerita ? cerita.karakter.map((k) => ({ ...k, dari: e.id })) : [], episode: [e] };
+}
+function baca(teks) {
+  try { const a = JSON.parse(teks); return Array.isArray(a) ? a.filter((p) => p && p.id) : []; } catch { return []; }
+}
+const mentah = baca(get(PROYEK));
+if (mentah.some((p) => !p.episode) && !get(LAMA)) set(LAMA, JSON.stringify(mentah)); // salinan aman sebelum bentuknya berubah
+let list = mentah.map(rapi);
 
 export const semua = () => [...list].sort((a, b) => b.diubah - a.diubah);
 export const ambil = (id) => list.find((p) => p.id === id);
 const tulis = () => set(PROYEK, JSON.stringify(list));
-export function simpan(p) {
-  p.diubah = Date.now();
-  if (!ambil(p.id)) list.push(p);
+export function simpan(p, e) {
+  let kini = ambil(p.id);
+  if (!kini) { list.push(p); kini = p; }
+  // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; }
+  kini.diubah = Date.now();
   return tulis();
 }
 export function hapus(id) { list = list.filter((p) => p.id !== id); return tulis(); }
 export const buatId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+export const episodeBaru = (ide = '') => ({ id: buatId(), dibuat: Date.now(), ide, ideas: [], pilih: null, cerita: null, setuju: false });
 
 // Kunci per provider. Google memakai nama lama "gemini" supaya kunci yang sudah tersimpan tetap terbaca.
 const nama = (prov) => KUNCI + (prov === 'google' ? 'gemini' : prov);
@@ -35,7 +51,8 @@ export function tim() {
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));
 
+export const obrolan = { baca: () => baca2(get(OBROLAN)), simpan: (a) => set(OBROLAN, a.length ? JSON.stringify(a.slice(-40)) : '') };
+function baca2(t) { try { const a = JSON.parse(t); return Array.isArray(a) ? a : []; } catch { return []; } }
+
 // Tab lain bisa mengubah proyek; pakai yang terbaru.
-window.addEventListener('storage', (e) => {
-  if (e.key === PROYEK) try { list = JSON.parse(e.newValue) || []; } catch {}
-});
+window.addEventListener('storage', (e) => { if (e.key === PROYEK) list = baca(e.newValue).map(rapi); });

@@ -31,14 +31,31 @@ const DASAR = `Aturan tetap:
 const kutip = (t) => `<<<${String(t).replace(/<<<|>>>/g, '')}>>>`;
 const teks = (v) => String(v ?? '').trim();
 
-export async function cariIde(p, opt) {
-  const [, label, arah] = jenisOf(p.jenis);
+// Tokoh yang sudah ada di proyek ini (dari episode lain). Cirinya tidak boleh berubah.
+export function tokohTetap(p, e) {
+  const m = new Map(), tambah = (k) => { if (!m.has(k.nama.toLowerCase())) m.set(k.nama.toLowerCase(), k); };
+  p.tokoh.filter((k) => k.dari !== e.id).forEach(tambah);
+  const i = p.episode.indexOf(e);
+  p.episode.slice(0, i < 0 ? undefined : i).forEach((x) => x.cerita?.karakter.forEach(tambah));
+  return [...m.values()].map(({ nama, ciri, ciri_en, kunci_en }) => ({ nama, ciri, ciri_en, kunci_en }));
+}
+function serial(p, e) {
+  const n = p.episode.indexOf(e), tetap = tokohTetap(p, e), lalu = p.episode.slice(0, n).map((x, i) => [i + 1, x.cerita]).filter(([, c]) => c).slice(-3);
+  if (!tetap.length) return '';
+  return `Ini EPISODE ${n + 1} dari sebuah serial. Penonton baru harus tetap paham tanpa menonton episode lain.
+Tokoh tetap (pakai minimal satu, nama dan cirinya TIDAK BOLEH berubah): ${kutip(JSON.stringify(tetap.map(({ nama, ciri }) => ({ nama, ciri }))))}
+${lalu.length ? `Episode sebelumnya, jangan diulang: ${kutip(lalu.map(([i, c]) => `${i}. ${c.judul}: ${c.adegan.map((a) => a.narasi).join(' ')}`).join('\n'))}` : ''}`;
+}
+
+export async function cariIde(p, e, opt) {
+  const [, label, arah] = jenisOf(p.jenis), seri = serial(p, e);
   const out = await tanya(`Kamu PENCARI IDE di studio video pendek vertikal (TikTok, Reels, Shorts).
-${p.ide ? `Kembangkan ide pengguna ini menjadi 3 versi yang benar-benar berbeda (tokoh, sudut pandang, atau akhir ceritanya), tapi inti idenya tetap terasa: ${kutip(p.ide)}` : 'Pengguna belum punya ide. Buat 3 ide segar yang saling berbeda jauh.'}
+${e.ide ? `Kembangkan ide pengguna ini menjadi 3 versi yang benar-benar berbeda (${seri ? 'masalah' : 'tokoh'}, sudut pandang, atau akhir ceritanya), tapi inti idenya tetap terasa: ${kutip(e.ide)}` : 'Pengguna belum punya ide. Buat 3 ide segar yang saling berbeda jauh.'}
 Jenis: ${label} (${arah}). Lama video: ${p.durasi} detik, jadi satu kejadian saja per ide.
-${p.ideas?.length ? `Jangan mengulang ide-ide ini: ${p.ideas.map((i) => i.judul).join('; ')}.` : ''}
+${seri}
+${e.ideas.length ? `Jangan mengulang ide-ide ini: ${e.ideas.map((i) => i.judul).join('; ')}.` : ''}
 Isi tiap ide: "judul" (maks 7 kata), "cerita" (2–3 kalimat: siapa, mau apa, apa halangannya), "kejutan" (1 kalimat: hal di akhir yang bikin orang menonton lagi).
-${DASAR}`, IDE, { ...opt, suhu: 1.1 });
+${DASAR}`, IDE, { ...opt, suhu: 1.1, pikir: 'mati' });
   const ide = (out.ide || []).map((i) => ({ judul: teks(i.judul), cerita: teks(i.cerita), kejutan: teks(i.kejutan) })).filter((i) => i.judul && i.cerita).slice(0, 3);
   if (!ide.length) throw Object.assign(new Error('Idenya kosong. Coba lagi.'), { kind: 'rusak' });
   return ide;
@@ -47,8 +64,12 @@ ${DASAR}`, IDE, { ...opt, suhu: 1.1 });
 export const hitungKata = (t) => teks(t).split(/\s+/).filter(Boolean).length;
 export const lama = (cerita) => Math.round(cerita.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0) / KATA_PER_DETIK);
 
-function rapikan(out) {
-  const karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en) })).filter((k) => k.nama).slice(0, 3);
+function rapikan(out, tetap = []) {
+  let karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en) })).filter((k) => k.nama).slice(0, 4);
+  // Tokoh lama selalu memakai ciri yang sudah tersimpan, apa pun yang ditulis AI.
+  const lama = new Map(tetap.map((k) => [k.nama.toLowerCase(), k])), muncul = new Set((out.adegan || []).flatMap((a) => a.siapa || []).map((s) => teks(s).toLowerCase()));
+  karakter = karakter.map((k) => lama.get(k.nama.toLowerCase()) || k);
+  tetap.forEach((k) => { if (muncul.has(k.nama.toLowerCase()) && !karakter.includes(k)) karakter.push(k); });
   const nama = new Map(karakter.map((k) => [k.nama.toLowerCase(), k.nama]));
   return {
     judul: teks(out.judul), karakter,
@@ -62,10 +83,19 @@ function rapikan(out) {
   };
 }
 
+// Adegan yang isinya sama atau hampir sama. Pernah terjadi: tujuh adegan identik.
+const kataUnik = (t) => new Set(t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+export function berulang(c) {
+  const k = c.adegan.map((a) => kataUnik(a.narasi));
+  return k.filter((x, i) => k.slice(0, i).some((y) => { const sama = [...x].filter((w) => y.has(w)).length; return x.size > 3 && sama / (x.size + y.size - sama) > 0.75; })).length;
+}
 // Pemeriksaan pasti (tanpa AI).
 export function kurang(c, p) {
   const d = DURASI[p.durasi], kata = c.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0), out = [];
   if (!c.judul) out.push('judul kosong');
+  const u = berulang(c);
+  if (u) out.push(`${u} adegan mengulang adegan lain; setiap adegan harus berisi kejadian baru`);
+  if (c.adegan.some((a) => /(^|\s)(\p{L}{3,})\s+\2\s+\2(\s|[.,!?]|$)/iu.test(a.narasi))) out.push('ada kata yang diulang tiga kali berturut-turut');
   if (!c.karakter.length) out.push('belum ada karakter');
   if (Math.abs(c.adegan.length - d.adegan) > 1) out.push(`adegan ada ${c.adegan.length}, seharusnya ${d.adegan}`);
   if (kata > d.kata * 1.2) out.push(`narasi terlalu panjang: ${kata} kata, maksimal ${Math.round(d.kata * 1.1)}`);
@@ -73,13 +103,14 @@ export function kurang(c, p) {
   return out;
 }
 
-export async function tulisCerita(p, opt, catatan = '') {
-  const d = DURASI[p.durasi], [, label, arah] = jenisOf(p.jenis), ide = p.ideas[p.pilih];
+export async function tulisCerita(p, e, opt, catatan = '') {
+  const d = DURASI[p.durasi], [, label, arah] = jenisOf(p.jenis), ide = e.ideas[e.pilih], tetap = tokohTetap(p, e);
   const dasar = `Kamu PENULIS naskah video cerita bergambar vertikal. Tulis naskah dari ide ini:
 Judul: ${kutip(ide.judul)}
 Cerita: ${kutip(ide.cerita)}
 Kejutan: ${kutip(ide.kejutan)}
 Jenis: ${label} (${arah}). Gaya gambar: ${kutip(labelGaya(p.gaya, p.gayaTeks))}.
+${serial(p, e)}
 
 Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan ${p.durasi} detik).
 - Adegan 1 = pengait: kalimat pertama langsung menunjukkan hal yang aneh, genting, atau lucu. Tanpa salam atau perkenalan.
@@ -89,21 +120,22 @@ Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan
 - "latar_en": bahasa Inggris, HANYA tempat dan cahaya, tanpa tokoh sama sekali.
 - "pose_en": bahasa Inggris, gerak dan ekspresi tokoh, tanpa menyebut jumlah mata atau tangan.
 - "siapa": nama tokoh yang terlihat, sama persis dengan di "karakter".
-- "karakter": 1–3 tokoh. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun.
+- "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun.
 - "caption": 1–2 kalimat untuk unggahan. "tagar": 3–6 kata tanpa tanda pagar.
 - "cek": klaim fakta di narasi yang harus dicek kebenarannya sebelum diunggah. Kosongkan kalau semuanya fiksi.
 ${DASAR}`;
-  const minta = catatan && p.cerita
-    ? `${dasar}\n\nNaskah sekarang (JSON): ${JSON.stringify(p.cerita)}\nPerbaiki sesuai catatan pengguna: ${kutip(catatan)}\nPertahankan bagian lain yang tidak disinggung. Kembalikan naskah lengkap.` : dasar;
-  let c = rapikan(await tanya(minta, CERITA, opt));
+  const minta = catatan && e.cerita
+    ? `${dasar}\n\nNaskah sekarang (JSON): ${JSON.stringify(e.cerita)}\nPerbaiki sesuai catatan pengguna: ${kutip(catatan)}\nPertahankan bagian lain yang tidak disinggung. Kembalikan naskah lengkap.` : dasar;
+  let c = rapikan(await tanya(minta, CERITA, opt), tetap);
   const salah = kurang(c, p);
   if (salah.length) {
     try {
-      const c2 = rapikan(await tanya(`${dasar}\n\nNaskah ini belum sesuai ukuran (JSON): ${JSON.stringify(c)}\nMasalah: ${salah.join('; ')}. Perbaiki, lalu kembalikan naskah lengkap.`, CERITA, opt));
-      if (kurang(c2, p).length <= salah.length && c2.adegan.length) c = c2;
-    } catch (e) { if (e.kind === 'stop' || !c.adegan.length) throw e; } // naskah pertama masih bisa dipakai
+      const c2 = rapikan(await tanya(`${dasar}\n\nNaskah ini belum sesuai ukuran (JSON): ${JSON.stringify(c)}\nMasalah: ${salah.join('; ')}. Perbaiki, lalu kembalikan naskah lengkap.`, CERITA, opt), tetap);
+      if (c2.adegan.length && (berulang(c2) < berulang(c) || (berulang(c2) === berulang(c) && kurang(c2, p).length <= salah.length))) c = c2;
+    } catch (x) { if (x.kind === 'stop' || !c.adegan.length) throw x; } // naskah pertama masih bisa dipakai
   }
   if (!c.adegan.length) throw Object.assign(new Error('Naskahnya kosong. Coba lagi.'), { kind: 'rusak' });
+  if (berulang(c)) throw Object.assign(new Error('Penulis mengulang adegan yang sama, jadi naskahnya kutolak. Coba lagi, atau pilih model lain.'), { kind: 'model' });
   return c;
 }
 
