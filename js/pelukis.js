@@ -5,6 +5,7 @@ import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung } from './pr
 import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
+import { letakKalimat } from './pemeriksa.js';
 
 const mesin = () => tim().pilih.pelukis;
 export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
@@ -27,14 +28,14 @@ const KAMERA = [
 ];
 const kamera = (e, a) => { const l = e.cerita.adegan, i = l.indexOf(a); return i === l.length - 1 ? 'warm wide shot at eye level, everyone and everything visible' : KAMERA[Math.max(0, i) % KAMERA.length]; };
 export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a.rencana.awal;
-export function perintahAdegan(p, e, a, catatan = '', satu = false) {
+export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '') {
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
   // Gambar untuk video = momen sebelum aksi, dengan ruang kosong supaya ada tempat untuk bergerak.
   const awal = pakaiAwal(p, e, a);
   const isi = awal ? `This is the opening frame of a video, the instant right before the action: ${bersih(a.rencana.awal)}` : `Action: ${bersih(a.aksi_en || a.pose_en)}`, lensa = awal ? 'medium wide shot at eye level, whole bodies visible, free space around and above the characters so there is room to move' : kamera(e, a);
-  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${siapa} ${tinggiKalimat(p, e, a)} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
+  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------

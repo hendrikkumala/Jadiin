@@ -1,0 +1,134 @@
+// Cadangan proyek: satu file .zip berisi proyek.json dan semua gambar, suara, serta videonya. Kunci API tidak pernah ikut.
+import { semua, simpan, hapus, buatId } from './simpan.js';
+import { ambilFoto, simpanBerkas, hapusFoto } from './foto.js';
+import { GAYA, SENDIRI } from './gaya.js';
+import { JENIS, DURASI } from './penulis.js';
+
+const gagal = (message) => Object.assign(new Error(message), { kind: 'cadangan' });
+// Semua id berkas di satu proyek, lewat fungsi ganti(id) -> id baru.
+function berkas(p, ganti) {
+  const g = (o, k) => { if (o?.[k]) o[k] = ganti(o[k]); };
+  Object.values(p.foto).forEach((f) => g(f, 'id'));
+  g(p.narator?.acuan, 'id');
+  p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { g(a, 'foto'); g(a.suara, 'id'); g(a.video, 'id'); g(a.video, 'foto'); g(a.lihat, 'foto'); g(a, 'biar'); }));
+}
+
+// ---------- ZIP tanpa kompresi (isinya sudah JPG, MP3, dan MP4) ----------
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = (b) => { let c = -1; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+const angka = (...l) => { const b = new Uint8Array(l.reduce((n, [, u]) => n + u, 0)), v = new DataView(b.buffer); let i = 0; for (const [x, u] of l) { if (u === 2) v.setUint16(i, x, true); else v.setUint32(i, x, true); i += u; } return b; };
+async function buatZip(isi) {
+  const badan = [], daftar = [], sandi = new TextEncoder();
+  let letak = 0;
+  for (const [nama, blob] of isi) {
+    const n = sandi.encode(nama), crc = crc32(new Uint8Array(await blob.arrayBuffer()));
+    const inti = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [crc, 4], [blob.size, 4], [blob.size, 4], [n.length, 2], [0, 2]];
+    const kepala = angka([0x04034b50, 4], ...inti);
+    badan.push(kepala, n, blob);
+    daftar.push(angka([0x02014b50, 4], [20, 2], ...inti, [0, 2], [0, 2], [0, 2], [0, 4], [letak, 4]), n);
+    letak += kepala.length + n.length + blob.size;
+    if (letak > 1.9e9) throw gagal('Cadangannya terlalu besar. Simpan proyeknya satu per satu.');
+  }
+  const besar = daftar.reduce((n, b) => n + b.length, 0);
+  return new Blob([...badan, ...daftar, angka([0x06054b50, 4], [0, 2], [0, 2], [isi.length, 2], [isi.length, 2], [besar, 4], [letak, 4], [0, 2])], { type: 'application/zip' });
+}
+async function bacaZip(file) {
+  const rusak = () => gagal('File ini bukan cadangan Jadiin, atau filenya rusak.');
+  const ambil = async (a, b) => new DataView(await file.slice(a, b).arrayBuffer());
+  const mulai = Math.max(0, file.size - 65557), ekor = await ambil(mulai, file.size);
+  let i = ekor.byteLength - 22;
+  while (i >= 0 && ekor.getUint32(i, true) !== 0x06054b50) i--;
+  if (i < 0) throw rusak();
+  const n = ekor.getUint16(i + 10, true), besar = ekor.getUint32(i + 12, true), letak = ekor.getUint32(i + 16, true), d = await ambil(letak, letak + besar), isi = new Map();
+  try {
+    for (let k = 0, o = 0; k < n; k++) {
+      if (d.getUint32(o, true) !== 0x02014b50 || d.getUint16(o + 10, true) !== 0) throw 0;
+      const crc = d.getUint32(o + 16, true), ukuran = d.getUint32(o + 24, true), pn = d.getUint16(o + 28, true), px = d.getUint16(o + 30, true), pc = d.getUint16(o + 32, true), awal = d.getUint32(o + 42, true);
+      const nama = new TextDecoder().decode(new Uint8Array(d.buffer, o + 46, pn)), h = await ambil(awal, awal + 30), dari = awal + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+      if (dari + ukuran > file.size) throw 0;
+      isi.set(nama, { crc, blob: file.slice(dari, dari + ukuran) });
+      o += 46 + pn + px + pc;
+    }
+  } catch { throw rusak(); }
+  return isi;
+}
+
+// ---------- Simpan ----------
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+export async function buatCadangan(proyek, kabar = () => {}) {
+  const id = new Set(), jenis = {}, isi = [];
+  proyek.forEach((p) => berkas(p, (x) => { id.add(x); return x; }));
+  let hilang = 0, n = 0;
+  for (const x of id) {
+    const b = await ambilFoto(x);
+    kabar(`Mengemas ${++n} dari ${id.size} berkas`);
+    if (!b) { hilang++; continue; }
+    jenis[x] = b.type;
+    isi.push([`berkas/${x}.${EXT[b.type.split(';')[0]] || 'bin'}`, b]);
+  }
+  isi.unshift(['proyek.json', new Blob([JSON.stringify({ app: 'jadiin', versi: 1, dibuat: Date.now(), jenis, proyek })])]);
+  return { blob: await buatZip(isi), hilang };
+}
+
+// ---------- Pulihkan ----------
+// File datang dari luar, jadi hanya isian yang dikenal dan bentuknya benar yang diambil.
+const T = (v, n = 4000) => (typeof v === 'string' ? v.slice(0, n) : ''), N = (v, a = 0, b = 1e15) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : a), L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []), O = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), ID = (v) => (/^[\w-]{1,40}$/.test(v) ? v : ''), MODE = (v) => (['gambar', 'semi', 'video'].includes(v) ? v : undefined);
+const teksL = (v, n = 20) => L(v, n).map((x) => T(x)).filter(Boolean);
+const tokoh = (k) => ({ nama: T(k.nama, 80), ciri: T(k.ciri), ciri_en: T(k.ciri_en), kunci_en: T(k.kunci_en), tinggi: N(k.tinggi, 0, 100), ...(k.dari && { dari: ID(k.dari) }) });
+const letak = (x) => ({ benda: T(x.benda, 80), letak: T(x.letak, 20), rinci_en: T(x.rinci_en, 400) });
+const catat = (v) => ({ saat: L(v.saat, 8).map(O).map(letak), akhir: L(v.akhir, 8).map(O).map(letak), waktu: T(v.waktu, 20), teks: T(v.teks) });
+const lihat = (v) => ({ sig: T(v.sig, 20000), foto: ID(v.foto), terlihat: T(v.terlihat, 600), benda: L(v.benda, 8).map(O).map((x) => ({ letak: T(x.letak, 20), jumlah: N(x.jumlah, 0, 99) })), tokoh: L(v.tokoh, 8).map((x) => N(x, 0, 99)), ...(Array.isArray(v.dua) && { dua: teksL(v.dua, 2), tinggi: T(v.tinggi, 40) }), waktu: T(v.waktu, 20), tulisan: T(v.tulisan, 200), janggal: T(v.janggal, 400), cocok: v.cocok !== false, alasan: T(v.alasan, 600) });
+const masalah = (v) => L(v, 40).map(O).map((x) => ({ i: N(x.i, 0, 50), masalah: T(x.masalah, 600) }));
+function adegan(a) {
+  const s = O(a.suara), v = O(a.video), r = O(a.rencana);
+  return { narasi: T(a.narasi), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }),
+    ...(a.catat && { catat: catat(O(a.catat)) }), ...(a.lihat && { lihat: lihat(O(a.lihat)) }), ...(ID(a.biar) && { biar: a.biar }), ...(r.teks && { rencana: { awal: T(r.awal), gerak: teksL(r.gerak), teks: T(r.teks) } }),
+    ...(ID(s.id) && s.detik > 0 && { suara: { id: s.id, detik: N(s.detik, 0.1, 300), kata: Array.isArray(s.kata) ? L(s.kata, 400).filter((k) => Array.isArray(k) && typeof k[0] === 'string' && Number.isFinite(k[1]) && Number.isFinite(k[2])).map((k) => k.slice(0, 3)) : null, teks: T(s.teks) } }),
+    ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
+}
+function episode(e) {
+  const c = e.cerita && L(e.cerita.adegan, 40).map(O).map(adegan).filter((a) => a.narasi), f = O(e.film), ideas = L(e.ideas, 9).map(O).map((i) => ({ judul: T(i.judul, 200), cerita: T(i.cerita), kejutan: T(i.kejutan) })), ada = c?.length > 0;
+  return { id: ID(e.id) || buatId(), dibuat: N(e.dibuat), ide: T(e.ide), ideas, pilih: Number.isInteger(e.pilih) && ideas[e.pilih] ? e.pilih : null, setuju: ada && !!e.setuju, karakterOk: ada && !!e.karakterOk, gambarOk: ada && !!e.gambarOk, suaraOk: ada && !!e.suaraOk, videoOk: ada ? N(e.videoOk) : 0, biaya: N(e.biaya, 0, 1e4), ...(MODE(e.gerak) && { gerak: e.gerak }),
+    ...(ada && f.musik && { film: { musik: T(f.musik, 20), teks: !!f.teks, judul: !!f.judul } }),
+    cerita: ada ? { judul: T(e.cerita.judul, 200), karakter: L(e.cerita.karakter, 6).map(O).map(tokoh).filter((k) => k.nama), adegan: c, caption: T(e.cerita.caption), tagar: teksL(e.cerita.tagar), cek: teksL(e.cerita.cek),
+      ...(e.cerita.benda && { benda: L(e.cerita.benda, 8).map(O).map((b) => ({ nama: T(b.nama, 80), ciri_en: T(b.ciri_en, 400), tunggal: !!b.tunggal, tampak: L(b.tampak, 40).filter(Number.isFinite) })), mula: L(e.cerita.mula, 8).map(O).map(letak) }), ...(e.cerita.nyambung && { nyambung: { sudah: masalah(O(e.cerita.nyambung).sudah), sisa: masalah(O(e.cerita.nyambung).sisa) } }) } : null };
+}
+function proyek(p) {
+  const n = O(p.narator);
+  return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], durasi: Object.hasOwn(DURASI, p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
+    ...(MODE(p.gerak) && { gerak: p.gerak }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
+    tinggi: Object.fromEntries(Object.entries(O(p.tinggi)).slice(0, 40).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [T(k, 80), N(v, 5, 100)])),
+    foto: Object.fromEntries(Object.entries(O(p.foto)).slice(0, 40).filter(([, f]) => ID(O(f).id)).map(([k, f]) => [T(k, 80), { id: f.id, dari: ID(f.dari) }])),
+    ...(n.model && { narator: { model: T(n.model, 120), suara: T(n.suara, 120), ...(ID(O(n.acuan).id) && { acuan: { id: n.acuan.id, teks: T(n.acuan.teks) } }) } }), episode: L(p.episode, 300).map(O).map(episode) };
+}
+export async function pulihkan(file, kabar = () => {}) {
+  const zip = await bacaZip(file);
+  let d;
+  try { d = JSON.parse(await zip.get('proyek.json').blob.text()); if (d.app !== 'jadiin' || !Array.isArray(d.proyek)) throw 0; } catch { throw gagal('File ini bukan cadangan Jadiin, atau filenya rusak.'); }
+  if (d.versi > 1) throw gagal('Cadangan ini dibuat Jadiin versi lebih baru. Muat ulang halaman, lalu coba lagi.');
+  const l = d.proyek.slice(0, 500).map(O).map(proyek), peta = new Map(), masuk = [], jenis = O(d.jenis);
+  if (!l.length) throw gagal('Cadangan ini kosong.');
+  try {
+    let n = 0;
+    const isi = [...zip].filter(([k]) => k.startsWith('berkas/'));
+    for (const [nama, { crc, blob }] of isi) {
+      kabar(`Memulihkan ${++n} dari ${isi.length} berkas`);
+      const lama = nama.slice(7).replace(/\.\w+$/, ''), b = await blob.arrayBuffer(), tipe = T(jenis[lama], 60);
+      if (crc32(new Uint8Array(b)) !== crc) throw gagal('Filenya rusak, jadi tidak ada yang dipulihkan. Coba cadangan lain.');
+      peta.set(lama, await simpanBerkas(new Blob([b], { type: /^(image|audio|video)\//.test(tipe) && !/svg/.test(tipe) ? tipe : 'application/octet-stream' })));
+    }
+    for (const p of l) {
+      berkas(p, (x) => peta.get(x) || '');
+      const sig = (o) => { if (o?.sig) o.sig = o.sig.replace(/[\w-]{8,40}/g, (x) => peta.get(x) || x); }; // tanda "sudah diperiksa" memuat id berkasnya
+      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { sig(a.lihat); sig(a.video?.lihat); }));
+      for (const [k, f] of Object.entries(p.foto)) if (!f.id) delete p.foto[k];
+      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { if (!a.foto) delete a.foto; if (!a.suara?.id) delete a.suara; if (!a.video?.id) delete a.video; if (!a.lihat?.foto) delete a.lihat; if (!a.biar) delete a.biar; }));
+      if (p.narator?.acuan && !p.narator.acuan.id) delete p.narator.acuan;
+      // Proyek yang sudah ada tidak pernah ditimpa: yang dari cadangan masuk sebagai salinan.
+      if (semua().some((x) => x.id === p.id)) { p.id = buatId(); p.nama = `${p.nama || p.episode[0]?.cerita?.judul || 'Proyek'}`.slice(0, 49) + ' (salinan)'; }
+      masuk.push(p);
+      if (!simpan(p)) throw gagal('Ruang penyimpanan browser penuh, jadi cadangannya belum dipulihkan.');
+    }
+  } catch (x) { masuk.forEach((p) => hapus(p.id)); hapusFoto([...peta.values()]); throw x; }
+  return masuk;
+}

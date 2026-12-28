@@ -2,7 +2,7 @@ const REST = 'https://generativelanguage.googleapis.com/v1beta';
 const CADANGAN = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
 // Skema biasa (JSON Schema) -> bentuk milik Gemini.
-const skema = (s) => ({ type: s.type.toUpperCase(), ...(s.items && { items: skema(s.items) }),
+const skema = (s) => ({ type: s.type.toUpperCase(), ...(s.enum && { enum: s.enum }), ...(s.items && { items: skema(s.items) }),
   ...(s.properties && { properties: Object.fromEntries(Object.entries(s.properties).map(([k, v]) => [k, skema(v)])), required: s.required }) });
 let cache = { key: '', models: null };
 
@@ -24,7 +24,7 @@ async function models(key, signal) {
   return cache.models;
 }
 
-export async function tanya(prompt, schema, { key, signal, suhu = 0.9, model: pilih = 'auto' }) {
+export async function tanya(prompt, schema, { key, signal, suhu = 0.9, model: pilih = 'auto', gambar = [] }) {
   if (!key) throw gagal('key', 'Google belum tersambung. Isi kuncinya di Tim & provider.');
   let last = null;
   try {
@@ -36,7 +36,7 @@ export async function tanya(prompt, schema, { key, signal, suhu = 0.9, model: pi
           method: 'POST', signal: limit,
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
           body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            contents: [{ role: 'user', parts: [...gambar.map((g) => ({ inlineData: { mimeType: 'image/jpeg', data: g.split(',')[1] } })), { text: prompt }] }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: skema(schema), temperature: suhu },
           }),
         });

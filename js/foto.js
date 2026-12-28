@@ -32,6 +32,14 @@ async function kecilkan(blob) {
   return jadiBlob(k);
 }
 
+// Salinan kecil untuk ditunjukkan ke Pemeriksa: cukup jelas, tapi hemat.
+export async function kecilkanData(sumber, sisi = 1024) {
+  const b = sumber instanceof Blob ? await bacaGambar(sumber) : sumber, s = Math.min(1, sisi / Math.max(b.width, b.height)), k = document.createElement('canvas');
+  k.width = Math.round(b.width * s); k.height = Math.round(b.height * s);
+  k.getContext('2d').drawImage(b, 0, 0, k.width, k.height); b.close?.();
+  return k.toDataURL('image/jpeg', 0.82);
+}
+
 const alamat = new Map(); // id -> Promise<blob: url | ''>
 export async function simpanFoto(blob) {
   const kecil = await kecilkan(blob), id = buatId();

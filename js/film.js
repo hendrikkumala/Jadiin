@@ -90,16 +90,24 @@ export async function siapkan(p, e, atur, video = []) {
     const v = document.createElement('video');
     v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
     // Video yang kependekan diperlambat sedikit, lalu bingkai terakhirnya ditahan.
-    return { blob, v, detik: video[i].detik, laju: Math.min(1, Math.max(0.6, video[i].detik / (babak[i].lama + PUDAR))) };
+    return { blob, v, atur: video[i], detik: video[i].detik, get laju() { return lajuKlip(this.atur, babak[i].lama + PUDAR); } };
   });
   f.suara = await campur(f, suara);
   f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
   await document.fonts?.load('800 60px Archivo', 'Aa').catch(() => {});
   return f;
 }
+// Potongan pilihan pengguna: video = { detik, mulai, besar: 1–1,5, potong: 'rata' | 'bawah' | 'atas' }.
+const lajuKlip = (v, lama) => Math.min(1, Math.max(0.6, (v.detik - (v.mulai || 0)) / lama));
+export const lamaTampil = (v, lama) => Math.min(v.detik - (v.mulai || 0) - 0.05, lama * lajuKlip(v, lama));
+export const bingkai = (v) => ({ z: v.besar || 1, x: 0, y: { bawah: -1, atas: 1 }[v.potong] || 0 }); // y -1 = tepi bawah yang terpotong
+export function pasangGambar(c, g, w, h, k) {
+  const lw = g.videoWidth || g.width, lh = g.videoHeight || g.height, s = Math.max(w / lw, h / lh) * k.z, gw = lw * s, gh = lh * s;
+  c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
+}
 export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); URL.revokeObjectURL(k.v.src); k.v.removeAttribute('src'); } }); }
 const tampak = (f, i, t) => t >= f.babak[i].mulai && t < f.babak[i].mulai + f.babak[i].lama + PUDAR;
-const detikKlip = (f, i, t) => Math.min(f.klip[i].detik - 0.05, Math.max(0, (t - f.babak[i].mulai) * f.klip[i].laju));
+const detikKlip = (f, i, t) => Math.min(f.klip[i].detik - 0.05, (f.klip[i].atur.mulai || 0) + Math.max(0, (t - f.babak[i].mulai) * f.klip[i].laju));
 // Pratinjau: elemen video mengikuti posisi film. segar dipanggil begitu bingkainya siap.
 export function sinkron(f, t, jalan, segar) {
   f.klip.forEach((k, i) => {
@@ -153,9 +161,8 @@ function kamera(f, i, t) {
   return { z: z * (1 + 0.2 * dekat), x: x * (1 - 0.6 * dekat), y: y * (1 - dekat) + 0.75 * dekat };
 }
 function gambarBabak(c, f, i, t, w, h) {
-  const v = f.klip[i] && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v), g = v || f.gambar[i], k = v ? { z: 1, x: 0, y: 0 } : kamera(f, i, t);
-  const lw = g.videoWidth || g.width, lh = g.videoHeight || g.height, s = Math.max(w / lw, h / lh) * k.z, gw = lw * s, gh = lh * s;
-  c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
+  const v = f.klip[i] && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v);
+  pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kamera(f, i, t));
 }
 function baris(c, teks, maks) { // [{ teks, i, x }] per baris
   const penuh = c.measureText(teks.join(' ')).width;

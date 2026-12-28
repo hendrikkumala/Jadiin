@@ -8,7 +8,7 @@ let kabar = { teks: '', salah: false }, giliran = 0, gambarLayar = () => {};
 export const bukaTugas = (tugas) => Object.assign(lihat, { tugas, prov: null, cari: '', semua: false, isiKunci: false });
 export const beriKabar = (teks, salah = false) => { kabar = { teks, salah }; };
 
-const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir, biaya: m.biaya, maks: m.maks, r1k: m.r1k });
+const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir, biaya: m.biaya, maks: m.maks, r1k: m.r1k, lihat: m.lihat });
 function pakai(tugas, prov, m) { const t = tim(); t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
 
 // Cara praktis: satu provider untuk semua yang bisa ia kerjakan. Video tetap gambar bergerak (gratis) karena video AI mahal.
@@ -19,6 +19,11 @@ async function susunPraktis(prov) {
     const p = tugas !== 'video' && PROV[prov].bisa.includes(tugas) ? prov : 'jadiin';
     if (p === 'jadiin' && tugas === 'penulis') continue;
     let m = null;
+    if (tugas === 'pemeriksa') { // yang gratis dan bisa melihat gambar, kalau ada; selain itu ikut Penulis
+      m = (await daftar(p, tugas).catch(() => [])).find((x) => x.kat < 2);
+      t.pilih.pemeriksa = m ? ringkas(m, p) : ringkas((await daftar('jadiin', tugas))[0], 'jadiin');
+      continue;
+    }
     try { m = (await daftar(p, tugas))[0]; } catch (e) { if (tugas === 'penulis') throw e; }
     if (!m) { if (tugas === 'penulis') throw new Error(`${PROV[prov].nama} tidak punya model yang cocok untuk Penulis.`); m = (await daftar('jadiin', tugas))[0]; t.pilih[tugas] = ringkas(m, 'jadiin'); } else t.pilih[tugas] = ringkas(m, p);
   }
@@ -108,7 +113,7 @@ async function isiModel(kotak, prov, tugas) {
   if (!isi.length) bagian.push(el('p', { class: 'catatan' }, l.length ? 'Tidak ada model yang cocok dengan pencarianmu.' : `${p.nama} tidak punya model untuk tugas ini.`));
   if (prov === 'openrouter' && tugas === 'pelukis') bagian.push(el('p', { class: 'catatan' }, 'Harga adalah perkiraan untuk satu gambar. "cek harga" berarti biayanya dihitung per pemakaian. ', el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
   else if (l.some((m) => m.harga === 'cek harga')) bagian.push(el('p', { class: 'catatan' }, `${p.nama} tidak mengirim harga di daftarnya. `, el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
-  if (['penulis', 'narator'].includes(tugas) && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, 'Tanda ± berarti perkiraan untuk satu cerita.' + (tugas === 'penulis' ? ' Model yang berpikir panjang bisa lebih mahal.' : '')));
+  if (['penulis', 'pemeriksa', 'narator'].includes(tugas) && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, 'Tanda ± berarti perkiraan untuk satu cerita.' + (tugas !== 'narator' ? ' Model yang berpikir panjang bisa lebih mahal.' : '')));
   kotak.replaceChildren(...bagian);
   kembalikanFokus();
   if (prov === 'openrouter' && tugas === 'pelukis') {

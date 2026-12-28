@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: lup kamera mik klaper lampu naskah manekin rol megafon   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -243,7 +243,14 @@ def f5():
 def f6():
     sky([(.44, (.95, .42, .14)), (.52, (1, .56, .24)), (.62, (.62, .4, .38)), (.9, (.13, .2, .36))], .95); sea((.02, .045, .06), .5); cliffs(); lighthouse((0, 0, .3)); light('SUN', (-9, 5, 2.2), 4.2, 1.5, (1, .55, .26)); light('AREA', (7, -8, 5), 260, 6, (.6, .75, 1), (0, 0, 4)); return (-3.4, -9.8, .9), (.25, 0, 5.4), 24
 
-ICON = dict(kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def lup(m):
+    # Kaca pembesar: cincin baja, lensa, gagang kayu dengan kerah oranye.
+    ring = lathe(m['steel'], [(1.02, -.13), (1.2, -.13), (1.25, -.08), (1.25, .08), (1.2, .13), (1.02, .13), (.98, .08), (.98, -.08), (1.02, -.13)])
+    lens = ell(mat('lensa', (.3, .5, .72), .02, glass=.6, coat=1), (1.0, 1.0, .2))
+    neck = cyl(m['steel'], .13, .4, (0, -1.42, 0), (90, 0, 0)); collar = cyl(m['orange'], .23, .3, (0, -1.72, 0), (90, 0, 0), .05)
+    grip = lathe(m['black'], [(0, 0), (.2, 0), (.27, .12), (.25, .5), (.29, .95), (.23, 1.12), (0, 1.16)], (0, -1.84, 0), (90, 0, 0))
+    group([ring, lens, neck, collar, grip], (-.62, .1, .62), (62, 0, 38)); return (3, -8, 4.6), 5.1
+ICON = dict(lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

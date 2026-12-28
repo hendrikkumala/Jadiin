@@ -2,6 +2,9 @@ import { tanya } from './otak.js';
 import { labelGaya } from './gaya.js';
 import { kalimat, modeGerak, sudahDipilih, jumlahSemi, adeganVideo, adaRencana } from './gerak.js';
 import { tinggi } from './tinggi.js';
+import { harapan } from './pemeriksa.js';
+import { hitungKata } from './kata.js';
+export { hitungKata };
 
 export const JENIS = [
   ['anak', 'Cerita anak', 'cerita anak usia 4–9 tahun: hangat, aman, kalimat pendek, satu pesan baik tanpa menggurui, tidak ada yang menakutkan'],
@@ -63,7 +66,6 @@ ${DASAR}`, IDE, { ...opt, suhu: 1.1, pikir: 'mati' });
   return ide;
 }
 
-export const hitungKata = (t) => teks(t).split(/\s+/).filter(Boolean).length;
 export const lama = (cerita) => Math.round(cerita.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0) / KATA_PER_DETIK);
 
 function rapikan(out, tetap = []) {
@@ -121,6 +123,7 @@ Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan
 - "gambar": 1 kalimat bahasa Indonesia, apa yang terlihat.
 - "latar_en": bahasa Inggris, HANYA tempat, waktu, dan cahaya, tanpa tokoh sama sekali. Waktu dan tempatnya sama antar-adegan kecuali ceritanya memang berpindah.
 - "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.
+- Benda, perabot, dan tempat harus nyambung: letak benda di awal adegan sama dengan di akhir adegan sebelumnya. Jangan memunculkan perabot (misalnya meja) hanya di satu adegan.
 - "siapa": nama tokoh yang terlihat, sama persis dengan di "karakter".
 - "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun; "tinggi" = angka 5–100, perbandingan tinggi badan antar-tokoh (dewasa paling tinggi = 100, anak kecil sekitar 55, hewan mungil bisa 15).
 - "caption": 1–2 kalimat untuk unggahan. "tagar": 3–6 kata tanpa tanda pagar.
@@ -150,11 +153,11 @@ export async function susunGerak(p, e, opt) {
   const mau = bebas ? null : adeganVideo(p, e).filter((a) => !adaRencana(a)).map((a) => l.indexOf(a) + 1);
   if (mau && !mau.length) return;
   const out = await tanya(`Kamu SUTRADARA GERAK. Sebagian adegan cerita ini akan jadi video sungguhan: AI menggerakkan satu gambar diam.
-CERITA: ${kutip(JSON.stringify({ judul: e.cerita.judul, tokoh: e.cerita.karakter.map((k) => ({ nama: k.nama, ciri_en: k.ciri_en })), adegan: l.map((a, i) => ({ nomor: i + 1, kalimat: kalimat(a.narasi), gambar_en: a.aksi_en, tempat: a.latar_en, tokoh: a.siapa })) }))}
+CERITA: ${kutip(JSON.stringify({ judul: e.cerita.judul, tokoh: e.cerita.karakter.map((k) => ({ nama: k.nama, ciri_en: k.ciri_en })), adegan: l.map((a, i) => ({ nomor: i + 1, kalimat: kalimat(a.narasi), gambar_en: a.aksi_en, tempat: a.latar_en, tokoh: a.siapa, ...(a.catat && { letak_benda_di_awal: Object.fromEntries(harapan(e.cerita, i, true).map((x) => [x.benda, x.letak === 'tidak ada' ? 'not here' : x.rinci_en || x.letak])) }) })) }))}
 ${bebas ? `Pilih TEPAT ${n} adegan yang gerakannya paling seru dilihat: adegan 1 (pembuka), puncak cerita, dan ${n > 2 ? 'satu lagi yang paling heboh. ' : ''}Jangan pilih adegan yang isinya cuma diam atau berbicara.` : `Kerjakan HANYA adegan nomor ${mau.join(', ')}.`}
 Untuk tiap adegan itu isi, dalam bahasa Inggris:
 - "nomor": nomor adegannya.
-- "awal_en": 1–2 kalimat untuk pelukis: keadaan TEPAT SEBELUM aksi utama terjadi. Contoh: orang yang akan melompat masih menekuk lutut, benda yang akan terbang masih di tempatnya. Sebut posisi tokoh dan benda penting beserta ciri bendanya (warna, motif, bentuk) dengan kata yang sama seperti di gambar_en.
+- "awal_en": 1–2 kalimat untuk pelukis: keadaan TEPAT SEBELUM aksi utama terjadi. Contoh: orang yang akan melompat masih menekuk lutut, benda yang akan terbang masih di tempatnya. Kalau ada "letak_benda_di_awal", letaknya harus persis itu. Sebut posisi tokoh dan benda penting beserta ciri bendanya (warna, motif, bentuk) dengan kata yang sama seperti di gambar_en.
 - "gerak_en": satu gerakan per kalimat narasi, urutannya sama dan JUMLAHNYA HARUS SAMA dengan jumlah "kalimat". Tiap isi 1 kalimat: siapa bergerak bagaimana, dan apa yang terjadi pada benda. Gerakannya mengikuti arti kalimat itu. Yang diceritakan melayang harus masih melayang saat kalimatnya dibacakan, jangan sudah jatuh. Tanpa dialog, tanpa tulisan, tanpa tokoh baru.
 ${DASAR}`, RENCANA, opt);
   const hasil = (out.adegan || []).map((x) => ({ a: l[Math.round(Number(x.nomor)) - 1], awal: teks(x.awal_en), gerak: (x.gerak_en || []).map(teks).filter(Boolean) })).filter((x) => x.a && x.gerak.length && (!mau || mau.includes(l.indexOf(x.a) + 1)));

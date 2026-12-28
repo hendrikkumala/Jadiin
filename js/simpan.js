@@ -2,6 +2,7 @@
 // Proyek: { id, nama, jenis, durasi, gaya, gayaTeks, tokoh: [{ nama, ciri, ciri_en, kunci_en, dari }], foto: { <nama huruf kecil>: { id, dari } }, episode: [...] }
 // Episode: { id, ide, ideas, pilih, cerita, setuju, karakterOk, gambarOk, suaraOk, videoOk, film: { musik, teks, judul }, biaya }.
 // p.gerak & e.gerak = 'gambar' | 'semi' | 'video' (js/gerak.js); p.tinggi = { <nama huruf kecil>: 5–100 }, ukuran tokoh pilihan pengguna (js/tinggi.js).
+// Pemeriksa (js/pemeriksa.js): cerita.benda, .mula, .nyambung; adegan.catat, .lihat, .biar; adegan.video = { id, detik, foto, mulai, besar, potong, lihat }. Data baru wajib ditambahkan juga di js/cadangan.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -40,9 +41,10 @@ export const episodeBaru = (ide = '') => ({ id: buatId(), dibuat: Date.now(), id
 const nama = (prov) => KUNCI + (prov === 'google' ? 'gemini' : prov);
 export const kunci = { ambil: (prov) => get(nama(prov)) || '', isi: (prov, v) => set(nama(prov), v) };
 
-// Susunan tim: { cara: 'praktis' | 'sendiri', pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
+// Susunan tim: { cara: 'praktis' | 'sendiri', perbaiki: gambar yang tidak nyambung digambar ulang otomatis, pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
 const BAWAAN = {
   penulis: { prov: 'google', id: 'auto', nama: 'Gemini Flash otomatis', kat: 0, harga: 'tergantung akun' },
+  pemeriksa: { prov: 'jadiin', id: 'ikut', nama: 'Ikut Penulis', kat: 0, harga: 'ikut Penulis' },
   pelukis: { prov: 'jadiin', id: 'sendiri', nama: 'Gambar sendiri', kat: 0, harga: '$0' },
   video: { prov: 'jadiin', id: 'gerak', nama: 'Gambar bergerak', kat: 0, harga: '$0' },
   narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' },
@@ -51,9 +53,13 @@ export function tim() {
   let t = {};
   try { t = JSON.parse(get(TIM)) || {}; } catch {}
   if (t.pilih?.pelukis?.id === 'koleksi') delete t.pilih.pelukis; // koleksi belum ada; dulu sempat bisa dipilih
-  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', pilih: { ...BAWAAN, ...t.pilih } };
+  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, pilih: { ...BAWAAN, ...t.pilih } };
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));
+
+// Kapan tiap proyek terakhir dicadangkan. Kosong kalau ada satu saja yang belum pernah.
+const CADANGAN = 'jadiin.cadangan', isiCad = () => { try { return JSON.parse(get(CADANGAN)) || {}; } catch { return {}; } };
+export const catatanCadangan = { baca: (l) => { const c = isiCad(), t = l.map((p) => c[p.id] || 0); return Math.min(...t) || 0; }, isi: (l) => { const c = isiCad(); l.forEach((p) => { c[p.id] = Date.now(); }); set(CADANGAN, JSON.stringify(Object.fromEntries(Object.entries(c).filter(([id]) => ambil(id))))); } };
 
 export const obrolan = { baca: () => baca2(get(OBROLAN)), simpan: (a) => set(OBROLAN, a.length ? JSON.stringify(a.slice(-40)) : '') };
 function baca2(t) { try { const a = JSON.parse(t); return Array.isArray(a) ? a : []; } catch { return []; } }

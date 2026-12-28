@@ -88,6 +88,23 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Tinggi tokoh dikunci** (`js/tinggi.js`): Penulis mengisi `tinggi` 5–100, pengguna bisa menggesernya di tahap Karakter (`p.tinggi`). Tanpa ini ukuran Gembul berubah-ubah tiap adegan; dengan ini 6 dari 6 gambar ulang benar.
 - Belum ada: tombol otomatis "Jadikan video" lewat OpenRouter (Veo 3.1 Lite ±$0,03/dtk) dengan biaya ditampilkan dulu.
 
+## Pemeriksa (28 Des 2026, permintaan pemilik: "harus ada AI yang verifikasi, baru naik ke user")
+- Asal: pemilik menemukan adegan 2 (jagung di meja) tidak nyambung dengan adegan 3 (tikar dan jagung di tanah). `js/pemeriksa.js`.
+- **AI hanya mengamati, kode yang membandingkan.** Bertanya "ada yang salah?" ke semua gambar sekaligus tidak bisa dipercaya di semua model yang dicoba (kesalahan tadi terlewat atau mengarang yang lain).
+  Pertanyaan kecil per gambar ("jagungnya di mana?") hampir selalu benar.
+- **Catatan letak benda**: `cerita.benda[{nama, ciri_en, tunggal, tampak[]}]`, `cerita.mula`, `adegan.catat = {saat, akhir, waktu, teks}`. Akhir adegan = awal adegan berikutnya. `catat.teks` beda dengan narasi = basi.
+- Naskah: otomatis setelah ditulis, maks 2 kali, hasil di `cerita.nyambung = {sudah, sisa}`. Naskah disimpan dulu, jadi pemeriksaan yang gagal tidak menghilangkannya.
+- Gambar: tiap gambar dilihat sekali (`a.lihat`, `sig` = tanda sudah dilihat). `selintas()` = benda yang hanya muncul di satu adegan dan tidak disebut narasinya; dihitung pasti karena AI kadang membenarkannya.
+  Serius → digambar ulang otomatis, hanya adegan itu, maks 2 putaran dan 3 gambar (`MAKS_ULANG`, saklar `tim().perbaiki`). Adegan yang sudah jadi video tidak diganti; catatannya yang menyesuaikan. `a.biar = a.foto` = pengguna membiarkan.
+- Video: potret dari bagian yang dipakai (`bingkaiKlip`), hasil di `a.video.lihat`. Tidak ada perbaikan otomatis. Tes klip Flow adegan 1: menemukan sendiri tikar yang jadi dua; setelah dipotong lewat app, temuan itu hilang.
+- Model: bawaan ikut Penulis. Terbaik di tes: **GPT-6 Luna** (±$0,0004 per gambar, ±$0,005 per episode). Claude Haiku 5.5 cadangan. MiMo V2.6 Flash dan Qwen4 35B sering salah.
+- Tes Gembul: tiga kali dijalankan, menemukan sendiri meja di adegan 2 (setelah `selintas()` ditambahkan), menggambar ulang adegan 2 saja, lolos. Catatan dari AI berbeda tiap kali; yang tidak pasti ditaruh di "Catatan kecil".
+- DeepSeek V4.1 Flash kadang berpikir sampai jatah habis dan jawabannya kosong → `bertanya()` mengulang sekali dengan `pikir: 'tanpa'`.
+
+## Potongan video & cadangan (28 Des 2026)
+- `a.video.mulai` (detik), `besar` (1–1,5), `potong` ('rata' | 'bawah' | 'atas'). Dipakai pratinjau, file akhir, dan Pemeriksa lewat `bingkai()`/`pasangGambar()` di `js/film.js`.
+- `js/cadangan.js`: ZIP tanpa kompresi (`proyek.json` + `berkas/`), CRC dicek, isi disaring dengan daftar putih, id berkas diganti baru, proyek kembar jadi "(salinan)". **Kunci provider tidak pernah ikut.** Data adegan baru harus ditambahkan ke daftar putihnya, kalau tidak akan hilang saat dipulihkan.
+
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
@@ -97,6 +114,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 |---|---|
 | `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim` |
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
+| `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
+| `js/cadangan.js` | Simpan cadangan dan pulihkan |
 | `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
 | `js/tim.js` | Layar Tim & provider |
 | `js/provider.js` | Daftar provider, login, tes sambungan, daftar model + harga + kategori |
@@ -130,4 +149,4 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Status (28 Des 2026)
 - Jadi: Ide → Naskah → Karakter → Gambar → Suara → Video per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai file MP4.
 - Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; suara lewat Google/OpenAI/Pollinations dengan akun asli; membuat video di HP, Safari, dan iPhone.
-- Berikutnya: perintah lewat chat; video AI per adegan (biaya tampil dulu). Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).
+- Berikutnya: perintah lewat chat; video AI per adegan, misalnya Wan (biaya tampil dulu); mode otomatis untuk gambar bergerak. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).

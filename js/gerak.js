@@ -1,6 +1,6 @@
 // Gerakan: gambar bergerak, semi video (2–3 adegan paling seru), atau full video.
-// Adegan video: adegan.vid = ditandai, .rencana = { awal, gerak: [per kalimat], teks: narasi saat disusun }, .video = { id, detik, foto }, .awal = gambarnya dibuat sebagai momen sebelum aksi.
-import { jadwalKata, pecahKata, AWAL } from './film.js';
+// Adegan video: adegan.vid = ditandai, .rencana = { awal, gerak: [per kalimat], teks: narasi saat disusun }, .video = { id, detik, foto, mulai, besar, potong }, .awal = gambarnya dibuat sebagai momen sebelum aksi.
+import { jadwalKata, pecahKata, AWAL, bingkai, pasangGambar, lamaTampil } from './film.js';
 import { tinggiKalimat } from './tinggi.js';
 
 export const GERAK = [
@@ -56,4 +56,16 @@ export function ukurVideo(blob) {
     v.onerror = () => selesai(no, salah('File itu tidak bisa dibaca sebagai video. Pakai MP4.'));
     v.src = u;
   });
+}
+// Beberapa potret dari bagian video yang benar-benar dipakai, untuk Pemeriksa.
+export async function bingkaiKlip(blob, a, n) {
+  const v = document.createElement('video'), u = URL.createObjectURL(blob), k = document.createElement('canvas'), out = [], tunggu = (nama, f) => new Promise((ok, no) => { const t = setTimeout(() => no(Object.assign(new Error('Videonya terlalu lama dibuka. Coba lagi.'), { kind: 'rusak' })), 15000); v[nama] = () => { clearTimeout(t); ok(); }; v.onerror = () => { clearTimeout(t); no(Object.assign(new Error('Videonya tidak bisa dibaca browser ini.'), { kind: 'rusak' })); }; f?.(); });
+  k.width = 576; k.height = 1024;
+  try {
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    await tunggu('onloadeddata', () => { v.src = u; });
+    const { mulai = 0 } = a.video, lama = lamaTampil(a.video, AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1);
+    for (let i = 0; i < n; i++) { await tunggu('onseeked', () => { v.currentTime = mulai + 0.05 + (lama - 0.1) * i / (n - 1); }); pasangGambar(k.getContext('2d'), v, k.width, k.height, bingkai(a.video)); out.push(k.toDataURL('image/jpeg', 0.8)); }
+  } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
+  return out;
 }
