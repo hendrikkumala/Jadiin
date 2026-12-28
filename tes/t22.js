@@ -1,0 +1,5 @@
+const {siap}=require('./siap.js');(async()=>{const x=await siap(4),{p,U,S,proyek,b,m}=x;let g=0;const ok=(n,v)=>{if(!v)g++;console.log(v?'ok  ':'FAIL',n)};
+await proyek({prov:'openrouter',id:'fish-audio/s3-pro:free',nama:'Fish',kat:0,harga:'$0'},{gambarOk:false});await p.waitForSelector('.tip');ok('petunjuk tahap Gambar',(await p.innerText('.tip')).includes('satu per satu'));await p.screenshot({path:S+'/cek/tip.png'});
+await p.click('.tahap >> text=Cerita');ok('tahap lama tanpa petunjuk',await p.locator('.tip').count()==0);await p.click('.tahap >> text=Gambar');await p.click('text=Mengerti');ok('tertutup',await p.locator('.tip').count()==0);await p.reload();await p.waitForSelector('.tahap');await p.waitForTimeout(200);ok('tetap tertutup',await p.locator('.tip').count()==0);
+await p.click('button:text-is("Setujui gambar")');await p.waitForSelector('.tip');ok('tahap Suara punya petunjuk sendiri',(await p.innerText('.tip')).includes('ucapannya'));
+console.log(m.errs.join());console.log('GAGAL',g);await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,400));process.exit(1)})

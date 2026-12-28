@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Tes otomatis Jadiin",
+  "scripts": { "test": "node jalan.js" },
+  "dependencies": { "playwright": "*" }
+}

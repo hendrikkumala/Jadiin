@@ -43,6 +43,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 6. APK Android, lalu versi PC.
 
 ## Cara melanjutkan
+- Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.
 - Tanpa build: `python -m http.server 8000`, lalu buka http://localhost:8000. Terbit otomatis dari `main` lewat GitHub Pages, sekitar satu menit.
 - Data baru di proyek wajib ditambahkan juga di `js/cadangan.js`. Fitur baru wajib ditulis di `PANDUAN` (`js/produser.js`) dan, kalau perlu, `js/panduan.js`.
 - Mengganti model yang disarankan: `SARAN` di `js/provider.js`, lalu naikkan `versi`.

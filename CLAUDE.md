@@ -176,6 +176,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |
 | `js/pollinations.js` | Hanya untuk `uji.html`: daftar model + buat gambar, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
+| `tes/` | Tes otomatis dengan provider tiruan: `node tes/jalan.js` |
 | `sketsa/` | Sketsa tampilan profesional: `index.html` (pemilih), `layar.*` (depan, papan adegan, tim & provider) |
 | `aset/studio.py` | Alat studio 3D & cuplikan film contoh |
 | `aset/alat/`, `aset/film/`, `font/` | Ikon alat studio, cuplikan film contoh, huruf Archivo |
