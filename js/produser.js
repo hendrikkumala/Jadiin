@@ -7,16 +7,18 @@ import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
 
 const PANDUAN = `CARA KERJA JADIIN
 - Jadiin membuat video cerita pendek tegak (30/45/60 detik). Satu PROYEK = satu serial dengan jenis, gaya gambar, dan durasi yang tetap. Satu proyek berisi banyak EPISODE dengan tokoh yang sama.
-- Tahap tiap episode: Ide, Cerita, Karakter, Gambar, Suara, Video. YANG SUDAH JADI: Ide, Cerita, Karakter, Gambar. Suara dan Video masih dibangun, jadi belum bisa menghasilkan suara atau video.
+- Tahap tiap episode: Ide, Cerita, Karakter, Gambar, Suara, Video. Semuanya sudah bisa dipakai.
 - Buat proyek: menu Buat, tulis ide (atau Carikan ide), pilih jenis, gaya, durasi, ketuk Jadiin. Muncul 3 cerita, pilih satu, naskah tersusun per adegan di papan adegan.
 - Di papan adegan: ketuk adegan untuk mengubah narasinya, "Mau diubah Penulis?" untuk minta perbaikan, "Salin naskah", "Ganti ide", lalu "Setujui naskah".
 - Tahap Karakter: tiap tokoh digambar sekali dulu, disetujui, lalu dipakai sebagai contoh di semua adegan dan episode supaya wajahnya tetap sama.
 - Tahap Gambar: satu gambar per adegan. Bisa "Gambar semua", "Gambar ulang" dengan catatan, atau "Masukkan gambar" dari perangkat.
 - Dua cara menggambar, dipilih di Tim & provider bagian Pelukis: "Gambar sendiri" (gratis: salin perintah ke ChatGPT/Gemini, lalu masukkan hasilnya) atau otomatis lewat provider (perkiraan biayanya tampil di tombol sebelum dimulai).
+- Tahap Suara: tiap adegan dibacakan AI, direkam sendiri lewat mikrofon, atau diisi file suara. Suara narator tetap sama di semua episode. Kalau narasinya diubah, suara adegan itu perlu dibuat ulang.
+- Tahap Video: gambar, suara, teks, dan musik digabung jadi file MP4 tegak di perangkat pengguna, tanpa biaya. Bisa diputar dulu, pilih musik latar, nyalakan atau matikan teks dan judul, lalu Buat video, Simpan video, atau Bagikan. Video AI yang benar-benar bergerak belum tersedia.
 - Tahap yang sudah lewat bisa dibuka lagi dengan mengetuk namanya di deretan tahap.
 - Episode baru: buka proyeknya, isi "Ide untuk episode berikutnya". Tokoh lama otomatis dipakai lagi.
-- Menu Tim & provider: menyambungkan provider AI dan memilih model per tugas, dibagi Gratis, Saldo gratis, Berbayar. "Praktis" = satu provider untuk semua; "Atur sendiri" = pilih per tugas. Penulis dan Pelukis sudah dipakai sungguhan; Video dan Narator belum. Produser memakai model yang sama dengan Penulis.
-- Data, gambar, dan kunci tersimpan di perangkat ini saja. Menghapus data browser menghapus proyek dan gambarnya. Pengguna mengunggah hasilnya sendiri.`;
+- Menu Tim & provider: menyambungkan provider AI dan memilih model per tugas, dibagi Gratis, Saldo gratis, Berbayar. "Praktis" = satu provider untuk semua; "Atur sendiri" = pilih per tugas. Suara gratis yang disarankan: Fish Audio S3 Pro di OpenRouter. Produser memakai model yang sama dengan Penulis.
+- Data, gambar, dan kunci tersimpan di perangkat ini saja. Menghapus data browser menghapus proyek, gambar, dan suaranya. File video yang sudah jadi harus disimpan pengguna, karena tidak disimpan app. Pengguna mengunggah hasilnya sendiri.`;
 const SKEMA = { type: 'object', additionalProperties: false, required: ['jawaban', 'tombol'], properties: { jawaban: { type: 'string' }, tombol: { type: 'array', items: { type: 'string' } } } };
 
 let konteks = null, sibuk = null, draf = '';
@@ -33,7 +35,7 @@ function aksi(kode, urut = semua()) {
 function laporan(bekerja) {
   const l = semua();
   if (!l.length) return 'Belum ada proyek.';
-  return l.slice(0, 25).map((p, i) => `P${i + 1} "${bersih(namaProyek(p))}": ${rincian(p)}. ${p.episode.length} episode, ${p.episode.filter((e) => e.setuju).length} naskah disetujui, ${p.episode.filter((e) => e.gambarOk).length} gambar disetujui.${p.id === konteks?.p ? ' (terakhir dibuka pengguna)' : ''}
+  return l.slice(0, 25).map((p, i) => `P${i + 1} "${bersih(namaProyek(p))}": ${rincian(p)}. ${p.episode.length} episode, ${p.episode.filter((e) => e.setuju).length} naskah disetujui, ${p.episode.filter((e) => e.videoOk).length} video selesai.${p.id === konteks?.p ? ' (terakhir dibuka pengguna)' : ''}
 ${p.episode.slice(-12).map((e) => { const [s, perlu] = status(p, e, bekerja(e.id)); return `  P${i + 1}E${nomor(p, e)} "${bersih(sebutan(p, e))}": ${s}.${perlu ? ` Perlu: ${perlu}.` : ''}`; }).join('\n')}`).join('\n') + (l.length > 25 ? `\nMasih ada ${l.length - 25} proyek lama lain.` : '');
 }
 function isiCerita() {
@@ -53,7 +55,7 @@ const CEPAT = {
     if (!t.length) return { teks: semua().length ? 'Tidak ada yang menunggu. Semua episode sudah sampai tahap terakhir yang tersedia.' : 'Belum ada proyek.', tombol: [semua().length ? 'PROYEK' : 'BUAT'] };
     return { teks: `${t.length} episode menunggu.\n${t.slice(0, 6).map(([p, e, s]) => `${namaProyek(p)}, episode ${nomor(p, e)}: ${s[1]}.`).join('\n')}${t.length > 6 ? `\nDan ${t.length - 6} lagi.` : ''}`, tombol: t.slice(0, 3).map((x) => x[3]) };
   },
-  'Cara pakai Jadiin': () => ({ teks: 'Tulis ide di menu Buat, lalu pilih satu dari tiga cerita. Naskahnya tersusun per adegan. Baca, ubah kalau perlu, lalu setujui.\nSatu proyek bisa punya banyak episode dengan tokoh yang sama. Setelah itu tokohnya digambar, lalu tiap adegan. Tahap suara dan video masih dibangun.', tombol: ['BUAT', 'TIM'] }),
+  'Cara pakai Jadiin': () => ({ teks: 'Tulis ide di menu Buat, lalu pilih satu dari tiga cerita. Naskahnya tersusun per adegan. Baca, ubah kalau perlu, lalu setujui.\nSatu proyek bisa punya banyak episode dengan tokoh yang sama. Setelah itu tokoh dan adegannya digambar, dibacakan narator, lalu digabung jadi video yang bisa kamu simpan.', tombol: ['BUAT', 'TIM'] }),
 };
 
 export function layarProduser(layar, bekerja) {

@@ -1,0 +1,237 @@
+// Editor: menggabungkan gambar, suara, teks, dan musik jadi satu video. Semuanya dikerjakan di perangkat, tanpa biaya.
+// siapkan() menyusun filmnya sekali; lukis() dipakai pratinjau dan file akhir, jadi hasilnya selalu sama.
+import { ambilFoto, bacaGambar } from './foto.js';
+import { buatMusik, buatDesir, acakan } from './musik.js';
+
+const HZ = 48000, AWAL = 0.3, SELA = 0.45, PUDAR = 0.35, AKHIR = 1.6;
+const gagal = (kind, message) => Object.assign(new Error(message), { kind });
+
+// ---------- Suara ----------
+export async function bacaSuara(blob) {
+  const K = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  try { return await new K(1, 1, HZ).decodeAudioData(await blob.arrayBuffer()); } catch { throw gagal('rusak', 'File suaranya tidak bisa dibaca. Pakai MP3, WAV, atau M4A.'); }
+}
+// Bagian yang benar-benar berisi suara, dan keras rata-ratanya.
+export function ukurSuara(buf) {
+  const d = buf.getChannelData(0), jendela = Math.round(buf.sampleRate * 0.02), k = [];
+  for (let i = 0; i < d.length; i += jendela) { let s = 0; const a = Math.min(d.length, i + jendela); for (let j = i; j < a; j++) s += d[j] * d[j]; k.push(Math.sqrt(s / (a - i))); }
+  const batas = Math.max(0.004, Math.max(0, ...k) * 0.05), ada = k.map((x) => x > batas), a = ada.indexOf(true), z = ada.lastIndexOf(true);
+  if (a < 0) return { dari: 0, sampai: buf.duration, keras: 0 };
+  const isi = k.filter((x) => x > batas);
+  return { dari: Math.max(0, a * 0.02 - 0.04), sampai: Math.min(buf.duration, z * 0.02 + 0.08), keras: Math.sqrt(isi.reduce((n, x) => n + x * x, 0) / isi.length) };
+}
+
+// ---------- Teks yang mengikuti suara ----------
+const huruf = (t) => (t.match(/[\p{L}\p{N}]/gu) || []).length;
+// Tanda yang tidak dibaca (misalnya "–") ditempel ke kata sebelumnya.
+export const pecahKata = (t) => t.trim().split(/\s+/).reduce((l, x) => { if (huruf(x) || !l.length) l.push(x); else l[l.length - 1] += ` ${x}`; return l; }, []);
+// waktu = [[kata, dari, sampai]] dari provider. Jumlah katanya bisa beda dengan naskah ("7" dibaca "tujuh"), jadi dicocokkan lewat jumlah huruf.
+export function jadwalKata(narasi, waktu, { dari, sampai }) {
+  const kata = pecahKata(narasi);
+  const w = waktu?.length ? waktu.map(([t, a, b]) => [Math.max(1, huruf(t)), a, b]) : null;
+  if (w && w.length === kata.length) return kata.map((teks, i) => ({ teks, dari: w[i][1], sampai: w[i][2] }));
+  if (w) {
+    const jumlah = w.reduce((n, x) => n + x[0], 0), semua = kata.reduce((n, x) => n + Math.max(1, huruf(x)), 0);
+    const pada = (h, tepi) => { let n = 0; for (const [b, a, z] of w) { if (h < n + b || (tepi && h <= n + b)) return a + (z - a) * (h - n) / b; n += b; } return w.at(-1)[2]; };
+    let n = 0;
+    return kata.map((teks) => { const a = n / semua * jumlah; n += Math.max(1, huruf(teks)); return { teks, dari: pada(a), sampai: pada(n / semua * jumlah, true) }; });
+  }
+  // Tanpa waktu dari provider: dibagi menurut panjang kata dan jeda tanda baca.
+  const berat = kata.map((t, i) => [huruf(t) + 1.5, i === kata.length - 1 ? 0 : /[.!?…]["”']?$/.test(t) ? 6 : /[,;:]["”']?$/.test(t) ? 3 : 0]), total = berat.reduce((n, [a, b]) => n + a + b, 0), s = (sampai - dari) / total;
+  let t = dari;
+  return kata.map((teks, i) => { const k = { teks, dari: t, sampai: t + berat[i][0] * s }; t = k.sampai + berat[i][1] * s; return k; });
+}
+// Kata yang menempel ke kata sesudahnya; potongan teks tidak boleh berakhir di sini.
+const NEMPEL = /^(di|ke|dari|dan|atau|yang|tapi|untuk|demi|pada|dengan|tanpa|seperti|sebuah|seekor|seorang|satu|si|sang|para|tidak|tak|bukan|belum|sudah|akan|sedang|sangat|lebih|paling|hanya|cuma|malah|bahkan|lalu|agar|supaya|karena|kalau|saat|ketika|sambil|oleh|dalam|ini:)$/i;
+const TUTUP = /[.!?…]["”']?$/, KOMA = /[,;:]["”']?$/;
+// Membagi satu kalimat jadi potongan yang enak dibaca: 2–4 kata, tidak menggantung. Semua pembagian dicoba, dipilih yang nilainya paling baik.
+export function potongTeks(kata) {
+  const n = kata.length, biaya = [0], asal = [0];
+  for (let j = 1; j <= n; j++) {
+    biaya[j] = Infinity;
+    for (let i = Math.max(0, j - 5); i < j; i++) {
+      const k = kata.slice(i, j).map((x) => x.teks), huruf = k.join(' ').length, akhir = k.at(-1);
+      let b = biaya[i] + 1 + ((huruf - 17) / 9) ** 2 + (huruf > 28 && k.length > 1 ? 40 : 0);
+      if (j < n && (NEMPEL.test(akhir) || /^\p{Lu}[\p{L}]*$/u.test(akhir) && /^\p{Lu}/u.test(kata[j].teks))) b += 6; // termasuk nama dua kata
+      if (k.slice(0, -1).some((x) => TUTUP.test(x))) b += 9; // dua kalimat jangan dicampur
+      if (k.slice(0, -1).some((x) => KOMA.test(x))) b += 2;
+      if (j < n && (TUTUP.test(akhir) || KOMA.test(akhir))) b -= 0.6;
+      if (b < biaya[j]) { biaya[j] = b; asal[j] = i; }
+    }
+  }
+  const l = [];
+  for (let j = n; j > 0; j = asal[j]) l.unshift(kata.slice(asal[j], j));
+  return l;
+}
+
+// ---------- Menyusun ----------
+export async function siapkan(p, e, atur) {
+  const a = e.cerita.adegan;
+  const [gambar, suara] = await Promise.all([
+    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.foto); if (!b) throw gagal('simpan', `Gambar adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Gambar.`); return bacaGambar(b); })),
+    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.suara?.id); if (!b) throw gagal('simpan', `Suara adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Suara.`); return bacaSuara(b); })),
+  ]);
+  let t = 0;
+  const babak = a.map((x, i) => {
+    const u = ukurSuara(suara[i]), bicara = u.sampai - u.dari, mulai = t, ucap = mulai + AWAL, tepat = !!x.suara.kata?.length;
+    const kata = jadwalKata(x.narasi, x.suara.kata, u).map((k) => ({ ...k, dari: ucap + k.dari - u.dari, sampai: ucap + k.sampai - u.dari }));
+    const lama = AWAL + bicara + (i === a.length - 1 ? AKHIR : SELA + (/[!?…]$/.test(x.narasi.trim()) ? 0.25 : i % 2 ? 0.1 : 0));
+    t += lama;
+    // Kamera mendekat di pergantian kalimat paling tengah, supaya satu gambar terasa seperti dua pengambilan.
+    const tengah = kata.slice(0, -1).map((k, j) => [Math.abs((kata[j + 1].dari - ucap) / bicara - 0.52) + (/[.!?…,]["”']?$/.test(k.teks) ? 0 : 0.3), kata[j + 1].dari]).sort((q, z) => q[0] - z[0])[0];
+    return { mulai, lama, ucap, bicara, u, kata, tepat, potong: potongTeks(kata), ganti: bicara > 3.4 && tengah ? tengah[1] - 0.12 : null };
+  });
+  const f = { p, e, atur, babak, gambar, durasi: t, judul: e.cerita.judul };
+  f.suara = await campur(f, suara);
+  f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
+  await document.fonts?.load('800 60px Archivo', 'Aa').catch(() => {});
+  return f;
+}
+async function campur(f, suara) {
+  const n = Math.ceil(f.durasi * HZ), K = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new K(2, n, HZ), rata = c.createDynamicsCompressor();
+  Object.entries({ threshold: -16, knee: 12, ratio: 3, attack: 0.004, release: 0.18 }).forEach(([k, v]) => { rata[k].value = v; });
+  rata.connect(c.destination);
+  const pasang = (buf, volume) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = volume; s.connect(g).connect(rata); return [s, g]; };
+  f.babak.forEach((b, i) => { const [s] = pasang(suara[i], b.u.keras ? Math.min(6, 0.16 / b.u.keras) : 1); s.start(b.ucap, b.u.dari, b.bicara); });
+  if (f.atur.musik && f.atur.musik !== 'tanpa') {
+    const [l, r] = buatMusik(f.atur.musik, f.durasi, HZ, f.e.id), m = c.createBuffer(2, l.length, HZ);
+    m.getChannelData(0).set(l); m.getChannelData(1).set(r);
+    // Musik mengecil saat narator bicara, naik lagi di sela-selanya.
+    const [s, g] = pasang(m, 0.34);
+    // Sedikit ruang gema, dan lekukan di nada bicara supaya tidak berebut dengan narator.
+    const redup = c.createBiquadFilter(), lekuk = c.createBiquadFilter(), gema = c.createConvolver(), basah = c.createGain(), ekor = c.createBuffer(2, HZ * 1.5, HZ), derau = acakan('gema');
+    redup.type = 'lowpass'; redup.frequency.value = 5200; lekuk.type = 'peaking'; lekuk.frequency.value = 2100; lekuk.Q.value = 0.8; lekuk.gain.value = -5; basah.gain.value = 0.55;
+    for (let k = 0; k < 2; k++) { const d = ekor.getChannelData(k); let l = 0; for (let i = 0; i < d.length; i++) { l += 0.35 * (derau() * 2 - 1 - l); d[i] = l * Math.exp(-i / HZ * 4.2); } }
+    gema.buffer = ekor; s.disconnect(); s.connect(redup).connect(lekuk).connect(g); lekuk.connect(gema).connect(basah).connect(g);
+    f.babak.forEach((b, i) => { g.gain.setTargetAtTime(0.17, Math.max(0, b.ucap - 0.12), 0.08); g.gain.setTargetAtTime(i === f.babak.length - 1 ? 0.45 : 0.32, b.ucap + b.bicara, i === f.babak.length - 1 ? 0.3 : 0.15); });
+    s.start(0);
+    // Bunyi angin halus di tiap pergantian adegan.
+    const d = buatDesir(HZ), w = c.createBuffer(1, d.length, HZ);
+    w.getChannelData(0).set(d);
+    f.babak.slice(1).forEach((b) => pasang(w, 0.16)[0].start(Math.max(0, b.mulai - 0.22)));
+  }
+  const out = await c.startRendering();
+  let puncak = 1e-6;
+  for (let k = 0; k < 2; k++) { const d = out.getChannelData(k); for (let i = 0; i < d.length; i++) puncak = Math.max(puncak, Math.abs(d[i])); }
+  const v = Math.min(4, 0.76 / puncak);
+  for (let k = 0; k < 2; k++) { const d = out.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] *= v; }
+  return out;
+}
+
+// ---------- Melukis satu bingkai ----------
+const halus = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+const pantul = (x) => { const t = Math.min(1, Math.max(0, x)); return 1 + 1.7 * (t - 1) ** 3 + 0.7 * (t - 1) ** 2; };
+const tulis = (px) => `800 ${px}px Archivo, system-ui, sans-serif`;
+function kamera(f, i, t) {
+  const b = f.babak[i], u = Math.min(1.1, Math.max(0, (t - b.mulai) / b.lama)), g = b.ganti ? halus((t - b.ganti) / 0.5) : 0;
+  // Bergantian: mendekat, geser ke samping, menjauh, naik. y positif = gambar bergeser ke atas, supaya wajah tidak tertutup teks.
+  const [z, x, y] = [[1.05 + 0.09 * u, 0, 0.3 * u], [1.17, 0.8 - 1.6 * u, 0.3], [1.2 - 0.12 * u, 0, 0.3], [1.17, 0, 0.9 - 0.8 * u]][i % 4];
+  const dekat = b.ganti === null ? 0 : i % 2 ? 1 - g : g; // adegan genap mendekat, adegan ganjil membuka
+  return { z: z * (1 + 0.2 * dekat), x: x * (1 - 0.6 * dekat), y: y * (1 - dekat) + 0.75 * dekat };
+}
+function gambarBabak(c, f, i, t, w, h) {
+  const g = f.gambar[i], k = kamera(f, i, t), s = Math.max(w / g.width, h / g.height) * k.z, gw = g.width * s, gh = g.height * s;
+  c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
+}
+function baris(c, teks, maks) { // [{ teks, i, x }] per baris
+  const penuh = c.measureText(teks.join(' ')).width;
+  if (penuh > maks && penuh < maks * 1.9) { // dua baris yang seimbang, bukan satu kata tertinggal di bawah
+    const lebar = teks.map((_, i) => Math.max(c.measureText(teks.slice(0, i).join(' ')).width, c.measureText(teks.slice(i).join(' ')).width));
+    maks = Math.min(maks, Math.min(...lebar.slice(1)) + 1);
+  }
+  const spasi = c.measureText(' ').width, l = [[]];
+  let x = 0;
+  teks.forEach((k, i) => { const w = c.measureText(k).width; if (x && x + spasi + w > maks) { l.push([]); x = 0; } if (x) x += spasi; l.at(-1).push({ k, i, x, w }); x += w; l.at(-1).lebar = x; });
+  return l;
+}
+function takarir(c, f, t, w, h) {
+  const i = f.babak.findIndex((x) => t < x.mulai + x.lama), b = f.babak[i];
+  if (!b) return;
+  const n = b.potong.findLastIndex((x) => t >= x[0].dari - 0.06), p = b.potong[n];
+  if (!p || t > p.at(-1).sampai + 0.35 && !(b.potong[n + 1] && b.potong[n + 1][0].dari - p.at(-1).sampai < 0.5)) return;
+  const px = w * 0.078, masuk = 0.86 + 0.14 * pantul((t - p[0].dari + 0.06) / 0.16);
+  c.save();
+  c.font = tulis(px); c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+  const l = baris(c, p.map((k) => k.teks), w * 0.8), tinggi = px * 1.16;
+  c.translate(w / 2, h * 0.76); c.scale(masuk, masuk);
+  l.forEach((r, j) => r.forEach(({ k, i: ke, x }) => {
+    const aktif = b.tepat && t >= p[ke].dari - 0.03 && t < (p[ke + 1]?.dari ?? p[ke].sampai + 0.2) - 0.03, X = x - r.lebar / 2, Y = (j - (l.length - 1) / 2) * tinggi;
+    c.lineWidth = px * 0.24; c.strokeStyle = '#17120e'; c.strokeText(k, X, Y);
+    c.fillStyle = aktif ? '#ffd23f' : '#fff'; c.fillText(k, X, Y);
+  }));
+  c.restore();
+}
+function kartuJudul(c, f, t, w, h) {
+  const mulai = 0.12, akhir = Math.min(3, f.babak[0].lama - 0.2);
+  if (t < mulai || t > akhir) return;
+  const px = w * 0.088, keluar = halus((t - akhir + 0.25) / 0.25);
+  c.save();
+  c.font = tulis(px); c.textBaseline = 'middle';
+  const l = baris(c, f.judul.split(/\s+/), w * 0.72), tinggi = px * 1.42;
+  c.translate(w / 2, h * 0.17); c.rotate(-0.035); c.globalAlpha = 1 - keluar;
+  l.forEach((r, j) => {
+    const m = pantul((t - mulai - j * 0.12) / 0.3), y = (j - (l.length - 1) / 2) * tinggi, W = r.lebar + px * 0.8;
+    if (m <= 0) return;
+    c.save(); c.translate(0, y); c.scale(m, m);
+    c.fillStyle = '#0005'; c.beginPath(); c.roundRect(-W / 2 + px * 0.06, -tinggi / 2 + px * 0.1, W, tinggi * 0.98, px * 0.22); c.fill();
+    c.fillStyle = '#ffd23f'; c.beginPath(); c.roundRect(-W / 2, -tinggi / 2, W, tinggi * 0.98, px * 0.22); c.fill();
+    c.fillStyle = '#1b0d05'; r.forEach(({ k, x }) => c.fillText(k, x - r.lebar / 2, px * 0.05));
+    c.restore();
+  });
+  c.restore();
+}
+export function lukis(c, f, t, w, h) {
+  let i = f.babak.findIndex((b) => t < b.mulai + b.lama);
+  if (i < 0) i = f.babak.length - 1;
+  const b = f.babak[i], x = i ? (t - b.mulai) / PUDAR : 1;
+  c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
+  if (x < 1) { gambarBabak(c, f, i - 1, t, w, h); c.globalAlpha = halus(x); }
+  gambarBabak(c, f, i, t, w, h);
+  // Butir cahaya melayang tipis, supaya adegan yang diam tetap terasa hidup.
+  c.fillStyle = '#fff8dc';
+  for (const d of f.debu) {
+    const X = ((d.x + 0.02 * Math.sin(t * 0.6 + d.f)) % 1) * w, Y = (((d.y - t * 0.018 * d.z) % 1) + 1) % 1 * h;
+    c.globalAlpha = 0.28 * d.z * (0.6 + 0.4 * Math.sin(t * 1.3 + d.f)); c.beginPath(); c.arc(X, Y, w * 0.0045 * d.z, 0, 6.29); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (f.atur.teks) takarir(c, f, t, w, h);
+  if (f.atur.judul) kartuJudul(c, f, t, w, h);
+}
+
+// ---------- File MP4 ----------
+export const bisaBuat = () => 'VideoEncoder' in window;
+export async function buatVideo(f, { signal, kabar }) {
+  if (!bisaBuat()) throw gagal('browser', 'Browser ini belum bisa membuat video. Buka Jadiin di Chrome atau Safari versi terbaru.');
+  const M = await import('../pustaka/mediabunny.min.mjs');
+  if (!(await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: HZ }).catch(() => false))) {
+    globalThis[Symbol.for('@mediabunny/aac-encoder:workerUrl')] = new URL('../pustaka/aac-encoder.worker.js', import.meta.url).href;
+    (await import('../pustaka/aac-encoder.min.mjs')).registerAacEncoder();
+  }
+  let ukuran = null, codec = null;
+  for (const [w, h, laju] of [[1080, 1920, 5.5e6], [720, 1280, 3.5e6]]) { // HP lama kadang tidak sanggup 1080
+    codec = await M.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9'], { width: w, height: h, quality: new M.Quality({ bitrate: laju }) }).catch(() => null);
+    if (codec) { ukuran = { w, h, laju }; break; }
+  }
+  if (!codec) throw gagal('browser', 'Browser ini tidak punya pembuat video yang cocok. Buka Jadiin di Chrome atau Safari versi terbaru.');
+  const { w, h, laju } = ukuran, k = document.createElement('canvas'), FPS = 30;
+  k.width = w; k.height = h;
+  const c = k.getContext('2d', { alpha: false }), target = new M.BufferTarget(), out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
+  const gambar = new M.CanvasSource(k, { codec, quality: new M.Quality({ bitrate: laju }), keyFrameInterval: 2 }), suara = new M.AudioBufferSource({ codec: 'aac', quality: new M.Quality({ bitrate: 160000 }) });
+  out.addVideoTrack(gambar, { frameRate: FPS }); out.addAudioTrack(suara);
+  let kunciLayar = null;
+  try { kunciLayar = await navigator.wakeLock?.request('screen'); } catch {}
+  try {
+    await out.start();
+    const n = Math.ceil(f.durasi * FPS), audio = suara.add(f.suara).then(() => suara.close());
+    audio.catch(() => {});
+    for (let i = 0, lalu = -1; i < n; i++) {
+      if (signal.aborted) throw gagal('stop', 'Dihentikan.');
+      lukis(c, f, i / FPS, w, h);
+      await gambar.add(i / FPS, 1 / FPS);
+      const persen = Math.floor(i / n * 100);
+      if (persen !== lalu) { lalu = persen; kabar(persen); await new Promise((ok) => setTimeout(ok)); } // beri layar kesempatan bergerak
+    }
+    gambar.close(); await audio; await out.finalize();
+    return { blob: new Blob([target.buffer], { type: 'video/mp4' }), w, h, codec };
+  } catch (x) { await out.cancel().catch(() => {}); if (x.kind) throw x; console.warn(x); throw gagal('browser', 'Videonya gagal dibuat di perangkat ini. Tutup app lain, lalu coba lagi.'); } finally { kunciLayar?.release().catch(() => {}); }
+}

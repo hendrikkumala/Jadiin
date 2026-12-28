@@ -51,7 +51,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = satu provider untuk semua (video tetap gambar bergerak, gratis) / "Atur sendiri" per tugas.
 - Kategori: **Gratis / Saldo gratis / Berbayar**. Daftar diambil langsung dari provider; harga hanya kalau datanya ada ("cek harga" / "tergantung akun" kalau tidak).
   Tidak pernah pindah sendiri ke model lain; hanya "Gemini Flash otomatis" yang bergilir antar-Flash. Model berbayar tidak pernah dipilihkan setelah menyambung (Atur sendiri).
-- **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. Pilihan Video/Narator disimpan untuk tahap berikutnya. fal.ai: kunci disimpan saja, belum dites.
+- **Penulis** (`js/otak.js`) dan **Pelukis** (`js/pelukis.js`) dipakai sungguhan. **Narator** (`js/narator.js`) juga. Pilihan model Video disimpan saja; videonya selalu gambar bergerak. fal.ai: kunci disimpan saja, belum dites.
 - Login PKCE: OpenRouter (`/auth?callback_url`, tukar di `/api/v1/auth/keys`) dan Pollinations (`enter.pollinations.ai/authorize`, tukar di `/api/oauth/token`, tanpa client_id,
   scope `usage`, berlaku 30 hari). Tes sambungan memakai alamat yang tidak membuat apa pun: `/api/v1/key`, `/account/key`, daftar model.
 - Claude: hanya API key, versi `2026-10-21` (tidak menerima `temperature`), jawaban lewat `output_config.format`. ChatGPT login: butuh app lokal, lisensi nonkomersial → versi PC.
@@ -67,6 +67,17 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Jangan kirim kalimat Indonesia sebagai deskripsi adegan**: FLUX menuliskannya ke dalam gambar (6 dari 7 adegan). Pakai `aksi_en`. Catatan pengguna ditaruh paling akhir dan disebut mengalahkan yang lain; tanpa itu diabaikan.
 - Ciri benda penting harus ditulis ulang di setiap `aksi_en`, karena pelukis tidak melihat adegan lain.
 - Mesin yang menerima sedikit gambar contoh (`maks`) mendapat satu lembar berisi semua tokoh berjajar (`lembarAcuan`).
+
+- Sudut kamera berganti tiap adegan (`KAMERA` di `js/pelukis.js`); tanpa itu semua adegan diambil dari jarak yang sama dan tokohnya berdiri kaku.
+
+## Suara & Video (28 Des 2026)
+- **Suara**: satu berkas per adegan, `adegan.suara = {id, detik, kata:[[kata, dari, sampai]], teks}`. `teks` beda dengan narasi = suara basi (`bersuara()` di `js/status.js`). Bawaan: rekam sendiri / file; AI lewat OpenRouter, Google, OpenAI, Pollinations.
+- Suara narator tetap satu proyek: `p.narator = {model, suara, acuan}`. **Fish S3 Pro memilih suara acak tiap panggilan** → rekaman pertama dikirim sebagai contoh (`acuan`) untuk adegan lain dan episode berikutnya.
+- Hasil tes suara bahasa Indonesia (dinilai model pendengar): Fish Audio S3 Pro **gratis** 8–10 + waktu per kata, dipakai untuk contoh; Gemini 3.8 Flash TTS (Leda) paling hidup ±$0,01/cerita; MAI Voice 2.1 rapi tapi gaya berita; HeyGen gratis kadang berlogat; Fish S2.1 gratis berlogat asing.
+- **Video** (`js/film.js`): `siapkan()` sekali, `lukis()` dipakai pratinjau dan file akhir. 1080x1920 30 fps, MP4 H.264 + AAC, dibuat di perangkat lewat WebCodecs (Mediabunny di `pustaka/`, dimuat saat dibutuhkan). Tidak ada `VideoEncoder` → pesan, bukan rusak. Hasil hanya di memori.
+- Teks di ±76% tinggi; kamera digeser ke atas supaya wajah tidak tertutup. Kata menyala hanya kalau provider memberi waktu per kata.
+- Musik & desir (`js/musik.js`) dihitung dalam kode, bebas klaim hak cipta. Keras hasil ±-14 LUFS.
+- Contoh pertama "Bersin Gembul Bikin Pesta" (52 dtk): naskah DeepSeek, 9 gambar + 3 ulang FLUX 3 Klein, suara Fish gratis = **±$0,11**; membuat videonya ±30 dtk di komputer.
 
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
@@ -86,7 +97,10 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/gaya.js` | Daftar gaya video |
 | `uji/`, `js/uji.js` | Halaman uji karakter |
 | `js/pelukis.js` | Perintah gambar tokoh/adegan, kirim ke provider, perkiraan biaya |
-| `js/foto.js` | Simpan/ambil/hapus gambar di perangkat |
+| `js/studio.js` | Layar tahap Suara dan Video |
+| `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
+| `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
+| `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |
 | `js/pollinations.js` | Hanya untuk `uji.html`: daftar model + buat gambar, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |
 | `sketsa/` | Sketsa tampilan profesional: `index.html` (pemilih), `layar.*` (depan, papan adegan, tim & provider) |
@@ -104,6 +118,6 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Teks dari AI selalu lewat `textContent` / `value` (fungsi `el`), tidak pernah `innerHTML`.
 
 ## Status (28 Des 2026)
-- Jadi: Ide → Naskah → Karakter → Gambar per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai semua adegan bergambar.
-- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; Safari.
-- Berikutnya: tahap Suara, lalu Video (gambar bergerak); perintah lewat chat. Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).
+- Jadi: Ide → Naskah → Karakter → Gambar → Suara → Video per episode, proyek berisi episode, Produser, Tim & provider. Diuji dengan provider tiruan (6 ukuran layar) dan **OpenRouter asli** (kunci langsung) dari ide sampai file MP4.
+- Belum diuji: tombol login OpenRouter/Pollinations dengan akun asli; gambar lewat Google/OpenAI/Pollinations dengan akun asli; suara lewat Google/OpenAI/Pollinations dengan akun asli; membuat video di HP, Safari, dan iPhone.
+- Berikutnya: perintah lewat chat; video AI per adegan (biaya tampil dulu). Nanti: koleksi Jadiin, cari konten viral (YouTube Data API).

@@ -17,11 +17,18 @@ export function perintahTokoh(p, k, catatan = '', adaAcuan = false) {
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
 // satu = semua tokoh ada di satu lembar contoh, berjajar dari kiri.
+// Jarak dan sudut kamera berganti tiap adegan, supaya videonya tidak terasa diambil dari satu tempat.
+const KAMERA = [
+  'dramatic low-angle close shot at the peak of the action, the main character fills most of the frame, strong foreshortening', 'medium shot from a three-quarter side angle',
+  'wide shot from slightly above that shows the whole place and everything moving in it', 'tender close-up, faces and shoulders fill most of the frame',
+  'very low angle looking up, a huge sky above, characters seen from the waist up', 'dynamic tilted close shot full of motion', 'medium wide shot at eye level',
+];
+const kamera = (e, a) => { const l = e.cerita.adegan, i = l.indexOf(a); return i === l.length - 1 ? 'warm wide shot at eye level, everyone and everything visible' : KAMERA[Math.max(0, i) % KAMERA.length]; };
 export function perintahAdegan(p, e, a, catatan = '', satu = false) {
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
-  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. Action: ${bersih(a.aksi_en || a.pose_en)}. ${siapa} Style: ${gaya(p)}. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Characters in the middle, calm scenery near the bottom.${catat(catatan)}`;
+  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. Action: ${bersih(a.aksi_en || a.pose_en)}. ${siapa} Style: ${gaya(p)}. Camera: ${kamera(e, a)}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------
@@ -33,19 +40,19 @@ export async function hargaSatu() {
 export const kiraKira = (satu, n) => (satu ? `±${uang(satu * n)}` : '');
 
 // ---------- Kirim ----------
-function masalah(prov, status, info) {
+export function masalah(prov, status, info, apa = 'gambar') {
   const n = PROV[prov].nama;
-  if (/safety|moderat|content.?polic|prohibited|flagged/i.test(info)) return gagal('ditolak', `${n} menolak gambar ini karena aturan keamanannya. Ubah adegannya atau tulis catatan.`);
+  if (/safety|moderat|content.?polic|prohibited|flagged/i.test(info)) return gagal('ditolak', `${n} menolak ${apa} ini karena aturan keamanannya. Ubah adegannya${apa === 'gambar' ? ' atau tulis catatan' : ''}.`);
   if (status === 401 || /api key/i.test(info)) return gagal('key', `Kunci ${n} ditolak. Sambungkan lagi di Tim & provider.`);
-  if (status === 402 || /insufficient|credit|billing/i.test(info)) return gagal('saldo', `Saldo ${n} tidak cukup untuk gambar ini. Isi saldo, atau pilih cara lain di Tim & provider.`);
+  if (status === 402 || /insufficient|credit|billing/i.test(info)) return gagal('saldo', `Saldo ${n} tidak cukup untuk ${apa} ini. Isi saldo, atau pilih cara lain di Tim & provider.`);
   if (status === 429) return gagal('jatah', `Jatah ${n} untuk model ini sedang habis. Tunggu sebentar, atau pilih model lain.`);
-  if (status === 403 || status === 404) return gagal('model', `Model gambar ini tidak bisa dipakai di akun ${n}-mu. Pilih model lain.`);
-  if (status === 400) return gagal('model', `${n} menolak permintaan gambar ini. Coba lagi, atau pilih model lain.`);
+  if (status === 403 || status === 404) return gagal('model', `Model ${apa} ini tidak bisa dipakai di akun ${n}-mu. Pilih model lain.`);
+  if (status === 400) return gagal('model', `${n} menolak permintaan ${apa} ini. Coba lagi, atau pilih model lain.`);
   return gagal('sibuk', `${n} sedang bermasalah (${status}). Coba lagi sebentar.`);
 }
-const dariB64 = (t) => new Blob([Uint8Array.from(atob(t.replace(/^data:[^,]*,/, '')), (c) => c.charCodeAt(0))]);
-const keB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
-const jeda = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true }); });
+export const dariB64 = (t) => new Blob([Uint8Array.from(atob(t.replace(/^data:[^,]*,/, '')), (c) => c.charCodeAt(0))]);
+export const keB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+export const jeda = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true }); });
 
 // Berapa gambar contoh yang diterima sekaligus. Pollinations: hanya satu yang sudah kita pakai.
 async function sifat(m) {

@@ -4,13 +4,13 @@ import { kunci } from './simpan.js';
 export const TUGAS = {
   penulis: { nama: 'Penulis', ikon: 'naskah', siap: true },
   pelukis: { nama: 'Pelukis', ikon: 'kamera', siap: true },
-  video: { nama: 'Video', ikon: 'klaper' },
-  narator: { nama: 'Narator', ikon: 'mik' },
+  video: { nama: 'Video', ikon: 'klaper', siap: true },
+  narator: { nama: 'Narator', ikon: 'mik', siap: true },
 };
 export const PROV = {
   jadiin: { nama: 'Jadiin', cara: 'bawaan', bisa: ['pelukis', 'video', 'narator'] },
   google: { nama: 'Google', cara: 'kunci', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://aistudio.google.com/apikey', harga: 'https://ai.google.dev/gemini-api/docs/pricing' },
-  openrouter: { nama: 'OpenRouter', cara: 'login', bisa: ['penulis', 'pelukis', 'video'], ambil: 'https://openrouter.ai/settings/keys', harga: 'https://openrouter.ai/models' },
+  openrouter: { nama: 'OpenRouter', cara: 'login', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://openrouter.ai/settings/keys', harga: 'https://openrouter.ai/models' },
   pollinations: { nama: 'Pollinations', cara: 'login', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://enter.pollinations.ai', harga: 'https://enter.pollinations.ai', awalan: 'sk_' },
   openai: { nama: 'OpenAI', cara: 'kunci', bisa: ['penulis', 'pelukis', 'video', 'narator'], ambil: 'https://platform.openai.com/api-keys', harga: 'https://openai.com/api/pricing/' },
   claude: { nama: 'Claude', cara: 'kunci', bisa: ['penulis'], ambil: 'https://platform.claude.com/settings/keys', harga: 'https://platform.claude.com/docs/en/about-claude/pricing' },
@@ -104,7 +104,7 @@ function sumber(prov, bagian = '') {
   const id = prov + bagian;
   if (!mentah.has(id)) {
     const url = { google: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', openai: 'https://api.openai.com/v1/models', claude: 'https://api.anthropic.com/v1/models?limit=100',
-      openrouter: `https://openrouter.ai/api/v1${bagian}/models`, pollinations: 'https://gen.pollinations.ai/models' }[prov];
+      openrouter: `https://openrouter.ai/api/v1${bagian[0] === '?' ? `/models${bagian}` : `${bagian}/models`}`, pollinations: 'https://gen.pollinations.ai/models' }[prov];
     const umum = prov === 'openrouter' || prov === 'pollinations';
     const janji = ambilJson(url, prov, umum ? {} : kepala(prov)).then((d) => (Array.isArray(d) ? d : d.data || d.models || []));
     janji.catch(() => mentah.delete(id));
@@ -118,13 +118,18 @@ export const daftarTerbuka = (prov) => prov === 'openrouter' || prov === 'pollin
 const versi = (n) => parseFloat(n.match(/\d+(?:\.\d+)?/)?.[0] || 0);
 const JADIIN = {
   pelukis: [['sendiri', 'Gambar sendiri', 'Salin perintah ke ChatGPT atau Gemini, lalu masukkan hasilnya']],
-  video: [['gerak', 'Gambar bergerak', 'Mendekat, geser, dan transisi'], ['sendiri', 'Video sendiri', 'Masukkan hasil dari app lain']],
-  narator: [['rekam', 'Rekam suara sendiri', 'Pakai mikrofon HP atau laptop']],
+  video: [['gerak', 'Gambar bergerak', 'Kamera mendekat, bergeser, dan berpindah halus']],
+  narator: [['rekam', 'Suara sendiri', 'Rekam lewat mikrofon, atau masukkan file suara']],
 };
 // Hasil tes naskah kita sendiri, 28 Des 2026 (cerita anak, misteri, lucu).
 const TANDA = { 'deepseek/deepseek-v4.1-flash-1214': 'Kualitas terbaik di tes Jadiin', 'qwen/qwen4-35b-a3b': 'Paling hemat di tes Jadiin' };
 // Hasil tes gambar kita sendiri, 28 Des 2026: dua tokoh harus tetap sama di dua adegan. Angka = biaya asli per gambar.
 const TES_GAMBAR = { 'black-forest-labs/flux-3-image-klein': [0.009, 'Paling hemat di tes Jadiin'], 'microsoft/mai-image-2.7-flash': [0.016, 'Paling hidup di tes Jadiin'], 'bytedance-seed/seedream-5-0-flash': [0.018], 'google/gemini-3.1-flash-lite-image': [0.035] };
+// Hasil tes suara kita sendiri, 28 Des 2026: kalimat Indonesia dinilai dua model pendengar.
+export const SUARA_GRATIS = 'fish-audio/s3-pro:free';
+const TES_SUARA = { [SUARA_GRATIS]: 'Suara gratis terbaik di tes Jadiin', 'google/gemini-3.8-flash-tts': 'Paling hidup di tes Jadiin', 'google/gemini-3.8-flash-lite-tts': 'Hidup dan hemat di tes Jadiin', 'microsoft/mai-voice-2.1': 'Lafal Indonesia rapi, gaya pembaca berita', 'heygen/heygen-voice-1-turbo:free': 'Enak didengar, tapi sebagian kata berlogat asing' };
+// Tidak bisa bahasa Indonesia, atau berlogat berat di tes.
+const BUKAN_INDONESIA = /deepgram|orpheus|csm-1b|kokoro|chatterbox|mai-voice-2(-flash)?$|eleven-(turbo|flash)-v2$|s2\.1-pro-free/;
 const perGambar = (n) => ({ biaya: n, harga: `±${uang(n)} / gambar` });
 const hargaOR = new Map();
 // Harga satu gambar dari daftar resmi OpenRouter. null = dihitung per token, jadi tidak bisa dipastikan.
@@ -161,6 +166,18 @@ const BACA = {
     return n.filter((m) => re.test(m.id) && (tugas !== 'pelukis' || /^gemini/.test(m.id))).map((m) => ({ ...m, harga: CEK, kat: 2 }));
   },
   openrouter(semua, tugas) {
+    if (tugas === 'narator') {
+      const urut = Object.keys(TES_SUARA), ke = (m) => (urut.indexOf(m.id) + 1 || 99);
+      return semua.filter((m) => !BUKAN_INDONESIA.test(m.id)).map((m) => {
+        const o = (m.output_modalities || []).find((x) => x.type === 'speech') || {}, s = o.supported_parameters || {}, a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
+        if (o.languages && !o.languages.some((x) => /^id/i.test(x))) return null;
+        const suara = s.voice?.values || [], lokal = suara.filter((x) => /^id-ID/.test(x));
+        // Satu cerita 45 detik: ±600 huruf, atau ±1.200 token suara di Google.
+        const biaya = a >= 0 && b === 0 ? a * 600 : /^google\//.test(m.id) ? b * 1200 : NaN, format = s.response_format?.values || ['pcm'];
+        return { id: m.id, nama: m.name, tanda: TES_SUARA[m.id], saran: m.id === SUARA_GRATIS, kat: a === 0 && b === 0 ? 0 : 2, ...(biaya === 0 ? { harga: '$0' } : biaya > 0 ? { biaya, harga: `±${uang(biaya)} / cerita` } : { harga: CEK }),
+          suara: lokal.length ? lokal : suara, waktu: !!s.timestamp_granularities, arahan: !!s.instructions, format: ['mp3', 'wav', 'pcm'].find((x) => format.includes(x)), acuan: !suara.length && (m.input_modalities || []).some((x) => x.type === 'audio') };
+      }).filter(Boolean).sort((a, b) => ke(a) - ke(b));
+    }
     const raw = semua.filter((m) => !/:batch$|\(batch\)/i.test(`${m.id} ${m.name}`)); // batch = antrean berjam-jam, bukan untuk dipakai langsung
     if (tugas === 'pelukis') {
       // Harus menerima gambar contoh dan bentuk 9:16, supaya tokohnya tetap sama.
@@ -190,7 +207,7 @@ const BACA = {
       const harga = tugas === 'penulis' ? perCerita(h.promptTextTokens, h.completionTextTokens)
         : tugas === 'pelukis' && m.flat_rate && img >= 0.0005 ? /* lebih kecil dari ini = harga per piksel/token, bukan per gambar */ { biaya: img, harga: `${uang(img)} / gambar` }
         : tugas === 'video' && dtk > 0 ? { biaya: dtk, harga: `${uang(dtk)} / detik` } : { harga: 'per pemakaian' };
-      return { id: m.name, nama: m.title || m.name, ...harga, kat: m.paid_only ? 2 : 1 };
+      return { id: m.name, nama: m.title || m.name, suara: tugas === 'narator' ? m.voices || undefined : undefined, ...harga, kat: m.paid_only ? 2 : 1 };
     });
     const mau = { penulis: ['openai/gpt-6-luna', 'openai/gpt-5.4-nano'], pelukis: ['black-forest-labs/flux.2-klein-4b'], narator: ['openai/tts-1'] }[tugas] || [];
     const s = mau.map((id) => out.find((m) => m.id === id && m.kat === 1)).find(Boolean) || out.filter((m) => m.kat === 1).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9))[0];
@@ -215,6 +232,10 @@ const BACA = {
 };
 export async function daftar(prov, tugas) {
   if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket], i) => ({ id, nama, ket, harga: '$0', kat: 0, saran: i === 0 }));
+  if (prov === 'openrouter' && tugas === 'narator') { // kemampuan suara dan harganya ada di dua daftar yang berbeda
+    const [sifat, harga] = await Promise.all([sumber(prov, '/audio/speech'), sumber(prov, '?output_modalities=speech')]), h = new Map(harga.map((m) => [m.id, m.pricing]));
+    return BACA.openrouter(sifat.map((m) => ({ ...m, pricing: h.get(m.id) })), tugas);
+  }
   const bagian = prov === 'openrouter' ? { pelukis: '/images', video: '/videos' }[tugas] || '' : '';
   const l = BACA[prov](await sumber(prov, bagian), tugas);
   return l.sort((a, b) => (b.saran || false) - (a.saran || false));

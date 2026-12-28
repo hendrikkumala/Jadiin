@@ -108,7 +108,7 @@ async function isiModel(kotak, prov, tugas) {
   if (!isi.length) bagian.push(el('p', { class: 'catatan' }, l.length ? 'Tidak ada model yang cocok dengan pencarianmu.' : `${p.nama} tidak punya model untuk tugas ini.`));
   if (prov === 'openrouter' && tugas === 'pelukis') bagian.push(el('p', { class: 'catatan' }, 'Harga adalah perkiraan untuk satu gambar. "cek harga" berarti biayanya dihitung per pemakaian. ', el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
   else if (l.some((m) => m.harga === 'cek harga')) bagian.push(el('p', { class: 'catatan' }, `${p.nama} tidak mengirim harga di daftarnya. `, el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
-  if (tugas === 'penulis' && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, 'Tanda ± berarti perkiraan untuk satu cerita. Model yang berpikir panjang bisa lebih mahal.'));
+  if (['penulis', 'narator'].includes(tugas) && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, 'Tanda ± berarti perkiraan untuk satu cerita.' + (tugas === 'penulis' ? ' Model yang berpikir panjang bisa lebih mahal.' : '')));
   kotak.replaceChildren(...bagian);
   kembalikanFokus();
   if (prov === 'openrouter' && tugas === 'pelukis') {
@@ -126,7 +126,7 @@ function sendiri() {
     el('div', { class: 'tugas' }, Object.entries(TUGAS).map(([id, x]) => el('button', { type: 'button', 'aria-pressed': String(id === lihat.tugas), onclick: () => { Object.assign(lihat, { tugas: id, prov: null, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, alat(x.ikon), el('b', {}, x.nama), el('small', {}, t.pilih[id].nama)))),
     el('div', { class: 'prov' }, bisa.map((id) => el('button', { type: 'button', class: tersambung(id) ? 'on' : '', 'aria-pressed': String(id === lihat.prov), onclick: () => { Object.assign(lihat, { prov: id, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, PROV[id].nama, el('small', {}, statusProv(id))))),
     el('div', { class: 'model' }, pesan(), sambungan(lihat.prov),
-      TUGAS[lihat.tugas].siap ? null : el('p', { class: 'catatan' }, `Tahap ${lihat.tugas === 'video' ? 'Video' : 'Suara'} belum jadi. Pilihanmu disimpan dan dipakai begitu tahapnya siap.`),
+      lihat.tugas === 'video' && lihat.prov !== 'jadiin' ? el('p', { class: 'catatan' }, 'Video AI belum bisa dipakai. Untuk sekarang videonya selalu memakai Gambar bergerak, yang gratis.') : null,
       PROV[lihat.prov].cara === 'pc' || PROV[lihat.prov].nanti ? null : el('div', { class: 'saring' }, el('input', { type: 'search', 'aria-label': 'Cari model', placeholder: 'Cari model', value: lihat.cari, oninput: (e) => { lihat.cari = e.target.value; segarkan(); } }),
         el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: lihat.bebas, onchange: (e) => { lihat.bebas = e.target.checked; segarkan(); } }), el('span', {}), 'Tanpa isi saldo')), kotak),
   ];
@@ -144,7 +144,7 @@ function praktis() {
       tersambung(id) && !dipakai ? tombol(`Pakai ${PROV[id].nama} untuk semua`, () => kerjakan(async () => { await susunPraktis(id); beriKabar(`Timmu sekarang memakai ${PROV[id].nama}.`); }), 'utama') : null,
       el('h2', {}, 'Timmu sekarang'),
       Object.entries(TUGAS).map(([k, x]) => el('div', { class: 'baris' }, alat(x.ikon), el('span', {}, x.nama, el('small', {}, `${t.pilih[k].nama}, ${PROV[t.pilih[k].prov].nama}`)), el('em', { class: `k${t.pilih[k].kat}` }, KATEGORI[t.pilih[k].kat][0], el('small', {}, t.pilih[k].harga)))),
-      el('p', { class: 'catatan' }, 'Video memakai gambar bergerak karena gratis. Tahap Suara dan Video belum jadi, jadi untuk sekarang baru Penulis dan Pelukis yang bekerja.')),
+      el('p', { class: 'catatan' }, 'Video memakai gambar bergerak karena gratis. Suaranya bisa rekaman sendiri atau AI.')),
   ];
 }
 

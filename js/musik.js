@@ -1,0 +1,83 @@
+// Musik latar yang dihitung di perangkat dari nol: gratis dan tidak ada pemilik lain yang bisa mengklaimnya.
+export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai']];
+export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri' }[jenis] || 'santai');
+
+// akor = nada dasar + jarak (semitone dari C4). tangga = nada melodi.
+const M = [0, 4, 7], m = [0, 3, 7], M7 = [0, 4, 7, 11], m7 = [0, 3, 7, 10];
+const LAGU = {
+  ceria: { bpm: 108, akor: [[[0, M], [7, M], [9, m], [5, M]], [[0, M], [5, M], [2, m], [7, M]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16], ramai: 0.5, petik: 'gitar', kocok: 0.05 },
+  hangat: { bpm: 78, akor: [[[0, M], [9, m], [5, M], [7, M]], [[5, M], [7, M], [4, m], [9, m]]], tangga: [0, 2, 4, 7, 9, 12, 16], ramai: 0.28, petik: 'arpegio', kocok: 0 },
+  misteri: { bpm: 72, akor: [[[9, m], [5, M], [2, m], [4, M]], [[9, m], [9, m], [2, m], [4, M]]], tangga: [9, 12, 14, 16, 20, 21], ramai: 0.22, petik: 'jarang', kocok: 0 },
+  santai: { bpm: 88, akor: [[[5, M7], [4, m7], [2, m7], [0, M7]], [[0, M7], [9, m7], [2, m7], [7, M]]], tangga: [0, 2, 4, 7, 9, 12, 14], ramai: 0.3, petik: 'arpegio', kocok: 0.035 },
+};
+const hz = (n) => 261.626 * 2 ** (n / 12);
+export function acakan(benih) {
+  let a = 2166136261;
+  for (const c of String(benih)) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// Satu nada tiap alat, disimpan supaya tidak dihitung berulang.
+function alatMusik(sr, r) {
+  const simpan = new Map(), buat = {
+    // Senar petik (Karplus-Strong): derau pendek yang berputar dan makin lembut.
+    petik(f) {
+      const n = Math.floor(sr * 1.7), o = new Float32Array(n), L = sr / f - 0.5, N = Math.floor(L), c = (1 - (L - N)) / (1 + (L - N)), d = new Float32Array(N);
+      let s = 0;
+      for (let i = 0; i < N; i++) { s += 0.45 * (r() * 2 - 1 - s); d[i] = s; }
+      const redam = 0.996 ** (220 / f + 0.4);
+      for (let i = 0, k = 0, px = 0, py = 0, l = 0; i < n; i++) { const x = d[k], h = (x + l) * 0.5 * redam; l = x; py = c * (h - py) + px; px = h; d[k] = py; k = (k + 1) % N; o[i] = x * 1.5 * Math.min(1, (n - i) / (sr * 0.2)); }
+      return o;
+    },
+    lonceng(f) {
+      const n = Math.floor(sr * 1.8), o = new Float32Array(n), w = 2 * Math.PI * f / sr;
+      for (let i = 0; i < n; i++) { const t = i / sr; o[i] = Math.min(1, t * 400) * (Math.sin(w * i) * Math.exp(-t * 3.2) + 0.28 * Math.sin(2.756 * w * i) * Math.exp(-t * 9) + 0.1 * Math.sin(5.404 * w * i) * Math.exp(-t * 18)) * 0.5; }
+      return o;
+    },
+    bas(f) {
+      const n = Math.floor(sr * 0.9), o = new Float32Array(n), w = 2 * Math.PI * f / sr;
+      for (let i = 0; i < n; i++) { const t = i / sr; o[i] = Math.min(1, t * 120) * Math.exp(-t * 3.4) * (Math.sin(w * i) + 0.35 * Math.sin(2 * w * i) + 0.12 * Math.sin(3 * w * i)) * 0.7; }
+      return o;
+    },
+    kocok() { const n = Math.floor(sr * 0.07), o = new Float32Array(n); let l = 0; for (let i = 0; i < n; i++) { const x = r() * 2 - 1; o[i] = (x - l) * Math.exp(-i / sr * 55) * Math.min(1, i / 90); l = x; } return o; },
+  };
+  return (nama, n = 0) => { const k = nama + n; if (!simpan.has(k)) simpan.set(k, buat[nama](hz(n))); return simpan.get(k); };
+}
+// Hasil: [kiri, kanan] sepanjang "detik", puncaknya 0,8 dan memudar di akhir.
+export function buatMusik(suasana, detik, sr, benih) {
+  const g = LAGU[suasana] || LAGU.ceria, r = acakan(benih + suasana), nada = alatMusik(sr, r), n = Math.ceil(detik * sr), out = [new Float32Array(n), new Float32Array(n)];
+  // Waktu dan kerasnya digeser sedikit supaya terdengar seperti dimainkan orang.
+  const taruh = (b, t, v0, pan = 0) => { const v = v0 * (0.82 + r() * 0.36), s = Math.round((t + (r() - 0.5) * 0.016) * sr), a = Math.min(b.length, n - s), kiri = v * Math.cos((pan + 1) * Math.PI / 4), kanan = v * Math.sin((pan + 1) * Math.PI / 4); for (let i = Math.max(0, -s); i < a; i++) { out[0][s + i] += b[i] * kiri; out[1][s + i] += b[i] * kanan; } };
+  const ketuk = 60 / g.bpm, bar = ketuk * 4, naik = [0, 2, 5, -2][Math.floor(r() * 4)], jalur = g.akor[Math.floor(r() * g.akor.length)], total = Math.ceil(detik / bar);
+  // Bantalan lembut: tiga nada panjang yang saling menyambung.
+  const bantal = (f, t, d, v, pan) => { const s = Math.round(t * sr), k = Math.floor(d * sr), w = 2 * Math.PI * f / sr, l = v * Math.cos((pan + 1) * Math.PI / 4), q = v * Math.sin((pan + 1) * Math.PI / 4); for (let i = 0; i < k && s + i < n; i++) { const e = Math.sin(Math.PI * i / k) ** 0.7, x = e * (Math.sin(w * i) + 0.3 * Math.sin(2.003 * w * i) + 0.12 * Math.sin(3.001 * w * i)); out[0][s + i] += x * l; out[1][s + i] += x * q; } };
+  // Melodi pendek yang diulang dengan sedikit perubahan, supaya terasa seperti lagu, bukan nada acak.
+  const motif = () => { let i = 2 + Math.floor(r() * 3); return Array.from({ length: 8 }, (_, k) => { i = Math.max(0, Math.min(g.tangga.length - 1, i + Math.floor(r() * 5) - 2)); return r() < (k % 2 ? g.ramai : g.ramai + 0.3) ? i : -1; }); };
+  const A = motif(), B = motif();
+  for (let b = 0; b < total; b++) {
+    const t = b * bar, [dasar, jarak] = jalur[b % 4], akor = jarak.map((x) => dasar + x + naik - (dasar > 7 ? 12 : 0));
+    akor.slice(0, 3).forEach((x, i) => bantal(hz(x), t - 0.15, bar + 0.5, g.petik === 'jarang' ? 0.075 : 0.045, (i - 1) * 0.5));
+    [0, 2].forEach((k) => taruh(nada('bas', akor[0] - 12), t + k * ketuk, k ? 0.32 : 0.42));
+    if (g.petik === 'gitar') (b % 4 === 3 ? [0, 1.5] : [0, 1.5, 2.5, 3]).forEach((k, j) => { const l = j % 2 ? [...akor].reverse() : akor; [...l, akor[0] + 12].forEach((x, i) => taruh(nada('petik', x), t + k * ketuk + i * 0.011, j % 2 ? 0.1 : 0.15, -0.25)); });
+    else if (g.petik === 'arpegio') Array.from({ length: b % 4 === 3 ? 5 : 8 }, (_, k) => taruh(nada('petik', [...akor, akor[0] + 12, akor[1] + 12][[0, 2, 3, 1, 4, 3, 2, 1][k] % (akor.length + 2)]), t + k * ketuk / 2, k % 4 ? 0.2 : 0.27, k % 2 ? 0.3 : -0.3));
+    else [0, 1.5, 3].forEach((k, i) => taruh(nada('petik', akor[(i + b) % 3] + 12), t + k * ketuk, 0.24, i - 1));
+    if (g.kocok && b > 0) for (let k = 0; k < 8; k++) taruh(nada('kocok'), t + k * ketuk / 2, g.kocok * (k % 2 ? 1.5 : 1), 0.35);
+    if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 5 ? -1 : x))).forEach((x, k) => { if (x >= 0) taruh(nada('lonceng', g.tangga[x] + naik + 12), t + k * ketuk / 2, 0.17 * (k % 2 ? 0.8 : 1), 0.2); });
+  }
+  let puncak = 1e-6;
+  for (const c of out) for (let i = 0; i < n; i++) puncak = Math.max(puncak, Math.abs(c[i]));
+  const akhir = Math.floor(sr * 1.6);
+  for (const c of out) for (let i = 0; i < n; i++) c[i] *= 0.8 / puncak * Math.min(1, i / (sr * 0.05), (n - i) / akhir);
+  return out;
+}
+// Desir pergantian adegan: derau yang nadanya naik lalu hilang.
+export function buatDesir(sr) {
+  const n = Math.round(sr * 0.62), o = new Float32Array(n), r = acakan('desir');
+  let a = 0, b = 0;
+  for (let i = 0; i < n; i++) {
+    const u = i / n, f = 2 * Math.sin(Math.PI * (350 + 1900 * Math.sin(Math.PI * u) ** 2) / sr); // penyaring yang tengahnya ikut bergerak
+    b += f * a; a += f * (r() * 2 - 1 - b - 0.7 * a);
+    o[i] = a * Math.sin(Math.PI * u) ** 2 * 0.8;
+  }
+  return o;
+}

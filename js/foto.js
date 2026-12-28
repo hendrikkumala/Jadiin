@@ -39,6 +39,8 @@ export async function simpanFoto(blob) {
   navigator.storage?.persist?.().catch(() => {}); // minta browser tidak menghapusnya diam-diam
   return id;
 }
+// Suara disimpan apa adanya di tempat yang sama.
+export async function simpanBerkas(blob) { const id = buatId(); await kerja('readwrite', (t) => { t.put(blob, id); }); return id; }
 export const ambilFoto = (id) => kerja('readonly', (t) => t.get(id));
 export async function hapusFoto(ids) {
   const l = ids.filter(Boolean);
