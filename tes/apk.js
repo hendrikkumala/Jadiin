@@ -45,7 +45,9 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
   await sh('settings put system accelerometer_rotation 0'); await sh('settings put system user_rotation 1'); await jeda(1500); ok('mendatar: tidak melebar', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto('11-mendatar'); await sh('settings put system user_rotation 0');
   if (process.argv[3]) {
     await sh(`pm uninstall ${PKG}`); execFileSync('adb', ['-s', hp.serial(), 'install', process.argv[3]], { stdio: 'inherit' }); await sh('logcat -c'); await sh(`am start -W -n ${PKG}/.MainActivity`); await jeda(6000); await foto('12-rilis');
-    ok('APK rilis terbuka tanpa tumbang', (await depan()).includes(PKG) && !/FATAL EXCEPTION/.test(await sh('logcat -d -s AndroidRuntime:E'))); ok('APK rilis tidak bisa diintip dari luar', !/webview_devtools/.test(await sh('cat /proc/net/unix')));
+    ok('APK rilis terbuka tanpa tumbang', (await depan()).includes(PKG) && !/FATAL EXCEPTION/.test(await sh('logcat -d -s AndroidRuntime:E'))); // Jalur intip WebView selalu terbuka di Android rakitan pengembang (ro.debuggable=1), jadi yang diperiksa APK-nya sendiri.
+    const paket = await sh(`dumpsys package ${PKG}`), intip = await sh(`run-as ${PKG} id 2>&1`); console.log('ro.debuggable:', await sh('getprop ro.debuggable'), '| run-as:', intip);
+    ok('APK rilis bukan rakitan debug, datanya tidak bisa dibuka dari luar', /versionName=/.test(paket) && !/\bDEBUGGABLE\b/.test(paket) && /not debuggable/.test(intip));
   }
   console.log('GAGAL', g); await hp.close(); process.exit(g ? 1 : 0);
 })().catch(async (e) => { console.log('ERR', e.message.slice(0, 900)); try { await foto('gagal'); fs.writeFileSync(path.join(HASIL, 'logcat.txt'), await hp.shell('logcat -d -t 1500')); } catch {}

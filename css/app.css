@@ -156,3 +156,5 @@ section{padding:28px 32px 40px}h1{font-size:42px}.proyekku h1{font-size:30px}.ak
 .contoh video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;margin:0 auto;border-radius:var(--r);background:#2b2e31}.contoh figcaption{text-align:center;text-wrap:balance}
 @media(min-width:900px){.jalur{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.panduan header img{width:104px;height:104px}.langkah .prov{display:flex;max-width:none}.carapakai{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;max-width:1080px}.contoh video{width:auto;max-width:100%;height:min(68vh,580px)}}
 .pembaruan{grid-template-columns:minmax(0,1fr);border:1px solid var(--garis);border-radius:var(--r);background:var(--panel);padding:14px 16px}.pembaruan h2{margin:0}
+/* HP mendatar: bilah bawah ikut isi, supaya layar yang pendek tidak habis untuk dua bilah */
+@media(max-height:480px) and (max-width:899px){.bilah{position:static}}

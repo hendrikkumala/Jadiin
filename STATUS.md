@@ -1,6 +1,6 @@
 # Status Jadiin (serah terima)
 
-Diperbarui: 28 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
+Diperbarui: 29 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Sekarang sampai mana
@@ -18,6 +18,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
+| Aplikasi Android (`android-app/`) | Dirakit dan diuji otomatis di GitHub. Terbit di Releases `apk-terbaru` setelah pemilik mengisi secret `JADIIN_KUNCI` |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54.
 
@@ -25,11 +26,13 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
 - Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
 
+- APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
 - Tombol login Pollinations dengan akun asli, dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
+- APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.
 - Dua tokoh yang bicara dalam satu video.
 
@@ -44,7 +47,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 3. Mode otomatis untuk gambar bergerak, dengan batas biaya.
 4. Perintah lewat chat Produser selain mencatat.
 5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-6. APK Android, lalu versi PC.
+6. Versi PC (Windows).
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.
