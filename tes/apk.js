@@ -2,7 +2,7 @@
 // Yang pertama harus rakitan "debug"; yang kedua (rilis) hanya dicek bisa dipasang dan dibuka. AI-nya tetap tiruan, jadi gratis. Dijalankan otomatis oleh .github/workflows/apk.yml.
 const { _android } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const mock = require('./mock.js'); mock.U = 'https://localhost/';
-const { siap } = require('./siap.js'), PKG = 'id.jadiin.app', HASIL = path.join(__dirname, 'hasil', 'apk'); fs.mkdirSync(HASIL, { recursive: true });
+const { siap } = require('./siap.js'), PKG = 'id.jadiin.app', HASIL = path.join(__dirname, 'hasil', 'apk'); fs.rmSync(HASIL, { recursive: true, force: true }); fs.mkdirSync(HASIL, { recursive: true });
 let g = 0, hp; const ok = (n, v) => { if (!v) g++; console.log(v ? 'ok  ' : 'FAIL', n); }, jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 const sh = async (x) => (await hp.shell(x)).toString().trim();
 const foto = async (n) => { await jeda(600); await hp.screenshot({ path: path.join(HASIL, `${n}.png`) }); };
@@ -48,4 +48,9 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
     ok('APK rilis terbuka tanpa tumbang', (await depan()).includes(PKG) && !/FATAL EXCEPTION/.test(await sh('logcat -d -s AndroidRuntime:E'))); ok('APK rilis tidak bisa diintip dari luar', !/webview_devtools/.test(await sh('cat /proc/net/unix')));
   }
   console.log('GAGAL', g); await hp.close(); process.exit(g ? 1 : 0);
-})().catch(async (e) => { console.log('ERR', e.message.slice(0, 900)); try { await foto('gagal'); fs.writeFileSync(path.join(HASIL, 'logcat.txt'), await hp.shell('logcat -d -t 1500')); } catch {} process.exit(1); });
+})().catch(async (e) => { console.log('ERR', e.message.slice(0, 900)); try { await foto('gagal'); fs.writeFileSync(path.join(HASIL, 'logcat.txt'), await hp.shell('logcat -d -t 1500')); } catch {}
+  // HP tiruan kadang mati sendiri. Itu bukan kesalahan app, jadi ditandai supaya workflow mencoba sekali lagi.
+  let hidup = false; try { hidup = execFileSync('adb', ['shell', 'getprop', 'sys.boot_completed'], { timeout: 15000 }).toString().trim() === '1'; } catch {}
+  if (!hidup) { console.log('HP tiruannya mati di tengah tes.'); fs.writeFileSync(path.join(HASIL, 'MATI'), ''); }
+  process.exit(1);
+});

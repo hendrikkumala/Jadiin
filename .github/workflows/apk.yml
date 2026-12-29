@@ -81,6 +81,23 @@ jobs:
           command -v ffprobe || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           cd tes && npm install --no-audit --no-fund
       - name: Jalankan di HP Android tiruan
+        id: satu
+        continue-on-error: true
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: node tes/apk.js hasil/uji.apk hasil/Jadiin.apk
+      - name: Ulangi sekali, hanya kalau HP tiruannya mati di tengah tes
+        id: dua
+        if: steps.satu.outcome == 'failure' && hashFiles('tes/hasil/apk/MATI') != ''
+        continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -102,6 +119,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hasil-uji, path: tes/hasil/apk, retention-days: 7 }
+      - name: Hasil akhir
+        if: steps.satu.outcome != 'success' && steps.dua.outcome != 'success'
+        run: exit 1
 
   terbit:
     needs: [rakit, uji]
