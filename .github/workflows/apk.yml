@@ -91,7 +91,14 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: node tes/apk.js hasil/uji.apk
+          script: node tes/apk.js hasil/uji.apk hasil/Jadiin.apk
+      - name: Cetak tangkapan layar kecil ke catatan
+        if: always()
+        run: |
+          command -v convert > /dev/null || (sudo apt-get update -q && sudo apt-get install -yq imagemagick) > /dev/null
+          echo "::group::Tangkapan layar (JPEG dalam base64)"
+          for f in tes/hasil/apk/*.png; do echo "FOTO $(basename "$f" .png) $(convert "$f" -resize 420x420^ -quality 60 jpg:- | base64 -w0)"; done
+          echo "::endgroup::"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hasil-uji, path: tes/hasil/apk, retention-days: 7 }

@@ -30,8 +30,12 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t21 | Panduan |
 | t22 | Lipatan "Detail", kembali dari Tim, folder proyek, episode baru di proyek yang ada |
 | t23 | **Alur utuh** pengguna baru dari ide sampai video, hanya mengetuk tombol utama, jalur Hemat dan Gratis. Di tiap layar: satu tombol oranye, bilahnya terlihat, tidak melebar |
+| t24 | Bagian aplikasi Android dengan jembatan tiruan: login, galeri, bagikan, cadangan, kabar versi baru |
 | t14, t19, t21, t23 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t24.js`, nanti ikut dijalankan sendiri.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t25.js`, nanti ikut dijalankan sendiri.
+
+## APK
+`node apk.js <alamat uji.apk>` memasang APK rakitan debug di HP yang tersambung lewat adb, lalu mencoba login, membuat video sampai masuk galeri, bagikan, cadangan, tombol kembali, dan membuka ulang aplikasi. GitHub menjalankannya otomatis di HP tiruan tiap kali isi app berubah; catatan dan tangkapan layarnya ada di artifact `hasil-uji`.
 
 Lulus di sini belum berarti cocok dengan akun asli atau iPhone. Lihat "Belum dites" di `../STATUS.md`.

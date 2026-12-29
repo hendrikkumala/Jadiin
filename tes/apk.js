@@ -1,5 +1,5 @@
-// Menguji APK di HP Android (asli atau tiruan) yang tersambung lewat adb: node tes/apk.js [alamat Jadiin.apk]
-// APK-nya harus rakitan "debug". AI-nya tetap tiruan, jadi gratis. Dijalankan otomatis oleh .github/workflows/apk.yml.
+// Menguji APK di HP Android (asli atau tiruan) yang tersambung lewat adb: node tes/apk.js [uji.apk] [Jadiin.apk]
+// Yang pertama harus rakitan "debug"; yang kedua (rilis) hanya dicek bisa dipasang dan dibuka. AI-nya tetap tiruan, jadi gratis. Dijalankan otomatis oleh .github/workflows/apk.yml.
 const { _android } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const mock = require('./mock.js'); mock.U = 'https://localhost/';
 const { siap } = require('./siap.js'), PKG = 'id.jadiin.app', HASIL = path.join(__dirname, 'hasil', 'apk'); fs.mkdirSync(HASIL, { recursive: true });
@@ -27,7 +27,7 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
   // Suara sampai video
   await x.proyek({ prov: 'openrouter', id: 'fish-audio/s3-pro:free', nama: 'Fish', kat: 0, harga: '$0' }); await foto('5-suara'); await p.click('text=Buat semua suara'); await p.click('text=Setujui suara'); await p.waitForSelector('.bilah >> text=Buat video'); await jeda(1500); await foto('6-video');
   if (await p.evaluate(() => 'VideoEncoder' in window)) {
-    const t = Date.now(); await p.click('.bilah >> text=Buat video'); const teks = await Promise.race([p.waitForSelector('.bilah >> text=galeri', { timeout: 420000 }), p.waitForSelector('.salah', { timeout: 420000 })]).then((e) => e.innerText()); console.log('hasil:', teks, `${Math.round((Date.now() - t) / 1000)} detik`); await foto('7-jadi');
+    const t = Date.now(); await p.click('.bilah >> text=Buat video'); const teks = await Promise.race([p.waitForSelector('.bilah >> text=sudah ada di galeri', { timeout: 420000 }), p.waitForSelector('.salah', { timeout: 420000 })]).then((e) => e.innerText()); console.log('hasil:', teks, `${Math.round((Date.now() - t) / 1000)} detik`); await foto('7-jadi');
     const berkas = await sh('ls /sdcard/Movies/Jadiin'); ok(`video ada di galeri: ${berkas}`, berkas.includes('oyen-dan-sungai-deras.mp4'));
     execFileSync('adb', ['-s', hp.serial(), 'pull', '/sdcard/Movies/Jadiin/oyen-dan-sungai-deras.mp4', path.join(HASIL, 'video.mp4')]);
     const j = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,duration', '-of', 'csv=p=0', path.join(HASIL, 'video.mp4')]).toString(); console.log(j); ok('videonya tegak dan bersuara', /\d+,(1080,1920|720,1280)|(1080,1920|720,1280)/.test(j) && j.includes('aac'));
@@ -43,5 +43,9 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
   await sh(`am force-stop ${PKG}`); await jeda(1500); p = await buka(); await p.evaluate(() => { location.hash = '#/p/px/e1'; }); await p.waitForSelector('.tahap'); ok('proyek tetap ada setelah aplikasi ditutup', (await p.innerText('h1')).includes('Oyen dan Sungai Deras'));
   await p.evaluate(() => { document.querySelectorAll('.tahap button')[3].click(); }); await p.waitForFunction(() => document.querySelector('.adegan img')?.naturalWidth > 0); ok('gambarnya juga tetap ada', true); await foto('10-dibuka-lagi');
   await sh('settings put system accelerometer_rotation 0'); await sh('settings put system user_rotation 1'); await jeda(1500); ok('mendatar: tidak melebar', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await foto('11-mendatar'); await sh('settings put system user_rotation 0');
+  if (process.argv[3]) {
+    await sh(`pm uninstall ${PKG}`); execFileSync('adb', ['-s', hp.serial(), 'install', process.argv[3]], { stdio: 'inherit' }); await sh('logcat -c'); await sh(`am start -W -n ${PKG}/.MainActivity`); await jeda(6000); await foto('12-rilis');
+    ok('APK rilis terbuka tanpa tumbang', (await depan()).includes(PKG) && !/FATAL EXCEPTION/.test(await sh('logcat -d -s AndroidRuntime:E'))); ok('APK rilis tidak bisa diintip dari luar', !/webview_devtools/.test(await sh('cat /proc/net/unix')));
+  }
   console.log('GAGAL', g); await hp.close(); process.exit(g ? 1 : 0);
 })().catch(async (e) => { console.log('ERR', e.message.slice(0, 900)); try { await foto('gagal'); fs.writeFileSync(path.join(HASIL, 'logcat.txt'), await hp.shell('logcat -d -t 1500')); } catch {} process.exit(1); });

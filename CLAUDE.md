@@ -153,6 +153,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Proyek = folder** (`js/proyek.js`): `details.folder` dengan sampul gambar cerita, isinya episode. Episode baru dibuat dari menu Buat (pilihan "Untuk"), bukan formulir di halaman proyek. Nama proyek tanpa `p.nama` = "Serial <tokoh utama>" (`namaBawaan`), supaya tidak sama dengan judul episode. Memindahkan episode antarproyek sengaja tidak ada.
 - Tinggi menu bawah = `--nav` di CSS; bilah menempel di atasnya.
 
+## Aplikasi Android (29 Des 2026)
+- `android-app/` = Capacitor 9 (butuh Node 24, JDK 21), `id.jadiin.app`, Android 10 ke atas. **Isi web ikut di dalam APK** (`npm run sync` menyalinnya ke `www/`), beda dengan Gaby yang memuat dari GitHub. Data aplikasi terpisah dari web; pindahnya lewat cadangan.
+- Satu kode untuk web dan aplikasi. Yang berbeda hanya lewat `js/perangkat.js` (`diApk`) dan `PerangkatPlugin.java`: login di browser HP, simpan ke galeri/Download map "Jadiin", bagikan, salin, layar tetap menyala.
+- Login: Google menolak login di dalam aplikasi, jadi situs provider dibuka di browser HP → `masuk-app.html` di GitHub Pages → `jadiin://login?code=...` → halaman dimuat ulang dengan `?code=`, sisanya sama dengan web. **`masuk-app.html` jangan dihapus atau dipindah**, aplikasi yang sudah terpasang bergantung padanya.
+- `sesi` = sessionStorage di web, localStorage di aplikasi, karena Android boleh menutup aplikasi selama pengguna login.
+- Perakitan: `.github/workflows/apk.yml`, otomatis tiap isi app berubah di `main`: rakit → uji di HP tiruan (`tes/apk.js`) → terbit di Releases `apk-terbaru`. Nomor versi = nomor run; judul rilis harus memuat `#<nomor>` karena dibaca `rilisTerbaru()`.
+- **Kunci tanda tangan**: secret `JADIIN_KUNCI` (`sandi:base64 keystore`), cadangannya dipegang pemilik. Kalau hilang, pengguna harus uninstall dan proyeknya hilang. Tidak pernah masuk repo. Tanpa secret, APK hanya diuji dan tidak diterbitkan.
+
 ## Hasil uji karakter
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
@@ -165,6 +173,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/langkah.js` | Bilah bawah: tahap kini dan satu tombol langkah berikutnya |
 | `js/sambung.js` | Pilih paket dan login di tempat, lalu melanjutkan yang tertunda; tombol kembali dari Tim |
 | `js/proyek.js` | Daftar proyek (folder), halaman proyek, kotak cadangan |
+| `js/perangkat.js` | Beda web dan aplikasi Android: simpan, bagikan, salin, login, kabar versi baru |
+| `masuk-app.html`, `js/masuk-app.js` | Perantara: meneruskan kode login dari browser HP ke aplikasi |
+| `android-app/`, `.github/workflows/apk.yml` | Aplikasi Android dan perakitannya |
 | `js/panduan.js` | Panduan bertahap |
 | `js/video.js` | Video AI per adegan: harga, pesan, tunggu, ambil hasil, potongan suara dan gambar dekat untuk adegan bicara |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
