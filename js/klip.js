@@ -7,6 +7,7 @@ import { pengganti } from './tim.js';
 import { susunGerak } from './penulis.js';
 import { periksaVideo, videoDilihat, bisaLihat } from './pemeriksa.js';
 import { simpanBerkas, hapusFoto, gambarFoto, unduhFoto } from './foto.js';
+import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu } from './ui.js';
 
 let app = null; // { jalankan, gambarUlang, galat }
@@ -38,7 +39,7 @@ function masukkan(p, e, a) {
     try {
       const { detik } = await ukurVideo(blob), lama = a.video, id = await simpanBerkas(blob), dulu = e.videoOk;
       a.video = { id, detik, foto: a.foto }; e.videoOk = 0;
-      if (!simpan(p, e)) { a.video = lama; e.videoOk = dulu; hapusFoto([id]); throw gagal('Penyimpanan browser penuh, jadi videonya belum tersimpan.'); }
+      if (!simpan(p, e)) { a.video = lama; e.videoOk = dulu; hapusFoto([id]); throw gagal('Penyimpanan perangkat penuh, jadi videonya belum tersimpan.'); }
       hapusFoto([lama?.id]);
       if (await bisaLihat()) { cek(p, e, a); return; }
     } catch (x) { app.galat.set(e.id, { teks: x.kind ? x.message : 'Videonya gagal dimasukkan. Coba lagi.' }); }
@@ -106,7 +107,7 @@ function tawaranAi() {
 
 function satu(p, e, a, film) {
   const i = e.cerita.adegan.indexOf(a), ai = videoAi(), pesanan = ai && adaTugas(a), bicara = a.video?.di !== undefined, { pilih } = lamaVideo(a), pesan = el('p', { role: 'status' });
-  const salin = async () => { try { await navigator.clipboard.writeText(perintahVideo(p, e, a)); pesan.textContent = `Perintah adegan ${i + 1} tersalin.`; } catch { pesan.textContent = 'Browser menolak menyalin.'; } };
+  const salin = async () => { try { await salinTeks(perintahVideo(p, e, a)); pesan.textContent = `Perintah adegan ${i + 1} tersalin.`; } catch { pesan.textContent = 'Belum bisa disalin.'; } };
   // Potongannya diubah = hasil pemeriksaan lama tidak berlaku lagi.
   const hasil = el('div', { class: 'hasilcek' }), cekLagi = tombol('Periksa video', () => cek(p, e, a), 'tautan');
   const tulisHasil = () => { const sudah = a.video && videoDilihat(a), l = sudah ? a.video.lihat.masalah : []; cekLagi.hidden = !!sudah || bicara; hasil.replaceChildren(...(l.length ? [el('ul', { class: 'temuan' }, l.map((x) => el('li', {}, x)))] : sudah ? [el('p', {}, 'Pemeriksa tidak menemukan yang janggal.')] : [])); };

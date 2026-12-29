@@ -140,7 +140,7 @@ export async function pulihkan(file, kabar = () => {}) {
       // Proyek yang sudah ada tidak pernah ditimpa: yang dari cadangan masuk sebagai salinan.
       if (semua().some((x) => x.id === p.id)) { p.id = buatId(); p.nama = `${p.nama || p.episode[0]?.cerita?.judul || 'Proyek'}`.slice(0, 49) + ' (salinan)'; }
       masuk.push(p);
-      if (!simpan(p)) throw gagal('Ruang penyimpanan browser penuh, jadi cadangannya belum dipulihkan.');
+      if (!simpan(p)) throw gagal('Ruang penyimpanan perangkat penuh, jadi cadangannya belum dipulihkan.');
     }
   } catch (x) { masuk.forEach((p) => hapus(p.id)); hapusFoto([...peta.values()]); throw x; }
   return masuk;

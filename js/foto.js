@@ -1,5 +1,6 @@
 // Gambar disimpan di IndexedDB perangkat ini (localStorage terlalu kecil). Proyek hanya menyimpan id gambarnya.
 import { buatId } from './simpan.js';
+import { diApk, simpanKeHp, unduhWeb } from './perangkat.js';
 import { el } from './ui.js';
 
 const DB = 'jadiin-gambar', TOKO = 'foto', SISI = 1536; // awalan "jadiin" wajib: alamat ini dipakai bersama Gaby
@@ -16,7 +17,7 @@ function buka() {
 }
 async function kerja(cara, tugas) {
   const t = (await buka()).transaction(TOKO, cara), r = tugas(t.objectStore(TOKO));
-  return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(gagal('Ruang penyimpanan browser penuh, jadi filenya belum tersimpan.')); });
+  return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(gagal('Ruang penyimpanan perangkat penuh, jadi filenya belum tersimpan.')); });
 }
 
 export async function bacaGambar(blob) {
@@ -62,12 +63,14 @@ export function urlFoto(id) {
 }
 export function gambarFoto(id, alt = '') {
   const g = el('img', { alt });
-  urlFoto(id).then((u) => { if (u) g.src = u; else g.replaceWith(el('span', { class: 'hilang' }, 'Gambarnya hilang dari browser ini. Buat lagi.')); });
+  urlFoto(id).then((u) => { if (u) g.src = u; else g.replaceWith(el('span', { class: 'hilang' }, 'Gambarnya hilang dari perangkat ini. Buat lagi.')); });
   return g;
 }
 export async function unduhFoto(id, nama) {
   const u = await urlFoto(id);
-  if (u) el('a', { href: u, download: `${nama.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.jpg` }).click();
+  if (!u) return;
+  const berkas = `${nama.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.jpg`;
+  if (diApk) await simpanKeHp(await ambilFoto(id), berkas); else unduhWeb(u, berkas);
 }
 // Gambar tokoh tanpa latar putih di sekelilingnya, supaya tingginya bisa dibandingkan.
 export function guntingPutih(id) {

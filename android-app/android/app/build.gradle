@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "id.jadiin.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "id.jadiin.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode((findProperty('nomor') ?: '1').toInteger())
+        versionName "1.0.${findProperty('nomor') ?: '0'}"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Kunci tanda tangan tidak pernah ada di repo. GitHub mengambilnya dari secret JADIIN_KUNCI saat merakit.
+    def berkasKunci = file('jadiin.keystore')
+    signingConfigs {
+        tetap {
+            storeFile berkasKunci
+            storePassword System.getenv('SANDI_KUNCI')
+            keyAlias 'jadiin'
+            keyPassword System.getenv('SANDI_KUNCI')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig berkasKunci.exists() ? signingConfigs.tetap : signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation "androidx.browser:browser:1.9.0"
+}
+
+apply from: 'capacitor.build.gradle'
+

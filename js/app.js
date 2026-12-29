@@ -10,6 +10,7 @@ import { pasangKlip, pilihGerak, tandaVideo } from './klip.js';
 import { pasangLangkah, bilah, tahapKini, NAMA } from './langkah.js';
 import { pasangSambung, sambungDulu, pasangLaluLanjut, layarSambung, adaRencana as adaTujuan, keAsal } from './sambung.js';
 import { pasangProyek, semuaProyek, satuProyek } from './proyek.js';
+import { sesi, salin as salinTeks, kartuUpdate } from './perangkat.js';
 import { tinggi } from './tinggi.js';
 import { siap as pemeriksaSiap, bisaLihat, periksaNaskah, periksaGambar, catatDulu, adaCatatan, perluDilihat, semuaTemuan, perluUlang, koreksi, letakTeks } from './pemeriksa.js';
 import { KATEGORI, tersambung, selesaiLogin, uang } from './provider.js';
@@ -33,8 +34,8 @@ const bekerja = (id) => kerja.has(id);
 
 // Isian layar depan disimpan sementara, supaya tidak hilang saat pindah halaman untuk login.
 const DRAF = 'jadiin.draf', draf = { untuk: '', ide: '', jenis: 'anak', durasi: '45', gaya: 'kartun', gayaTeks: '', gerak: 'gambar', bicara: '' };
-try { Object.assign(draf, JSON.parse(sessionStorage.getItem(DRAF))); } catch {}
-const simpanDraf = () => { try { sessionStorage.setItem(DRAF, JSON.stringify(draf)); } catch {} };
+try { Object.assign(draf, JSON.parse(sesi.getItem(DRAF))); } catch {}
+const simpanDraf = () => { try { sesi.setItem(DRAF, JSON.stringify(draf)); } catch {} };
 
 const alamat = (p, e) => `#/p/${p.id}/${e.id}`;
 // Dari layar pilih tim, langkah berikutnya menggantikan layar itu, supaya tombol Kembali di HP tidak kembali ke sana.
@@ -80,7 +81,7 @@ function mulaiIde(pakaiIde) {
   const e = episodeBaru(pakaiIde ? draf.ide.trim() : ''), p = lama || { id: buatId(), dibuat: Date.now(), nama: '', jenis: draf.jenis, durasi: draf.durasi, gaya: draf.gaya, gayaTeks: draf.gayaTeks.trim(), gerak: draf.gerak, ucap: bicaraDraf() === 'tokoh', tokoh: [], foto: {}, episode: [] };
   if (lama) { lama.episode.forEach((x) => { x.gerak ||= lama.gerak || 'gambar'; }); e.gerak = lama.gerak = draf.gerak; lama.ucap = bicaraDraf() === 'tokoh'; }
   p.episode.push(e);
-  if (!simpan(p)) { p.episode.pop(); return 'Penyimpanan browser penuh atau dimatikan, jadi belum bisa disimpan.'; }
+  if (!simpan(p)) { p.episode.pop(); return 'Penyimpanan perangkat penuh atau dimatikan, jadi belum bisa disimpan.'; }
   draf.ide = ''; pilihTujuan(null);
   pergi(alamat(p, e));
   mintaIde(p, e);
@@ -100,7 +101,7 @@ function depan() {
   suara.value = bicaraDraf();
   const akhir = daftar[0], ep = akhir && (pending(akhir, bekerja) || akhir.episode.at(-1));
   layar.replaceChildren(el('section', { class: 'depan' },
-    el('div', { class: 'tulis' }, el('h1', {}, el('label', { for: 'ide' }, 'Ceritakan idemu.')),
+    el('div', { class: 'tulis' }, kartuUpdate(), el('h1', {}, el('label', { for: 'ide' }, 'Ceritakan idemu.')),
       el('div', { class: 'kotak' }, daftar.length ? el('label', { class: 'untuk' }, 'Untuk', untuk) : null, ide,
         el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: !!p || draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); } })),
         p ? el('p', { class: 'ikut' }, `Mengikuti proyeknya: ${rincian(p)}. Wajah dan suara tokohnya tetap sama.`) : null,
@@ -125,7 +126,7 @@ async function jalankan(p, e, siapa, teks, tugas, sedang = null, peran = sedang 
   const kabar = (t) => { k.teks = t; if (disini()) { const s = layar.querySelector('.kerja [role=status], .pita-kerja [role=status]'); if (s) s.textContent = t; } };
   try {
     await tugas({ signal: ctl.signal, kabar, tagih: (n) => { if (n) e.biaya = (e.biaya || 0) + n; }, segar: () => { if (disini()) gambarUlang(); } });
-    if (ambil(p.id)?.episode.some((x) => x.id === e.id) && !simpan(p, e)) galat.set(e.id, { teks: 'Hasilnya belum tersimpan karena penyimpanan browser penuh. Salin naskahnya dulu.' });
+    if (ambil(p.id)?.episode.some((x) => x.id === e.id) && !simpan(p, e)) galat.set(e.id, { teks: 'Hasilnya belum tersimpan karena penyimpanan perangkat penuh. Salin naskahnya dulu.' });
   } catch (x) {
     galat.set(e.id, { teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', tim: ['key', 'model', 'lama', 'saldo', 'jatah'].includes(x.kind), peran, ulang: sedang ? null : () => jalankan(p, e, siapa, teks, tugas) });
   }
@@ -197,7 +198,7 @@ pasangKlip({ jalankan, galat, gambarUlang: () => gambarUlang() });
 function pasang(p, e, b, id) {
   let lama;
   if (b[0] === 't') { const n = b.slice(1).toLowerCase(); lama = p.foto[n]?.id; p.foto[n] = { id, dari: e.id }; } else { const a = e.cerita.adegan[b.slice(1)]; lama = a.foto; a.foto = id; a.awal = pakaiAwal(p, e, a); e.gambarOk = false; e.videoOk = 0; }
-  if (!simpan(p, e)) throw Object.assign(new Error('Penyimpanan browser penuh, jadi gambarnya belum tersimpan.'), { kind: 'simpan' });
+  if (!simpan(p, e)) throw Object.assign(new Error('Penyimpanan perangkat penuh, jadi gambarnya belum tersimpan.'), { kind: 'simpan' });
   hapusFoto([lama]);
 }
 const ambilWajib = async (id, nama) => { const b = id && await ambilFoto(id); if (!b) throw Object.assign(new Error(`Gambar ${nama} belum ada. Buat dulu di tahap Karakter.`), { kind: 'tokoh' }); return b; };
@@ -285,7 +286,7 @@ function tombolGambar(teks, p, e, bagian, kelas) {
 }
 function alatGambar(p, e, b, punya, nama, prompt) {
   const pesan = el('p', { role: 'status' }), kunciC = e.id + b, catatan = el('textarea', { id: `c-${b}`, rows: 2, maxlength: 300, value: catatanGambar.get(kunciC) || '', placeholder: b[0] === 't' ? 'Syalnya warna biru' : 'Wajahnya lebih kaget', oninput: () => { catatanGambar.set(kunciC, catatan.value); tumbuh(catatan); } });
-  const salin = async () => { try { await navigator.clipboard.writeText(prompt(catatan.value)); pesan.textContent = 'Perintah tersalin. Tempel di ChatGPT atau Gemini.'; } catch { pesan.textContent = 'Browser menolak menyalin.'; } };
+  const salin = async () => { try { await salinTeks(prompt(catatan.value)); pesan.textContent = 'Perintah tersalin. Tempel di ChatGPT atau Gemini.'; } catch { pesan.textContent = 'Belum bisa disalin.'; } };
   const oto = otomatis(), masuk = tombol(punya ? 'Ganti dari perangkat' : 'Masukkan gambar', () => pilihFile(p, e, b));
   return el('div', { class: 'alatgambar' }, punya || !oto ? [el('label', { for: `c-${b}` }, 'Mau diubah apa?'), catatan] : null,
     el('div', { class: 'aksi' }, oto ? [tombolGambar(punya ? 'Gambar ulang' : 'Gambar', p, e, [b], 'biasa'), masuk] : [tombol('Salin perintah', salin), masuk]),
@@ -446,7 +447,7 @@ function papan(p, ep, mode = '', k = null) {
   const lembaran = el('figure', { class: 'layar' }, kanvas, nomor, besar, el('figcaption', {}, teks));
   hitung(); buat(n);
   const catatan = el('textarea', { id: 'catatan', rows: 3, maxlength: 500, placeholder: 'Akhirnya dibuat lebih lucu', oninput: () => tumbuh(catatan) }), pesan = el('p', { role: 'status' });
-  const salin = async () => { try { await navigator.clipboard.writeText(naskahTeks(c)); pesan.textContent = 'Naskah tersalin.'; } catch { pesan.textContent = 'Browser menolak menyalin. Blok tulisannya, lalu salin sendiri.'; } };
+  const salin = async () => { try { await salinTeks(naskahTeks(c)); pesan.textContent = 'Naskah tersalin.'; } catch { pesan.textContent = 'Belum bisa disalin. Blok tulisannya, lalu salin sendiri.'; } };
   const belum = adegan.map((a, i) => (a.foto ? null : `a${i}`)).filter(Boolean), adaGambar = belum.length < adegan.length;
   const yakinkan = (teks, ya, f) => (adaGambar ? tanyaDulu(teks, ya, f) : f());
   return [

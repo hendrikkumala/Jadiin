@@ -1,11 +1,12 @@
 // Belum ada AI yang tersambung: pilih paket dan login di sini, lalu pekerjaan yang tadi diminta langsung dilanjutkan.
 import { tersambung, login, akun, lupakanDaftar, uang } from './provider.js';
 import { PAKET, pasangPaket, intipPaket, beriKabar, pesan, pakaiLayar } from './tim.js';
+import { sesi } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
 
 const SIMPAN = 'jadiin.rencana'; // tetap ada walau halamannya pindah ke situs login
-const baca = () => { try { return JSON.parse(sessionStorage.getItem(SIMPAN)); } catch { return null; } };
-const tulis = (r) => { try { if (r) sessionStorage.setItem(SIMPAN, JSON.stringify(r)); else sessionStorage.removeItem(SIMPAN); } catch {} };
+const baca = () => { try { return JSON.parse(sesi.getItem(SIMPAN)); } catch { return null; } };
+const tulis = (r) => { try { if (r) sesi.setItem(SIMPAN, JSON.stringify(r)); else sesi.removeItem(SIMPAN); } catch {} };
 let jalankan = () => {}, ulang = () => {}, tahan = '', saldo = 0, sibuk = '';
 export const pasangSambung = (f) => { jalankan = f; };
 export const adaRencana = () => !!baca() || !!sibuk || !!tahan;

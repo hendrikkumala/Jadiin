@@ -2,3 +2,7 @@ tes/hasil/
 tes/node_modules/
 tes/package-lock.json
 __pycache__/
+
+*.keystore
+*.jks
+JADIIN_KUNCI*

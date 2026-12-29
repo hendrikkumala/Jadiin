@@ -4,6 +4,7 @@
 import { tim } from './simpan.js';
 import { PROV, kepala, gagal, daftar, tersambung, uang } from './provider.js';
 import { masalah, dariB64, keB64, jeda } from './pelukis.js';
+import { diApk } from './perangkat.js';
 import { ambilFoto } from './foto.js';
 
 export const mesin = () => tim().pilih.narator;
@@ -73,7 +74,7 @@ async function minta(p, teks, s, n, siapa, contoh) {
   if (s.waktu) isi.timestamp_granularities = ['word'];
   // Mesin tanpa daftar suara memilih suara sendiri tiap kali. Contoh yang disetujui dikirim supaya suaranya sama.
   const acuan = !contoh && s.acuan && n.acuan && await ambilFoto(n.acuan.id).catch(() => null);
-  if (!contoh && s.acuan && n.acuan && !acuan) throw gagal('simpan', `Contoh suara ${siapa || 'narator'} hilang dari browser ini. Buat contoh baru di tahap Karakter.`);
+  if (!contoh && s.acuan && n.acuan && !acuan) throw gagal('simpan', `Contoh suara ${siapa || 'narator'} hilang dari perangkat ini. Buat contoh baru di tahap Karakter.`);
   if (acuan) isi.input_references = [{ type: 'input_audio', input_audio: { data: (await keB64(acuan)).split(',')[1], format: /wav/.test(acuan.type) ? 'wav' : 'mp3' } }, { type: 'text', text: n.acuan.teks }];
   return ['https://openrouter.ai/api/v1/audio/speech', J, isi];
 }
@@ -127,9 +128,9 @@ export async function suarakan(p, teks, { signal, kabar = () => {}, siapa = '', 
 // ---------- Rekam sendiri ----------
 let alat = null;
 export async function mulaiRekam() {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw gagal('mik', 'Browser ini tidak bisa merekam. Masukkan file suara saja.');
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw gagal('mik', 'Perangkat ini tidak bisa merekam. Masukkan file suara saja.');
   let arus;
-  try { arus = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { throw gagal('mik', 'Mikrofon belum diizinkan. Izinkan di pengaturan browser, lalu coba lagi.'); }
+  try { arus = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { throw gagal('mik', 'Mikrofon belum diizinkan. Izinkan di pengaturan ' + (diApk ? 'aplikasi Jadiin' : 'browser') + ', lalu coba lagi.'); }
   const r = new MediaRecorder(arus), isi = [];
   r.ondataavailable = (e) => { if (e.data.size) isi.push(e.data); };
   alat = { r, arus, hasil: new Promise((ok) => { r.onstop = () => ok(new Blob(isi, { type: r.mimeType || 'audio/webm' })); }) };

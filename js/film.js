@@ -1,6 +1,7 @@
 // Editor: menggabungkan gambar, suara, teks, dan musik jadi satu video. Semuanya dikerjakan di perangkat, tanpa biaya.
 // siapkan() menyusun filmnya sekali; lukis() dipakai pratinjau dan file akhir, jadi hasilnya selalu sama.
 import { ambilFoto, bacaGambar } from './foto.js';
+import { diApk, layarNyala } from './perangkat.js';
 import { buatMusik, buatDesir, acakan } from './musik.js';
 
 export const AWAL = 0.3;
@@ -70,9 +71,9 @@ export function potongTeks(kata) {
 export async function siapkan(p, e, atur, video = []) {
   const a = e.cerita.adegan;
   const [gambar, suara, klip] = await Promise.all([
-    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.foto); if (!b) throw gagal('simpan', `Gambar adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Gambar.`); return bacaGambar(b); })),
-    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.suara?.id); if (!b) throw gagal('simpan', `Suara adegan ${i + 1} hilang dari browser ini. Buat lagi di tahap Suara.`); return bacaSuara(b); })),
-    Promise.all(a.map(async (x, i) => { if (!video[i]) return null; const b = await ambilFoto(video[i].id); if (!b) throw gagal('simpan', `Video adegan ${i + 1} hilang dari browser ini. Masukkan lagi.`); return b; })),
+    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.foto); if (!b) throw gagal('simpan', `Gambar adegan ${i + 1} hilang dari perangkat ini. Buat lagi di tahap Gambar.`); return bacaGambar(b); })),
+    Promise.all(a.map(async (x, i) => { const b = await ambilFoto(x.suara?.id); if (!b) throw gagal('simpan', `Suara adegan ${i + 1} hilang dari perangkat ini. Buat lagi di tahap Suara.`); return bacaSuara(b); })),
+    Promise.all(a.map(async (x, i) => { if (!video[i]) return null; const b = await ambilFoto(video[i].id); if (!b) throw gagal('simpan', `Video adegan ${i + 1} hilang dari perangkat ini. Masukkan lagi.`); return b; })),
   ]);
   let t = 0;
   const babak = a.map((x, i) => {
@@ -235,9 +236,10 @@ export function lukis(c, f, t, w, h) {
 }
 
 // ---------- File MP4 ----------
+export const TIDAK_BISA = diApk ? 'HP ini belum bisa membuat video. Perbarui "Android System WebView" di Play Store, lalu buka Jadiin lagi.' : 'Browser ini belum bisa membuat video. Buka Jadiin di Chrome atau Safari versi terbaru.';
 export const bisaBuat = () => 'VideoEncoder' in window;
 export async function buatVideo(f, { signal, kabar }) {
-  if (!bisaBuat()) throw gagal('browser', 'Browser ini belum bisa membuat video. Buka Jadiin di Chrome atau Safari versi terbaru.');
+  if (!bisaBuat()) throw gagal('browser', TIDAK_BISA);
   const M = await import('../pustaka/mediabunny.min.mjs');
   if (!(await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: HZ }).catch(() => false))) {
     globalThis[Symbol.for('@mediabunny/aac-encoder:workerUrl')] = new URL('../pustaka/aac-encoder.worker.js', import.meta.url).href;
@@ -248,13 +250,14 @@ export async function buatVideo(f, { signal, kabar }) {
     codec = await M.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9'], { width: w, height: h, quality: new M.Quality({ bitrate: laju }) }).catch(() => null);
     if (codec) { ukuran = { w, h, laju }; break; }
   }
-  if (!codec) throw gagal('browser', 'Browser ini tidak punya pembuat video yang cocok. Buka Jadiin di Chrome atau Safari versi terbaru.');
+  if (!codec) throw gagal('browser', TIDAK_BISA);
   const { w, h, laju } = ukuran, k = document.createElement('canvas'), FPS = 30;
   k.width = w; k.height = h;
   const c = k.getContext('2d', { alpha: false }), target = new M.BufferTarget(), out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const gambar = new M.CanvasSource(k, { codec, quality: new M.Quality({ bitrate: laju }), keyFrameInterval: 2 }), suara = new M.AudioBufferSource({ codec: 'aac', quality: new M.Quality({ bitrate: 160000 }) });
   out.addVideoTrack(gambar, { frameRate: FPS }); out.addAudioTrack(suara);
   let kunciLayar = null, masuk = [];
+  layarNyala(true);
   try { kunciLayar = await navigator.wakeLock?.request('screen'); } catch {}
   try {
     await out.start();
@@ -264,7 +267,7 @@ export async function buatVideo(f, { signal, kabar }) {
       if (!x) continue;
       const m = new M.Input({ source: new M.BlobSource(x.blob), formats: M.ALL_FORMATS }), jalur = await m.getPrimaryVideoTrack().catch(() => null);
       masuk.push(m);
-      if (!jalur || !(await jalur.canDecode())) throw gagal('rusak', `Video adegan ${i + 1} tidak bisa dibaca browser ini. Masukkan lagi sebagai MP4, atau keluarkan videonya.`);
+      if (!jalur || !(await jalur.canDecode())) throw gagal('rusak', `Video adegan ${i + 1} tidak bisa dibaca di perangkat ini. Masukkan lagi sebagai MP4, atau keluarkan videonya.`);
       const nol = await jalur.getFirstTimestamp(), waktu = Array.from({ length: n }, (_, j) => j / FPS).filter((t) => tampakKlip(f, i, t)).map((t) => nol + detikKlip(f, i, t));
       baca[i] = new M.CanvasSink(jalur, { poolSize: 3 }).canvasesAtTimestamps(waktu);
     }
@@ -280,5 +283,5 @@ export async function buatVideo(f, { signal, kabar }) {
     }
     gambar.close(); await audio; await out.finalize();
     return { blob: new Blob([target.buffer], { type: 'video/mp4' }), w, h, codec };
-  } catch (x) { await out.cancel().catch(() => {}); if (x.kind) throw x; console.warn(x); throw gagal('browser', 'Videonya gagal dibuat di perangkat ini. Tutup app lain, lalu coba lagi.'); } finally { f.ekspor = null; masuk.forEach((m) => m.dispose()); kunciLayar?.release().catch(() => {}); }
+  } catch (x) { await out.cancel().catch(() => {}); if (x.kind) throw x; console.warn(x); throw gagal('browser', 'Videonya gagal dibuat di perangkat ini. Tutup app lain, lalu coba lagi.'); } finally { f.ekspor = null; masuk.forEach((m) => m.dispose()); kunciLayar?.release().catch(() => {}); layarNyala(false); }
 }

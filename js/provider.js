@@ -1,4 +1,5 @@
 // Provider AI: cara menyambung, tes sambungan (tidak pernah membuat apa pun, jadi gratis), dan daftar model.
+import { diApk, sesi, bukaBrowser } from './perangkat.js';
 import { kunci } from './simpan.js';
 
 export const TUGAS = {
@@ -65,15 +66,16 @@ export async function akun() {
 const LOGIN = 'jadiin.login';
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const acak = () => b64(crypto.getRandomValues(new Uint8Array(32)));
-const alamatPulang = () => location.origin + location.pathname;
+const alamatPulang = () => (diApk ? 'https://hendrikkumala.github.io/Jadiin/masuk-app.html' : location.origin + location.pathname);
 export async function login(prov) {
   const verifier = acak(), state = acak();
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(LOGIN, JSON.stringify({ prov, verifier, state, balik: location.hash }));
+  sesi.setItem(LOGIN, JSON.stringify({ prov, verifier, state, balik: location.hash }));
   const q = { code_challenge: challenge, code_challenge_method: 'S256' };
-  location.assign(prov === 'openrouter'
+  const url = prov === 'openrouter'
     ? `https://openrouter.ai/auth?${new URLSearchParams({ callback_url: alamatPulang(), ...q })}`
-    : `https://enter.pollinations.ai/authorize?${new URLSearchParams({ response_type: 'code', redirect_uri: alamatPulang(), state, ...q, scope: 'usage', models: 'text,image,video,audio', expiry: '30' })}`);
+    : `https://enter.pollinations.ai/authorize?${new URLSearchParams({ response_type: 'code', redirect_uri: alamatPulang(), state, ...q, scope: 'usage', models: 'text,image,video,audio', expiry: '30' })}`;
+  if (diApk) await bukaBrowser(url); else location.assign(url); // Google menolak login di dalam aplikasi, jadi dibuka di browser HP
 }
 // Dipanggil sekali saat halaman dibuka. null = tidak sedang kembali dari login.
 export async function selesaiLogin() {
@@ -81,7 +83,7 @@ export async function selesaiLogin() {
   if (!code && !q.has('error')) return null;
   history.replaceState(null, '', location.pathname + (location.hash || '#/tim'));
   let s = null;
-  try { s = JSON.parse(sessionStorage.getItem(LOGIN)); sessionStorage.removeItem(LOGIN); } catch {}
+  try { s = JSON.parse(sesi.getItem(LOGIN)); sesi.removeItem(LOGIN); } catch {}
   if (!s) throw gagal('login', 'Login belum selesai. Ulangi dari halaman ini.');
   if (/^#\/(panduan|sambung)/.test(s.balik)) history.replaceState(null, '', location.pathname + s.balik); // login dimulai dari Panduan atau pilihan paket: kembali ke sana
   const nama = PROV[s.prov].nama;

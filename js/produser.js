@@ -5,6 +5,7 @@ import { tulisan } from './ucap.js';
 import { KATEGORI, PROV, tersambung } from './provider.js';
 import { tanya } from './otak.js';
 import { namaProyek, sebutan, nomor, status, pending, ringkas, rincian } from './status.js';
+import { diApk } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
 
 const PANDUAN = `CARA KERJA JADIIN
@@ -23,7 +24,7 @@ const PANDUAN = `CARA KERJA JADIIN
 - "Atur potongan" di bawah tiap video: "Mulai dari detik" (lewati awal yang belum bergerak), "Perbesar", dan pilih sisi yang dibuang, tanpa membuat ulang videonya.
 - PEMERIKSA mengecek apakah adegannya nyambung sebelum pengguna menyetujui: letak benda di naskah, tiap gambar, dan video yang dimasukkan. Yang tidak nyambung diperbaiki otomatis (hanya adegan itu, paling banyak 3 gambar, bisa dimatikan), sisanya ditandai. Pengguna bisa "Perbaiki adegan" atau "Biarkan saja". Pemeriksa tidak selalu benar, jadi tetap lihat sebelum setuju.
 - Modelnya dipilih di Tim & provider bagian Pemeriksa. Bawaannya ikut Penulis. Untuk memeriksa gambar dan video, modelnya harus bisa melihat gambar.
-- Cadangan: menu Proyek, "Simpan semua" membuat satu file berisi proyek, gambar, suara, dan video (tanpa kunci provider). "Pulihkan dari file" mengembalikannya, juga di perangkat lain. Tanpa cadangan, proyek hilang kalau data browser dihapus.
+- Cadangan: menu Proyek, "Simpan semua" membuat satu file berisi proyek, gambar, suara, dan video (tanpa kunci provider). "Pulihkan dari file" mengembalikannya, juga di perangkat lain. Tanpa cadangan, proyek hilang kalau ${diApk ? 'aplikasinya' : 'data browser'} dihapus. Pindah antara versi web dan aplikasi Android juga memakai cara ini.
 - Tahap Karakter punya "Perbandingan tinggi" supaya ukuran tokoh sama di semua adegan.
 - Dua cara menggambar, dipilih di Tim & provider bagian Pelukis: "Gambar sendiri" (gratis: app menuntun satu gambar demi satu gambar: salin perintah, tempel di ChatGPT/Gemini, masukkan hasilnya) atau otomatis lewat provider (perkiraan biayanya tampil di tombol sebelum dimulai).
 - Tahap Suara: tiap adegan dibacakan AI, direkam sendiri lewat mikrofon, atau diisi file suara. Suara narator dan tiap tokoh tetap sama di semua episode, walau model Narator di Tim diganti; proyek lama baru ikut kalau pengguna setuju lewat tombol Ganti. Kalau narasinya diubah, suara adegan itu perlu dibuat ulang.
@@ -33,7 +34,7 @@ const PANDUAN = `CARA KERJA JADIIN
 - Menu Tim & provider: menyambungkan provider AI dan memilih model per tugas, dibagi Gratis, Saldo gratis, Berbayar. "Praktis" = login OpenRouter sekali, lalu pilih paket Gratis, Hemat, atau Bagus (dengan video AI) dan semua modelnya kami yang tentukan; "Atur sendiri" = pilih model per tugas dari daftar yang sudah disaring. Tanda "Saran Jadiin" = paling bagus di tes kami, "Belum dites" = belum kami coba. Suara gratis yang disarankan: Fish Audio S3 Pro di OpenRouter. Produser memakai model yang sama dengan Penulis.
 - Halaman Panduan menuntun langkah demi langkah: jalur Gratis (OpenRouter tanpa isi saldo, gambar dibuat di ChatGPT atau Gemini), Praktis (isi saldo OpenRouter lalu pilih paket), API sendiri (Google, OpenAI, Claude, Pollinations), dan Pilih model per tugas. Untuk pertanyaan soal login, kunci API, saldo, atau memilih model, jawab singkat lalu beri tombol PANDUAN.
 - Langganan ChatGPT, Gemini, atau Claude tidak sama dengan API. Tanpa pernah membeli saldo, OpenRouter memberi 50 permintaan model gratis per hari; kalau total pembelian sudah $10, 1.000 per hari. Jatahnya kembali penuh jam 07.00 WIB. Jangan pernah meminta pengguna menulis kunci API di obrolan.
-- Data, gambar, dan kunci tersimpan di perangkat ini saja. Menghapus data browser menghapus proyek, gambar, dan suaranya. File video yang sudah jadi harus disimpan pengguna, karena tidak disimpan app. Pengguna mengunggah hasilnya sendiri.`;
+${diApk ? '- Pengguna memakai aplikasi Android. Data, gambar, dan kunci tersimpan di aplikasi ini saja, terpisah dari Jadiin versi web. Menghapus aplikasinya menghapus proyek, gambar, dan suaranya. Video yang jadi langsung masuk galeri, album Jadiin.' : '- Data, gambar, dan kunci tersimpan di perangkat ini saja. Menghapus data browser menghapus proyek, gambar, dan suaranya. File video yang sudah jadi harus disimpan pengguna, karena tidak disimpan app. Ada juga aplikasi Android; tautannya di halaman Panduan kalau sudah terbit.'} Pengguna mengunggah hasilnya sendiri.`;
 const S = { type: 'string' }, obj = (properties) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 const SKEMA = obj({ jawaban: S, tombol: { type: 'array', items: S }, catat: { type: 'array', items: obj({ proyek: S, bagian: { type: 'string', enum: ['aturan', 'catatan', 'tokoh', 'dunia'] }, nama: S, isi: S }) } });
 

@@ -7,6 +7,7 @@ import { gambarFoto, hapusFoto } from './foto.js';
 import { buatCadangan, pulihkan } from './cadangan.js';
 import { usulBaru } from './layarbuku.js';
 import { lihatDulu } from './produser.js';
+import { diApk, tempat, simpanKeHp, bagikan } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, lipat } from './ui.js';
 
 let app = null; // { bekerja, berhenti(e), fotoAdegan(e), episodeBaru(p), gambarUlang }
@@ -40,13 +41,15 @@ function kotakCadangan(l, satu = false) {
   const pesan = el('p', { role: 'status' }), t = l && catatanCadangan.baca(l), sibuk = (ya) => kotak.querySelectorAll('button').forEach((b) => { b.disabled = ya; });
   const kerjakan = async (f) => { sibuk(true); pesan.className = ''; pesan.textContent = 'Menyiapkan'; try { await f((x) => { pesan.textContent = x; }); } catch (x) { pesan.className = 'salah'; pesan.textContent = x.kind ? x.message : 'Ada yang salah. Coba lagi.'; if (!x.kind) console.warn(x); } sibuk(false); };
   const simpanFile = () => kerjakan(async (kabar) => {
-    const { blob, hilang } = await buatCadangan(l, kabar), u = URL.createObjectURL(blob), nama = `jadiin-${satu ? namaProyek(l[0]).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) : 'semua'}-${new Date().toLocaleDateString('sv-SE')}.zip`, a = el('a', { href: u, download: nama }, 'Unduh lagi');
-    a.click(); catatanCadangan.isi(l);
-    pesan.replaceChildren(`Cadangan ${(blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB sudah dibuat. Simpan filenya di Google Drive atau tempat aman lain. `, a, hilang ? `. ${hilang} berkas sudah hilang dari browser ini, jadi tidak ikut.` : '');
+    const { blob, hilang } = await buatCadangan(l, kabar), nama = `jadiin-${satu ? namaProyek(l[0]).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) : 'semua'}-${new Date().toLocaleDateString('sv-SE')}.zip`;
+    let a;
+    if (diApk) { kabar('Menyimpan file'); const uri = await simpanKeHp(blob, nama); a = tombol('Kirim ke Google Drive atau aplikasi lain', () => bagikan(uri, 'application/zip')); } else { const u = URL.createObjectURL(blob); a = el('a', { href: u, download: nama }, 'Unduh lagi'); a.click(); }
+    catatanCadangan.isi(l);
+    pesan.replaceChildren(`Cadangan ${(blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB sudah dibuat${diApk ? ' di folder Download, map Jadiin' : ''}. Simpan ${diApk ? 'juga' : 'filenya'} di Google Drive atau tempat aman lain. `, a, hilang ? `. ${hilang} berkas sudah hilang dari perangkat ini, jadi tidak ikut.` : '');
   });
   const ambilFile = () => { const f = el('input', { type: 'file', accept: '.zip,application/zip' }); f.onchange = () => { if (f.files[0]) kerjakan(async (kabar) => { const m = await pulihkan(f.files[0], kabar); app.gambarUlang(); const s = document.querySelector('.cadangan [role=status]'); if (s) s.textContent = `${m.length} proyek dipulihkan: ${m.map(namaProyek).join(', ')}.`; }); }; f.click(); };
   const kotak = el('div', { class: 'cadangan' }, el('h2', {}, 'Cadangan'),
-    el('p', {}, l ? `${satu ? 'Naskah, tokoh, gambar, suara, dan video proyek ini' : 'Semua proyekmu'} hanya ada di browser ini. Simpan cadangan supaya tidak hilang. Kunci provider tidak ikut disimpan.` : 'Punya file cadangan Jadiin? Pulihkan di sini.'),
+    el('p', {}, l ? `${satu ? 'Naskah, tokoh, gambar, suara, dan video proyek ini' : 'Semua proyekmu'} hanya ada di ${tempat} ini. Simpan cadangan supaya tidak hilang. Kunci provider tidak ikut disimpan.` : 'Punya file cadangan Jadiin? Pulihkan di sini.'),
     l ? el('p', { class: t ? undefined : 'k1' }, t ? `Cadangan terakhir ${tanggal(t)}.` : 'Belum pernah dicadangkan.') : null,
     el('div', { class: 'aksi' }, l ? tombol(satu ? 'Simpan cadangan' : 'Simpan semua', simpanFile) : null, satu ? null : tombol('Pulihkan dari file', ambilFile)), pesan);
   return kotak;

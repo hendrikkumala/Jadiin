@@ -24,7 +24,7 @@ export function potongBicara(e, a) {
 }
 async function suaraBicara(a, b) {
   const berkas = await ambilFoto(a.suara.id);
-  if (!berkas) throw gagal('simpan', 'Suara adegan ini hilang dari browser. Buat lagi di tahap Suara.');
+  if (!berkas) throw gagal('simpan', 'Suara adegan ini hilang dari perangkat ini. Buat lagi di tahap Suara.');
   const d = (await bacaSuara(berkas)).getChannelData(0), pcm = new Int16Array(Math.ceil(b.detik * HZ)), geser = Math.round(b.mulai * HZ), a0 = Math.round((b.dari - 0.04) * HZ), z = Math.round((b.terakhir ? a.suara.detik : b.mulai + b.detik) * HZ);
   for (let i = 0; i < pcm.length; i++) { const j = i + geser; if (j >= a0 && j < z && j >= 0 && j < d.length) pcm[i] = Math.max(-1, Math.min(1, d[j])) * 32767; }
   return jadiWav(new Blob([pcm]), HZ);
@@ -36,7 +36,7 @@ export function bidikWajah(w, h, [x0, y0, x1, y1]) {
 }
 async function gambarDekat(p, e, a, siapa, o) {
   const berkas = await ambilFoto(a.foto);
-  if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari browser. Buat lagi di tahap Gambar.');
+  if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
   if (a.wajah?.foto !== a.foto || a.wajah.siapa !== siapa) {
     if (!(await bisaLihat())) throw gagal('model', TIDAK_LIHAT());
     o.kabar(`Pemeriksa mencari wajah ${siapa}`);
@@ -68,7 +68,7 @@ async function pesanan(p, e, a, o) {
     return { tugas: { cara: 'bicara', di: b.mulai, nada: a.suara.detik }, isi: { model: m.id, prompt: `${k?.ciri_en || b.siapa} talks with natural, lively expression. The mouth moves clearly with every word and closes when the voice stops. Gentle nods and small gestures. The camera stays still. Everyone else stays quiet.`, resolution: '1080p', input_references: [await gambarUrl(gambar), { type: 'audio_url', audio_url: { url: await keB64(suara) } }] } };
   }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik), berkas = await ambilFoto(a.foto);
-  if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari browser. Buat lagi di tahap Gambar.');
+  if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
   return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: '9:16', ...(m.bisu && { generate_audio: false }) } };
 }
 const sidik = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -126,7 +126,7 @@ export async function buatKlip(p, e, a, o) {
   const biaya = await tunggu(p, e, a, o), blob = await ambilHasil(a, o), { detik } = await ukurVideo(blob), t = a.tugas, lama = a.video, id = await simpanBerkas(blob);
   a.video = { id, detik, foto: a.foto, ...(t.cara === 'bicara' && { di: t.di, nada: t.nada }) };
   delete a.tugas; a.ke = (a.ke || 0) + 1; e.videoOk = 0;
-  if (!simpan(p, e)) { a.video = lama; a.tugas = t; hapusFoto([id]); throw gagal('simpan', 'Penyimpanan browser penuh, jadi videonya belum tersimpan. Hapus proyek lama, lalu ketuk "Ambil videonya".'); }
+  if (!simpan(p, e)) { a.video = lama; a.tugas = t; hapusFoto([id]); throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi videonya belum tersimpan. Hapus proyek lama, lalu ketuk "Ambil videonya".'); }
   o.tagih(biaya);
   hapusFoto([lama?.id]);
 }

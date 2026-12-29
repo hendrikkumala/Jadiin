@@ -10,6 +10,7 @@ import { susun } from './klip.js';
 import { hargaCerita } from './narator.js';
 import { simpan } from './simpan.js';
 import { jejak } from './buku.js';
+import { salin as salinTeks } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
 
 export const NAMA = ['Ide', 'Cerita', 'Karakter', 'Gambar', 'Suara', 'Video'];
@@ -30,7 +31,7 @@ function sesudah(p, e, n) {
 const disalin = new Set(); // perintah yang sudah disalin
 function pandu(p, e, b, nama, perintah, ke, lampiran) {
   const isinya = perintah(), sudah = disalin.has(isinya), galat = el('span', { class: 'k1' });
-  const salin = async () => { try { await navigator.clipboard.writeText(isinya); disalin.add(isinya); app.segarkan(p, e); } catch { galat.textContent = ' Browser menolak menyalin. Ketuk sekali lagi.'; } };
+  const salin = async () => { try { await salinTeks(isinya); disalin.add(isinya); app.segarkan(p, e); } catch { galat.textContent = ' Belum bisa disalin. Ketuk sekali lagi.'; } };
   return sudah ? { teks: [el('b', {}, ke), ` Tempel di ChatGPT atau Gemini${lampiran ? `, lampirkan gambar ${lampiran}` : ''}. Simpan gambarnya, lalu masukkan ke sini.`, galat], tombol: [tombol(`Masukkan gambar ${nama}`, () => app.pilihFile(p, e, b), 'utama'), tombol('Salin lagi', salin)] }
     : { teks: [el('b', {}, ke), ` Salin perintah untuk ${nama}, lalu buat gambarnya di ChatGPT atau Gemini.`, galat], tombol: [tombol(`Salin perintah ${nama}`, salin, 'utama'), tombol('Sudah punya gambarnya', () => app.pilihFile(p, e, b))] };
 }

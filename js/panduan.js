@@ -2,6 +2,7 @@
 import { tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, uang, tersambung, akun, daftar } from './provider.js';
 import { beriKabar, bukaTugas, kerjakan, pesan, sambungan, statusProv, pilihPaket, pasangPaket, susunPraktis, intipPaket, pakaiLayar, kembalikanFokus } from './tim.js';
+import { diApk, tempat as wadah, rilisTerbaru, versiIni, APK } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
 
 const JALUR = { gratis: ['Gratis', '$0. Gambarnya kamu buat di ChatGPT atau Gemini'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
@@ -103,8 +104,15 @@ const MACET = [
   ['Jatah gratis harian habis', 'Lanjutkan setelah jam 07.00 WIB. Pekerjaanmu tetap tersimpan.'],
   ['Kunci ditolak', 'Salin ulang kuncinya tanpa spasi. Kalau tetap ditolak, buat kunci baru di situs providernya.'],
   ['Halaman tertutup saat video dibuat', 'Buka lagi episodenya di tahap Video, lalu ketuk "Ambil videonya". Kamu tidak membayar dua kali.'],
-  ['Ganti HP atau laptop', 'Proyekmu hanya ada di browser ini. Buka menu Proyek, ketuk "Simpan semua", lalu pulihkan filenya di perangkat baru. Kunci tidak ikut, jadi login lagi di sana.'],
+  ['Ganti HP atau laptop', `Proyekmu hanya ada di ${wadah} ini. Buka menu Proyek, ketuk "Simpan semua", lalu pulihkan filenya di perangkat baru. Kunci tidak ikut, jadi login lagi di sana. Cara yang sama dipakai untuk pindah dari web ke aplikasi Android.`],
 ];
+// Muncul hanya di web, dan hanya kalau APK-nya sudah terbit.
+function pasangAndroid() {
+  if (diApk) { const v = el('p', { class: 'catatan' }); versiIni().then((x) => { v.textContent = `Jadiin untuk Android, versi ${x.nama}`; }).catch(() => {}); return v; }
+  const k = el('div', { hidden: true }, el('h2', {}, 'Pasang di HP Android'), el('p', {}, 'Isinya sama, ditambah video yang langsung masuk galeri. Unduh, buka filenya, lalu izinkan pemasangan dari browser saat ditanya. Butuh Android 10 ke atas.'), el('div', { class: 'aksi' }, luar(APK, 'Unduh aplikasi Android', 'biasa')));
+  rilisTerbaru().then((n) => { k.hidden = !n; });
+  return k;
+}
 let gambar = () => {}, terakhir = '';
 export function layarPanduan(layar, jalur, ulang) {
   if (!JALUR[jalur]) jalur = tim().paket && tim().paket !== 'gratis' ? 'praktis' : 'gratis';
@@ -119,6 +127,6 @@ export function layarPanduan(layar, jalur, ulang) {
     el('div', { class: 'carapakai' },
       el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket))))),
       el('div', {}, el('h2', {}, 'Kalau macet'), MACET.map(([a, b]) => el('details', { class: 'macet', open: buka.includes(a) }, el('summary', {}, a), el('p', {}, b))),
-        el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '.')))));
+        pasangAndroid(), el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '.')))));
   kembalikanFokus();
 }

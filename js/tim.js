@@ -4,6 +4,7 @@ import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, mesinBibir, uang, tersambun
 import { DURASI } from './penulis.js';
 import { hargaSatu } from './pelukis.js';
 import { pilihDetik } from './gerak.js';
+import { sesi } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu } from './ui.js';
 
 const lihat = { tugas: 'penulis', prov: null, cari: '', bebas: false, semua: false, isiKunci: false };
@@ -44,7 +45,7 @@ export async function isiPaket(id) {
 export async function pasangPaket(id) {
   const { pilih, total } = await isiPaket(id), t = tim();
   Object.assign(t, { cara: 'praktis', paket: id, versi: SARAN.versi, total, pilih });
-  if (!simpanTim(t)) throw new Error('Browser menolak menyimpan pilihanmu.');
+  if (!simpanTim(t)) throw new Error('Pilihanmu belum bisa disimpan.');
 }
 // Pilihan Jadiin berubah: tim Praktis ikut, asal biayanya tidak naik. Kalau naik, pengguna yang memutuskan di layar Tim.
 export async function segarkanPaket() {
@@ -82,7 +83,7 @@ export async function susunPraktis(prov) {
     try { m = (await daftar(p, tugas))[0]; } catch (e) { if (tugas === 'penulis') throw e; }
     if (!m) { if (tugas === 'penulis') throw new Error(`${PROV[prov].nama} tidak punya model yang cocok untuk Penulis.`); m = (await daftar('jadiin', tugas))[0]; t.pilih[tugas] = ringkas(m, 'jadiin'); } else t.pilih[tugas] = ringkas(m, p);
   }
-  if (!simpanTim(t)) throw new Error('Browser menolak menyimpan pilihanmu.');
+  if (!simpanTim(t)) throw new Error('Pilihanmu belum bisa disimpan.');
 }
 
 // Setelah provider baru tersambung: kalau Penulis belum punya provider yang jalan, pakai yang ini, asal tidak berbayar.
@@ -141,7 +142,7 @@ export function sambungan(id) {
 function barisModel(m, prov, tugas) {
   const kini = tim().pilih[tugas], ket = [m.tanda, m.ket, m.gratisan && !m.tanda && 'Pilihan kami untuk yang gratis'].filter(Boolean).join('. '), cap = m.saran ? 'Saran Jadiin' : m.dites === false ? 'Belum dites' : m.dites ? 'Sudah dites' : '';
   return el('label', { class: 'baris' }, el('input', { type: 'radio', name: 'model', value: m.id, checked: kini.prov === prov && kini.id === m.id, disabled: !tersambung(prov) || tugas === 'video' && prov !== 'jadiin' && (prov !== 'openrouter' || !m.biaya),
-    onchange: () => { beriKabar(pakai(tugas, prov, m) ? `${TUGAS[tugas].nama} memakai ${m.nama}.` : 'Browser menolak menyimpan pilihanmu.'); gambarLayar(); } }),
+    onchange: () => { beriKabar(pakai(tugas, prov, m) ? `${TUGAS[tugas].nama} memakai ${m.nama}.` : 'Pilihanmu belum bisa disimpan.'); gambarLayar(); } }),
   el('span', {}, m.nama, cap ? ' ' : null, cap ? el('i', { class: m.saran ? 'cap saran' : 'cap' }, cap) : null, ket ? el('small', {}, ket) : null), el('em', { 'data-id': m.id }, m.harga));
 }
 async function isiModel(kotak, prov, tugas) {
@@ -234,10 +235,10 @@ export function kembalikanFokus() {
 }
 // Tempat asal pengguna, supaya bisa kembali ke pekerjaannya. Disimpan karena login memuat ulang halaman.
 const ASAL = 'jadiin.asal';
-export const catatAsal = (h) => { try { if (h) sessionStorage.setItem(ASAL, h); else sessionStorage.removeItem(ASAL); } catch {} };
+export const catatAsal = (h) => { try { if (h) sesi.setItem(ASAL, h); else sesi.removeItem(ASAL); } catch {} };
 function kembali() {
   let h = '';
-  try { h = sessionStorage.getItem(ASAL) || ''; } catch {}
+  try { h = sesi.getItem(ASAL) || ''; } catch {}
   return h ? el('div', { class: 'bilah' }, el('div', { class: 'aksi' }, el('a', { class: tersambung(tim().pilih.penulis.prov) ? 'utama' : 'biasa', href: h }, h === '#/' ? 'Kembali ke idemu' : 'Kembali ke episode'))) : null;
 }
 export function layarTim(layar, ulang) {
