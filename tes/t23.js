@@ -1,4 +1,5 @@
-// Alur utuh pengguna baru, hanya mengetuk tombol utama di bawah layar. node tes/t23.js [gratis|hemat] [lebarxtinggi]
+// gratis = gambar buat sendiri, otomatis = paket Gratis dengan saldo gratis Pollinations.
+// Alur utuh pengguna baru, hanya mengetuk tombol utama di bawah layar. node tes/t23.js [gratis|otomatis|hemat] [lebarxtinggi]
 const { mulai, S, U, D, KATALOG } = require('./mock.js');
 const [jalur = 'hemat', ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.split('x').map(Number);
 (async () => {
@@ -23,9 +24,14 @@ const [jalur = 'hemat', ukuran = '390x844'] = process.argv.slice(2), [width, hei
   if (jalur === 'hemat') { ket++; await p.click('.paket button:has(b:text-is("Hemat"))'); await p.waitForSelector('.paket [aria-pressed=true] b:text-is("Hemat")'); }
   await utama();
   await p.waitForSelector('.ide article', { timeout: 25000 }); ok('ide langsung dikerjakan setelah login', m.calls.at(-1).t.includes('Kucing takut air')); await cek('3 ide');
-  ok('paket terpasang', await p.evaluate((j) => JSON.parse(localStorage['jadiin.tim']).paket === j, jalur));
+  ok('paket terpasang', await p.evaluate((j) => JSON.parse(localStorage['jadiin.tim']).paket === j, jalur === 'hemat' ? 'hemat' : 'gratis'));
   ket++; await p.locator('text=Pilih ini').first().click(); await tunggu('Setujui naskah'); await cek('naskah'); await utama();
-  if (jalur === 'hemat') {
+  if (jalur !== 'hemat') {
+    await tunggu('Gambar otomatis'); await cek('pilih cara menggambar');
+    if (jalur === 'gratis') { ket++; await p.click('.bilah button:text-is("Buat sendiri")'); }
+    else { await utama(); await tunggu('Gambar 2 tokoh'); ok('kembali ke episode setelah login Pollinations', /#\/p\/[^/]+\/[^/]+$/.test(p.url()) && !p.url().includes('code')); ok('sisa saldo gratis tampil', /cukup untuk sekitar 28 gambar/.test(await p.innerText('.bilah')) && /saldo gratis/.test(await p.innerText('.bilah .utama'))); }
+  }
+  if (jalur !== 'gratis') {
     await tunggu('Gambar 2 tokoh'); await cek('tokoh belum ada'); await utama();
     await tunggu('contoh suara'); await cek('suara tokoh belum ada'); await utama();
   } else {
@@ -36,7 +42,7 @@ const [jalur = 'hemat', ukuran = '390x844'] = process.argv.slice(2), [width, hei
     await tunggu('contoh suara'); await utama();
   }
   await tunggu('Setujui karakter'); await cek('karakter'); await utama();
-  if (jalur === 'hemat') { await tunggu('Gambar semua'); await cek('gambar belum ada'); await utama(); }
+  if (jalur !== 'gratis') { await tunggu('Gambar semua'); await cek('gambar belum ada'); await utama(); }
   else {
     const banyak = await p.locator('.adegan button').count();
     for (let i = 1; i <= banyak; i++) {
@@ -48,9 +54,10 @@ const [jalur = 'hemat', ukuran = '390x844'] = process.argv.slice(2), [width, hei
   await tunggu('Buat semua suara'); await cek('suara belum ada'); await utama();
   await tunggu('Setujui suara'); await cek('suara'); await utama();
   await tunggu('Buat video'); await cek('video');
-  ok(`ketukan ${ket}`, ket <= (jalur === 'hemat' ? 14 : 34));
+  if (jalur === 'otomatis') { const l = m.lukis; ok('semua gambar lewat saldo gratis', l.every((x) => x.host === 'gen.pollinations.ai' && (x.raw + JSON.stringify(x.js)).includes('flux.2-klein-4b')) && await p.evaluate(() => (JSON.parse(localStorage['jadiin.projects'])[0].episode[0].biaya || 0) < .001)); }
+  ok(`ketukan ${ket}`, ket <= ({ hemat: 14, otomatis: 15, gratis: 35 }[jalur]));
   // Membuat video itu berat, jadi cukup sekali per jalur; layar akhirnya lalu dilihat di semua ukuran.
-  if (ukuran !== { hemat: '390x844', gratis: '1000x505' }[jalur]) { await selesai(); return; }
+  if (ukuran !== { hemat: '390x844', gratis: '1000x505', otomatis: '390x844' }[jalur]) { await selesai(); return; }
   await utama(); await p.waitForSelector('.bilah .utama:has-text("Simpan video")', { timeout: 60000 });
   for (const [w, h] of [[320, 700], [1000, 505], [1440, 900], [390, 844]]) { await p.setViewportSize({ width: w, height: h }); await cek(`selesai ${w}`); }
   await p.click('.bilah >> text=Episode baru'); await p.waitForSelector('#untuk'); ok('episode baru langsung untuk proyek ini', (await p.locator('#untuk option:checked').textContent()).includes('Serial Oyen, episode 2') && await p.locator('.atur select').count() === 2); await cek('episode baru');

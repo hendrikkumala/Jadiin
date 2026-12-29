@@ -122,6 +122,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Suara bawaan model video selalu dimatikan. Gerak bibir belum ada.
 
 ## Paket Praktis & saran model (28 Des 2026)
+- **Gambar otomatis di paket Gratis** (`js/gratis.js`, 29 Des 2026): saat gambar dibutuhkan, bilah menawarkan "Gambar otomatis" (login Pollinations, FLUX.2 Klein 4B, ±$0,005 per gambar) atau "Buat sendiri" (`tim.sendiriGambar`). Hanya Pelukis yang diganti; paket tetap `gratis`. Login membawa pengguna kembali ke episodenya (`balik` = `#/p/…`), tanpa `susunPraktis`.
+  **Saldo berbayar tidak dipakai tanpa izin:** `jagaSaldo()` membaca `/account/balance` sebelum tiap gambar (`tier` = Quest, `paid`), menghitung juga gambar yang sedang jalan (dua sekaligus) dan angka yang telat turun (10 dtk), lalu berhenti kalau `tier` kurang. Dokumen Pollinations tidak menyebut saldo mana yang dipotong lebih dulu, jadi akun yang punya `paid` ditanya sekali (`tim.izinBayar`), kecuali kuncinya `questPollenOnly`. Jenis kunci itu tidak bisa diminta lewat tautan login.
+  Keadaan lain: `questPollenRestricted` (Quest dikunci sampai pembelian pertama), tanpa izin `usage` (saldo tidak terlihat → tidak menggambar), 402 `KEY_BUDGET_EXHAUSTED` = batas login ($5) habis. `seed` acak dikirim karena permintaan yang sama persis dibalas gambar lama. Tes: t25, t23 `otomatis`.
 - `PAKET` di `js/tim.js`, model terpilih di `SARAN` (`js/provider.js`). **Gratis** (dipasang otomatis setelah login), **Hemat** (±$0,088 per video 45 detik, harus diketuk pengguna), **Bagus** (±$0,54: Hemat + 2 adegan aksi Mischief 2 + 1 adegan bicara HeyGen Avatar 6 Turbo).
 - Mengganti model rekomendasi: ubah `SARAN.model` lalu naikkan `SARAN.versi`. Pengguna Praktis ikut otomatis hanya kalau totalnya tidak naik lebih dari 5%; kalau naik, layar Tim memberi tahu.
 - Atur sendiri: di OpenRouter ada tanda "Saran Jadiin" / "Sudah dites" / "Belum dites". Video disaring (`bisaVideo`: `first_frame`, 9:16, 4–10 detik) dengan harga per detik, tapi belum bisa dipilih.
@@ -171,6 +174,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `index.html`, `css/app.css`, `js/app.js` | App: `#/` Buat, `#/proyek` daftar, `#/p/<id>` proyek + episode, `#/p/<id>/<episode>` papan adegan, `#/tanya` Produser, `#/tim`, `#/sambung` |
 | `js/gerak.js`, `js/klip.js`, `js/tinggi.js` | Gambar bergerak / semi / full video: aturan & perintah, layarnya, dan ukuran tokoh |
 | `js/langkah.js` | Bilah bawah: tahap kini dan satu tombol langkah berikutnya |
+| `js/gratis.js` | Gambar otomatis di paket Gratis: pilihan di bilah, penjaga saldo gratis, izin saldo berbayar |
 | `js/sambung.js` | Pilih paket dan login di tempat, lalu melanjutkan yang tertunda; tombol kembali dari Tim |
 | `js/proyek.js` | Daftar proyek (folder), halaman proyek, kotak cadangan |
 | `js/perangkat.js` | Beda web dan aplikasi Android: simpan, bagikan, salin, login, kabar versi baru |

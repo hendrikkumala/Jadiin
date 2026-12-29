@@ -55,6 +55,12 @@ export async function tes(prov) {
   return 'Tersambung.';
 }
 
+// Saldo Pollinations. tampak: false = kuncinya tidak diizinkan melihat saldo. hanyaGratis = kunci yang tidak bisa memotong saldo berbayar.
+export async function saldoPollinations() {
+  const h = kepala('pollinations'), [k, s] = await Promise.all([ambilJson('https://gen.pollinations.ai/account/key', 'pollinations', h), ambilJson('https://gen.pollinations.ai/account/balance', 'pollinations', h)]), a = s.accountBalance;
+  if (k.valid === false) throw gagal('key', 'Kunci Pollinations sudah tidak berlaku. Login lagi.');
+  return { tampak: !!a, gratis: Number(a?.tier) || 0, bayar: Number(a?.paid) || 0, terkunci: a?.questPollenRestricted === true, hanyaGratis: k.questPollenOnly === true };
+}
 // Keadaan akun OpenRouter untuk Panduan. Yang tidak dikirim OpenRouter dibiarkan kosong.
 export async function akun() {
   const j = (x) => ambilJson(`https://openrouter.ai/api/v1/${x}`, 'openrouter', kepala('openrouter')).then((d) => d.data || {});

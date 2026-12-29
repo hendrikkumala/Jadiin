@@ -29,8 +29,9 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t20 | Tombol "Jadikan video": harga, pesanan, gagal, lanjut setelah halaman ditutup |
 | t21 | Panduan |
 | t22 | Lipatan "Detail", kembali dari Tim, folder proyek, episode baru di proyek yang ada |
-| t23 | **Alur utuh** pengguna baru dari ide sampai video, hanya mengetuk tombol utama, jalur Hemat dan Gratis. Di tiap layar: satu tombol oranye, bilahnya terlihat, tidak melebar |
+| t23 | **Alur utuh** pengguna baru dari ide sampai video, hanya mengetuk tombol utama, jalur Hemat, Gratis (gambar buat sendiri), dan Gratis dengan gambar otomatis. Di tiap layar: satu tombol oranye, bilahnya terlihat, tidak melebar |
 | t24 | Bagian aplikasi Android dengan jembatan tiruan: login, galeri, bagikan, cadangan, kabar versi baru |
+| t25 | Gambar otomatis di paket Gratis: saldo habis di tengah, dikunci, akun yang punya saldo berbayar, login batal atau berakhir, pindah cara |
 | t14, t19, t21, t23 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
 `mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t25.js`, nanti ikut dijalankan sendiri.

@@ -14,6 +14,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Gambar bergerak, semi video, full video | Jadi |
 | Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik |
 | Paket Gratis, Hemat, Bagus, dan Atur sendiri | Jadi |
+| Gambar otomatis di paket Gratis, dari saldo gratis (Quest) akun Pollinations | Jadi, belum dicoba dengan login asli |
 | Panduan (gratis, praktis, API sendiri, pilih model) | Jadi |
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
@@ -30,7 +31,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
-- Tombol login Pollinations dengan akun asli, dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
+- Tombol "Gambar otomatis" di paket Gratis: login Pollinations dengan akun asli, apakah saldo gratisnya terbaca, dan berapa saldo yang didapat akun baru (sebagian akun dikunci sampai pembelian pertama), dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.

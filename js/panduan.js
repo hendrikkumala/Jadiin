@@ -2,10 +2,11 @@
 import { tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, uang, tersambung, akun, daftar } from './provider.js';
 import { beriKabar, bukaTugas, kerjakan, pesan, sambungan, statusProv, pilihPaket, pasangPaket, susunPraktis, intipPaket, pakaiLayar, kembalikanFokus } from './tim.js';
+import { HADIAH } from './gratis.js';
 import { diApk, tempat as wadah, rilisTerbaru, versiIni, APK } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
 
-const JALUR = { gratis: ['Gratis', '$0. Gambarnya kamu buat di ChatGPT atau Gemini'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
+const JALUR = { gratis: ['Gratis', '$0. Gambarnya otomatis atau kamu buat sendiri'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
 const luar = (url, teks, kelas) => el('a', { href: url, target: '_blank', rel: 'noopener', class: kelas }, teks);
 
 // ---------- Langkah ----------
@@ -36,7 +37,7 @@ function gratis() {
     ['Izinkan model gratis', false, p('Model gratis baru bisa dipakai kalau kamu mengizinkannya di pengaturan privasi OpenRouter. Gantinya, tulisanmu boleh dipakai untuk melatih AI, jadi jangan menulis hal rahasia.'),
       isiAkun(el('p', { hidden: true }), (a) => (a.tolak ? el('b', { class: 'k1' }, 'Di akunmu izinnya masih mati.') : el('b', { class: 'k0' }, 'Di akunmu sudah diizinkan.'))), el('div', { class: 'aksi' }, luar('https://openrouter.ai/settings/privacy', 'Buka pengaturan privasi', 'biasa'))],
     ['Pasang paket Gratis', pasang, p('Penulis, Pemeriksa, dan Narator terisi dengan model yang harganya nol.'), pasang ? null : tombol('Pasang paket Gratis', () => kerjakan(async () => { await pasangPaket('gratis'); beriKabar('Timmu memakai paket Gratis.'); }), 'utama', { disabled: !siap })],
-    ['Buat gambarnya di ChatGPT atau Gemini', false, p('Kamu dituntun satu gambar demi satu gambar oleh tombol di bawah layar: salin perintahnya, tempel di app itu, simpan hasilnya, lalu masukkan. Untuk adegan, lampirkan juga gambar tokohnya supaya wajahnya tetap sama.')],
+    ['Pilih cara membuat gambar', false, p('Saat tokohmu siap digambar, pilih "Gambar otomatis" atau "Buat sendiri" di bawah layar.'), p('Otomatis memakai saldo gratis akun Pollinations, sekitar $0,005 per gambar. Saldonya hadiah dari tugas di halaman Quest mereka, dan sebagian akun baru bisa memakainya setelah pembelian pertama. Begitu habis, Jadiin berhenti dan kamu lanjut sendiri. Saldo berbayarmu tidak dipakai tanpa izin.'), el('div', { class: 'aksi' }, luar(HADIAH, 'Lihat hadiah Pollinations', 'biasa')), p('Kalau buat sendiri di ChatGPT atau Gemini, kamu dituntun satu gambar demi satu gambar oleh tombol di bawah layar: salin perintahnya, tempel di app itu, simpan hasilnya, lalu masukkan. Untuk adegan, lampirkan juga gambar tokohnya supaya wajahnya tetap sama.')],
     ['Tambah video kalau mau', false, p('Gambarnya sudah bergerak halus tanpa ini. Kalau mau adegan yang benar-benar bergerak, buat di Google Flow dengan kuota akun Google-mu, lalu masukkan di tahap Video.')],
     mulai,
   ]), el('p', { class: 'catatan' }, 'Kalau belum pernah membeli saldo, OpenRouter memberi 50 permintaan gratis per hari. Itu kira-kira satu sampai dua video. Kalau total pembelianmu sudah $10, jatahnya jadi 1.000 per hari. Jatah kembali penuh jam 07.00 WIB.')];

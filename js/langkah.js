@@ -8,6 +8,7 @@ import { tokohLengkap, sudahSuara, bersuara } from './status.js';
 import { tombolBacakan, langkahVideo } from './studio.js';
 import { susun } from './klip.js';
 import { hargaCerita } from './narator.js';
+import { bilahGratis, sisaGratis, keOtomatis } from './gratis.js';
 import { simpan } from './simpan.js';
 import { jejak } from './buku.js';
 import { salin as salinTeks } from './perangkat.js';
@@ -30,6 +31,11 @@ function sesudah(p, e, n) {
 // ---------- Menggambar sendiri di ChatGPT atau Gemini: dituntun satu gambar demi satu gambar ----------
 const disalin = new Set(); // perintah yang sudah disalin
 function pandu(p, e, b, nama, perintah, ke, lampiran) {
+  const oto = keOtomatis(), l = panduan(p, e, b, nama, perintah, ke, lampiran);
+  if (oto) l.tombol.push(oto);
+  return l;
+}
+function panduan(p, e, b, nama, perintah, ke, lampiran) {
   const isinya = perintah(), sudah = disalin.has(isinya), galat = el('span', { class: 'k1' });
   const salin = async () => { try { await salinTeks(isinya); disalin.add(isinya); app.segarkan(p, e); } catch { galat.textContent = ' Belum bisa disalin. Ketuk sekali lagi.'; } };
   return sudah ? { teks: [el('b', {}, ke), ` Tempel di ChatGPT atau Gemini${lampiran ? `, lampirkan gambar ${lampiran}` : ''}. Simpan gambarnya, lalu masukkan ke sini.`, galat], tombol: [tombol(`Masukkan gambar ${nama}`, () => app.pilihFile(p, e, b), 'utama'), tombol('Salin lagi', salin)] }
@@ -46,8 +52,9 @@ function isi(p, e, { lihat, kini, g }) {
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
   if (lihat === 1) return { teks: 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
   if (lihat === 2) {
-    const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length;
-    if (belum.length && lukisSendiri()) return { teks: 'Tokohnya digambar sekali, lalu dipakai di semua adegan dan episode.', tombol: [app.tombolGambar(belum.length > 1 ? `Gambar ${belum.length} tokoh` : `Gambar ${belum[0].nama}`, p, e, belum.map((x) => `t${x.nama}`), 'utama')] };
+    const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
+    if (tanya) return tanya;
+    if (belum.length && lukisSendiri()) return { teks: `Tokohnya digambar sekali, lalu dipakai di semua adegan dan episode.${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length > 1 ? `Gambar ${belum.length} tokoh` : `Gambar ${belum[0].nama}`, p, e, belum.map((x) => `t${x.nama}`), 'utama')] };
     if (belum.length) return pandu(p, e, `t${belum[0].nama}`, belum[0].nama, () => perintahTokoh(p, belum[0], app.catatan(e.id + `t${belum[0].nama}`), false), `Tokoh ${n - belum.length + 1} dari ${n}.`);
     if (suara.length) { const h = hargaCerita(p); return { teks: 'Wajahnya sudah ada. Sekarang suaranya, dipakai di semua episode.', tombol: [tombol(`${suara.length > 1 ? `Buat ${suara.length} contoh suara` : `Buat contoh suara ${suara[0] || 'narator'}`}${h ? ` (paling banyak ${h})` : ''}`, () => buatContoh(p, e, suara), 'utama')] }; }
     const bicara = perluSuara(e).length && bacaSendiri(p);
@@ -55,8 +62,9 @@ function isi(p, e, { lihat, kini, g }) {
   }
   const belumI = (cek) => c.adegan.map((a, i) => (cek(a) ? -1 : i)).filter((i) => i >= 0), n = c.adegan.length;
   if (lihat === 3) {
-    const belum = belumI((a) => a.foto);
-    if (belum.length && lukisSendiri()) return { teks: belum.length === n ? 'Satu gambar untuk tiap adegan. Pemeriksa langsung mengeceknya.' : `${n - belum.length} dari ${n} adegan sudah bergambar.`, tombol: [app.tombolGambar(belum.length === n ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, e, belum.map((i) => `a${i}`), 'utama')] };
+    const belum = belumI((a) => a.foto), tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
+    if (tanya) return tanya;
+    if (belum.length && lukisSendiri()) return { teks: `${belum.length === n ? 'Satu gambar untuk tiap adegan. Pemeriksa langsung mengeceknya.' : `${n - belum.length} dari ${n} adegan sudah bergambar.`}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length === n ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, e, belum.map((i) => `a${i}`), 'utama')] };
     if (!lukisSendiri() && perluRencana(p, e)) return { teks: 'Penulis menyusun dulu gerakan tiap adegan yang akan jadi video.', tombol: [tombol('Susun gerakan', () => susun(p, e), 'utama')] };
     if (belum.length) {
       const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : belum[0], a = c.adegan[i];
@@ -80,5 +88,6 @@ function isi(p, e, { lihat, kini, g }) {
 export function bilah(p, e, x) {
   if (x.k) return x.k.sedang ? el('div', { class: 'bilah' }, el('div', { class: 'pita-kerja' }, alat(x.k.siapa), el('p', { role: 'status' }, x.k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), tombol('Berhenti', () => x.k.ctl.abort()))) : null;
   const l = isi(p, e, x);
+  if (l?.tunggu) return el('div', { class: 'bilah' }, el('div', { class: 'pita-kerja' }, l.teks[0], el('p', { role: 'status' }, l.teks[1]), el('i', { class: 'jalan', 'aria-hidden': 'true' })));
   return l && el('div', { class: 'bilah', role: 'region', 'aria-label': 'Langkah berikutnya' }, l.teks ? el('p', {}, l.teks) : null, l.tombol.length ? el('div', { class: 'aksi' }, l.tombol) : null);
 }

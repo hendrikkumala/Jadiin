@@ -19,7 +19,7 @@ exports.mulai=async({lipatan,halaman,awal,...opt}={})=>{const b=halaman?{close()
   const J=(json,status=200)=>r.fulfill({status,headers:H,json}).catch(()=>{});
   if(o.pathname=='/auth'&&o.host=='openrouter.ai'){m.auth=o.searchParams;return r.fulfill({status:302,headers:{location:o.searchParams.get('callback_url')+(m.mode=='tolak'?'?error=access_denied':'?code=KODE')}})}
   if(o.host=='api.github.com')return m.rilis?J({name:`Jadiin untuk Android #${m.rilis}`,assets:[{name:'Jadiin.apk'}]}):J({message:'Not Found'},404);
-  if(o.pathname=='/authorize'){m.auth=o.searchParams;return r.fulfill({status:302,headers:{location:o.searchParams.get('redirect_uri')+'?code=KODE2&state='+(m.mode=='palsu'?'x':o.searchParams.get('state'))}})}
+  if(o.pathname=='/authorize'){m.auth=o.searchParams;return r.fulfill({status:302,headers:{location:o.searchParams.get('redirect_uri')+(m.mode=='tolak'?'?error=access_denied':'?code=KODE2')+'&state='+(m.mode=='palsu'?'x':o.searchParams.get('state'))}})}
   if(o.pathname=='/api/v1/auth/keys'){m.tukar=q.postDataJSON();return J({key:'sk-or-RAHASIA'})}
   if(o.pathname=='/api/oauth/token'){m.tukar=q.postData();m.ct=q.headers()['content-type'];return J({access_token:'sk_RAHASIA',expires_in:99})}
   if(o.host=='openrouter.ai'&&o.pathname=='/api/v1/images/models')return r.fulfill({headers:{...H,'content-type':'application/json'},body:fs.readFileSync(exports.D+'/oi.json','utf8')});
@@ -31,8 +31,8 @@ exports.mulai=async({lipatan,halaman,awal,...opt}={})=>{const b=halaman?{close()
    return o.host.includes('google')?J({candidates:[{finishReason:'STOP',content:{parts:[{inlineData:{mimeType:'image/jpeg',data:b}}]}}]}):J({data:[{b64_json:b}],usage:{cost:.009}})}
   const h=q.headers(),key=h.authorization||h['x-api-key']||h['x-goog-api-key']||'';
   if(o.pathname=='/api/v1/key')return J({data:{limit_remaining:3.5,...(m.akun||{})}});if(o.pathname=='/api/v1/credits')return m.saldo?J({data:m.saldo}):J({error:{message:'x'}},403);
-  if(o.pathname=='/account/key')return J({valid:true,expiresAt:'2027-01-26T00:00:00Z'});
-  if(o.pathname=='/account/balance')return J({balance:5,accountBalance:{total:.14,tier:.141,paid:0}});
+  if(o.pathname=='/account/key')return m.polMati?J({error:{message:'x'}},401):J({valid:true,questPollenOnly:!!m.hanyaGratis,expiresAt:'2027-01-26T00:00:00Z'});
+  if(o.pathname=='/account/balance')return m.polMati?J({error:{message:'x'}},401):J({balance:5,...(m.tanpaSaldo?{}:{accountBalance:{total:.14,tier:.141,paid:0,...(m.pol||{})}})});
   if(/badkey/.test(key))return J({error:{message:'API key not valid'}},o.host.startsWith('gen')||o.host.includes('google')?400:401);
   if(o.host=='gen.pollinations.ai'&&o.pathname=='/models')return r.fulfill({headers:{...H,'content-type':'application/json'},body:pol});
   if(o.pathname=='/api/v1/audio/speech/models')return J(JSON.parse(fs.readFileSync(exports.D+'/sp.json','utf8')));

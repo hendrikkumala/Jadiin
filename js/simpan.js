@@ -43,7 +43,7 @@ export const episodeBaru = (ide = '') => ({ id: buatId(), dibuat: Date.now(), id
 const nama = (prov) => KUNCI + (prov === 'google' ? 'gemini' : prov);
 export const kunci = { ambil: (prov) => get(nama(prov)) || '', isi: (prov, v) => set(nama(prov), v) };
 
-// Susunan tim: { cara: 'praktis' | 'sendiri', paket: 'gratis' | 'hemat' | 'bagus' (js/tim.js), versi & total: susunan saat paketnya dipasang, perbaiki: gambar yang tidak nyambung digambar ulang otomatis, pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
+// Susunan tim: { cara: 'praktis' | 'sendiri', paket: 'gratis' | 'hemat' | 'bagus' (js/tim.js), versi & total: susunan saat paketnya dipasang, perbaiki: gambar yang tidak nyambung digambar ulang otomatis, sendiriGambar & izinBayar: pilihan di js/gratis.js, pilih: { penulis: { prov, id, nama, kat, harga }, ... } }
 const BAWAAN = {
   penulis: { prov: 'google', id: 'auto', nama: 'Gemini Flash otomatis', kat: 0, harga: 'tergantung akun' },
   pemeriksa: { prov: 'jadiin', id: 'ikut', nama: 'Ikut Penulis', kat: 0, harga: 'ikut Penulis' },
@@ -51,11 +51,13 @@ const BAWAAN = {
   video: { prov: 'jadiin', id: 'gerak', nama: 'Gambar bergerak', kat: 0, harga: '$0' },
   narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' },
 };
+// Pilihan awal untuk satu tugas.
+export const polosTim = (tugas) => ({ ...BAWAAN[tugas] });
 export function tim() {
   let t = {};
   try { t = JSON.parse(get(TIM)) || {}; } catch {}
   if (t.pilih?.pelukis?.id === 'koleksi') delete t.pilih.pelukis; // koleksi belum ada; dulu sempat bisa dipilih
-  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, ...(t.paket && { paket: t.paket, versi: t.versi, total: t.total }), pilih: { ...BAWAAN, ...t.pilih } };
+  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, ...(t.sendiriGambar && { sendiriGambar: true }), ...(t.izinBayar && { izinBayar: true }), ...(t.paket && { paket: t.paket, versi: t.versi, total: t.total }), pilih: { ...BAWAAN, ...t.pilih } };
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));
 

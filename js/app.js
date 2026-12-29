@@ -10,6 +10,7 @@ import { pasangKlip, pilihGerak, tandaVideo } from './klip.js';
 import { pasangLangkah, bilah, tahapKini, NAMA } from './langkah.js';
 import { pasangSambung, sambungDulu, pasangLaluLanjut, layarSambung, adaRencana as adaTujuan, keAsal } from './sambung.js';
 import { pasangProyek, semuaProyek, satuProyek } from './proyek.js';
+import { pasangGratis, izinDulu, memakai as saldoGratis, asalLogin, setelahLogin } from './gratis.js';
 import { sesi, salin as salinTeks, kartuUpdate } from './perangkat.js';
 import { tinggi } from './tinggi.js';
 import { siap as pemeriksaSiap, bisaLihat, periksaNaskah, periksaGambar, catatDulu, adaCatatan, perluDilihat, semuaTemuan, perluUlang, koreksi, letakTeks } from './pemeriksa.js';
@@ -48,7 +49,7 @@ function siapaPenulis() {
 // Perkiraan satu video, ditulis sebelum pengguna mulai.
 function kiraBiaya(durasi, tokohBaru) {
   const s = el('p', { class: 'siapa', id: 'kira' });
-  if (tersambung(tim().pilih.penulis.prov)) kiraVideo(durasi, tokohBaru, draf.gerak, bicaraDraf() === 'tokoh').then((n) => { s.textContent = n === null ? '' : n ? `Satu video ${durasi} detik kira-kira ${uang(n)} dari saldo providermu.` : 'Tim ini gratis.'; }).catch(() => {});
+  if (tersambung(tim().pilih.penulis.prov)) kiraVideo(durasi, tokohBaru, draf.gerak, bicaraDraf() === 'tokoh').then((n) => { s.textContent = n === null ? '' : n && saldoGratis() && tim().paket === 'gratis' ? `Tim ini gratis. Gambarnya memakai ±${uang(n)} dari saldo gratis Pollinations-mu.` : n ? `Satu video ${durasi} detik kira-kira ${uang(n)} dari saldo providermu.` : 'Tim ini gratis.'; }).catch(() => {});
   return s;
 }
 
@@ -190,6 +191,7 @@ pasangLangkah({ setujui: (p, e) => setujui(p, e), mintaIde: (p, e) => mintaIde(p
 pasangSambung((r) => { if (r.jenis !== 'mulai') pergi(r.ke); else if (mulaiIde(r.pakaiIde)) pergi('#/'); });
 pasangProyek({ bekerja, berhenti: (e) => { kerja.get(e.id)?.ctl.abort(); galat.delete(e.id); }, fotoAdegan, episodeBaru: keEpisodeBaru, gambarUlang: () => gambarUlang() });
 pasangStudio({ jalankan, galat, gambarUlang: () => gambarUlang(), segarkan: segarkanBilah, episodeBaru: keEpisodeBaru });
+pasangGratis({ ulang: () => { if (/^#\/p\//.test(location.hash)) { galat.delete(location.hash.split('/')[3]); gambarUlang(); } }, segar: (h) => { const [, , id, eid] = h.split('/'), p = location.hash === h && ambil(id), e = p && p.episode.find((x) => x.id === eid); if (e) segarkanBilah(p, e); } });
 pasangKartu({ jalankan, gambarUlang: () => gambarUlang(), tombolPutar });
 pasangKlip({ jalankan, galat, gambarUlang: () => gambarUlang() });
 
@@ -280,7 +282,7 @@ function siapaPelukis(p, e) {
 }
 // Tombol yang selalu menyebut perkiraan biayanya sebelum diketuk.
 function tombolGambar(teks, p, e, bagian, kelas) {
-  const t = tombol(teks, () => gambarkan(p, e, bagian), kelas);
+  const t = tombol(teks, () => izinDulu(() => gambarkan(p, e, bagian)), kelas);
   hargaSatu().then((h) => { if (h) t.textContent = `${teks} (${kiraKira(h, bagian.length)})`; });
   return t;
 }
@@ -371,7 +373,7 @@ function episode(p, e) {
   if (penuh) {
     isi.push(el('div', { class: 'kerja' }, alat(k.siapa), el('p', { role: 'status' }, k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), el('p', {}, 'Biarkan halaman ini terbuka sampai selesai.'), tombol('Berhenti', () => k.ctl.abort())));
   } else {
-    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, e.cerita ? 'biasa' : 'utama') : null, tombolPengganti(p, e, g), g.tim ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null)));
+    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, e.cerita ? 'biasa' : 'utama') : null, tombolPengganti(p, e, g), g.tim && !(g.peran === 'pelukis' && saldoGratis()) ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null)));
     const laporan = !e.cerita ? null : lihat === 1 ? laporanNaskah(p, e, k) : lihat === 3 ? laporanGambar(p, e, k) : null, penting = laporan?.dataset.penting;
     if (penting) isi.push(laporan);
     if (e.cerita && lihat === 2) isi.push(...layarTokoh(p, e, k));
@@ -390,7 +392,7 @@ function episode(p, e) {
 // Modelnya bermasalah: tawarkan pengganti yang sudah dites, lengkap dengan harganya. Dipasang hanya kalau diketuk.
 function tombolPengganti(p, e, g) {
   const t = tombol('', () => {}, 'biasa', { hidden: true }), peran = g.peran || 'penulis';
-  if (g.tim && ['penulis', 'pemeriksa', 'pelukis', 'video'].includes(peran)) pengganti(peran).then((m) => { if (!m) return; t.textContent = `Ganti ke ${m.nama} (${m.harga})`; t.onclick = () => { m.pasang(); galat.delete(e.id); if (g.ulang) g.ulang(); else gambarUlang(); }; t.hidden = false; }).catch(() => {});
+  if (g.tim && !(peran === 'pelukis' && saldoGratis()) && ['penulis', 'pemeriksa', 'pelukis', 'video'].includes(peran)) pengganti(peran).then((m) => { if (!m) return; t.textContent = `Ganti ke ${m.nama} (${m.harga})`; t.onclick = () => { m.pasang(); galat.delete(e.id); if (g.ulang) g.ulang(); else gambarUlang(); }; t.hidden = false; }).catch(() => {});
   return t;
 }
 function pilihIde(p, e) {
@@ -491,15 +493,17 @@ let lebar = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidth; layar.querySelectorAll('.proyekku textarea').forEach(tumbuh); } });
 
 (async () => {
+  const kembali = /[?&](code|error)=/.test(location.search), untuk = kembali ? asalLogin() : ''; // untuk = episode yang tadi memilih gambar otomatis
   try {
-    const kembali = /[?&](code|error)=/.test(location.search);
     if (kembali) beriKabar('Menyelesaikan login.');
     const selesai = selesaiLogin();
     if (kembali && !/^#\/(tim|panduan|sambung)/.test(location.hash)) history.replaceState(null, '', '#/tim');
     gambarUlang();
+    if (untuk) { history.replaceState(null, '', location.pathname + untuk); gambarUlang(); }
     const prov = await selesai;
+    if (untuk) { await setelahLogin(true); segarkanPaket(); return; }
     if (prov && location.hash === '#/sambung') await pasangLaluLanjut();
     else if (prov) { await setelahSambung(prov); gambarUlang(); }
     segarkanPaket();
-  } catch (e) { beriKabar(e.kind ? e.message : 'Login belum selesai. Coba lagi.', true); gambarUlang(); }
+  } catch (e) { const t = e.kind ? e.message : 'Login belum selesai. Coba lagi.'; if (untuk) setelahLogin(false, t); else { beriKabar(t, true); gambarUlang(); } }
 })();

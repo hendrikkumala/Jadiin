@@ -4,6 +4,7 @@ import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, mesinBibir, uang, tersambun
 import { DURASI } from './penulis.js';
 import { hargaSatu } from './pelukis.js';
 import { pilihDetik } from './gerak.js';
+import { memakai as saldoGratis } from './gratis.js';
 import { sesi } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu } from './ui.js';
 
@@ -18,7 +19,7 @@ function pakai(tugas, prov, m) { const t = tim(); delete t.paket; t.pilih[tugas]
 // ---------- Paket Praktis ----------
 // Model tiap tugas kami yang tentukan. Total = satu video 45 detik dengan dua tokoh baru.
 export const PAKET = [
-  ['gratis', 'Gratis', 'Naskah dan suara dari model gratis. Gambarnya kamu buat di ChatGPT atau Gemini, lalu dimasukkan ke sini.'],
+  ['gratis', 'Gratis', 'Naskah dan suara dari model gratis. Gambarnya otomatis selama ada saldo gratis Pollinations, atau kamu buat di ChatGPT atau Gemini.'],
   ['hemat', 'Hemat', 'Naskah, pengecekan, gambar, dan suara semuanya otomatis. Videonya gambar bergerak.'],
   ['bagus', 'Bagus', 'Seperti Hemat, ditambah tiga adegan jadi video AI: dua beraksi, satu saat tokohnya bicara dengan bibir yang mengikuti suaranya.'],
 ];
@@ -40,7 +41,8 @@ export async function isiPaket(id) {
   if (!video) throw new Error('Model video untuk paket ini sedang tidak tersedia di OpenRouter. Pilih paket Hemat dulu.');
   const pilih = { video: id === 'bagus' ? or(video) : video };
   for (const [t, m] of Object.entries(cari)) pilih[t] = m ? or(m) : await bawaan(t);
-  return { pilih, total: (pilih.penulis.biaya || 0) + (pilih.pemeriksa.biaya || 0) + (pilih.pelukis.biaya || 0) * banyakGambar() + (pilih.narator.biaya || 0) + (id === 'bagus' ? await hargaKlip(video, 2, 1) : 0) };
+  if (gratis && saldoGratis()) pilih.pelukis = tim().pilih.pelukis; // tetap memakai gambar otomatis yang sudah dipilih
+  return { pilih, total: (pilih.penulis.biaya || 0) + (pilih.pemeriksa.biaya || 0) + (gratis ? 0 : pilih.pelukis.biaya || 0) * banyakGambar() + (pilih.narator.biaya || 0) + (id === 'bagus' ? await hargaKlip(video, 2, 1) : 0) };
 }
 export async function pasangPaket(id) {
   const { pilih, total } = await isiPaket(id), t = tim();

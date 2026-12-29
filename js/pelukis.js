@@ -6,6 +6,7 @@ import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
 import { letakKalimat } from './pemeriksa.js';
+import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 
 const mesin = () => tim().pilih.pelukis;
 export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
@@ -44,13 +45,15 @@ export async function hargaSatu() {
   if (m.prov === 'jadiin') return 0;
   return m.biaya ?? (m.prov === 'openrouter' ? hargaGambar(m.id) : null);
 }
-export const kiraKira = (satu, n) => (satu ? `±${uang(satu * n)}` : '');
+export const kiraKira = (satu, n) => (satu ? `±${uang(satu * n)}${saldoGratis() ? ' saldo gratis' : ''}` : '');
 
 // ---------- Kirim ----------
 export function masalah(prov, status, info, apa = 'gambar') {
   const n = PROV[prov].nama;
   if (/safety|moderat|content.?polic|prohibited|flagged/i.test(info)) return gagal('ditolak', `${n} menolak ${apa} ini karena aturan keamanannya. Ubah adegannya${apa === 'gambar' ? ' atau tulis catatan' : ''}.`);
-  if (status === 401 || /api key/i.test(info)) return gagal('key', `Kunci ${n} ditolak. Sambungkan lagi di Tim & provider.`);
+  if (prov === 'pollinations' && status === 402 && /KEY_BUDGET/.test(info)) return gagal('key', `Batas pemakaian login ${n}-mu sudah habis. Login lagi.`);
+  if (status === 401 || status !== 402 && /api key/i.test(info)) return gagal('key', `Kunci ${n} ditolak. Sambungkan lagi di Tim & provider.`);
+  if (status === 402 && prov === 'pollinations' && apa === 'gambar' && saldoGratis()) return gagal('saldo', `Saldo gratis ${n} tidak cukup untuk gambar ini. Sisanya bisa kamu buat sendiri di ChatGPT atau Gemini.`);
   if (status === 402 || /insufficient|credit|billing/i.test(info)) return gagal('saldo', `Saldo ${n} tidak cukup untuk ${apa} ini. Isi saldo, atau pilih cara lain di Tim & provider.`);
   if (status === 429) return gagal('jatah', `Jatah ${n} untuk model ini sedang habis. Tunggu sebentar, atau pilih model lain.`);
   if (status === 403 || status === 404) return gagal('model', `Model ${apa} ini tidak bisa dipakai di akun ${n}-mu. Pilih model lain.`);
@@ -79,11 +82,12 @@ async function minta(m, prompt, acuan, tegak, s) {
     return json(`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, { contents: [{ role: 'user', parts: [...gambar, { text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: tegak ? '9:16' : '1:1' } } });
   }
   const pol = m.prov === 'pollinations', dasar = pol ? 'https://gen.pollinations.ai/v1' : 'https://api.openai.com/v1';
+  const seed = pol && Math.floor(Math.random() * 1e9); // tanpa angka acak, Pollinations mengirim gambar yang sama untuk perintah yang sama
   const size = !tegak ? '1024x1024' : pol ? '768x1344' : '1024x1536';
-  if (!acuan.length) return json(`${dasar}/images/generations`, { model: m.id, prompt, size, n: 1, ...(pol && { response_format: 'b64_json' }) });
+  if (!acuan.length) return json(`${dasar}/images/generations`, { model: m.id, prompt, size, n: 1, ...(pol && { response_format: 'b64_json', seed }) });
   const f = new FormData();
   acuan.forEach((b, i) => f.append(pol ? 'image' : 'image[]', b, `acuan${i + 1}.jpg`));
-  for (const [k, v] of Object.entries({ model: m.id, prompt, size, ...(pol && { response_format: 'b64_json' }) })) f.append(k, v);
+  for (const [k, v] of Object.entries({ model: m.id, prompt, size, ...(pol && { response_format: 'b64_json', seed }) })) f.append(k, v);
   return [`${dasar}/images/edits`, { headers: key, body: f }];
 }
 function hasil(prov, d) {
@@ -98,6 +102,8 @@ function hasil(prov, d) {
 export async function lukis(buat, acuan, { signal, tegak = true, kabar = () => {} }) {
   const m = mesin(), n = PROV[m.prov].nama;
   if (!otomatis()) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
+  const lepas = saldoGratis() ? await jagaSaldo() : null;
+  let ditolak = false;
   const waktu = AbortSignal.timeout(180000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
   try {
     const s = await sifat(m), satu = acuan.length > (s.maks || 1);
@@ -110,17 +116,19 @@ export async function lukis(buat, acuan, { signal, tegak = true, kabar = () => {
       if (!status) {
         const b = hasil(m.prov, d);
         if (!b) throw gagal('rusak', `${n} tidak mengirim gambar. Coba lagi, atau pilih model lain.`);
-        return { blob: dariB64(b), biaya: Number(d.usage?.cost) || 0 };
+        return { blob: dariB64(b), biaya: lepas && pastiGratis() ? 0 : Number(d.usage?.cost) || 0 };
       }
       // Hanya "terlalu sering" yang diulang: permintaan yang ditolak begitu tidak ditagih.
+      ditolak = true;
       if (status !== 429 || i >= 2) throw masalah(m.prov, status, JSON.stringify(d.error || teks).slice(0, 2000));
       kabar(`${n} sedang penuh. Mencoba lagi sebentar`);
       await jeda([4000, 10000][i], signal);
       if (signal.aborted) throw 0;
+      ditolak = false;
     }
   } catch (e) {
     if (signal.aborted) throw gagal('stop', 'Dihentikan.');
     if (e.kind) throw e;
     throw waktu.aborted ? gagal('lama', `${n} terlalu lama menggambar. Coba lagi, atau pilih model lain.`) : gagal('jaringan', `Tidak bisa menghubungi ${n}. Cek internet, lalu coba lagi.`);
-  }
+  } finally { lepas?.(ditolak); }
 }
