@@ -18,7 +18,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
-| Aplikasi Android (`android-app/`) | Dirakit dan diuji otomatis di GitHub. Terbit di Releases `apk-terbaru` setelah pemilik mengisi secret `JADIIN_KUNCI` |
+| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54.
 
@@ -43,11 +43,12 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
 1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
-2. Minta 5 sampai 10 orang mencoba.
+2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 3. Mode otomatis untuk gambar bergerak, dengan batas biaya.
 4. Perintah lewat chat Produser selain mencatat.
 5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
 6. Versi PC (Windows).
+7. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.
