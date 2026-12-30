@@ -15,7 +15,7 @@ export const bukaTugas = (tugas) => Object.assign(lihat, { tugas, prov: null, ca
 export const beriKabar = (teks, salah = false) => { kabar = { teks, salah }; };
 
 const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir, biaya: m.biaya, maks: m.maks, r1k: m.r1k, lihat: m.lihat, detik: m.detik, sekali: m.sekali });
-function pakai(tugas, prov, m) { const t = tim(); delete t.paket; t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
+export function pakai(tugas, prov, m) { const t = tim(); delete t.paket; t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
 
 // ---------- Paket Praktis ----------
 // Model tiap tugas kami yang tentukan. Total = satu video 45 detik dengan dua tokoh baru.

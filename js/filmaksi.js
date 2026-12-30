@@ -2,6 +2,7 @@
 // Semuanya digambar di kanvas, jadi pratinjau dan file akhirnya sama. Tidak memakai c.filter karena Safari tidak mendukungnya.
 import { LAMA_AKSI, bendaDari } from './zaman.js';
 import { acakan } from './musik.js';
+import { berwajah, TANDA_AI } from './wajah.js';
 
 const TERANG = '#fbf4ea', REDUP = '#f0dfc8', EMAS = '#ffcf7d', SAPU = 0.38, AWALAN = 0.35, SISA = 0.5;
 const jepit = (x) => Math.min(1, Math.max(0, x)), halus = (x) => { const t = jepit(x); return t * t * (3 - 2 * t); };
@@ -51,11 +52,12 @@ export const jalanAksi = (kuat, u) => (!kuat ? [u, 1] : u < 0.5 ? [u * 1.28, 1.2
 
 // ---------- Gambar ----------
 // Kamera: bergerak pelan, lalu mendekat sekali di tengah adegan pertemuan seolah pindah kamera.
-export function kameraAksi(f, i, t) {
+// klip = adegannya video sungguhan, jadi kameranya sudah bergerak sendiri dan gambarnya tidak diperbesar mendadak.
+export function kameraAksi(f, i, t, klip = false) {
   const b = f.babak[i], a = f.e.cerita.adegan[i], u = jepit((t - b.mulai) / b.lama), kilat = t < f.babak[0].mulai;
-  let z = 1.02 + 0.07 * u, x = 0, y = -0.15;
+  let z = 1.02 + (klip ? 0.025 : 0.07) * u, x = 0, y = -0.15;
   if (kilat) z = 1.12;
-  else if ((a.babak === 'temu' || a.babak === 'dekat') && !a.rekam && u >= 0.56) { z = 1.3 + 0.12 * (u - 0.56) / 0.44; y = -0.45; }
+  else if ((a.babak === 'temu' || a.babak === 'dekat') && !a.rekam && !klip && u >= 0.56) { z = 1.3 + 0.12 * (u - 0.56) / 0.44; y = -0.45; }
   // Dipegang tangan, bukan robot.
   x += 0.2 * Math.sin(t * 1.13 + i) + 0.09 * Math.sin(t * 2.71 + i * 2); y += 0.1 * Math.sin(t * 0.93 + i * 3) + 0.04 * Math.sin(t * 2.37);
   let sinar = 0;
@@ -70,15 +72,15 @@ export function warnaAksi(c, f, t, w, h, sinar) {
   k.globalCompositeOperation = 'copy'; k.imageSmoothingQuality = 'high'; k.drawImage(c.canvas, 0, 0, w, h, 0, 0, 68, 120);
   // Nada hangatnya dititipkan di salinan kecil, jadi seluruh layar cukup dicampur sekali.
   const s = kecil(f, 'nada', 68, 120); s.globalAlpha = 1; s.drawImage(k.canvas, 0, 0); s.globalAlpha = 0.4; s.fillStyle = '#e8b48a'; s.fillRect(0, 0, 68, 120);
-  c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = 0.34; c.drawImage(s.canvas, 0, 0, w, h);
+  c.save(); c.globalCompositeOperation = 'soft-light'; c.globalAlpha = 0.2; c.drawImage(s.canvas, 0, 0, w, h);
   k.globalCompositeOperation = 'multiply'; k.drawImage(k.canvas, 0, 0); k.drawImage(k.canvas, 0, 0); k.fillStyle = '#ffc9a0'; k.fillRect(0, 0, 68, 120);
   // Sorot hangat dari luar bingkai, bergeser pelan seperti lensa yang kena matahari. Digabung di salinan kecil supaya ringan.
   const L = kecil(f, 'sorot', 64, 64), sorot = 0.46 + 0.16 * Math.sin(t * 0.7);
   if (!f.sorot) { const g = L.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 1], [0.25, 0.62], [0.55, 0.2], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,150,80,${a})`)); L.fillStyle = g; L.fillRect(0, 0, 64, 64); f.sorot = true; }
   k.globalCompositeOperation = 'screen'; k.globalAlpha = sorot; k.drawImage(L.canvas, 68 * (-0.75 + 0.18 * Math.sin(t * 0.31)), 120 * (-0.4 + 0.05 * Math.cos(t * 0.23)), 102, 102); k.globalAlpha = 1;
-  c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.44 + 0.05 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.9 + 1); c.drawImage(k.canvas, 0, 0, w, h);
+  c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.36 + 0.05 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.9 + 1); c.drawImage(k.canvas, 0, 0, w, h);
   // Satu campuran untuk dua hal: bayangan terangkat ke biru, bagian terang turun ke kuning gading.
-  c.globalCompositeOperation = 'exclusion'; c.globalAlpha = 1; c.fillStyle = '#060c14'; c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = 'exclusion'; c.globalAlpha = 1; c.fillStyle = '#03060a'; c.fillRect(0, 0, w, h);
   if (sinar > 0.01) { c.globalCompositeOperation = 'color-dodge'; c.globalAlpha = jepit(sinar * 0.7); c.fillStyle = '#6e5a40'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'screen'; c.globalAlpha = jepit(sinar * 0.45); c.fillStyle = '#ffd6a0'; c.fillRect(0, 0, w, h); }
   c.restore();
 }
@@ -92,7 +94,7 @@ export function butirFilm(c, f, t, w, h) {
     f.pola = { sisi, isi: c.createPattern(u, 'repeat') }; // sudah seukuran layar, jadi tiap bingkai tinggal ditempel
   }
   const n = Math.floor(t * 24), x = n * 163 % sisi, y = n * 97 % sisi;
-  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = 0.17; c.imageSmoothingEnabled = false; c.translate(-x, -y); c.fillStyle = f.pola.isi; c.fillRect(x, y, w, h); c.restore();
+  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = 0.1; c.imageSmoothingEnabled = false; c.translate(-x, -y); c.fillStyle = f.pola.isi; c.fillRect(x, y, w, h); c.restore();
 }
 function butir(f) { const r = acakan(`${f.e.id}aksi`), satu = () => ({ x: r(), y: r(), v: 0.07 + r() * 0.1, s: r() * 0.1 - 0.02, z: 0.4 + r() * 0.6, f: r() * 6.28, p: 1.5 + r() * 2.5 }); return Array.from({ length: 40 }, satu); }
 export function butiran(c, f, efek, t, w, h, kuat = 1) {
@@ -176,5 +178,5 @@ export function penutupAksi(c, f, t, w, h) {
   const [kecil1, besar, nama, tanggal] = f.e.cerita.penutup, u = t - f.penutup.mulai, habis = jepit((f.penutup.lama - u) / 0.45), muncul = (v) => halus((u - v) / 0.6) * habis;
   c.globalAlpha = 1; c.fillStyle = '#0d0a0a'; c.fillRect(0, 0, w, h);
   butiran(c, f, 'bara', t, w, h, 0.8 * habis);
-  skala(c, w, h, () => { muat(c, besar, 860, 150, JUDUL, TERANG, muncul(0.25)); muat(c, kecil1, 960, 48, (x) => TEKS(x, 450), REDUP, muncul(0.5)); muat(c, nama, 1210, 76, JUDUL, EMAS, muncul(0.8)); muat(c, tanggal, 1286, 40, (x) => TEKS(x, 450), '#cdbfae', muncul(1)); });
+  skala(c, w, h, () => { muat(c, besar, 860, 150, JUDUL, TERANG, muncul(0.25)); muat(c, kecil1, 960, 48, (x) => TEKS(x, 450), REDUP, muncul(0.5)); muat(c, nama, 1210, 76, JUDUL, EMAS, muncul(0.8)); muat(c, tanggal, 1286, 40, (x) => TEKS(x, 450), '#cdbfae', muncul(1)); if (berwajah(f.p)) muat(c, TANDA_AI, 1770, 32, (x) => TEKS(x, 450), REDUP, muncul(0.5)); });
 }

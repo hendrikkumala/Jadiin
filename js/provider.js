@@ -144,8 +144,9 @@ const JADIIN = {
 // Hasil tes melihat gambar kita sendiri, 28 Des 2026: letak benda, tinggi tokoh, dan kesalahan yang disengaja.
 const TANDA_LIHAT = { 'openai/gpt-6-luna': 'Paling teliti di tes Jadiin', 'anthropic/claude-haiku-5.5': 'Teliti di tes Jadiin' };
 const TANDA = { 'deepseek/deepseek-v4.1-flash-1214': 'Kualitas terbaik di tes Jadiin', 'qwen/qwen4-35b-a3b': 'Paling hemat di tes Jadiin' };
-// Hasil tes gambar kita sendiri, 28 Des 2026: dua tokoh harus tetap sama di dua adegan. Angka = biaya asli per gambar.
-const TES_GAMBAR = { 'black-forest-labs/flux-3-image-klein': [0.009, 'Paling hemat di tes Jadiin'], 'microsoft/mai-image-2.7-flash': [0.016, 'Paling hidup di tes Jadiin'], 'bytedance-seed/seedream-5-0-flash': [0.018], 'google/gemini-3.1-flash-lite-image': [0.035] };
+// Hasil tes gambar kita sendiri, 28 Des 2026: dua tokoh harus tetap sama di dua adegan. Angka = biaya asli per gambar 1K.
+export const MESIN_WAJAH = 'black-forest-labs/flux-3-1-image'; // tes wajah asli, 30 Des 2026: paling mirip dari tiga model, dan tetap mirip di 16 adegan
+const TES_GAMBAR = { 'black-forest-labs/flux-3-image-klein': [0.009, 'Paling hemat di tes Jadiin'], [MESIN_WAJAH]: [0.0225, 'Wajah asli paling mirip di tes Jadiin'], 'microsoft/mai-image-2.7-flash': [0.016, 'Paling hidup di tes Jadiin'], 'bytedance-seed/seedream-5-0-flash': [0.018], 'google/gemini-3.1-flash-lite-image': [0.035] };
 // Hasil tes suara kita sendiri, 28 Des 2026: kalimat Indonesia dinilai dua model pendengar.
 export const SUARA_GRATIS = 'fish-audio/s3-pro:free';
 const TES_SUARA = { [SUARA_GRATIS]: 'Suara gratis terbaik di tes Jadiin', 'google/gemini-3.8-flash-tts': 'Paling hidup di tes Jadiin', 'google/gemini-3.8-flash-lite-tts': 'Hidup dan hemat di tes Jadiin', 'microsoft/mai-voice-2.1': 'Lafal Indonesia rapi, gaya pembaca berita', 'heygen/heygen-voice-1-turbo:free': 'Enak didengar, tapi sebagian kata berlogat asing' };

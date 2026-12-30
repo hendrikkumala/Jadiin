@@ -3,6 +3,7 @@ import { tanya } from './otak.js';
 import { bertanya, kosong, bisaLihat, TIDAK_LIHAT } from './pemeriksa.js';
 import { ambilFoto, kecilkanData } from './foto.js';
 import { skemaAksi, susunAksi, kurangAksi, kiniAksi, dasarAksi, tulisAlur, gabungAlur } from './naskahaksi.js';
+import { asli, berwajah } from './wajah.js';
 import { KE, LAMA, LAMA_FILM, prewed, nyata, aksi, penutupBawaan, tanggalTeks, gambarTemu, batasTeks, bajuNikah } from './zaman.js';
 
 // Yang diekspor di bagian ini juga dipakai js/naskahaksi.js.
@@ -15,15 +16,20 @@ export const JK = { p: 'perempuan', l: 'laki-laki' };
 
 // ---------- Foto ----------
 // Fotonya hanya dikirim sekali untuk dibaca, lalu dilupakan: yang disimpan cuma tulisannya.
-export async function bacaCiri(file, jk, o) {
-  if (!(await bisaLihat())) throw Object.assign(new Error(`${TIDAK_LIHAT()} Atau tulis cirinya sendiri.`), { kind: 'model' });
-  const x = await bertanya(`Kamu PENCATAT CIRI untuk pelukis kartun. Orang di foto ini sudah setuju fotonya dipakai. Tulis ciri yang TERLIHAT supaya pelukis bisa menggambar tokoh kartun yang mirip. Jangan menebak nama, suku, agama, pekerjaan, atau siapa orangnya.
+// film = fotonya akan dipakai langsung sebagai wajah pemeran, jadi syaratnya lebih ketat.
+export async function bacaCiri(file, jk, o, film = false) {
+  if (!(await bisaLihat())) throw Object.assign(new Error(`${TIDAK_LIHAT()}${film ? '' : ' Atau tulis cirinya sendiri.'}`), { kind: 'model' });
+  const x = await bertanya(`Kamu PENCATAT CIRI untuk ${film ? 'penata rias film' : 'pelukis kartun'}. Orang di foto ini sudah setuju fotonya dipakai. Tulis ciri yang TERLIHAT supaya ${film ? 'pemerannya selalu dikenali' : 'pelukis bisa menggambar tokoh kartun yang mirip'}. Jangan menebak nama, suku, agama, pekerjaan, atau siapa orangnya.
 - "wajah": jumlah orang yang wajahnya terlihat jelas.
 - "dewasa": true kalau orangnya jelas sudah dewasa (18 tahun ke atas).
-- "ciri": 2 sampai 3 kalimat bahasa Indonesia tentang ${JK[jk]} ini: perkiraan umur (misalnya "akhir 20-an"), bentuk wajah, warna kulit (pilih yang paling dekat: putih, kuning langsat, sawo matang terang, sawo matang, cokelat, cokelat tua; jangan lebih gelap dari yang terlihat), rambut (panjang, bentuk, warna, belahan atau poni) atau hijabnya, bentuk alis dan mata, kacamata, kumis atau janggut, tahi lalat atau lesung pipi beserta letaknya (kiri atau kanan dari sisi orangnya sendiri), dan perawakannya kalau terlihat. Jangan menulis pakaian, latar, atau pendapat tentang cantik dan tidaknya.`,
-  obj({ wajah: I, dewasa: B, ciri: S }), o, [await kecilkanData(file, 900)]);
+- "ciri": 2 sampai 3 kalimat bahasa Indonesia tentang ${JK[jk]} ini: perkiraan umur (misalnya "akhir 20-an"), bentuk wajah, warna kulit (pilih yang paling dekat: putih, kuning langsat, sawo matang terang, sawo matang, cokelat, cokelat tua; jangan lebih gelap dari yang terlihat), rambut (panjang, bentuk, warna, belahan atau poni) atau hijabnya, bentuk alis dan mata, kacamata, kumis atau janggut, tahi lalat atau lesung pipi beserta letaknya (kiri atau kanan dari sisi orangnya sendiri), dan perawakannya kalau terlihat. Jangan menulis pakaian, latar, atau pendapat tentang cantik dan tidaknya.${film ? `
+- "jelas": true kalau wajahnya cukup besar, tajam, terang, tidak tertutup masker atau kacamata hitam, dan matanya terlihat.\n- "media": true kalau ini jelas potongan film, acara TV, poster, iklan, sampul majalah, foto panggung, atau foto dengan tanda air media. Foto pribadi biasa, termasuk swafoto dan foto studio, bukan media.` : ''}`,
+  obj({ wajah: I, dewasa: B, ciri: S, ...(film && { jelas: B, media: B }) }), o, [await kecilkanData(file, 900)]);
   if (!(x.wajah >= 1)) throw rusak('Wajahnya tidak terlihat jelas. Pakai foto lain yang terang dan menghadap depan.');
   if (x.wajah > 1) throw rusak('Ada lebih dari satu orang di foto itu. Pakai foto satu orang saja.');
+  if (film && !x.dewasa) throw rusak('Wajah asli hanya untuk orang dewasa. Kalau orangnya sudah dewasa, coba foto lain yang lebih baru dan jelas.');
+  if (film && x.media) throw rusak('Ini terlihat seperti foto dari film, TV, atau majalah. Pakai foto pribadi orangnya, dan pastikan orangnya setuju.');
+  if (film && x.jelas === false) throw rusak('Wajahnya kurang jelas. Pakai foto yang terang dan tajam, wajahnya besar, tanpa masker atau kacamata hitam.');
   if (!x.dewasa) throw rusak('Template ini hanya untuk pasangan dewasa. Kalau orangnya sudah dewasa, pakai foto lain atau tulis cirinya sendiri.');
   if (teks(x.ciri).length < 20) throw rusak('Cirinya belum terbaca. Coba foto lain, atau tulis sendiri.');
   return teks(x.ciri, 600);
@@ -39,10 +45,15 @@ export const kata = (t) => (t.match(/\S+/g) || []).length;
 
 // Pelukis cenderung menggambar wajah Eropa kalau asalnya tidak disebut.
 export const asal = (t) => (!t || /indones|java|sunda|bali|batak|betawi|papua|malay|asia|chin|arab|india|europ|africa|caucas|latin/i.test(t) ? t : `an Indonesian person with Indonesian facial features, ${t}`);
+// Pemeran rekaan dikarang Penulis. Wajah sendiri memakai ciri yang dibaca dari fotonya, tanpa ditambahi asal daerah.
+export const orangnya = (p, o, x, film = true) => { const milik = !film || asli(p, o.nama); return { nama: o.nama, ciri: milik ? o.ciri : teks(x?.ciri, 300) || 'Orang rekaan.', ciri_en: milik ? teks(x?.ciri_en) : asal(teks(x?.ciri_en)), kunci_en: teks(x?.kunci_en), tinggi: 0 }; };
+// Kalimat untuk Penulis tentang siapa yang diperankan wajah aslinya.
+export const wajahnya = (p) => { const l = p.pasangan.map((o, i) => (asli(p, o.nama) ? i + 1 : 0)).filter(Boolean); return !l.length ? '' : ` PENTING: orang ${l.join(' dan ')} BUKAN rekaan. Wajahnya memakai foto asli yang sudah diizinkan, jadi "ciri" dan "ciri_en"-nya hanya menyalin dan menerjemahkan ciri di PASANGAN, tanpa menambah atau mengubah apa pun.${l.length < 2 ? ` Orang ${3 - l[0]} rekaan, umurnya sepantaran.` : ''}`; };
 export const baju = (z) => ({ baju: [teks(z.baju1_en), teks(z.baju2_en)], baju_id: [teks(z.baju1, 300), teks(z.baju2, 300)] });
 const rapiTagar = (l) => (l || []).map((t) => `#${teks(t).replace(/[^\p{L}\p{N}_]/gu, '')}`).filter((t) => t.length > 1).slice(0, 6), rapiCek = (l) => (l || []).map((t) => teks(t, 300)).filter(Boolean).slice(0, 6);
 function susun(p, e, x, tetap) {
-  if (aksi(e)) { const c = susunAksi(p, e, x, tetap); return { ...c, tagar: rapiTagar(c.tagar), cek: rapiCek(c.cek) }; }
+  const tagarnya = (l) => [...rapiTagar(l), ...(berwajah(p) ? ['#dibuatdenganAI'] : [])];
+  if (aksi(e)) { const c = susunAksi(p, e, x, tetap); return { ...c, tagar: tagarnya(c.tagar), cek: rapiCek(c.cek) }; }
   const [a, b] = p.pasangan, n = e.pw.zaman.length, daftar = x.zaman || [], l = e.pw.zaman.map((_, i) => daftar.find((z) => Math.round(Number(z.nomor)) === i + 1) || daftar[i] || {}), adegan = [];
   const film = nyata(p), L = film ? LAMA_FILM : LAMA;
   const isi = (i, babak, detik, narasi, gambar, tempat, aksi, siapa, vid, gerak) => adegan.push({ zaman: i, babak, detik, ...(film && e.pw.rekam && i >= n - 1 && { rekam: true }), narasi: teks(narasi, 80), gambar: teks(gambar), latar_en: teks(tempat), aksi_en: teks(aksi), siapa, vid: film || vid, rencana: { awal: '', gerak: [teks(gerak) || HIDUP], teks: teks(narasi, 80) } });
@@ -56,9 +67,9 @@ function susun(p, e, x, tetap) {
   const akhir = e.pw.zaman[n - 1], tahunNikah = tanggalTeks(e.pw.tanggal) ? e.pw.tanggal.slice(0, 4) : akhir.tahun;
   return {
     judul: `Prewedding ${a.nama} & ${b.nama}`,
-    karakter: p.pasangan.map((o, i) => tetap.find((k) => k.nama === o.nama) || { nama: o.nama, ciri: film ? teks(x.orang?.[i]?.ciri, 300) || 'Orang rekaan.' : o.ciri, ciri_en: film ? asal(teks(x.orang?.[i]?.ciri_en)) : teks(x.orang?.[i]?.ciri_en), kunci_en: teks(x.orang?.[i]?.kunci_en), tinggi: 0 }),
+    karakter: p.pasangan.map((o, i) => tetap.find((k) => k.nama === o.nama) || orangnya(p, o, x.orang?.[i], film)),
     zaman: [...l.map((z, i) => ({ atas: `Kehidupan ${KE[i]}`, nama: e.pw.zaman[i].tempat.split(',')[0].trim(), tahun: e.pw.zaman[i].tahun, ...baju(z) })), { atas: '', nama: '', tahun: tahunNikah, ...baju(w) }],
-    penutup: penutupBawaan(p, e), adegan, caption: teks(x.caption), tagar: rapiTagar(x.tagar), cek: rapiCek(x.cek),
+    penutup: penutupBawaan(p, e), adegan, caption: teks(x.caption), tagar: tagarnya(x.tagar), cek: rapiCek(x.cek),
   };
 }
 // Pemeriksaan pasti: yang kurang di sini pernah membuat gambarnya salah di video contoh.
@@ -87,7 +98,7 @@ PASANGAN: ${kutip(JSON.stringify(orang))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
 ${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${cerita ? `CERITA ASLI MEREKA, pakai di kehidupan terakhir dan pernikahannya: ${kutip(cerita)}\n` : ''}Suasana: ${lucu ? 'LUCU. Setiap pertemuan berisi satu kejadian konyol yang langsung terbaca dari gambarnya tanpa penjelasan (contoh: dua-duanya menarik tangkai tulip yang sama, sampai kelopaknya rontok). Tidak menghina siapa pun, dan tidak ada yang terluka.' : 'ROMANTIS. Setiap pertemuan berisi satu kejadian kecil yang manis dan berbeda (contoh: tangan mereka memegang lampion yang sama). Lembut, tidak lebay.'}
 Isi:
-- "orang": dua isian, urutannya sama dengan PASANGAN. ${film ? `Ini PEMERAN REKAAN, bukan pasangan aslinya. Karang dua orang dewasa berumur 25 sampai 32 tahun berwajah Indonesia yang wajar dan tidak menyerupai orang terkenal atau orang nyata mana pun. Jangan mengambil ciri fisik dari CERITA ASLI. Keduanya harus gampang dibedakan dan dikenali di semua zaman, misalnya dari bentuk rambut, kacamata, atau janggut tipis. Jangan memakai tahi lalat atau bekas luka. "ciri" = 1 kalimat pendek bahasa Indonesia tentang wajah dan rambutnya. "ciri_en" = isi yang sama persis, lebih lengkap, dalam bahasa Inggris, tanpa pakaian, dan menyebut asalnya, contoh "a grown adult Indonesian woman aged 28, tan skin, ...". Kacamata selalu dipakai di semua zaman.` : '"ciri_en" = terjemahan LENGKAP ciri wajah, rambut, umur, dan perawakannya ke bahasa Inggris, tanpa pakaian.'} Selalu sebut "a grown adult" dan perkiraan umurnya. Warna kulit diterjemahkan setepatnya: putih = fair, kuning langsat = fair warm beige, sawo matang terang = light tan, sawo matang = medium tan, cokelat = brown, cokelat tua = deep brown. "kunci_en" = 3 sampai 5 ciri terpenting, frasa pendek, contoh "fair warm beige skin, round metal glasses, short wavy black hair, light stubble". Warna kulit selalu ikut.
+- "orang": dua isian, urutannya sama dengan PASANGAN. ${film ? `Ini PEMERAN REKAAN, bukan pasangan aslinya. Karang dua orang dewasa berumur 25 sampai 32 tahun berwajah Indonesia yang wajar dan tidak menyerupai orang terkenal atau orang nyata mana pun. Jangan mengambil ciri fisik dari CERITA ASLI. Keduanya harus gampang dibedakan dan dikenali di semua zaman, misalnya dari bentuk rambut, kacamata, atau janggut tipis. Jangan memakai tahi lalat atau bekas luka. "ciri" = 1 kalimat pendek bahasa Indonesia tentang wajah dan rambutnya. "ciri_en" = isi yang sama persis, lebih lengkap, dalam bahasa Inggris, tanpa pakaian, dan menyebut asalnya, contoh "a grown adult Indonesian woman aged 28, tan skin, ...". Kacamata selalu dipakai di semua zaman.${wajahnya(p)}` : '"ciri_en" = terjemahan LENGKAP ciri wajah, rambut, umur, dan perawakannya ke bahasa Inggris, tanpa pakaian.'} Selalu sebut "a grown adult" dan perkiraan umurnya. Warna kulit diterjemahkan setepatnya: putih = fair, kuning langsat = fair warm beige, sawo matang terang = light tan, sawo matang = medium tan, cokelat = brown, cokelat tua = deep brown. "kunci_en" = 3 sampai 5 ciri terpenting, frasa pendek, contoh "fair warm beige skin, round metal glasses, short wavy black hair, light stubble". Warna kulit selalu ikut.
 - "zaman": TEPAT ${zaman.length} isian, satu untuk tiap kehidupan. "nikah": ${rekam ? 'momen penutup yang bahagia di zaman kehidupan terakhir' : 'pernikahan mereka, di tempat dan zaman kehidupan terakhir'}.
 ${bajuNikah(p, e)}${rekam ? 'PENTING: kehidupan terakhir dan "nikah" DIREKAM SENDIRI oleh pasangannya dengan HP. Isinya jadi petunjuk untuk mereka: kejadian sehari-hari yang gampang direkam di sekitar mereka, tanpa alat, efek, orang lain, atau baju khusus. "sendiri1", "sendiri2", dan "temu" ditulis supaya langsung bisa ditiru. "nikah" di sini bukan pesta pernikahan, melainkan momen berdua, contoh: berjalan bergandengan menjauh dari kamera saat sore. "baju1" dan "baju2" cukup saran warna baju sehari-hari yang serasi.\n' : ''}- "baju1_en", "baju2_en": pakaian lengkap orang 1 dan orang 2 dalam bahasa Inggris: atasan, bawahan, ALAS KAKI (wajib disebut), hiasan kepala atau aksesori, dan warnanya. Harus benar-benar dipakai orang di tempat dan tahun itu, sopan, dan menutup badan.${film ? ' Kainnya tebal, dilapis penuh, dan tidak menerawang. Kalau ada topi, topinya dipakai di kepala.' : ''} Warna keduanya serasi tapi berbeda. Kalau cirinya berhijab, di SEMUA kehidupan rambutnya tetap tertutup kain yang cocok dengan zamannya. Kacamata yang ada di cirinya boleh tetap dipakai di semua zaman supaya mereka dikenali. "baju1", "baju2" = isi yang sama dalam bahasa Indonesia singkat.
 - "tempat_en": satu tempat nyata yang khas di kota dan tahun itu, waktu harinya, dan cahayanya, dalam bahasa Inggris, tanpa tokoh.${film ? ' Sebut juga bahan lantai, dinding, dan atapnya sesuai zaman itu (contoh Majapahit: bare packed earth ground, bamboo stalls with thatched palm roofs), supaya tidak terlihat modern.' : ''}

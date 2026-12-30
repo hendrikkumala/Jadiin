@@ -6,6 +6,7 @@
 // Pemeriksa (js/pemeriksa.js): cerita.benda, .mula, .nyambung; adegan.catat, .lihat, .biar; adegan.video = { id, detik, foto, mulai, besar, potong, lihat, di, nada }.
 // Video AI (js/video.js): adegan.cara, .tugas = pesanan yang sedang dibuat { id, cara, foto, waktu, di, nada }, .wajah = { foto, siapa, kotak }, .ke = nomor pesanan. Data baru wajib ditambahkan juga di js/cadangan.js.
 // Template Prewedding: p.templat, p.pasangan, e.pw, cerita.zaman, cerita.penutup, dan adegan.zaman/.babak/.detik/.tilik dijelaskan di js/zaman.js.
+// Wajah sendiri: p.wajah dan p.izin dijelaskan di js/wajah.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -32,7 +33,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; kini.wajah = p.wajah || kini.wajah; }
   kini.diubah = Date.now();
   return tulis();
 }

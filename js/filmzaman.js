@@ -1,5 +1,6 @@
 // Film prewedding: tanpa narator. Tiap kehidupan dibuka kartu hitam dengan benang merah yang makin dekat, dan terikat jadi hati di akhir.
 import { LAMA } from './zaman.js';
+import { berwajah, TANDA_AI } from './wajah.js';
 
 const LATAR = '#0c0b0b', TERANG = '#f6efe6', REDUP = '#cdbfae', BENANG = '#c8323c';
 const jepit = (x) => Math.min(1, Math.max(0, x)), lepas = (x) => 1 - (1 - jepit(x)) ** 3;
@@ -55,7 +56,7 @@ export function lukisKartu(c, e, k, t, w, h) {
     garis(c, KIRI, x); garis(c, KANAN, x);
   });
 }
-export function lukisPenutup(c, e, k, t, w, h) {
+export function lukisPenutup(c, e, k, t, w, h, p) {
   const [atas, besar, nama, tanggal] = e.cerita.penutup, u = t - k.mulai, n = jumlah(e), dari = n / (n + 0.4), habis = jepit((k.lama - u) / 0.42), muncul = (v, l) => lepas((u - v) / l) * habis;
   kanvas(c, w, h, () => {
     tengah(c, atas, 690, 46, 400, REDUP, muncul(0.67, 0.58)); tengah(c, besar, 800, 92, 650, TERANG, muncul(0.67, 0.58));
@@ -63,6 +64,7 @@ export function lukisPenutup(c, e, k, t, w, h) {
     const x = dari + (1 - dari) * lepas(u / 0.42);
     garis(c, KIRI, x); garis(c, KANAN, x); garis(c, HATI, lepas((u - 0.17) / 1.4));
     tengah(c, nama, 1460, 64, 600, TERANG, muncul(1.4, 0.58)); tengah(c, tanggal, 1530, 40, 400, REDUP, muncul(1.6, 0.58));
+    if (p && berwajah(p)) tengah(c, TANDA_AI, 1770, 32, 400, REDUP, muncul(0.67, 0.58));
   });
 }
 

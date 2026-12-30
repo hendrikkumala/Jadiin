@@ -47,7 +47,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
   Tanah liat ditolak ("seperti anak-anak") dan sudah dihapus. Jangan pakai emoji, gradasi ungu-biru, kaca buram, kartu seragam.
 - Pemilik memakai **tablet lipat mendatar** (lebar tapi pendek, ±1000×505): jangan mengunci tinggi layar. Keluhan "kolom narasi kecil gak kebaca" → kotak tulisan
   selalu mengikuti isi (`tumbuh`), papan adegan digeser halamannya, teks di gambar maks 3 baris & mengikuti ukuran gambar.
-- Tampilan app berbeda dari **gaya video** (`js/gaya.js`). Satu proyek = satu gaya. "Seperti foto" hanya tokoh karangan.
+- Tampilan app berbeda dari **gaya video** (`js/gaya.js`). Satu proyek = satu gaya. "Seperti foto" di cerita biasa hanya tokoh karangan.
 
 ## Tim & provider (layar `#/tim`)
 - Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = paket (di bawah) / "Atur sendiri" per tugas.
@@ -170,7 +170,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
-- **Hasil Kartun: bukan wajah asli.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
+- **Hasil Kartun: cirinya saja, bukan fotonya.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
 - Warna kulit ditulis dengan istilah pasti (kuning langsat = fair warm beige, dan seterusnya), karena "cokelat muda" digambar terlalu gelap.
 - Tiap kehidupan: orang pertama sendiri, orang kedua sendiri, lalu bertemu. Pertemuan digambar dulu (`urutanGambar`) dan jadi contoh baju untuk dua gambar sendirinya. Alas kaki wajib disebut di baju, dicek pasti di `kurangZaman`.
 - Pemeriksa Zaman (`tilikGambar`) mengecek orangnya lengkap, terlihat dewasa, serta baju dan benda cocok dengan tahunnya. Penjaga kesinambungan benda tidak dipakai, karena tiap zaman memang berbeda tempat.
@@ -178,14 +178,22 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 
 ### Hasil "Film realistis" (disetujui pemilik, 30 Desember 2026)
 - `p.gaya = 'film'` (`FILM` di `js/gaya.js`, tidak muncul di pilihan gaya halaman depan). Semua cabangnya lewat `nyata(p)`. Semua adegan jadi video AI (`e.gerak = 'video'`), lamanya `LAMA_FILM`.
-- **Aturan tetap: Jadiin tidak memasang wajah orang asli ke gambar atau video realistis.** Kehidupan lalu diperankan orang rekaan karangan Penulis. Karena itu di mode ini tidak ada baca foto, tidak ada isian ciri wajah, dan tidak ada tombol memasukkan gambar sendiri (tahap Karakter dan Gambar). Jangan ditambahkan kembali.
+- **Pemerannya orang rekaan atau wajah sendiri dari foto** (`js/wajah.js`, keputusan pemilik 30 Des 2026: "App kita harus dibuat bisa melakukan ini"; menggantikan aturan lama yang melarang wajah asli). Pilihannya per orang. Syarat yang tidak boleh dilonggarkan:
+  - Hanya orang **dewasa** yang **setuju**. Centang izin per orang tidak disimpan di draf, jadi ditanya lagi tiap kali app dibuka. Waktunya disimpan di `p.izin`.
+  - Tiap foto dicek `bacaCiri(..., film = true)`: satu wajah, dewasa, jelas, bukan potongan film, TV, poster, atau majalah. Kalau Pemeriksa tidak bisa melihat gambar, fotonya ditolak. Artis dilarang lewat teks di formulir.
+  - Foto hanya masuk lewat formulir atau "Foto aslinya" di tahap Karakter. Tidak ada tombol memasukkan gambar bebas di proyek film (`alatGambar`).
+  - Kartu penutup film selalu menulis `TANDA_AI`, dan tagarnya membawa #dibuatdenganAI.
+- Alur wajah: foto (maks 3) → "foto pemeran" di tahap Karakter (`perintahPemeran` dengan `JAGA`) → pengguna membandingkan dan menyetujui → gambar pemeran itu yang dicontoh di semua adegan, bukan foto aslinya. Di tes 30 Des 2026 cara ini sama miripnya dengan mengirim foto asli, dan ekspresinya paling wajar.
+- `JAGA` (jangan melangsingkan, mempercantik, atau mengubah umur) wajib ada di setiap perintah. Orang dengan wajah sendiri tidak boleh ditulis "fictional" (`sosokFilm`).
+- Model wajah: `MESIN_WAJAH` di `js/provider.js` = FLUX 3.1 Image dengan `quality: 'high'`, $0,0225 per gambar. Kalah mirip di tes: Seedream 5.5 ($0,028), Nano Banana 2.1 ($0,043). Ditawarkan lewat tombol (`saranMesin`), tidak pernah pindah sendiri. Video: Mischief 2 menjaga wajah dari gambar pertamanya.
+- Foto di formulir dicatat di `jadiin.titipan` dan dibersihkan setelah sehari kalau formulirnya ditinggalkan (`sapuTitipan`). Menghapus proyek ikut menghapus fotonya. Foto pengguna tidak boleh masuk repo ini.
 - `e.pw.rekam`: kehidupan terakhir dan penutupnya (4 adegan, `a.rekam`) diisi rekaman HP pasangannya. Rekaman hanya dipotong dan disamakan warnanya di perangkat; tidak pernah dikirim ke Pelukis, Videografer, atau Pemeriksa. `a.foto`-nya potongan gambar dari rekaman itu, hanya untuk ditampilkan. Persetujuan keduanya wajib dicentang.
 - Penyamaan warna (`f.nyata` di `js/film.js`): lapisan hangat tipis dan pinggir gelap di semua adegan. Bintik film sengaja tidak dipakai, karena file-nya jadi dua kali lebih besar.
 - Lebih dari 6 klip dibuka bergiliran di pratinjau (`k.sedikit` di `js/film.js`), karena HP tidak sanggup membuka belasan video sekaligus.
 - Pelajaran dari tes asli: asal orangnya harus disebut di `ciri_en` (tanpa itu wajahnya jadi Eropa), tahi lalat jangan dipakai (jadi banyak), dan "no glasses" di baju membuang kacamata. Pemeriksa Video untuk Prewedding hanya mencari kerusakan gambar; dulu ia menegur semua klip karena detail kecil di kalimatnya tidak terlihat.
 
 ### Hasil "Aksi romantis" (disetujui pemilik, 30 Desember 2026)
-- Tetap `p.gaya = 'film'`, jadi semua aturan orang rekaan di atas berlaku. Tandanya per episode: `e.pw.aksi` (`aksi(e)`), dan `e.pw.benda` = benda pengikat (`BENDA`) yang warnanya juga dipakai kain penyapu layar. Contoh yang disukai pemilik: "Pita Merah".
+- Tetap `p.gaya = 'film'`, jadi semua aturan pemeran di atas berlaku. Tandanya per episode: `e.pw.aksi` (`aksi(e)`), dan `e.pw.benda` = benda pengikat (`BENDA`) yang warnanya juga dipakai kain penyapu layar. Contoh yang disukai pemilik: "Pita Merah".
 - Tiap kehidupan 4 adegan (`dia1`, `dia2`, `temu`, `dekat`), kecuali yang terakhir 3, ditambah `nikah`: jadi `4n` klip. 3 sampai 5 kehidupan (`BATAS_AKSI`), supaya videonya di bawah 90 detik.
 - **Ada narator**, satu-satunya hasil Prewedding yang punya tahap Suara (`bisu(e)` = tanpa narator). Pencerita = orang pertama; kalimat kosong boleh. "Teks saja, tanpa narator" = `e.sunyi`, supaya pengguna gratis tidak tertahan.
 - Aturan kalimat (keluhan pemilik: "Mi panjang, hati lebih panjang" agak aneh): kalimat utuh yang saling menyambung, menceritakan perasaan yang tidak terlihat, tanpa permainan kata, paling banyak 14 kata, angka ditulis huruf. Dicek pasti di `kurangAlur`.
@@ -230,6 +238,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/pelukis.js` | Perintah gambar tokoh/adegan, kirim ke provider, perkiraan biaya |
 | `js/studio.js` | Layar tahap Suara dan Video |
 | `js/naskahaksi.js`, `js/filmaksi.js` | Aksi romantis: naskah dan aturannya; urutan waktu, efek, dan tulisan di filmnya |
+| `js/wajah.js`, `js/kartuwajah.js` | Wajah sendiri: aturan, penyimpanan foto dan izin; deretan foto dan saran model |
 | `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |

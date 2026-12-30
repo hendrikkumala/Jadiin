@@ -24,6 +24,8 @@ import { prewed, nyata, aksi, urutanGambar, gambarTemu, lamaPw } from './zaman.j
 import { lamaFilm, lamaBabak } from './filmaksi.js';
 import { tulisZaman } from './prewed.js';
 import { layarPrewed } from './layarprewed.js';
+import { asli, berwajah, fotoAsli, sapuTitipan } from './wajah.js';
+import { fotoMilik, saranMesin } from './kartuwajah.js';
 import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, segarkanPaket, catatAsal } from './tim.js';
 import { layarPanduan } from './panduan.js';
 import { el, alat, tombol, tanyaDulu, tumbuh, lipat } from './ui.js';
@@ -215,8 +217,12 @@ async function satuGambar(p, e, b, o) {
   const catatan = catatanGambar.get(e.id + b) || '';
   let hasil;
   if (b[0] === 't') {
-    const k = e.cerita.karakter.find((x) => x.nama === b.slice(1)), f = catatan && fotoTokoh(p, k.nama), contoh = f && await ambilFoto(f.id);
-    hasil = await lukis(() => perintahTokoh(p, k, catatan, !!contoh), contoh ? [contoh] : [], { ...o, tegak: false });
+    // Wajah sendiri selalu dibuat dari foto aslinya. Kalau fotonya sudah dihapus, dari gambar pemeran yang ada.
+    const k = e.cerita.karakter.find((x) => x.nama === b.slice(1)), milik = asli(p, k.nama), lama = (catatan || milik) && fotoTokoh(p, k.nama)?.id;
+    let contoh = milik ? (await Promise.all(fotoAsli(p, k.nama).map(ambilFoto))).filter(Boolean) : [];
+    if (!contoh.length && lama) contoh = [await ambilFoto(lama)].filter(Boolean);
+    if (milik && !contoh.length) throw Object.assign(new Error(`Foto ${k.nama} tidak ada lagi di perangkat ini. Tambahkan fotonya dulu.`), { kind: 'tokoh' });
+    hasil = await lukis((satu) => perintahTokoh(p, k, catatan, !!contoh.length, satu ? 1 : contoh.length), contoh, { ...o, tegak: false, cukupSatu: true });
   } else {
     const a = e.cerita.adegan[b.slice(1)], contoh = await Promise.all(a.siapa.map((n) => ambilWajib(fotoTokoh(p, n)?.id, n)));
     const betul = koreksi(p, e, Number(b.slice(1))), temu = gambarTemu(e.cerita, a)?.foto, baju = temu && await ambilFoto(temu);
@@ -300,7 +306,7 @@ function tombolGambar(teks, p, e, bagian, kelas) {
 function alatGambar(p, e, b, punya, nama, prompt) {
   const pesan = el('p', { role: 'status' }), kunciC = e.id + b, catatan = el('textarea', { id: `c-${b}`, rows: 2, maxlength: 300, value: catatanGambar.get(kunciC) || '', placeholder: b[0] === 't' ? (prewed(e) ? 'Rambutnya lebih panjang' : 'Syalnya warna biru') : 'Wajahnya lebih kaget', oninput: () => { catatanGambar.set(kunciC, catatan.value); tumbuh(catatan); } });
   const salin = async () => { try { await salinTeks(prompt(catatan.value)); pesan.textContent = 'Perintah tersalin. Tempel di ChatGPT atau Gemini.'; } catch { pesan.textContent = 'Belum bisa disalin.'; } };
-  // Film realistis: tidak ada jalan memasukkan foto, supaya wajah orang asli tidak jadi pemeran atau digerakkan AI.
+  // Film realistis: gambar tidak bisa dimasukkan langsung. Wajah orang asli hanya lewat foto yang sudah dicek dan disetujui orangnya (js/wajah.js).
   const oto = otomatis(), masuk = nyata(p) ? null : tombol(punya ? 'Ganti dari perangkat' : 'Masukkan gambar', () => pilihFile(p, e, b));
   if (nyata(p) && !oto) return el('div', { class: 'alatgambar' }, punya ? el('div', { class: 'kecil' }, tombol('Simpan ke perangkat', () => unduhFoto(punya, nama), 'tautan')) : null);
   return el('div', { class: 'alatgambar' }, punya || !oto ? [el('label', { for: `c-${b}` }, 'Mau diubah apa?'), catatan] : null,
@@ -322,11 +328,11 @@ function jajaran(p, e, k) {
 function layarTokoh(p, e, k) {
   const l = e.cerita.karakter;
   return [
-    el('div', { class: 'atas' }, el('div', {}, el('h2', {}, nyata(p) ? 'Pemerannya sudah cocok?' : prewed(e) ? 'Sudah mirip kalian?' : l.length > 1 ? 'Kenalan dulu dengan tokohnya' : 'Kenalan dulu dengan tokohmu'), el('p', {}, nyata(p) ? 'Dua orang rekaan ini memerankan kalian di kehidupan lalu. Mereka bukan orang sungguhan, dan wajah kalian tidak dipakai.' : prewed(e) ? 'Wajah ini jadi contoh untuk semua kehidupan. Bajunya nanti mengikuti zamannya.' : `Gambar ini jadi contoh untuk semua adegan dan episode, supaya wajah${suaraDisetujui(p, e) && suaraSiap(p, e) ? '' : ' dan suara'}nya tidak berubah.`), catatanMesin(p, e, k))),
+    el('div', { class: 'atas' }, el('div', {}, el('h2', {}, berwajah(p) && nyata(p) ? 'Wajahnya sudah mirip?' : nyata(p) ? 'Pemerannya sudah cocok?' : prewed(e) ? 'Sudah mirip kalian?' : l.length > 1 ? 'Kenalan dulu dengan tokohnya' : 'Kenalan dulu dengan tokohmu'), el('p', {}, berwajah(p) && nyata(p) ? 'Bandingkan dengan foto aslinya. Gambar ini dicontoh di semua adegan, jadi buat ulang sampai kamu puas.' : nyata(p) ? 'Dua orang rekaan ini memerankan kalian di semua kehidupan. Mereka bukan orang sungguhan.' : prewed(e) ? 'Wajah ini jadi contoh untuk semua kehidupan. Bajunya nanti mengikuti zamannya.' : `Gambar ini jadi contoh untuk semua adegan dan episode, supaya wajah${suaraDisetujui(p, e) && suaraSiap(p, e) ? '' : ' dan suara'}nya tidak berubah.`), catatanMesin(p, e, k)), berwajah(p) && !k ? saranMesin(() => gambarUlang()) : null),
     el('div', { class: 'potret' }, l.map((x) => {
       const f = fotoTokoh(p, x.nama), b = `t${x.nama}`, sibuk = k?.sedang?.has(b);
       return el('article', {}, el('figure', { class: sibuk ? 'sibuk' : '' }, f ? gambarFoto(f.id, x.nama) : el('p', {}, sibuk ? 'Sedang digambar' : 'Belum ada gambar')),
-        el('div', {}, el('h3', {}, x.nama), el('p', {}, x.ciri), f && f.dari !== e.id ? el('p', { class: 'k0' }, 'Sudah dipakai di episode lain') : null, k ? null : alatGambar(p, e, b, f?.id, x.nama, (c) => perintahTokoh(p, x, c, false)),
+        el('div', {}, el('h3', {}, x.nama), asli(p, x.nama) ? fotoMilik(p, e, x.nama, k, { jalankan, gambarUlang: () => gambarUlang() }) : el('p', {}, x.ciri), f && f.dari !== e.id ? el('p', { class: 'k0' }, 'Sudah dipakai di episode lain') : null, k ? null : alatGambar(p, e, b, f?.id, x.nama, (c) => perintahTokoh(p, x, c, false)),
         e.cerita.adegan.some((a) => bertokoh(a) && a.ucap.some((u) => u.siapa === x.nama)) ? kartuSuara(p, e, x.nama, k) : null));
     }), kartuNarator(p, e, k)),
     jajaran(p, e, k),
@@ -532,6 +538,7 @@ addEventListener('resize', () => { if (innerWidth !== lebar) { lebar = innerWidt
 (async () => {
   const kembali = /[?&](code|error)=/.test(location.search), untuk = kembali ? asalLogin() : ''; // untuk = episode yang tadi memilih gambar otomatis
   try {
+    sapuTitipan(); // sebelum layar pertama, supaya isian lama tidak menampilkan foto yang sedang dihapus
     if (kembali) beriKabar('Menyelesaikan login.');
     const selesai = selesaiLogin();
     if (kembali && !/^#\/(tim|panduan|sambung)/.test(location.hash)) history.replaceState(null, '', '#/tim');

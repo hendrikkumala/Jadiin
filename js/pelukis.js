@@ -1,7 +1,7 @@
 // Pelukis: menyusun perintah gambar dan mengirimnya ke provider pilihan pengguna.
 import { kunci, tim } from './simpan.js';
 import { SENDIRI, gayaDari } from './gaya.js';
-import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung } from './provider.js';
+import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung, MESIN_WAJAH } from './provider.js';
 import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
@@ -17,8 +17,9 @@ export const fotoTokoh = (p, nama) => p.foto[nama.toLowerCase()];
 const gaya = (p) => (p.gaya === SENDIRI ? p.gayaTeks : gayaDari(p.gaya)[2]);
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
-export function perintahTokoh(p, k, catatan = '', adaAcuan = false) {
-  if (p.templat) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan);
+// foto = banyaknya foto asli yang ikut dikirim (js/wajah.js).
+export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0) {
+  if (p.templat) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
   return `${adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Standing in a neutral pose facing the viewer, friendly face. Style: ${gaya(p)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
@@ -77,7 +78,7 @@ async function sifat(m) {
 async function minta(m, prompt, acuan, tegak, s) {
   const key = kepala(m.prov), J = { ...key, 'Content-Type': 'application/json' }, json = (url, b) => [url, { headers: J, body: JSON.stringify(b) }];
   if (m.prov === 'openrouter') {
-    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: tegak ? '9:16' : '1:1', ...(s.r1k && { resolution: '1K' }),
+    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: tegak ? '9:16' : '1:1', ...(s.r1k && { resolution: '1K' }), ...(m.id === MESIN_WAJAH && { quality: 'high' }),
       ...(acuan.length && { input_references: await Promise.all(acuan.map(async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } }))) }) });
   }
   if (m.prov === 'google') {

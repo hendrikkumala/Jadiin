@@ -4,6 +4,7 @@ import { status, judulEp, namaProyek, namaBawaan, sebutan, rincian, nomor } from
 import { tokohTetap } from './penulis.js';
 import { fotoTokoh } from './pelukis.js';
 import { gambarFoto, hapusFoto } from './foto.js';
+import { semuaWajah } from './wajah.js';
 import { buatCadangan, pulihkan } from './cadangan.js';
 import { usulBaru } from './layarbuku.js';
 import { lihatDulu } from './produser.js';
@@ -64,5 +65,5 @@ export function satuProyek(layar, p) {
     el('div', { class: 'tokoh' }, el('h2', {}, 'Tokoh tetap'), tokoh.length ? [el('p', {}, 'Dipakai lagi di episode berikutnya, dengan wajah dan suara yang sama.'), tokoh.map((k) => el('div', { class: 'orang' }, fotoTokoh(p, k.nama) ? gambarFoto(fotoTokoh(p, k.nama).id) : null, el('p', {}, el('b', {}, k.nama), `: ${k.ciri}`)))] : el('p', {}, 'Muncul setelah naskah pertama jadi.'),
       el('a', { class: 'kebuku', href: `#/p/${p.id}/buku` }, alat('buku'), el('span', {}, el('b', {}, 'Buku proyek'), usulBaru(p) ? `${usulBaru(p)} usulan menunggu kamu` : 'Tokoh, dunia, ingatan cerita, dan aturanmu'))),
     lipat('Cadangan dan lainnya', `lain${p.id}`, kotakCadangan([p], true), el('div', { class: 'aksi' }, el('a', { class: 'biasa', href: '#/tanya' }, 'Tanya Produser'),
-      tombol('Hapus proyek', () => tanyaDulu(`Hapus "${namaProyek(p)}" dan semua episodenya? Ini tidak bisa dibatalkan.`, 'Hapus', () => { p.episode.forEach(app.berhenti); hapusFoto([...p.episode.flatMap(app.fotoAdegan), ...Object.values(p.foto).map((f) => f.id), p.narator?.acuan?.id, ...Object.values(p.suara || {}).map((s) => s.acuan?.id)]); hapus(p.id); location.hash = '#/proyek'; }))))));
+      tombol('Hapus proyek', () => tanyaDulu(`Hapus "${namaProyek(p)}" dan semua episodenya? Ini tidak bisa dibatalkan.`, 'Hapus', () => { p.episode.forEach(app.berhenti); hapusFoto([...p.episode.flatMap(app.fotoAdegan), ...Object.values(p.foto).map((f) => f.id), p.narator?.acuan?.id, ...semuaWajah(p), ...Object.values(p.suara || {}).map((s) => s.acuan?.id)]); hapus(p.id); location.hash = '#/proyek'; }))))));
 }

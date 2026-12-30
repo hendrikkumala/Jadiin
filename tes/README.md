@@ -33,11 +33,12 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t24 | Bagian aplikasi Android dengan jembatan tiruan: login, galeri, bagikan, cadangan, kabar versi baru |
 | t25 | Gambar otomatis di paket Gratis: saldo habis di tengah, dikunci, akun yang punya saldo berbayar, login batal atau berakhir, pindah cara |
 | t26 | Template Prewedding: isian, persetujuan foto, naskah per zaman, urutan gambar, Pemeriksa Zaman, film tanpa narator, cadangan, versi kedua |
-| t27 | Prewedding hasil Film realistis: pemeran rekaan, foto tidak bisa dimasukkan, semua adegan video, rekaman sendiri tidak dikirim ke AI, video dibuka bergiliran, cadangan |
+| t27 | Prewedding hasil Film realistis: pemeran rekaan, gambar tidak bisa dimasukkan bebas, semua adegan video, rekaman sendiri tidak dikirim ke AI, video dibuka bergiliran, cadangan |
 | t28 | Prewedding hasil Aksi romantis: alur dan kalimat narator dulu lalu gambarnya, pilihan baju pengantin, klip berbunyi, pembuka berkelebat, efek di tiap bingkai, teks saja tanpa narator, cadangan |
-| t14, t19, t21, t23, t26, t27, t28 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t29 | Wajah sendiri: izin, foto yang ditolak, gambar pemeran dari foto, wajah dijaga di tiap adegan, tanda AI, cadangan, foto ikut terhapus |
+| t14, t19, t21, t23, t26, t27, t28, t29 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t28.js`, nanti ikut dijalankan sendiri.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t30.js`, nanti ikut dijalankan sendiri.
 
 ## APK
 `node apk.js <alamat uji.apk>` memasang APK rakitan debug di HP yang tersambung lewat adb, lalu mencoba login, membuat video sampai masuk galeri, bagikan, cadangan, tombol kembali, dan membuka ulang aplikasi. GitHub menjalankannya otomatis di HP tiruan tiap kali isi app berubah; catatan dan tangkapan layarnya ada di artifact `hasil-uji`.

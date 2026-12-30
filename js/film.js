@@ -301,7 +301,7 @@ export function lukis(c, f, t, w, h) {
 function lukisZaman(c, f, i, t, w, h) {
   const b = f.babak[i], a = f.e.cerita.adegan[i], v = tampakKlip(f, i, t) && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v);
   c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
-  if (t >= f.penutup.mulai) { lukisPenutup(c, f.e, f.penutup, t, w, h); return; }
+  if (t >= f.penutup.mulai) { lukisPenutup(c, f.e, f.penutup, t, w, h, f.p); return; }
   if (t < b.mulai) { lukisKartu(c, f.e, b.kartu, t, w, h); return; }
   pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kameraZaman(a, (t - b.mulai) / b.lama));
   if (f.nyata) warnaFilm(c, f, w, h);
@@ -310,7 +310,7 @@ function lukisZaman(c, f, i, t, w, h) {
 // Satu nada warna untuk semuanya, supaya rekaman HP dan adegan AI terasa dari film yang sama.
 function warnaFilm(c, f, w, h, hangat = true) {
   if (hangat) { c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(255,186,120,.2)'; c.fillRect(0, 0, w, h); c.restore(); }
-  c.fillStyle = f.tepi ||= (() => { const g = c.createRadialGradient(0, 0, 0.62, 0, 0, 1.12); g.addColorStop(0, 'rgba(10,6,4,0)'); g.addColorStop(1, 'rgba(10,6,4,.42)'); return g; })();
+  c.fillStyle = f.tepi ||= (() => { const g = c.createRadialGradient(0, 0, 0.62, 0, 0, 1.12); g.addColorStop(0, 'rgba(10,6,4,0)'); g.addColorStop(1, 'rgba(10,6,4,.26)'); return g; })();
   c.save(); c.translate(w / 2, h / 2); c.scale(w / 2, h / 2); c.fillRect(-1, -1, 2, 2); c.restore();
 }
 function lukisAksi(c, f, i, t, w, h) {
@@ -318,7 +318,7 @@ function lukisAksi(c, f, i, t, w, h) {
   if (t >= f.penutup.mulai) penutupAksi(c, f, t, w, h);
   else {
     const l = f.e.cerita.adegan, n = t < f.babak[0].mulai ? Math.max(0, f.kilat.findLastIndex((k) => t >= k.mulai)) : -1, ke = n < 0 ? i : f.kilat[n].i, slot = n < 0 ? i : l.length + n, a = l[ke];
-    const v = tampakKlip(f, slot, t) && (f.ekspor?.[slot] || f.klip[slot].v.readyState > 1 && f.klip[slot].v), k = kameraAksi(f, ke, t), b = v ? bingkai(f.klip[slot].atur) : { z: 1, y: 0 }, cam = { z: k.z * b.z, x: k.x, y: b.y || k.y }, g = v || f.gambar[ke];
+    const v = tampakKlip(f, slot, t) && (f.ekspor?.[slot] || f.klip[slot].v.readyState > 1 && f.klip[slot].v), k = kameraAksi(f, ke, t, !!v), b = v ? bingkai(f.klip[slot].atur) : { z: 1, y: 0 }, cam = { z: k.z * b.z, x: k.x, y: b.y || k.y }, g = v || f.gambar[ke];
     pasangGambar(c, g, w, h, cam);
     if (k.sinar > 0.12) { c.globalAlpha = Math.min(0.35, k.sinar); pasangGambar(c, g, w, h, { ...cam, z: cam.z * 1.06 }); c.globalAlpha = 1; }
     warnaAksi(c, f, t, w, h, k.sinar); warnaFilm(c, f, w, h, false);

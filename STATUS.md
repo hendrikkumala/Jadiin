@@ -19,6 +19,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Template **Prewedding lintas zaman** (30 Desember 2026): kartun, 3–6 kehidupan, tanpa narator | Jadi, menunggu dicoba pemilik |
+| **Wajah sendiri** di Prewedding Film realistis dan Aksi romantis (30 Desember 2026): foto orang yang setuju, dicek, jadi gambar pemeran, dipakai di semua adegan | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Film realistis** (30 Desember 2026): pemeran rekaan, semua adegan video, akhirnya bisa dari rekaman pasangan sendiri | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app sampai MP4 (4 kehidupan, gambar bergerak, narator gratis). Versi dengan klip video AI dari dalam app belum dites (±$1,9) |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
@@ -43,6 +44,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Dua tokoh yang bicara dalam satu video.
 - Film realistis dengan rekaman HP sungguhan (terutama rekaman iPhone berformat HEVC, dan rekaman besar), pemeran berhijab, dan enam kehidupan.
 - Pemeriksa Video Prewedding menangkap klip yang benar-benar rusak: aturannya baru diuji pada 6 klip yang bagus.
+- Wajah sendiri lewat formulir app dengan provider asli dari awal sampai MP4. Perintah gambarnya sudah diuji di luar app: satu film 89 detik (16 gambar dan 16 video, $2,22) dan tes referensi ($0,09), wajahnya tetap dikenali di semua adegan.
 - Prewedding dengan foto pasangan sungguhan, tokoh berhijab, enam kehidupan, dan model selain FLUX 3 Klein.
 
 ## Kekurangan yang diketahui
