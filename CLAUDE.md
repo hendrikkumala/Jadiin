@@ -184,6 +184,16 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Lebih dari 6 klip dibuka bergiliran di pratinjau (`k.sedikit` di `js/film.js`), karena HP tidak sanggup membuka belasan video sekaligus.
 - Pelajaran dari tes asli: asal orangnya harus disebut di `ciri_en` (tanpa itu wajahnya jadi Eropa), tahi lalat jangan dipakai (jadi banyak), dan "no glasses" di baju membuang kacamata. Pemeriksa Video untuk Prewedding hanya mencari kerusakan gambar; dulu ia menegur semua klip karena detail kecil di kalimatnya tidak terlihat.
 
+### Hasil "Aksi romantis" (disetujui pemilik, 30 Desember 2026)
+- Tetap `p.gaya = 'film'`, jadi semua aturan orang rekaan di atas berlaku. Tandanya per episode: `e.pw.aksi` (`aksi(e)`), dan `e.pw.benda` = benda pengikat (`BENDA`) yang warnanya juga dipakai kain penyapu layar. Contoh yang disukai pemilik: "Pita Merah".
+- Tiap kehidupan 4 adegan (`dia1`, `dia2`, `temu`, `dekat`), kecuali yang terakhir 3, ditambah `nikah`: jadi `4n` klip. 3 sampai 5 kehidupan (`BATAS_AKSI`), supaya videonya di bawah 90 detik.
+- **Ada narator**, satu-satunya hasil Prewedding yang punya tahap Suara (`bisu(e)` = tanpa narator). Pencerita = orang pertama; kalimat kosong boleh. "Teks saja, tanpa narator" = `e.sunyi`, supaya pengguna gratis tidak tertahan.
+- Aturan kalimat (keluhan pemilik: "Mi panjang, hati lebih panjang" agak aneh): kalimat utuh yang saling menyambung, menceritakan perasaan yang tidak terlihat, tanpa permainan kata, paling banyak 14 kata, angka ditulis huruf. Dicek pasti di `kurangAksi`.
+- Kalimat pertama adegan 1 adalah **pembuka**: dibacakan selama enam kelebatan adegan seru dari belakang. Karena itu tidak ikut dihitung di `lamaBabak`; kalau ikut, app memesan klip 10 detik dan biayanya dua kali lipat.
+- Lama adegan mengikuti suaranya. Efek (hentakan, kain, bara, kelopak, cahaya) ada di `js/filmaksi.js` dan digambar di kanvas tanpa `filter`, karena Safari tidak mendukungnya. Gambar dan bunyi hentakan memakai daftar waktu yang sama (`hentakan`).
+- Klipnya dipesan dengan bunyi (`generate_audio: true`), kecuali model yang harganya lebih mahal kalau berbunyi (`bunyiMahal`). Bunyinya dipakai pelan di bawah narator.
+- Kelebatan pembuka punya elemen video sendiri di ujung `f.klip`, jadi satu klip bisa tampil di dua waktu. Waktu membuat MP4, dekoder klip yang sudah lewat langsung dilepas.
+
 ## Peta kode
 | File | Isi |
 |---|---|
@@ -213,6 +223,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `uji/`, `js/uji.js` | Halaman uji karakter |
 | `js/pelukis.js` | Perintah gambar tokoh/adegan, kirim ke provider, perkiraan biaya |
 | `js/studio.js` | Layar tahap Suara dan Video |
+| `js/naskahaksi.js`, `js/filmaksi.js` | Aksi romantis: naskah dan aturannya; urutan waktu, efek, dan tulisan di filmnya |
 | `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |

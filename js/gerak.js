@@ -4,7 +4,8 @@
 import { jadwalKata, pecahKata, AWAL, bingkai, pasangGambar, lamaTampil, CEPAT } from './film.js';
 import { tinggiKalimat } from './tinggi.js';
 import { bertokoh, tulisan } from './ucap.js';
-import { perintahKlip } from './zaman.js';
+import { perintahKlip, aksi } from './zaman.js';
+import { lamaBabak } from './filmaksi.js';
 
 export const GERAK = [
   ['gambar', 'Gambar bergerak', 'Semua adegan digerakkan app dari gambarnya. Gratis, tanpa langkah tambahan.'],
@@ -31,7 +32,7 @@ export const kalimat = (t) => t.trim().split(/(?<=[.!?…]["”']?)\s+/).filter(
 // Lama adegan di film, dan pilihan durasi terdekat di app pembuat video.
 // punya = durasi yang disediakan model AI. Di film, video boleh diperlambat sedikit, jadi tidak perlu membayar durasi yang lebih panjang.
 export const pilihDetik = (d, punya) => punya.find((x) => x >= d * 0.65) || punya.at(-1);
-const lamaAdegan = (a) => a.detik || AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1; // prewedding: lamanya sudah ditentukan
+const lamaAdegan = (a) => (a.aksi ? lamaBabak(a) : a.detik) || AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1; // prewedding: lamanya sudah ditentukan
 export function lamaVideo(a, punya) { const d = lamaAdegan(a); return { pilih: punya ? pilihDetik(d, punya) : [4, 6, 8, 10].find((x) => x >= d - 0.6) || 15, perlu: d }; }
 
 // ---------- Adegan bicara ----------
@@ -49,7 +50,7 @@ export const bibirBasi = (a) => a.video?.nada !== undefined && a.video.nada !== 
 
 const angka = (x) => String(Math.round(x * 2) / 2);
 export function perintahVideo(p, e, a, detik) {
-  if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih);
+  if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih, aksi(e));
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
   let gerak = r.join(' ') || a.aksi_en || '';
   if (r.length && r.length === k.length && a.suara) {

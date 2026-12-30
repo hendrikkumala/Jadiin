@@ -6,6 +6,7 @@ import { PROV, kepala, gagal, daftar, tersambung, uang } from './provider.js';
 import { masalah, dariB64, keB64, jeda } from './pelukis.js';
 import { diApk } from './perangkat.js';
 import { ambilFoto } from './foto.js';
+import { aksi } from './zaman.js';
 
 export const mesin = () => tim().pilih.narator;
 const kode = (m = mesin()) => `${m.prov}/${m.id}`;
@@ -39,6 +40,7 @@ export const disetujui = (p, siapa = '') => { const k = siapa ? p.suara?.[siapa.
 // Suara bawaan: laki-laki atau perempuan sesuai keterangannya, dan belum dipakai tokoh lain.
 const PEREMPUAN = /perempuan|wanita|nenek|ibu|mama|gadis|putri|kakak pr/i;
 function pilihBaku(p, l, siapa, arah) {
+  if (!siapa && /laki-laki/i.test(arah)) return l.find((x) => ['Charon', 'onyx', 'george'].includes(x) || /Grant/.test(x)) || l[0];
   if (!siapa) return l.find((x) => ['Leda', 'nova', 'sarah'].includes(x) || /Harper/.test(x)) || l[0];
   const pakai = new Set([p.narator?.suara, ...Object.values(p.suara || {}).map((k) => k.suara)]), cewek = PEREMPUAN.test(arah), cocok = l.filter((x) => (cewek ? WANITA : PRIA).includes(x) || (cewek ? ['nova', 'shimmer', 'sarah'] : ['echo', 'onyx', 'fable']).includes(x));
   return cocok.find((x) => !pakai.has(x)) || l.find((x) => !pakai.has(x)) || cocok[0] || l[0];
@@ -55,8 +57,9 @@ export async function pilihanSuara(p, siapa = '', arah = '') {
 const ARAH = { anak: 'hangat, lembut, dan ceria untuk anak kecil', lucu: 'jenaka dan bersemangat', inspiratif: 'hangat dan menyentuh', fakta: 'antusias dan penasaran', misteri: 'pelan, tenang, dan bikin penasaran', olahraga: 'heboh seperti komentator pertandingan' };
 // Tokoh yang sudah punya contoh. Contoh saja tidak cukup: di tes kami nada Nenek 178 Hz naik jadi 222-271, dengan perintah ini 193-232.
 const arahanTetap = (n) => `Keep exactly the same voice, pitch and age as the reference speaker${n.arah ? `: ${n.arah.replace(/[.\s]+$/, '')}` : ''}. Natural, expressive storytelling.`;
-const arahan = (p, n, siapa) => (siapa ? `${n.arah || 'suara alami'}. Bicara alami dan ekspresif seperti tokoh cerita, pelafalan bahasa Indonesia jelas.`
-  : `Pendongeng Indonesia, pelafalan bahasa Indonesia baku yang jelas. ${n.arah ? `Suaranya: ${n.arah}. ` : ''}Nada bercerita: ${ARAH[p.jenis] || ARAH.anak}. Tempo hidup, tidak datar, tidak terburu-buru.`);
+const ARAH_AKSI = 'seperti pemeran utama film yang mengenang cintanya, dekat, dalam, dan penuh perasaan';
+const arahan = (p, n, siapa, rasa) => (siapa ? `${n.arah || 'suara alami'}. Bicara alami dan ekspresif seperti tokoh cerita, pelafalan bahasa Indonesia jelas.`
+  : `Pendongeng Indonesia, pelafalan bahasa Indonesia baku yang jelas. ${n.arah ? `Suaranya: ${n.arah}. ` : ''}Nada bercerita: ${p.episode?.some(aksi) ? ARAH_AKSI : ARAH[p.jenis] || ARAH.anak}. Tempo hidup, tidak datar, tidak terburu-buru.${rasa ? ` Bagian ini dibaca: ${rasa}.` : ''}`);
 // Kalimat contoh yang sama untuk semua tokoh, supaya suaranya mudah dibandingkan dan cukup panjang untuk ditiru.
 export const kalimatContoh = (siapa) => (siapa ? `Halo, namaku ${siapa}. Hari ini aku punya cerita yang seru sekali. Ayo, dengarkan sampai selesai, ya!` : 'Halo! Aku akan bercerita untukmu. Pagi itu langit cerah sekali, dan semua orang sedang bersiap-siap.');
 export function jadiWav(pcm, hz, kanal = 1) {
@@ -66,10 +69,10 @@ export function jadiWav(pcm, hz, kanal = 1) {
 }
 const rapi = (blob, jenis) => { const hz = /(?:pcm|L16)/i.test(jenis) ? Number(/rate=(\d+)/.exec(jenis)?.[1]) || 24000 : 0; return hz ? jadiWav(blob, hz, Number(/channels=(\d)/.exec(jenis)?.[1]) || 1) : new Blob([blob], { type: jenis.split(';')[0] || 'audio/mpeg' }); };
 
-async function minta(p, teks, s, n, siapa, contoh) {
+async function minta(p, teks, s, n, siapa, contoh, rasa) {
   const m = mesinProyek(p), J = { ...kepala(m.prov), 'Content-Type': 'application/json' };
-  if (m.prov === 'google') return [`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, J, { contents: [{ role: 'user', parts: [{ text: `${arahan(p, n, siapa)}\nBacakan persis teks ini:\n${teks}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: n.suara } } } } }];
-  const isi = { model: m.id, input: teks, response_format: s.format, ...(n.suara && { voice: n.suara }), ...(s.arahan && { instructions: siapa && s.acuan && !contoh ? arahanTetap(n) : arahan(p, n, siapa) }) };
+  if (m.prov === 'google') return [`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, J, { contents: [{ role: 'user', parts: [{ text: `${arahan(p, n, siapa, rasa)}\nBacakan persis teks ini:\n${teks}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: n.suara } } } } }];
+  const isi = { model: m.id, input: teks, response_format: s.format, ...(n.suara && { voice: n.suara }), ...(s.arahan && { instructions: siapa && s.acuan && !contoh ? arahanTetap(n) : arahan(p, n, siapa, rasa) }) };
   if (m.prov !== 'openrouter') return [`${m.prov === 'openai' ? 'https://api.openai.com' : 'https://gen.pollinations.ai'}/v1/audio/speech`, J, isi];
   if (s.waktu) isi.timestamp_granularities = ['word'];
   // Mesin tanpa daftar suara memilih suara sendiri tiap kali. Contoh yang disetujui dikirim supaya suaranya sama.
@@ -87,7 +90,7 @@ async function biayaAsli(id, signal) {
 }
 // Hasil: { blob, kata: [[kata, dari, sampai]] | null, biaya }. biaya null = tidak diberi tahu.
 // siapa = nama tokoh, '' narator. contoh = sedang membuat contoh suaranya, jadi belum ada yang ditiru.
-export async function suarakan(p, teks, { signal, kabar = () => {}, siapa = '', contoh = false }) {
+export async function suarakan(p, teks, { signal, kabar = () => {}, siapa = '', contoh = false, rasa = '' }) {
   const m = mesinProyek(p), nama = PROV[m.prov].nama;
   if (!otomatis(p)) throw gagal('key', `${nama} belum tersambung. Sambungkan dulu di Tim & provider.`);
   const waktu = AbortSignal.timeout(90000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
@@ -95,7 +98,7 @@ export async function suarakan(p, teks, { signal, kabar = () => {}, siapa = '', 
     if (siapa && !contoh && !disetujui(p, siapa)) throw gagal('suara', `Suara ${siapa} belum disetujui. Dengarkan dan setujui dulu di tahap Karakter.`);
     const s = await sifat(m);
     await pilihanSuara(p, siapa);
-    const [url, headers, isi] = await minta(p, teks, s, kartu(p, siapa), siapa, contoh);
+    const [url, headers, isi] = await minta(p, teks, s, kartu(p, siapa), siapa, contoh, rasa);
     for (let i = 0; ; i++) {
       const res = await fetch(url, { method: 'POST', signal: batas, headers, body: JSON.stringify(isi) });
       if (!res.ok) {

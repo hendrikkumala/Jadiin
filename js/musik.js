@@ -1,5 +1,5 @@
 // Musik latar yang dihitung di perangkat dari nol: gratis dan tidak ada pemilik lain yang bisa mengklaimnya.
-export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai']];
+export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah']];
 export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri' }[jenis] || 'santai');
 
 // akor = nada dasar + jarak (semitone dari C4). tangga = nada melodi.
@@ -9,6 +9,7 @@ const LAGU = {
   hangat: { bpm: 78, akor: [[[0, M], [9, m], [5, M], [7, M]], [[5, M], [7, M], [4, m], [9, m]]], tangga: [0, 2, 4, 7, 9, 12, 16], ramai: 0.28, petik: 'arpegio', kocok: 0 },
   misteri: { bpm: 72, akor: [[[9, m], [5, M], [2, m], [4, M]], [[9, m], [9, m], [2, m], [4, M]]], tangga: [9, 12, 14, 16, 20, 21], ramai: 0.22, petik: 'jarang', kocok: 0 },
   santai: { bpm: 88, akor: [[[5, M7], [4, m7], [2, m7], [0, M7]], [[0, M7], [9, m7], [2, m7], [7, M]]], tangga: [0, 2, 4, 7, 9, 12, 14], ramai: 0.3, petik: 'arpegio', kocok: 0.035 },
+  megah: { bpm: 100, akor: [[[9, m], [5, M], [0, M], [7, M]], [[2, m], [10, M], [5, M], [0, M]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16], ramai: 0.42, petik: 'gesek', kocok: 0 },
 };
 const hz = (n) => 261.626 * 2 ** (n / 12);
 export function acakan(benih) {
@@ -19,6 +20,7 @@ export function acakan(benih) {
 
 // Satu nada tiap alat, disimpan supaya tidak dihitung berulang.
 function alatMusik(sr, r) {
+  const gergaji = (f, d, atas, bentuk, getar = 0) => { const n = Math.floor(sr * d), o = new Float32Array(n); for (let k = 1; k <= atas && f * k < 6000; k++) { let w = 0; for (let i = 0; i < n; i++) { const t = i / sr; w += 2 * Math.PI * f * k * (1 + getar * Math.sin(33 * t) * Math.min(1, t * 2)) / sr; o[i] += Math.sin(w) / k ** 1.25; } } for (let i = 0; i < n; i++) o[i] *= bentuk(i / sr, d) * 0.5; return o; };
   const simpan = new Map(), buat = {
     // Senar petik (Karplus-Strong): derau pendek yang berputar dan makin lembut.
     petik(f) {
@@ -39,12 +41,21 @@ function alatMusik(sr, r) {
       for (let i = 0; i < n; i++) { const t = i / sr; o[i] = Math.min(1, t * 120) * Math.exp(-t * 3.4) * (Math.sin(w * i) + 0.35 * Math.sin(2 * w * i) + 0.12 * Math.sin(3 * w * i)) * 0.7; }
       return o;
     },
+    // Senar gesek pendek dan panjang: gelombang gergaji yang dibangun dari nada-nada atasnya.
+    gesek(f) { return gergaji(f, 0.26, 9, (t, d) => Math.min(1, t * 90) * Math.exp(-t * 9) * Math.min(1, (d - t) * 60)); },
+    biola(f) { return gergaji(f, 1.5, 7, (t, d) => Math.min(1, t * 7) * Math.min(1, (d - t) * 3), 0.006); },
+    genderang(f) {
+      const n = Math.floor(sr * 0.9), o = new Float32Array(n); let l = 0, w = 0;
+      for (let i = 0; i < n; i++) { const t = i / sr; w += 2 * Math.PI * (f * 0.25 + 70 * Math.exp(-t * 26)) / sr; l += 0.12 * (r() * 2 - 1 - l); o[i] = (Math.sin(w) * Math.exp(-t * 6.5) + 1.6 * l * Math.exp(-t * 22)) * Math.min(1, i / 60); }
+      return o;
+    },
     kocok() { const n = Math.floor(sr * 0.07), o = new Float32Array(n); let l = 0; for (let i = 0; i < n; i++) { const x = r() * 2 - 1; o[i] = (x - l) * Math.exp(-i / sr * 55) * Math.min(1, i / 90); l = x; } return o; },
   };
   return (nama, n = 0) => { const k = nama + n; if (!simpan.has(k)) simpan.set(k, buat[nama](hz(n))); return simpan.get(k); };
 }
 // Hasil: [kiri, kanan] sepanjang "detik", puncaknya 0,8 dan memudar di akhir.
-export function buatMusik(suasana, detik, sr, benih) {
+// tenaga(t) = 0 sampai 1, hanya untuk Megah: seberapa keras genderang dan senarnya di detik itu.
+export function buatMusik(suasana, detik, sr, benih, tenaga = null) {
   const g = LAGU[suasana] || LAGU.ceria, r = acakan(benih + suasana), nada = alatMusik(sr, r), n = Math.ceil(detik * sr), out = [new Float32Array(n), new Float32Array(n)];
   // Waktu dan kerasnya digeser sedikit supaya terdengar seperti dimainkan orang.
   const taruh = (b, t, v0, pan = 0) => { const v = v0 * (0.82 + r() * 0.36), s = Math.round((t + (r() - 0.5) * 0.016) * sr), a = Math.min(b.length, n - s), kiri = v * Math.cos((pan + 1) * Math.PI / 4), kanan = v * Math.sin((pan + 1) * Math.PI / 4); for (let i = Math.max(0, -s); i < a; i++) { out[0][s + i] += b[i] * kiri; out[1][s + i] += b[i] * kanan; } };
@@ -59,10 +70,15 @@ export function buatMusik(suasana, detik, sr, benih) {
     akor.slice(0, 3).forEach((x, i) => bantal(hz(x), t - 0.15, bar + 0.5, g.petik === 'jarang' ? 0.075 : 0.045, (i - 1) * 0.5));
     [0, 2].forEach((k) => taruh(nada('bas', akor[0] - 12), t + k * ketuk, k ? 0.32 : 0.42));
     if (g.petik === 'gitar') (b % 4 === 3 ? [0, 1.5] : [0, 1.5, 2.5, 3]).forEach((k, j) => { const l = j % 2 ? [...akor].reverse() : akor; [...l, akor[0] + 12].forEach((x, i) => taruh(nada('petik', x), t + k * ketuk + i * 0.011, j % 2 ? 0.1 : 0.15, -0.25)); });
-    else if (g.petik === 'arpegio') Array.from({ length: b % 4 === 3 ? 5 : 8 }, (_, k) => taruh(nada('petik', [...akor, akor[0] + 12, akor[1] + 12][[0, 2, 3, 1, 4, 3, 2, 1][k] % (akor.length + 2)]), t + k * ketuk / 2, k % 4 ? 0.2 : 0.27, k % 2 ? 0.3 : -0.3));
+    else if (g.petik === 'gesek') {
+      const kuat = (x) => (tenaga ? tenaga(Math.min(detik, t + x * ketuk)) : b % 8 < 2 ? 0.4 : 0.8);
+      // Genderang: pola tiga-tiga-dua, dengan rentetan kecil di ujung bait.
+      [[0, 1], [1.5, 0.6], [3, 0.8], ...(b % 4 === 3 ? [[2.5, 0.5], [3.5, 0.7], [3.75, 0.6]] : [[2, 0.35]])].forEach(([x, v]) => { const k = kuat(x); if (k > 0.3) taruh(nada('genderang', x === 0 ? 0 : 4), t + x * ketuk, 0.62 * v * k, x ? 0.2 : 0); });
+      for (let k = 0; k < 8; k++) { const v = kuat(k / 2); taruh(nada('gesek', akor[[0, 0, 2, 0, 1, 0, 2, 1][k]] + (v > 0.6 ? 0 : 12) - 12), t + k * ketuk / 2, (k % 4 ? 0.2 : 0.3) * (0.25 + 0.75 * v), k % 2 ? 0.35 : -0.35); }
+    } else if (g.petik === 'arpegio') Array.from({ length: b % 4 === 3 ? 5 : 8 }, (_, k) => taruh(nada('petik', [...akor, akor[0] + 12, akor[1] + 12][[0, 2, 3, 1, 4, 3, 2, 1][k] % (akor.length + 2)]), t + k * ketuk / 2, k % 4 ? 0.2 : 0.27, k % 2 ? 0.3 : -0.3));
     else [0, 1.5, 3].forEach((k, i) => taruh(nada('petik', akor[(i + b) % 3] + 12), t + k * ketuk, 0.24, i - 1));
     if (g.kocok && b > 0) for (let k = 0; k < 8; k++) taruh(nada('kocok'), t + k * ketuk / 2, g.kocok * (k % 2 ? 1.5 : 1), 0.35);
-    if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 5 ? -1 : x))).forEach((x, k) => { if (x >= 0) taruh(nada('lonceng', g.tangga[x] + naik + 12), t + k * ketuk / 2, 0.17 * (k % 2 ? 0.8 : 1), 0.2); });
+    if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 5 ? -1 : x))).forEach((x, k) => { if (x >= 0) taruh(g.petik === 'gesek' ? nada('biola', g.tangga[x] + naik) : nada('lonceng', g.tangga[x] + naik + 12), t + k * ketuk / 2, 0.17 * (k % 2 ? 0.8 : 1), 0.2); });
   }
   let puncak = 1e-6;
   for (const c of out) for (let i = 0; i < n; i++) puncak = Math.max(puncak, Math.abs(c[i]));
@@ -79,5 +95,13 @@ export function buatDesir(sr) {
     b += f * a; a += f * (r() * 2 - 1 - b - 0.7 * a);
     o[i] = a * Math.sin(Math.PI * u) ** 2 * 0.8;
   }
+  return o;
+}
+// Hentakan rendah untuk adegan aksi: nada yang jatuh ke dasar, dengan sedikit bunyi kayu di depannya.
+export function buatDentum(sr) {
+  const n = Math.round(sr * 1.3), o = new Float32Array(n), r = acakan('dentum');
+  let w = 0, l = 0, puncak = 0;
+  for (let i = 0; i < n; i++) { const t = i / sr; w += 2 * Math.PI * (34 + 78 * Math.exp(-t * 9)) / sr; l += 0.05 * (r() * 2 - 1 - l); o[i] = (Math.sin(w) * Math.exp(-t * 4.2) + 1.3 * l * Math.exp(-t * 12)) * Math.min(1, i / 40, (n - i) / 900); puncak = Math.max(puncak, Math.abs(o[i])); }
+  for (let i = 0; i < n; i++) o[i] /= puncak;
   return o;
 }

@@ -12,7 +12,7 @@ import { jadiVideo, bibirBasi } from './gerak.js';
 import { daftarVideo, langkahKlip } from './klip.js';
 import { diApk, simpanKeHp, bagikan, salin as salinTeks } from './perangkat.js';
 import { hitungKata } from './penulis.js';
-import { prewed } from './zaman.js';
+import { prewed, aksi } from './zaman.js';
 import { bersuara } from './status.js';
 import { bukaTugas } from './tim.js';
 import { el, tombol, tanyaDulu } from './ui.js';
@@ -47,7 +47,7 @@ async function pasangSuara(p, e, i, blob, kata) {
   if (kata !== undefined && hitungKata(a.narasi) / detik > 6.5) throw gagal('rusak', 'Suaranya terpotong. Coba lagi, atau pilih model lain.');
   const lama = a.suara?.id;
   a.suara = { id: await simpanBerkas(blob), detik, kata: kata || null, teks: tulisan(a) };
-  e.suaraOk = false; e.videoOk = 0;
+  e.suaraOk = false; e.videoOk = 0; delete e.sunyi;
   if (!simpan(p, e)) throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi suaranya belum tersimpan.');
   hapusFoto([lama]);
 }
@@ -59,7 +59,7 @@ function bacakan(p, e, nomor) {
       const i = antre.shift(), a = e.cerita.adegan[i];
       sedang.add(`s${i}`); o.segar();
       try {
-        const dialog = bertokoh(a), h = dialog ? await bacaDialog(p, a, o) : await suarakan(p, a.narasi, o);
+        const dialog = bertokoh(a), h = dialog ? await bacaDialog(p, a, o) : await suarakan(p, a.narasi, { ...o, rasa: a.aksi?.rasa });
         e.biaya = (e.biaya || 0) + (h.biaya || 0);
         await pasangSuara(p, e, i, h.blob, h.kata);
         const n = suaraProyek(p);
@@ -88,7 +88,7 @@ async function pakaiGratis() {
 }
 // Tombol utama tahap Suara.
 export function tombolBacakan(p, e, belum) {
-  const h = hargaCerita(p), semua = belum.length === e.cerita.adegan.length;
+  const h = hargaCerita(p), semua = belum.length === e.cerita.adegan.filter((a) => a.narasi.trim()).length;
   return tombol(`${semua ? 'Buat semua suara' : `Buat ${belum.length} sisanya`}${h && semua ? ` (${h})` : ''}`, () => bacakan(p, e, belum), 'utama');
 }
 export function siapaNarator(p, e) {
@@ -97,7 +97,7 @@ export function siapaNarator(p, e) {
     el('a', { href: '#/tim', onclick: () => bukaTugas('narator') }, putus ? 'Sambungkan' : 'Ganti'), e.biaya ? `. Episode ini sudah memakai ${uang(e.biaya)}.` : null);
 }
 export function atasSuara(p, e, k) {
-  const a = e.cerita.adegan, belum = a.map((x, i) => (bersuara(x) ? -1 : i)).filter((i) => i >= 0), semua = a.map((_, i) => i), oto = otomatis(p), h = hargaCerita(p), siap = suaraDisetujui(p, e), pesan = el('p', { role: 'status', class: 'salah' });
+  const l = e.cerita.adegan, a = l.filter((x) => x.narasi.trim()), belum = l.map((x, i) => (bersuara(x) ? -1 : i)).filter((i) => i >= 0), semua = a.map((x) => l.indexOf(x)), oto = otomatis(p), h = hargaCerita(p), siap = suaraDisetujui(p, e), pesan = el('p', { role: 'status', class: 'salah' });
   const pilih = el('div', { class: 'pilihsuara', hidden: true });
   if (oto && !k) {
     pilihanSuara(p).then((s) => {
@@ -113,13 +113,14 @@ export function atasSuara(p, e, k) {
     }).catch((x) => { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca.'; });
   }
   const tawar = !oto && tersambung('openrouter') ? el('div', { class: 'tawar' }, el('p', {}, 'Mau dibacakan AI? Ada suara gratis yang bagus untuk bahasa Indonesia.'), tombol('Pakai suara gratis', async () => { try { await pakaiGratis(); app.gambarUlang(); } catch (x) { pesan.textContent = x.kind ? x.message : 'Daftar suaranya gagal dibaca. Coba lagi.'; } })) : null;
-  return el('div', { class: 'atas' }, el('div', {}, el('h2', {}, belum.length ? `${a.length - belum.length} dari ${a.length} adegan sudah bersuara` : 'Semua adegan sudah bersuara'),
+  return el('div', { class: 'atas' }, el('div', {}, el('h2', {}, e.sunyi ? 'Teks saja, tanpa narator' : belum.length ? `${a.length - belum.length} dari ${a.length} adegan sudah bersuara` : 'Semua adegan sudah bersuara'),
     oto ? null : el('p', {}, 'Rekam tiap adegan lewat mikrofon, atau masukkan file suara dari app lain. Gratis.'), siap ? null : el('p', { class: 'k1' }, 'Suara tokohnya belum disetujui. Dengarkan contohnya di tahap Karakter, lalu setujui.'), pilih, pesan, catatanMesin(p, e, k), tawar),
   !k && belum.length < a.length ? el('div', { class: 'aksi' }, tombolPutar('Dengarkan semua', a.filter(bersuara).map((x) => x.suara.id))) : null);
 }
 let merekam = null; // { e, i, mulai }
 export function alatSuara(p, e, a, i, k) {
   if (k) return k.sedang.has(`s${i}`) ? [el('p', {}, 'Adegan ini sedang dibacakan.')] : [];
+  if (!a.narasi.trim()) return [el('p', { class: 'petunjuk' }, 'Adegan ini tanpa kalimat, hanya musik dan bunyinya. Tulis kalimat di atas kalau mau dibacakan.')];
   const ada = !!a.suara, basi = ada && !bersuara(a), pesan = el('p', { role: 'status' });
   const masuk = async (blob) => { app.galat.delete(e.id); try { await pasangSuara(p, e, i, blob); } catch (x) { app.galat.set(e.id, { teks: x.kind ? x.message : 'Suaranya gagal dimasukkan. Coba lagi.' }); } app.gambarUlang(); };
   const rekam = tombol(merekam ? 'Selesai merekam' : ada ? 'Rekam ulang' : 'Rekam', async () => {
@@ -139,8 +140,8 @@ export function batalRekam() { if (merekam) { merekam = null; selesaiRekam(); } 
 const jadi = new Map(); // id episode -> { url, blob, w, h, detik, kunci }. Hanya di memori: filenya besar dan bisa dibuat lagi gratis.
 let film = null; // { kunci, janji }
 const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && !bibirBasi(a) && a.video) || null);
-const filmAwal = (p, e) => ({ musik: prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true });
-const kunciFilm = (p, e) => JSON.stringify([e.id, prewed(e) && [e.cerita.zaman.map((z) => [z.atas, z.nama, z.tahun]), e.cerita.penutup], e.film.musik, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
+const filmAwal = (p, e) => ({ musik: aksi(e) ? 'megah' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true });
+const kunciFilm = (p, e) => JSON.stringify([e.id, prewed(e) && [e.cerita.zaman.map((z) => [z.atas, z.nama, z.tahun]), e.cerita.penutup, !!e.sunyi], e.film.musik, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
 const kunciVideo = (p, e) => kunciFilm(p, e) + e.film.teks + e.film.judul + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
 function ambilFilm(p, e) {
   const kunci = kunciFilm(p, e);
@@ -230,6 +231,6 @@ export function layarVideo(p, e, k) {
   return [el('div', { class: 'studio' },
     el('div', { class: 'tonton' }, el('figure', {}, kanvas, info), el('div', { class: 'kendali' }, putar, geser, waktu)),
     el('div', { class: 'aturan' }, kotak, daftarVideo(p, e, k, keAdegan),
-      k ? null : el('div', { class: 'pilihan' }, el('label', { for: 'musik' }, 'Musik latar'), musik, el('p', {}, 'Dibuat Jadiin sendiri, jadi aman dari klaim hak cipta.'), saklar('teks', prewed(e) ? 'Teks di layar' : 'Teks mengikuti suara'), prewed(e) ? null : saklar('judul', 'Judul di awal')),
+      k ? null : el('div', { class: 'pilihan' }, el('label', { for: 'musik' }, 'Musik latar'), musik, el('p', {}, 'Dibuat Jadiin sendiri, jadi aman dari klaim hak cipta.'), saklar('teks', prewed(e) && !aksi(e) ? 'Teks di layar' : 'Teks mengikuti suara'), prewed(e) ? null : saklar('judul', 'Judul di awal')),
       el('div', { class: 'pilihan' }, el('h2', {}, 'Untuk unggahan'), el('p', {}, e.cerita.caption), el('p', {}, e.cerita.tagar.join(' ')), el('div', { class: 'aksi' }, tombol('Salin caption', async () => { try { await salinTeks(cap); pesan.textContent = 'Caption tersalin.'; } catch { pesan.textContent = 'Belum bisa disalin.'; } })), pesan)))];
 }

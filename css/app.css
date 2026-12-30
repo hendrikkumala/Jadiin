@@ -1,4 +1,5 @@
 @font-face{font-family:Archivo;src:url(../font/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Marcellus;src:url(../font/marcellus.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--nav:74px;--bg:#1a1b1d;--panel:#242628;--angkat:#303336;--garis:#3b3f43;--ink:#f0eeea;--redup:#b2b5b8;--aksen:#ff6a2b;--aksen2:#b93f0d;--di:#1b0d05;--hijau:#7fd18b;--kuning:#f2c14e;--merah:#ff9a89;--r:10px}
 *{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}
 body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 Archivo,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(var(--nav) + env(safe-area-inset-bottom)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}

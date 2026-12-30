@@ -63,8 +63,8 @@ export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bi
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
 // Prewedding: n kehidupan. Film realistis: semua adegan jadi video, kecuali yang diisi rekaman sendiri. Kartun: semua pertemuan kecuali yang terakhir, ditambah pernikahannya, jadi video.
-export async function kiraPrewed(n, gerak, wajah = 2, rekam = false) {
-  const gambar = jumlahGambar(n, rekam), klip = gerak === 'video' ? gambar : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
+export async function kiraPrewed(n, gerak, wajah = 2, rekam = false, laga = false) {
+  const gambar = jumlahGambar(n, rekam, laga), klip = gerak === 'video' ? gambar : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(laga ? [['narator', p.narator.biaya]] : []), ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
 // Model yang dipakai bermasalah: tawarkan satu pengganti yang sudah dites. Tidak pernah pindah sendiri.

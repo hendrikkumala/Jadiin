@@ -9,7 +9,7 @@ import { periksaVideo, videoDilihat, bisaLihat } from './pemeriksa.js';
 import { simpanBerkas, simpanFoto, hapusFoto, gambarFoto, unduhFoto } from './foto.js';
 import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu } from './ui.js';
-import { prewed, nyata } from './zaman.js';
+import { prewed, nyata, aksi } from './zaman.js';
 
 let app = null; // { jalankan, gambarUlang, galat }
 export const pasangKlip = (x) => { app = x; };
@@ -131,7 +131,7 @@ export function tawaranAi(ulang = app.gambarUlang) {
 
 function satuRekaman(p, e, a, film) {
   const i = e.cerita.adegan.indexOf(a);
-  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', {}, el('h3', {}, `Adegan ${i + 1}, rekaman kalian`), el('p', { class: a.video ? 'k0' : undefined }, a.video ? `Rekaman ${Math.round(a.video.detik)} detik, dipakai ${a.detik.toLocaleString('id-ID')} detik` : 'Belum ada rekamannya'),
+  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', {}, el('h3', {}, `Adegan ${i + 1}, rekaman kalian`), el('p', { class: a.video ? 'k0' : undefined }, a.video ? `Rekaman ${Math.round(a.video.detik)} detik, dipakai ${(a.aksi ? lamaVideo(a).perlu : a.detik).toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik` : 'Belum ada rekamannya'),
     el('div', { class: 'aksi' }, tombolRekam(p, e, a)), a.video ? aturKlip(p, e, a, i, film) : null));
 }
 function satu(p, e, a, film) {
@@ -173,6 +173,6 @@ export function daftarVideo(p, e, k, film) {
   if (!l.length) return el('div', { class: 'klipku' }, el('p', {}, 'Belum ada adegan yang ditandai jadi video. Tandai di tahap Gambar.'));
   const cara = !belum.length ? null : ai ? el('p', {}, 'Dibuat AI dari gambar yang sudah kamu setujui, memakai saldo OpenRouter. Biarkan halaman ini terbuka.')
     : [tawaranAi(), el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
-      el('p', {}, 'Suara bawaan videonya dimatikan. Adegan yang belum ada videonya tetap memakai gambar bergerak.')];
+      el('p', {}, `${aksi(e) ? 'Bunyi videonya ikut dipakai pelan di bawah narator.' : 'Suara bawaan videonya dimatikan.'} Adegan yang belum ada videonya tetap memakai gambar bergerak.`)];
   return el('div', { class: 'klipku' }, el('h2', {}, !belum.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`), cara, l.map((a) => satu(p, e, a, film)));
 }

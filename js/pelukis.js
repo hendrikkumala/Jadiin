@@ -6,7 +6,7 @@ import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
 import { letakKalimat } from './pemeriksa.js';
-import { perintahWajah, perintahZaman, gambarTemu } from './zaman.js';
+import { perintahWajah, perintahZaman, gambarTemu, aksi } from './zaman.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 
 const mesin = () => tim().pilih.pelukis;
@@ -32,7 +32,7 @@ const KAMERA = [
 const kamera = (e, a) => { const l = e.cerita.adegan, i = l.indexOf(a); return i === l.length - 1 ? 'warm wide shot at eye level, everyone and everything visible' : KAMERA[Math.max(0, i) % KAMERA.length]; };
 export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a.rencana.awal;
 export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '') {
-  if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan) });
+  if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;

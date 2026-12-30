@@ -5,6 +5,7 @@ import { simpan, tim } from './simpan.js';
 import { daftar, mesinBibir, kepala, gagal } from './provider.js';
 import { masalah, keB64, jeda } from './pelukis.js';
 import { ambilFoto, simpanBerkas, hapusFoto, bacaGambar, jadiBlob } from './foto.js';
+import { aksi } from './zaman.js';
 import { bacaSuara, AWAL } from './film.js';
 import { jadiWav } from './narator.js';
 import { caraVideo, bagianBicara, lamaVideo, perintahVideo, ukurVideo } from './gerak.js';
@@ -69,7 +70,7 @@ async function pesanan(p, e, a, o) {
   }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik), berkas = await ambilFoto(a.foto);
   if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
-  return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: '9:16', ...(m.bisu && { generate_audio: false }) } };
+  return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: '9:16', ...(m.bisu && { generate_audio: aksi(e) && !m.bunyiMahal }) } };
 }
 const sidik = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
 const jawaban = async (r) => { const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch {} return { status: r.status, ok: r.ok, d, info: JSON.stringify(d.error || t).slice(0, 2000) }; };

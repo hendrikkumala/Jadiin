@@ -126,7 +126,7 @@ export function layarPanduan(layar, jalur, ulang) {
     el('nav', { class: 'jalur', 'aria-label': 'Cara memakai AI' }, Object.entries(JALUR).map(([id, [nama, ket]]) => el('a', { href: `#/panduan/${id}`, 'aria-current': id === jalur ? 'page' : undefined }, el('b', {}, nama), el('span', {}, ket)))),
     el('div', { class: 'isijalur' }, tempat ? null : kabar, { gratis, praktis, api, model }[jalur]()),
     el('div', { class: 'carapakai' },
-      el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket)))), el('p', {}, 'Mau video untuk pasangan? Coba ', el('a', { href: '#/prewed' }, 'Prewedding lintas zaman'), '. Pilih kartun yang mirip kalian, atau film realistis dengan pemeran rekaan dan rekaman kalian sendiri di akhirnya. Lalu ikuti tombol yang sama.')),
+      el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket)))), el('p', {}, 'Mau video untuk pasangan? Coba ', el('a', { href: '#/prewed' }, 'Prewedding lintas zaman'), '. Pilih kartun yang mirip kalian, film realistis dengan pemeran rekaan dan rekaman kalian sendiri di akhirnya, atau aksi romantis dengan narator dan efek. Lalu ikuti tombol yang sama.')),
       el('div', {}, el('h2', {}, 'Kalau macet'), MACET.map(([a, b]) => el('details', { class: 'macet', open: buka.includes(a) }, el('summary', {}, a), el('p', {}, b))),
         pasangAndroid(), el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '.')))));
   kembalikanFokus();

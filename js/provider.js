@@ -160,7 +160,7 @@ const bisaVideo = (m) => (m.supported_frame_images || []).includes('first_frame'
 function perDetik(h = {}) {
   const l = Object.entries(h).filter(([k]) => /^(duration_seconds|cents_per_(video_output_second|second_output))/.test(k)).map(([k, v]) => [k, Number(v) * (k.startsWith('cents') ? 0.01 : 1)]).filter(([, v]) => v > 0);
   const hd = l.filter(([k]) => /7(20|68)p/.test(k)), pilih = (hd.length ? hd : l).map(([, v]) => v);
-  return pilih.length ? { biaya: Math.min(...pilih), harga: `${uang(Math.min(...pilih))} / detik` } : { harga: CEK };
+  return pilih.length ? { biaya: Math.min(...pilih), ...(l.some(([k]) => /without_audio/.test(k)) && { bunyiMahal: true }), harga: `${uang(Math.min(...pilih))} / detik` } : { harga: CEK };
 }
 // Model yang menggerakkan bibir mengikuti suara kita. Ia tidak menerima perintah durasi, jadi tidak ada di daftar pilihan Video.
 export async function mesinBibir() {
