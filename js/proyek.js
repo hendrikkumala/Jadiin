@@ -34,7 +34,7 @@ export function semuaProyek(layar) {
   layar.replaceChildren(el('section', {}, el('header', {}, el('h1', {}, 'Proyek'), tombol('Proyek baru', () => app.episodeBaru(null), 'utama')),
     el('div', { class: 'rak' }, list.map((p, i) => el('details', { class: 'folder', open: folder.get(p.id) ?? i === 0, ontoggle: (x) => folder.set(p.id, x.target.open) },
       el('summary', {}, sampul(p), el('span', {}, el('b', {}, namaProyek(p)), `${hitungan(p)}. ${tanggal(p.diubah)}`)),
-      el('div', { class: 'isifolder' }, p.episode.map((e) => barisEpisode(p, e)), el('div', { class: 'aksi' }, tombol('Episode baru', () => app.episodeBaru(p)), el('a', { class: 'biasa', href: `#/p/${p.id}` }, 'Buka proyek')))))), kotakCadangan(list)));
+      el('div', { class: 'isifolder' }, p.episode.map((e) => barisEpisode(p, e)), el('div', { class: 'aksi' }, tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p)), el('a', { class: 'biasa', href: `#/p/${p.id}` }, 'Buka proyek')))))), kotakCadangan(list)));
 }
 // l = proyek yang dicadangkan; null = hanya memulihkan.
 function kotakCadangan(l, satu = false) {
@@ -60,7 +60,7 @@ export function satuProyek(layar, p) {
   const nama = el('input', { id: 'nama', maxlength: 60, value: p.nama, placeholder: namaBawaan(p), onchange: () => { p.nama = nama.value.trim(); simpan(p); document.title = `${namaProyek(p)} - Jadiin`; } }), tokoh = tokohTetap(p, {});
   layar.replaceChildren(el('section', { class: 'serial' },
     el('header', {}, el('div', {}, el('a', { class: 'balik', href: '#/proyek' }, 'Semua proyek'), el('h1', {}, el('label', { for: 'nama', class: 'sr' }, 'Nama proyek'), nama), el('p', {}, rincian(p)))),
-    el('div', { class: 'daftar' }, el('div', { class: 'judulbaris' }, el('h2', {}, 'Episode'), tombol('Episode baru', () => app.episodeBaru(p), 'utama')), p.episode.length ? p.episode.map((e) => barisEpisode(p, e, true)) : el('p', {}, 'Belum ada episode.')),
+    el('div', { class: 'daftar' }, el('div', { class: 'judulbaris' }, el('h2', {}, 'Episode'), tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p), 'utama')), p.episode.length ? p.episode.map((e) => barisEpisode(p, e, true)) : el('p', {}, 'Belum ada episode.')),
     el('div', { class: 'tokoh' }, el('h2', {}, 'Tokoh tetap'), tokoh.length ? [el('p', {}, 'Dipakai lagi di episode berikutnya, dengan wajah dan suara yang sama.'), tokoh.map((k) => el('div', { class: 'orang' }, fotoTokoh(p, k.nama) ? gambarFoto(fotoTokoh(p, k.nama).id) : null, el('p', {}, el('b', {}, k.nama), `: ${k.ciri}`)))] : el('p', {}, 'Muncul setelah naskah pertama jadi.'),
       el('a', { class: 'kebuku', href: `#/p/${p.id}/buku` }, alat('buku'), el('span', {}, el('b', {}, 'Buku proyek'), usulBaru(p) ? `${usulBaru(p)} usulan menunggu kamu` : 'Tokoh, dunia, ingatan cerita, dan aturanmu'))),
     lipat('Cadangan dan lainnya', `lain${p.id}`, kotakCadangan([p], true), el('div', { class: 'aksi' }, el('a', { class: 'biasa', href: '#/tanya' }, 'Tanya Produser'),

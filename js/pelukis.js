@@ -6,6 +6,7 @@ import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
 import { letakKalimat } from './pemeriksa.js';
+import { perintahWajah, perintahZaman, gambarTemu } from './zaman.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 
 const mesin = () => tim().pilih.pelukis;
@@ -17,6 +18,7 @@ const gaya = (p) => (p.gaya === SENDIRI ? p.gayaTeks : (GAYA.find((g) => g[0] ==
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
 export function perintahTokoh(p, k, catatan = '', adaAcuan = false) {
+  if (p.templat) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan);
   return `${adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Standing in a neutral pose facing the viewer, friendly face. Style: ${gaya(p)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
@@ -30,6 +32,7 @@ const KAMERA = [
 const kamera = (e, a) => { const l = e.cerita.adegan, i = l.indexOf(a); return i === l.length - 1 ? 'warm wide shot at eye level, everyone and everything visible' : KAMERA[Math.max(0, i) % KAMERA.length]; };
 export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a.rencana.awal;
 export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '') {
+  if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
@@ -98,8 +101,8 @@ function hasil(prov, d) {
   }
   return d.data?.[0]?.b64_json;
 }
-// buat(satu) menyusun perintah; satu = tokohnya dijajarkan di satu lembar. Hasil: { blob, biaya (dolar, kalau diberi tahu) }.
-export async function lukis(buat, acuan, { signal, tegak = true, kabar = () => {} }) {
+// buat(satu) menyusun perintah; satu = tokohnya dijajarkan di satu lembar, atau hanya contoh pertama yang dikirim (cukupSatu). Hasil: { blob, biaya (dolar, kalau diberi tahu) }.
+export async function lukis(buat, acuan, { signal, tegak = true, cukupSatu = false, kabar = () => {} }) {
   const m = mesin(), n = PROV[m.prov].nama;
   if (!otomatis()) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
   const lepas = saldoGratis() ? await jagaSaldo() : null;
@@ -107,7 +110,7 @@ export async function lukis(buat, acuan, { signal, tegak = true, kabar = () => {
   const waktu = AbortSignal.timeout(180000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
   try {
     const s = await sifat(m), satu = acuan.length > (s.maks || 1);
-    const [url, isi] = await minta(m, buat(satu), satu ? [await lembarAcuan(acuan)] : acuan, tegak, s);
+    const [url, isi] = await minta(m, buat(satu), satu ? [cukupSatu ? acuan[0] : await lembarAcuan(acuan)] : acuan, tegak, s);
     for (let i = 0; ; i++) {
       const res = await fetch(url, { method: 'POST', signal: batas, ...isi }), teks = await res.text();
       let d = {};

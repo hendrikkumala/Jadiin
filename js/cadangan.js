@@ -3,6 +3,7 @@ import { semua, simpan, hapus, buatId } from './simpan.js';
 import { ambilFoto, simpanBerkas, hapusFoto } from './foto.js';
 import { GAYA, SENDIRI } from './gaya.js';
 import { JENIS, DURASI } from './penulis.js';
+import { BATAS, SUASANA_PW } from './zaman.js';
 
 const gagal = (message) => Object.assign(new Error(message), { kind: 'cadangan' });
 // Semua id berkas di satu proyek, lewat fungsi ganti(id) -> id baru.
@@ -89,27 +90,34 @@ const letak = (x) => ({ benda: T(x.benda, 80), letak: T(x.letak, 20), rinci_en: 
 const catat = (v) => ({ saat: L(v.saat, 8).map(O).map(letak), akhir: L(v.akhir, 8).map(O).map(letak), waktu: T(v.waktu, 20), teks: T(v.teks) });
 const lihat = (v) => ({ sig: T(v.sig, 20000), foto: ID(v.foto), terlihat: T(v.terlihat, 600), benda: L(v.benda, 8).map(O).map((x) => ({ letak: T(x.letak, 20), jumlah: N(x.jumlah, 0, 99) })), tokoh: L(v.tokoh, 8).map((x) => N(x, 0, 99)), ...(Array.isArray(v.dua) && { dua: teksL(v.dua, 2), tinggi: T(v.tinggi, 40) }), ...(typeof v.mulut === 'boolean' && { mulut: v.mulut }), waktu: T(v.waktu, 20), tulisan: T(v.tulisan, 200), janggal: T(v.janggal, 400), cocok: v.cocok !== false, alasan: T(v.alasan, 600) });
 const masalah = (v) => L(v, 40).map(O).map((x) => ({ i: N(x.i, 0, 50), masalah: T(x.masalah, 600) }));
+const tilik = (v) => ({ sig: T(v.sig, 20000), tokoh: L(v.tokoh, 2).map((x) => N(x, 0, 99)), utama: N(v.utama, 0, 99), dewasa: v.dewasa !== false, baju: teksL(v.baju, 2), sama: v.sama !== false, asing: T(v.asing, 400), tulisan: T(v.tulisan, 200), janggal: T(v.janggal, 400) });
+const BABAK = ['dia1', 'dia2', 'temu', 'nikah'];
 function adegan(a) {
   const s = O(a.suara), v = O(a.video), r = O(a.rencana), j = O(a.tugas), w = O(a.wajah);
   const ucap = L(a.ucap, 12).map(O).map((x) => ({ siapa: T(x.siapa, 80), teks: T(x.teks) })).filter((x) => x.teks);
-  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }), ...(a.cara === 'bicara' && { cara: 'bicara' }), ...(a.ke > 0 && { ke: N(a.ke, 0, 1e4) }),
+  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }), ...(a.cara === 'bicara' && { cara: 'bicara' }), ...(a.ke > 0 && { ke: N(a.ke, 0, 1e4) }), ...(BABAK.includes(a.babak) && { zaman: N(a.zaman, 0, BATAS[1]), babak: a.babak, detik: N(a.detik, 0.5, 20), ...(a.tilik && { tilik: tilik(O(a.tilik)) }) }),
     ...(/^[\w-]{1,120}$/.test(j.id) && ID(j.foto) && { tugas: { id: j.id, cara: j.cara === 'bicara' ? 'bicara' : 'aksi', foto: j.foto, waktu: N(j.waktu), ...(j.cara === 'bicara' && { di: N(j.di, -5, 300), nada: N(j.nada, 0, 300) }) } }),
     ...(ID(w.foto) && L(w.kotak, 4).filter(Number.isFinite).length === 4 && { wajah: { foto: w.foto, siapa: T(w.siapa, 80), kotak: w.kotak.slice(0, 4).map((x) => N(x, 0, 1)) } }),
-    ...(a.catat && { catat: catat(O(a.catat)) }), ...(a.lihat && { lihat: lihat(O(a.lihat)) }), ...(ID(a.biar) && { biar: a.biar }), ...(r.teks && { rencana: { awal: T(r.awal), gerak: teksL(r.gerak), teks: T(r.teks) } }),
+    ...(a.catat && { catat: catat(O(a.catat)) }), ...(a.lihat && { lihat: lihat(O(a.lihat)) }), ...(ID(a.biar) && { biar: a.biar }), ...((r.teks || a.babak && r.gerak) && { rencana: { awal: T(r.awal), gerak: teksL(r.gerak), teks: T(r.teks) } }),
     ...(ID(s.id) && s.detik > 0 && { suara: { id: s.id, detik: N(s.detik, 0.1, 300), kata: Array.isArray(s.kata) ? L(s.kata, 400).filter((k) => Array.isArray(k) && typeof k[0] === 'string' && Number.isFinite(k[1]) && Number.isFinite(k[2])).map((k) => k.slice(0, 3)) : null, teks: T(s.teks) } }),
     ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(Number.isFinite(v.di) && { di: N(v.di, -5, 300), nada: N(v.nada, 0, 300) }), ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
 }
+// Prewedding: isian dan zamannya harus lengkap, karena filmnya disusun dari sana.
+function isianPw(v) { const zaman = L(v.zaman, BATAS[1]).map(O).map((z) => ({ tempat: T(z.tempat, 60), tahun: T(z.tahun, 8) })); return zaman.length < BATAS[0] ? null : { zaman, suasana: SUASANA_PW.some(([s]) => s === v.suasana) ? v.suasana : SUASANA_PW[0][0], tanggal: /^\d{4}-\d\d-\d\d$/.test(v.tanggal) ? v.tanggal : '', cerita: T(v.cerita, 500) }; }
+const dua = (l, n) => [T(L(l, 2)[0], n), T(L(l, 2)[1], n)];
+function zamanPw(c, pw) { const zaman = L(c.zaman, BATAS[1] + 1).map(O).map((z) => ({ atas: T(z.atas, 40), nama: T(z.nama, 40), tahun: T(z.tahun, 8), baju: dua(z.baju, 1200), baju_id: dua(z.baju_id, 300) })); return zaman.length === pw.zaman.length + 1 ? { zaman, penutup: [0, 1, 2, 3].map((i) => T(L(c.penutup, 4)[i], 50)) } : null; }
 function episode(e) {
-  const c = e.cerita && L(e.cerita.adegan, 40).map(O).map(adegan).filter((a) => a.narasi), f = O(e.film), ideas = L(e.ideas, 9).map(O).map((i) => ({ judul: T(i.judul, 200), cerita: T(i.cerita), kejutan: T(i.kejutan) })), ada = c?.length > 0;
-  return { id: ID(e.id) || buatId(), dibuat: N(e.dibuat), ide: T(e.ide), ideas, pilih: Number.isInteger(e.pilih) && ideas[e.pilih] ? e.pilih : null, setuju: ada && !!e.setuju, karakterOk: ada && !!e.karakterOk, gambarOk: ada && !!e.gambarOk, suaraOk: ada && !!e.suaraOk, videoOk: ada ? N(e.videoOk) : 0, biaya: N(e.biaya, 0, 1e4), ...(MODE(e.gerak) && { gerak: e.gerak }),
+  const pw = e.pw ? isianPw(O(e.pw)) : null, zp = pw && e.cerita ? zamanPw(O(e.cerita), pw) : null;
+  const c = e.cerita && !(e.pw && !zp) && L(e.cerita.adegan, 40).map(O).map(adegan).filter((a) => (zp ? a.babak && a.zaman < zp.zaman.length : a.narasi && !a.babak)), f = O(e.film), ideas = L(e.ideas, 9).map(O).map((i) => ({ judul: T(i.judul, 200), cerita: T(i.cerita), kejutan: T(i.kejutan) })), ada = c?.length > 0;
+  return { id: ID(e.id) || buatId(), dibuat: N(e.dibuat), ide: T(e.ide), ideas, pilih: Number.isInteger(e.pilih) && ideas[e.pilih] ? e.pilih : null, setuju: ada && !!e.setuju, karakterOk: ada && !!e.karakterOk, gambarOk: ada && !!e.gambarOk, suaraOk: ada && !!e.suaraOk, videoOk: ada ? N(e.videoOk) : 0, biaya: N(e.biaya, 0, 1e4), ...(MODE(e.gerak) && { gerak: e.gerak }), ...(pw && { pw }),
     ...(ada && f.musik && { film: { musik: T(f.musik, 20), teks: !!f.teks, judul: !!f.judul } }),
-    cerita: ada ? { judul: T(e.cerita.judul, 200), karakter: L(e.cerita.karakter, 6).map(O).map(tokoh).filter((k) => k.nama), adegan: c, caption: T(e.cerita.caption), tagar: teksL(e.cerita.tagar), cek: teksL(e.cerita.cek),
+    cerita: ada ? { ...zp, judul: T(e.cerita.judul, 200), karakter: L(e.cerita.karakter, 6).map(O).map(tokoh).filter((k) => k.nama), adegan: c, caption: T(e.cerita.caption), tagar: teksL(e.cerita.tagar), cek: teksL(e.cerita.cek),
       ...(e.cerita.benda && { benda: L(e.cerita.benda, 8).map(O).map((b) => ({ nama: T(b.nama, 80), ciri_en: T(b.ciri_en, 400), tunggal: !!b.tunggal, tampak: L(b.tampak, 40).filter(Number.isFinite) })), mula: L(e.cerita.mula, 8).map(O).map(letak) }), ...(e.cerita.nyambung && { nyambung: { sudah: masalah(O(e.cerita.nyambung).sudah), sisa: masalah(O(e.cerita.nyambung).sisa) } }), ...(Array.isArray(e.cerita.buku) && { buku: L(e.cerita.buku, 6).map(O).map((x) => ({ i: N(x.i, 0, 50), masalah: T(x.masalah, 600), teks: T(x.teks) })) }) } : null };
 }
 function proyek(p) {
-  const n = O(p.narator);
+  const n = O(p.narator), pasangan = p.templat === 'prewedding' ? L(p.pasangan, 2).map(O).map((o) => ({ nama: T(o.nama, 24), jk: o.jk === 'l' ? 'l' : 'p', ciri: T(o.ciri, 600) })).filter((o) => o.nama) : [];
   return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], durasi: Object.hasOwn(DURASI, p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
-    ...(MODE(p.gerak) && { gerak: p.gerak }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
+    ...(MODE(p.gerak) && { gerak: p.gerak }), ...(pasangan.length === 2 && { templat: 'prewedding', pasangan }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
     tinggi: Object.fromEntries(Object.entries(O(p.tinggi)).slice(0, 40).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [T(k, 80), N(v, 5, 100)])),
     foto: Object.fromEntries(Object.entries(O(p.foto)).slice(0, 40).filter(([, f]) => ID(O(f).id)).map(([k, f]) => [T(k, 80), { id: f.id, dari: ID(f.dari) }])),
     ...(n.model && { narator: { model: T(n.model, 120), ...kartuS(n), ...(n.tetap === true && { tetap: true }), ...(O(n.m).id && { m: mesinS(O(n.m)) }) } }), ...(typeof p.ucap === 'boolean' && { ucap: p.ucap }), ...(p.suara && { suara: nama2(p.suara, kartuS) }), ...(p.buku && { buku: bukuS(O(p.buku)) }), episode: L(p.episode, 300).map(O).map(episode) };
@@ -133,7 +141,7 @@ export async function pulihkan(file, kabar = () => {}) {
     for (const p of l) {
       berkas(p, (x) => peta.get(x) || '');
       const sig = (o) => { if (o?.sig) o.sig = o.sig.replace(/[\w-]{8,40}/g, (x) => peta.get(x) || x); }; // tanda "sudah diperiksa" memuat id berkasnya
-      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { sig(a.lihat); sig(a.video?.lihat); }));
+      p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { sig(a.lihat); sig(a.tilik); sig(a.video?.lihat); }));
       for (const [k, f] of Object.entries(p.foto)) if (!f.id) delete p.foto[k];
       p.episode.forEach((e) => e.cerita?.adegan.forEach((a) => { if (!a.foto) delete a.foto; if (!a.suara?.id) delete a.suara; if (!a.video?.id) delete a.video; if (!a.lihat?.foto) delete a.lihat; if (!a.tugas?.foto) delete a.tugas; if (!a.wajah?.foto) delete a.wajah; if (!a.biar) delete a.biar; }));
       [p.narator, ...Object.values(p.suara || {})].forEach((s) => { if (s?.acuan && !s.acuan.id) { delete s.acuan; delete s.ok; } });

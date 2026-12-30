@@ -1,9 +1,10 @@
 // Gerakan: gambar bergerak, semi video (2–3 adegan paling seru), atau full video.
 // Adegan video: adegan.vid = ditandai, .rencana = { awal, gerak: [per kalimat], teks: narasi saat disusun }, .video = { id, detik, foto, mulai, besar, potong, di, nada }, .awal = gambarnya dibuat sebagai momen sebelum aksi.
 // .cara = 'aksi' atau 'bicara' (bibir tokohnya mengikuti suara). Video bicara: di = detik suara saat videonya mulai, nada = panjang suara saat dibuat; suaranya diganti = bibirnya tidak pas lagi.
-import { jadwalKata, pecahKata, AWAL, bingkai, pasangGambar, lamaTampil } from './film.js';
+import { jadwalKata, pecahKata, AWAL, bingkai, pasangGambar, lamaTampil, CEPAT } from './film.js';
 import { tinggiKalimat } from './tinggi.js';
 import { bertokoh, tulisan } from './ucap.js';
+import { perintahKlip } from './zaman.js';
 
 export const GERAK = [
   ['gambar', 'Gambar bergerak', 'Semua adegan digerakkan app dari gambarnya. Gratis, tanpa langkah tambahan.'],
@@ -23,14 +24,15 @@ export function jadiVideo(p, e, a) {
 }
 export function tandai(p, e, a, ya) { const l = e.cerita.adegan, kini = l.map((x) => jadiVideo(p, e, x)); l.forEach((x, i) => { x.vid = kini[i]; }); a.vid = ya; e.videoOk = 0; }
 export const adeganVideo = (p, e) => (e.cerita?.adegan || []).filter((a) => jadiVideo(p, e, a));
-export const adaRencana = (a) => a.rencana?.teks === a.narasi;
+export const adaRencana = (a) => (a.babak ? !!a.rencana : a.rencana?.teks === a.narasi); // teks prewedding boleh diubah tanpa menyusun gerakan lagi
 export const perluRencana = (p, e) => modeGerak(p, e) === 'semi' && !sudahDipilih(e) || adeganVideo(p, e).some((a) => !adaRencana(a));
 
 export const kalimat = (t) => t.trim().split(/(?<=[.!?…]["”']?)\s+/).filter(Boolean);
 // Lama adegan di film, dan pilihan durasi terdekat di app pembuat video.
 // punya = durasi yang disediakan model AI. Di film, video boleh diperlambat sedikit, jadi tidak perlu membayar durasi yang lebih panjang.
 export const pilihDetik = (d, punya) => punya.find((x) => x >= d * 0.65) || punya.at(-1);
-export function lamaVideo(a, punya) { const d = AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1; return { pilih: punya ? pilihDetik(d, punya) : [4, 6, 8, 10].find((x) => x >= d - 0.6) || 15, perlu: d }; }
+const lamaAdegan = (a) => a.detik || AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1; // prewedding: lamanya sudah ditentukan
+export function lamaVideo(a, punya) { const d = lamaAdegan(a); return { pilih: punya ? pilihDetik(d, punya) : [4, 6, 8, 10].find((x) => x >= d - 0.6) || 15, perlu: d }; }
 
 // ---------- Adegan bicara ----------
 // Satu video hanya menggerakkan satu mulut: ucapan tokoh yang paling panjang di adegan itu.
@@ -47,6 +49,7 @@ export const bibirBasi = (a) => a.video?.nada !== undefined && a.video.nada !== 
 
 const angka = (x) => String(Math.round(x * 2) / 2);
 export function perintahVideo(p, e, a, detik) {
+  if (a.babak) return perintahKlip(a, detik || lamaVideo(a).pilih);
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
   let gerak = r.join(' ') || a.aksi_en || '';
   if (r.length && r.length === k.length && a.suara) {
@@ -82,7 +85,7 @@ export async function bingkaiKlip(blob, a, n) {
   try {
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     await tunggu('onloadeddata', () => { v.src = u; });
-    const { mulai = 0 } = a.video, lama = lamaTampil(a.video, AWAL + (a.suara?.detik || pecahKata(a.narasi).length / 2) + 1);
+    const { mulai = 0 } = a.video, lama = lamaTampil(a.video, lamaAdegan(a), a.babak ? CEPAT : 1);
     for (let i = 0; i < n; i++) { await tunggu('onseeked', () => { v.currentTime = mulai + 0.05 + (lama - 0.1) * i / (n - 1); }); pasangGambar(k.getContext('2d'), v, k.width, k.height, bingkai(a.video)); out.push(k.toDataURL('image/jpeg', 0.8)); }
   } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
   return out;

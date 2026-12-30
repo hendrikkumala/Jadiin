@@ -1,4 +1,5 @@
 // Layar Tim & provider: tugas -> provider -> model.
+import { jumlahGambar } from './zaman.js';
 import { kunci, tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, mesinBibir, uang, tersambung, tes, login, daftar, daftarTerbuka, lupakanDaftar, lengkapiHarga } from './provider.js';
 import { DURASI } from './penulis.js';
@@ -59,6 +60,11 @@ export async function segarkanPaket() {
 export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bicara = false) {
   const n = DURASI[durasi].adegan, klip = gerak === 'video' ? n : gerak === 'semi' ? (n >= 6 ? 3 : 2) : 0, ucap = !bicara ? 0 : gerak === 'video' ? Math.round(n / 3) : klip > 2 ? 1 : 0;
   const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * (n + tokohBaru)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip - ucap, ucap)]] : [])];
+  return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
+}
+// Prewedding: n kehidupan. Semua pertemuan kecuali yang terakhir, ditambah pernikahannya, jadi video.
+export async function kiraPrewed(n, gerak, wajah = 2) {
+  const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (jumlahGambar(n) + wajah)], ...(gerak === 'semi' && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, n, 0)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
 // Model yang dipakai bermasalah: tawarkan satu pengganti yang sudah dites. Tidak pernah pindah sendiri.

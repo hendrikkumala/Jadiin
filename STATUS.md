@@ -1,6 +1,6 @@
 # Status Jadiin (serah terima)
 
-Diperbarui: 29 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
+Diperbarui: 30 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Sekarang sampai mana
@@ -18,15 +18,16 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Panduan (gratis, praktis, API sendiri, pilih model) | Jadi |
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
+| Template **Prewedding lintas zaman** (30 Desember 2026): kartun, 3–6 kehidupan, tanpa narator | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
-Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54.
+Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video (biaya asli di tes).
 
 ## Sudah dites
 - Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
 - Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
-
+- Prewedding dengan OpenRouter asli: Majapahit 1350, Sydney 1932, Bandung 2026, dari dua foto rekaan sampai MP4 34 detik. Wajah, baju, dan kacamata tetap sama di 10 gambar.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
@@ -36,6 +37,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.
 - Dua tokoh yang bicara dalam satu video.
+- Prewedding dengan foto pasangan sungguhan, tokoh berhijab, enam kehidupan, dan model selain FLUX 3 Klein.
 
 ## Kekurangan yang diketahui
 - Pelukis kadang menambah benda yang tidak diminta (Gembul episode 2 adegan 2: bunga di rambut Nenek, tetap muncul setelah digambar ulang).
@@ -45,11 +47,12 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
 1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-3. Mode otomatis untuk gambar bergerak, dengan batas biaya.
-4. Perintah lewat chat Produser selain mencatat.
-5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-6. Versi PC (Windows).
-7. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
+3. Template berikutnya: **Iklan usaha** (bentuk produk tidak boleh berubah, tanpa klaim atau harga karangan), lalu **Edukasi** (fakta dicek ke sumber). Prewedding dengan orang asli sebagai full video: baru dipikirkan, belum disetujui.
+4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
+5. Perintah lewat chat Produser selain mencatat.
+6. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+7. Versi PC (Windows).
+8. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.

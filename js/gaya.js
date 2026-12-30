@@ -7,6 +7,7 @@ export const GAYA = [
   ['anime', 'Anime', 'modern anime illustration, clean line art, cel shading, expressive eyes'],
   ['dongeng', 'Buku dongeng', 'storybook watercolor illustration, clear dark ink outline, soft warm colors'],
   ['komik', 'Komik', 'comic book illustration, bold ink outlines, halftone shading, strong contrast'],
+  ['lukis', 'Film lukisan', 'hand-painted 2D animated feature film look, clean expressive line art, painterly shading, visible brush texture, cinematic lighting'],
   ['pixel', 'Pixel', 'detailed 32-bit pixel art sprite, crisp square pixels, limited palette'],
   ['nyata', 'Seperti foto', 'photorealistic photo of a fictional person who does not resemble any real or famous person, natural light, 50mm lens'],
 ];

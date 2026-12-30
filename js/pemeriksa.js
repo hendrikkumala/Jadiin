@@ -8,6 +8,8 @@ import { ambilFoto, kecilkanData } from './foto.js';
 import { bingkaiKlip, pembicaraUtama } from './gerak.js';
 import { tinggi } from './tinggi.js';
 import { hitungKata } from './kata.js';
+import { prewed } from './zaman.js';
+import { tilikGambar, sudahDitilik, temuanZaman } from './prewed.js';
 
 const S = { type: 'string' }, I = { type: 'integer' }, B = { type: 'boolean' }, en = (l) => ({ type: 'string', enum: l });
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false }), arr = (items) => ({ type: 'array', items });
@@ -15,7 +17,8 @@ const LETAK = { lantai: 'di tanah atau lantai', meja: 'di atas meja', dipegang: 
 const LETAK_EN = { lantai: 'on the ground', meja: 'on the table', dipegang: 'held by a character', dipakai: 'worn by a character', melayang: 'floating in the air', lainnya: '', 'tidak ada': '' };
 const WAKTU = ['siang', 'pagi atau sore', 'malam', 'tidak jelas'], TINGGI = ['lebih tinggi', 'sama tinggi', 'mata', 'bahu', 'dada', 'pinggang', 'lutut', 'tidak bisa dibandingkan'];
 const teks = (v) => String(v ?? '').trim(), kecil = (v) => teks(v).toLowerCase(), kutip = (t) => `<<<${String(t).replace(/<<<|>>>/g, '')}>>>`;
-const kosong = (v) => { const t = teks(v); return /^(-|tidak ada|kosong|none|n\/a|tidak)?\.?$/i.test(t) ? '' : t; };
+// Sebagian model menulis "Tidak ada benda yang tiba-tiba muncul." alih-alih mengosongkannya.
+export const kosong = (v) => { const t = teks(v); return /^((-|tidak ada|kosong|none|n\/a|tidak)?\.?$|tidak ada (benda|barang|orang|tokoh|tulisan|huruf|anggota|bagian|hal|perubahan|yang|keanehan|kejanggalan)\b)/i.test(t) ? '' : t; };
 
 // ---------- Siapa yang memeriksa ----------
 export const siap = () => tersambung(modelPeran('pemeriksa').prov);
@@ -27,13 +30,13 @@ export async function bisaLihat() {
   return (await daftar(m.prov, 'penulis').catch(() => [])).find((x) => x.id === m.id)?.lihat !== false;
 }
 export const TIDAK_LIHAT = () => (pakaiPenulis() ? 'Model Penulismu tidak bisa melihat gambar. Pilih model untuk Pemeriksa di Tim & provider.' : 'Model Pemeriksamu tidak bisa melihat gambar. Pilih model lain di Tim & provider.');
-const bertanya = (isi, skema, o, gambar) => tanya(isi, skema, { ...o, peran: 'pemeriksa', gambar, suhu: 0.2 }).catch((x) => { if (x.kind !== 'rusak') throw x; return tanya(isi, skema, { ...o, peran: 'pemeriksa', gambar, suhu: 0.2, pikir: 'tanpa' }); });
+export const bertanya = (isi, skema, o, gambar) => tanya(isi, skema, { ...o, peran: 'pemeriksa', gambar, suhu: 0.2 }).catch((x) => { if (x.kind !== 'rusak') throw x; return tanya(isi, skema, { ...o, peran: 'pemeriksa', gambar, suhu: 0.2, pikir: 'tanpa' }); });
 
 // ---------- Naskah: catatan letak benda ----------
 const letakS = arr(obj({ benda: S, letak: en(Object.keys(LETAK)), rinci_en: S }));
 const CATATAN = obj({ benda: arr(obj({ nama: S, ciri_en: S, tunggal: B, tampak: arr(I) })), mula: letakS,
   adegan: arr(obj({ nomor: I, waktu: en(WAKTU), saat: letakS, akhir: letakS, masalah: S, aksi_en: S, gambar: S, narasi: S })) });
-export const adaCatatan = (c) => !!c.benda?.length && c.adegan.every((a) => a.catat && a.catat.teks === a.narasi);
+export const adaCatatan = (c) => !!c.zaman || !!c.benda?.length && c.adegan.every((a) => a.catat && a.catat.teks === a.narasi);
 const disebut = (a, nama) => kecil(a.narasi).includes(kecil(nama).split(/\s+/)[0].replace(/-.*/, ''));
 const cari = (l, nama) => (l || []).find((x) => kecil(x.benda) === kecil(nama));
 const sebelum = (c, i) => (i ? c.adegan[i - 1].catat?.akhir : c.mula) || [];
@@ -126,7 +129,7 @@ function pasangan(p, e, a) {
 // Adegan bicara: mulut tokohnya harus terlihat, supaya bibirnya bisa digerakkan.
 const bicaranya = (a) => (a.cara === 'bicara' && a.awal ? pembicaraUtama(a)?.siapa : '') || '';
 const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : [])]);
-export const sudahDilihat = (p, e, a) => !!a.lihat && a.lihat.sig === sigGambar(p, e, a);
+export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
 async function lihatGambar(p, e, a, o) {
@@ -156,8 +159,9 @@ export async function periksaGambar(p, e, o) {
   if (!adaCatatan(c)) { o.kabar?.('Pemeriksa mencatat letak benda di naskah'); terapkanDiam(p, e, await buatCatatan(p, e, o)); }
   let n = 0;
   const l = belum();
-  const lihat = async (a) => { o.kabar?.(`Pemeriksa melihat gambar, ${++n} dari ${l.length}`); await lihatGambar(p, e, a, o); };
+  const lihat = async (a) => { o.kabar?.(`Pemeriksa melihat gambar, ${++n} dari ${l.length}`); await (prewed(e) ? tilikGambar(e, a, o) : lihatGambar(p, e, a, o)); };
   if (l.length) { o.kabar?.('Pemeriksa melihat gambarnya satu per satu'); await bersama(l, 3, lihat); }
+  if (prewed(e)) return;
   // Yang sudah difilmkan tidak bisa diubah, dan benda yang muncul sekilas harus hilang: catatan dan perintah gambarnya disusun ulang.
   const buang = selintas(c, terlihat(c)).filter(({ i, k }) => !terkunci(c.adegan[i]) && c.adegan[i].catat.saat[k].letak !== 'tidak ada');
   const beda = c.adegan.some((a, i) => terkunci(a) && a.lihat && temuan(p, e, i).some((x) => x.k !== undefined && a.lihat.benda[x.k].letak !== 'tidak ada'));
@@ -168,6 +172,7 @@ function terapkanDiam(p, e, x) { const m = terapkan(p, e, x); e.cerita.nyambung 
 
 // Temuan dihitung dari catatan dan hasil melihat, jadi selalu sesuai keadaan sekarang. berat = penonton akan bingung.
 export function temuan(p, e, i) {
+  if (prewed(e)) return temuanZaman(e, i);
   const c = e.cerita, a = c.adegan[i], l = a.lihat, out = [], tambah = (berat, masalah, saran = '', k) => out.push({ i, berat, masalah, saran, k });
   if (!a.foto || !l || l.foto !== a.foto || !c.benda || a.biar === a.foto) return out;
   const h = harapan(c, i, a.awal);
@@ -224,24 +229,22 @@ Kepala = dari ujung atas (termasuk telinga dan rambut) sampai dagu, termasuk mon
 const sigVideo = (a) => JSON.stringify([a.video.id, a.video.mulai || 0, a.video.besar || 1, a.video.potong || '', a.narasi]);
 export const videoDilihat = (a) => a.video?.lihat?.sig === sigVideo(a);
 export async function periksaVideo(p, e, a, o) {
-  const c = e.cerita, t = orang(e, a), sig = sigVideo(a), v = a.video;
+  const c = e.cerita, t = orang(e, a), sig = sigVideo(a), v = a.video, benda = c.benda || [];
   if (!(await bisaLihat())) throw Object.assign(new Error(TIDAK_LIHAT()), { kind: 'model' });
   if (!adaCatatan(c)) terapkanDiam(p, e, await buatCatatan(p, e, o));
   const blob = await ambilFoto(v.id);
   if (!blob) return;
   const l = await bingkaiKlip(blob, a, 4);
   const out = await bertanya(`Kamu PEMERIKSA VIDEO. Ini ${l.length} potret berurutan dari satu video pendek, dari awal sampai akhir. Jawab apa adanya: yang BENAR-BENAR terlihat. Jangan menebak.
-- "benda": untuk tiap benda, "awal" = jumlahnya di potret pertama, "terbanyak" = jumlah terbanyak yang terlihat bersamaan di satu potret.
-${c.benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}
-${t.length ? `- "tokoh": jumlah terbanyak tiap tokoh ini di satu potret.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}- "asing": benda, orang, atau tulisan yang tiba-tiba muncul padahal tidak ada di potret pertama dan tidak disebut kalimatnya. Satu kalimat bahasa Indonesia, kosong kalau tidak ada.
+${benda.length ? `- "benda": untuk tiap benda, "awal" = jumlahnya di potret pertama, "terbanyak" = jumlah terbanyak yang terlihat bersamaan di satu potret.\n${benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}\n` : ''}${t.length ? `- "tokoh": jumlah terbanyak tiap tokoh ini di satu potret.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}- "asing": benda, orang, atau tulisan yang tiba-tiba muncul padahal tidak ada di potret pertama dan tidak disebut kalimatnya. Satu kalimat bahasa Indonesia, kosong kalau tidak ada.
 - "berubah": tokoh yang wajah, warna, atau pakaiannya jelas berubah di tengah video. Kosong kalau tidak ada.
-- "cocok": apakah kejadiannya cocok dengan kalimat ini: ${kutip(a.narasi)} "alasan": satu kalimat bahasa Indonesia sederhana.`,
-  obj({ benda: obj(Object.fromEntries(c.benda.map((_, i) => [`b${i + 1}`, obj({ awal: I, terbanyak: I })]))), ...(t.length && { tokoh: obj(Object.fromEntries(t.map((_, i) => [`t${i + 1}`, I]))) }), asing: S, berubah: S, cocok: B, alasan: S }), o, l);
+- "cocok": apakah kejadiannya cocok dengan kalimat ini: ${kutip(prewed(e) ? `${a.gambar} Setelah itu: ${(a.rencana?.gerak || []).join(' ')}` : a.narasi)} "alasan": satu kalimat bahasa Indonesia sederhana.`,
+  obj({ ...(benda.length && { benda: obj(Object.fromEntries(benda.map((_, i) => [`b${i + 1}`, obj({ awal: I, terbanyak: I })]))) }), ...(t.length && { tokoh: obj(Object.fromEntries(t.map((_, i) => [`t${i + 1}`, I]))) }), asing: S, berubah: S, cocok: B, alasan: S }), o, l);
   const m = [];
-  c.benda.forEach((b, i) => { const x = out.benda?.[`b${i + 1}`]; if (x && b.tunggal && x.terbanyak > 1 && x.awal <= 1) m.push(`${b.nama} menjadi ${x.terbanyak} di tengah video.`); });
+  benda.forEach((b, i) => { const x = out.benda?.[`b${i + 1}`]; if (x && b.tunggal && x.terbanyak > 1 && x.awal <= 1) m.push(`${b.nama} menjadi ${x.terbanyak} di tengah video.`); });
   t.forEach((k, i) => { if (out.tokoh?.[`t${i + 1}`] > 1) m.push(`${k.nama} muncul dobel.`); });
   if (kosong(out.asing)) m.push(kosong(out.asing));
   if (kosong(out.berubah)) m.push(kosong(out.berubah));
-  if (out.cocok === false && kosong(out.alasan)) m.push(`Kurang pas dengan narasinya: ${kosong(out.alasan)}`);
+  if (out.cocok === false && kosong(out.alasan)) m.push(`Kurang pas dengan ${prewed(e) ? 'kejadiannya' : 'narasinya'}: ${kosong(out.alasan)}`);
   v.lihat = { sig, masalah: m.slice(0, 5) };
 }

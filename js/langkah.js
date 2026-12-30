@@ -13,12 +13,14 @@ import { simpan } from './simpan.js';
 import { jejak } from './buku.js';
 import { salin as salinTeks } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
+import { prewed, urutanGambar, gambarTemu } from './zaman.js';
 
 export const NAMA = ['Ide', 'Cerita', 'Karakter', 'Gambar', 'Suara', 'Video'];
+export const tahapnya = (e) => NAMA.map((n, i) => [i, !i && prewed(e) ? 'Data' : n]).filter(([i]) => i !== 4 || !prewed(e)); // prewedding tanpa narator
 let app = null; // { setujui, mintaIde, tombolGambar, pilihFile, ke, buka, segarkan, catatan }
 export const pasangLangkah = (x) => { app = x; };
 
-const suaraBeres = (e) => !!e.suaraOk && sudahSuara(e) === e.cerita.adegan.length;
+const suaraBeres = (e) => prewed(e) || !!e.suaraOk && sudahSuara(e) === e.cerita.adegan.length;
 export const tahapKini = (e) => (e.gambarOk ? (suaraBeres(e) ? 5 : 4) : e.karakterOk ? 3 : e.setuju ? 2 : e.cerita || e.pilih !== null ? 1 : 0);
 const disetujui = (e, n) => [true, e.setuju, e.karakterOk, e.gambarOk, suaraBeres(e), false][n];
 // Tahap berikutnya setelah tahap n disetujui: yang sudah beres dilewati.
@@ -47,18 +49,19 @@ function isi(p, e, { lihat, kini, g }) {
   const ya = (teks, f) => setuju(teks, () => { f(); simpan(p, e); app.ke(e, null); });
   if (!c) {
     if (g) return null; // pesannya sudah membawa tombol "Coba lagi"
+    if (prewed(e)) return { teks: 'Naskahnya belum sempat dibuat.', tombol: [tombol('Buat naskah', () => app.mintaCerita(p, e), 'utama')] };
     return e.ideas.length ? null : { teks: 'Idenya belum sempat dibuat.', tombol: [tombol('Buat ide', () => app.mintaIde(p, e), 'utama')] };
   }
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
-  if (lihat === 1) return { teks: 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
+  if (lihat === 1) return { teks: prewed(e) ? 'Cek kejadian, baju, dan teksnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
   if (lihat === 2) {
     const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
     if (tanya) return tanya;
-    if (belum.length && lukisSendiri()) return { teks: `Tokohnya digambar sekali, lalu dipakai di semua adegan dan episode.${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length > 1 ? `Gambar ${belum.length} tokoh` : `Gambar ${belum[0].nama}`, p, e, belum.map((x) => `t${x.nama}`), 'utama')] };
+    if (belum.length && lukisSendiri()) return { teks: `${prewed(e) ? 'Wajah kalian digambar sekali, lalu dipakai di semua kehidupan.' : 'Tokohnya digambar sekali, lalu dipakai di semua adegan dan episode.'}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length > 1 ? `Gambar ${belum.length} tokoh` : `Gambar ${belum[0].nama}`, p, e, belum.map((x) => `t${x.nama}`), 'utama')] };
     if (belum.length) return pandu(p, e, `t${belum[0].nama}`, belum[0].nama, () => perintahTokoh(p, belum[0], app.catatan(e.id + `t${belum[0].nama}`), false), `Tokoh ${n - belum.length + 1} dari ${n}.`);
     if (suara.length) { const h = hargaCerita(p); return { teks: 'Wajahnya sudah ada. Sekarang suaranya, dipakai di semua episode.', tombol: [tombol(`${suara.length > 1 ? `Buat ${suara.length} contoh suara` : `Buat contoh suara ${suara[0] || 'narator'}`}${h ? ` (paling banyak ${h})` : ''}`, () => buatContoh(p, e, suara), 'utama')] }; }
     const bicara = perluSuara(e).length && bacaSendiri(p);
-    return { teks: `Pastikan wajah${bicara ? ' dan suaranya' : 'nya'} sudah cocok, karena dipakai di semua adegan dan episode.`, tombol: [ya('karakter', () => { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${c.karakter.map((x) => x.nama).join(', ')} disetujui`); })] };
+    return { teks: prewed(e) ? 'Sudah mirip kalian? Wajah ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : `Pastikan wajah${bicara ? ' dan suaranya' : 'nya'} sudah cocok, karena dipakai di semua adegan dan episode.`, tombol: [ya('karakter', () => { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${c.karakter.map((x) => x.nama).join(', ')} disetujui`); })] };
   }
   const belumI = (cek) => c.adegan.map((a, i) => (cek(a) ? -1 : i)).filter((i) => i >= 0), n = c.adegan.length;
   if (lihat === 3) {
@@ -67,8 +70,8 @@ function isi(p, e, { lihat, kini, g }) {
     if (belum.length && lukisSendiri()) return { teks: `${belum.length === n ? 'Satu gambar untuk tiap adegan. Pemeriksa langsung mengeceknya.' : `${n - belum.length} dari ${n} adegan sudah bergambar.`}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length === n ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, e, belum.map((i) => `a${i}`), 'utama')] };
     if (!lukisSendiri() && perluRencana(p, e)) return { teks: 'Penulis menyusun dulu gerakan tiap adegan yang akan jadi video.', tombol: [tombol('Susun gerakan', () => susun(p, e), 'utama')] };
     if (belum.length) {
-      const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : belum[0], a = c.adegan[i];
-      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, a.siapa.filter((s) => fotoTokoh(p, s)).join(' dan '));
+      const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : prewed(e) ? urutanGambar(c, belum)[0] : belum[0], a = c.adegan[i], temu = gambarTemu(c, a);
+      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, [...a.siapa.filter((s) => fotoTokoh(p, s)), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
     }
     const berat = perluDilihat(p, e) ? 0 : new Set(semuaTemuan(p, e).filter((x) => x.berat).map((x) => x.i)).size;
     const ulang = berat && lukisSendiri() ? perluUlang(p, e) : [], ok = ya('gambar', () => { e.gambarOk = true; });

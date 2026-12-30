@@ -5,6 +5,7 @@
 // p.gerak & e.gerak = 'gambar' | 'semi' | 'video' (js/gerak.js); p.tinggi = { <nama huruf kecil>: 5–100 }, ukuran tokoh pilihan pengguna (js/tinggi.js).
 // Pemeriksa (js/pemeriksa.js): cerita.benda, .mula, .nyambung; adegan.catat, .lihat, .biar; adegan.video = { id, detik, foto, mulai, besar, potong, lihat, di, nada }.
 // Video AI (js/video.js): adegan.cara, .tugas = pesanan yang sedang dibuat { id, cara, foto, waktu, di, nada }, .wajah = { foto, siapa, kotak }, .ke = nomor pesanan. Data baru wajib ditambahkan juga di js/cadangan.js.
+// Template Prewedding: p.templat, p.pasangan, e.pw, cerita.zaman, cerita.penutup, dan adegan.zaman/.babak/.detik/.tilik dijelaskan di js/zaman.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

@@ -9,16 +9,17 @@ import { periksaVideo, videoDilihat, bisaLihat } from './pemeriksa.js';
 import { simpanBerkas, hapusFoto, gambarFoto, unduhFoto } from './foto.js';
 import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu } from './ui.js';
+import { prewed } from './zaman.js';
 
 let app = null; // { jalankan, gambarUlang, galat }
 export const pasangKlip = (x) => { app = x; };
 const gagal = (message) => Object.assign(new Error(message), { kind: 'simpan' });
 
 export function pilihGerak(p, e, k) {
-  const kini = modeGerak(p, e);
+  const kini = modeGerak(p, e), pw = prewed(e);
   return el('fieldset', { class: 'pilihgerak', disabled: !!k }, el('legend', {}, 'Gerakan'),
-    el('div', { class: 'segmen' }, GERAK.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'gerak', value: v, checked: v === kini, onchange: () => { aturGerak(p, e, v); simpan(p, e); app.gambarUlang(); document.querySelector('.pilihgerak :checked')?.focus({ preventScroll: true }); } }), el('span', {}, n)))),
-    el('p', {}, GERAK.find(([v]) => v === kini)[2]));
+    el('div', { class: 'segmen' }, GERAK.filter(([v]) => !pw || v !== 'video').map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'gerak', value: v, checked: v === kini, onchange: () => { aturGerak(p, e, v); simpan(p, e); app.gambarUlang(); document.querySelector('.pilihgerak :checked')?.focus({ preventScroll: true }); } }), el('span', {}, n)))),
+    el('p', {}, pw && kini === 'semi' ? 'Pertemuan dan pernikahannya jadi video sungguhan, sisanya gambar bergerak. Harganya tampil dulu sebelum dibuat, atau buat sendiri di Google Flow.' : GERAK.find(([v]) => v === kini)[2]));
 }
 export const susun = (p, e) => app.jalankan(p, e, 'naskah', 'Penulis menyusun gerakan tiap adegan', (o) => susunGerak(p, e, o), new Set(['g']), 'penulis');
 // Di tahap Gambar: menandai adegan mana yang jadi video.
@@ -27,7 +28,7 @@ export function tandaVideo(p, e, a, k) {
   if (m === 'gambar' || k) return null;
   return el('div', { class: 'tandavideo' },
     m === 'semi' ? el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: ya, onchange: (x) => { tandai(p, e, a, x.target.checked); simpan(p, e); app.gambarUlang(); document.querySelector('.tandavideo input')?.focus({ preventScroll: true }); } }), el('span', {}), 'Jadikan video') : null,
-    ya && a.foto && !a.awal && !a.video ? el('p', { class: 'k1' }, 'Gambar ini belum dibuat untuk video. Gambar ulang supaya dimulai dari momen sebelum aksinya.') : null);
+    ya && a.foto && !a.awal && !a.video && !a.babak ? el('p', { class: 'k1' }, 'Gambar ini belum dibuat untuk video. Gambar ulang supaya dimulai dari momen sebelum aksinya.') : null);
 }
 
 function masukkan(p, e, a) {

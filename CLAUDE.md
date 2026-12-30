@@ -168,6 +168,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
 
+## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
+- Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
+- **Hanya kartun, bukan wajah asli.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
+- Warna kulit ditulis dengan istilah pasti (kuning langsat = fair warm beige, dan seterusnya), karena "cokelat muda" digambar terlalu gelap.
+- Tiap kehidupan: orang pertama sendiri, orang kedua sendiri, lalu bertemu. Pertemuan digambar dulu (`urutanGambar`) dan jadi contoh baju untuk dua gambar sendirinya. Alas kaki wajib disebut di baju, dicek pasti di `kurangZaman`.
+- Pemeriksa Zaman (`tilikGambar`) mengecek orangnya lengkap, terlihat dewasa, serta baju dan benda cocok dengan tahunnya. Penjaga kesinambungan benda tidak dipakai, karena tiap zaman memang berbeda tempat.
+- Video: semua pertemuan kecuali yang terakhir, ditambah pernikahan. Tanpa narator, jadi tanpa tahap Suara; lamanya tetap (`LAMA`), diambil dari video contoh yang disukai pemilik.
+
 ## Peta kode
 | File | Isi |
 |---|---|
@@ -197,6 +205,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `uji/`, `js/uji.js` | Halaman uji karakter |
 | `js/pelukis.js` | Perintah gambar tokoh/adegan, kirim ke provider, perkiraan biaya |
 | `js/studio.js` | Layar tahap Suara dan Video |
+| `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |

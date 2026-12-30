@@ -1,0 +1,60 @@
+// Template Prewedding: satu pasangan yang selalu bertemu di beberapa kehidupan. Isi file ini: data tetap, waktu, dan perintah gambarnya.
+// Proyek: p.templat = 'prewedding', p.pasangan = [{ nama, jk: 'p' | 'l', ciri }, x2].
+// Episode: e.pw = { zaman: [{ tempat, tahun }], suasana: 'romantis' | 'lucu', tanggal: 'YYYY-MM-DD' | '', cerita }.
+// Cerita: c.zaman = [{ atas, nama, tahun, baju: [en, en] }] (yang terakhir = pernikahan, tanpa kartu), c.penutup = [baris x4].
+// Adegan: .zaman = nomor zaman, .babak = 'dia1' | 'dia2' | 'temu' | 'nikah', .detik = lamanya di layar, .narasi = teks di layar (boleh kosong), .tilik = hasil Pemeriksa.
+export const prewed = (e) => !!e?.pw;
+export const SUASANA_PW = [['romantis', 'Romantis'], ['lucu', 'Lucu']];
+export const BATAS = [3, 6];
+// Lama tiap bagian, diambil dari video contoh yang sudah disetujui.
+export const LAMA = { kartu: 1.25, dia: 1.6, temu: 4.2, temuAkhir: 3, nikah: 5.2, penutup: 3.6 };
+export const lamaPw = (n) => (n - 1) * (LAMA.kartu + 2 * LAMA.dia + LAMA.temu) + LAMA.kartu + 2 * LAMA.dia + LAMA.temuAkhir + LAMA.nikah + LAMA.penutup;
+export const batasTeks = 8; // kata di layar saat mereka bertemu
+export const jumlahGambar = (n) => n * 3 + 1;
+export const KE = ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima', 'keenam'];
+export const CONTOH = [["Chang'an, Tiongkok", '750'], ['Majapahit, Jawa', '1350'], ['Amsterdam, Belanda', '1637'], ['Saint Petersburg, Rusia', '1812'], ['New York, Amerika', '1925'], ['Paris, Prancis', '1889'], ['Sydney, Australia', '1932'], ['Istanbul, Turki', '1560'], ['Kyoto, Jepang', '1700'], ['Jakarta', '2026']];
+
+// "200 SM" = -200. null = tidak terbaca.
+export function angkaTahun(t) { const m = /(\d{1,4})\s*(sm|bc)?/i.exec(String(t)); return m ? (m[2] ? -1 : 1) * Number(m[1]) : null; }
+export function selisihTahun(zaman) { const l = zaman.map((z) => angkaTahun(z.tahun)).filter((x) => x !== null); return l.length > 1 ? Math.max(...l) - Math.min(...l) : 0; }
+export const tanggalTeks = (t) => (/^\d{4}-\d\d-\d\d$/.test(t) ? new Date(`${t}T12:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+export function penutupBawaan(p, e) {
+  const n = selisihTahun(e.pw.zaman);
+  return [n > 1 ? `Butuh ${n.toLocaleString('id-ID')} tahun.` : 'Dari kehidupan ke kehidupan.', e.pw.suasana === 'lucu' ? 'Akhirnya jadi.' : 'Akhirnya bersama.', p.pasangan.map((x) => x.nama).join(' & '), tanggalTeks(e.pw.tanggal)];
+}
+
+// Pertemuan digambar dulu, karena bajunya dicontoh oleh gambar sendirinya.
+export const urutanGambar = (c, l) => [...l].sort((a, b) => (c.adegan[a].babak.startsWith('dia') ? 1 : 0) - (c.adegan[b].babak.startsWith('dia') ? 1 : 0) || a - b);
+export const gambarTemu = (c, a) => (a.babak?.startsWith('dia') ? c.adegan.find((x) => x.zaman === a.zaman && x.babak === 'temu') : null);
+
+// ---------- Perintah ----------
+const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
+const ORANG = { p: 'woman', l: 'man' };
+const PENUH = 'One single picture that fills the whole vertical 9:16 frame edge to edge, no text, letters, captions, borders or watermark.';
+const DEWASA = 'clearly a grown adult with realistic adult proportions, seven and a half heads tall, normal sized head';
+const jk = (p, nama) => p.pasangan?.find((x) => x.nama === nama)?.jk || 'p';
+const sebut = (p, k) => `the ${ORANG[jk(p, k.nama)]} (${bersih(k.kunci_en || k.ciri_en)})`;
+// Wajahnya digambar dari ciri tertulis, bukan dari fotonya: di tes, foto yang ditempel ke model gambar jadi wajah foto di badan kartun.
+export function perintahWajah(p, k, gaya, catatan, adaAcuan) {
+  return `${adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}A drawn head and shoulders portrait of one fictional grown adult ${ORANG[jk(p, k.nama)]}: ${bersih(k.ciri_en)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Clearly an adult face, never a teenager or a child. Even soft daylight, so the skin tone is exactly as described and not darker. Three-quarter view toward the viewer, warm natural smile, plain long-sleeve grey shirt, plain light background, exactly one person, no text. Style: ${gaya}. Clearly an artwork and not a photo.${catatan}`;
+}
+const LENSA = {
+  temu: ['medium shot, waist up, three-quarter angle', 'medium wide shot at eye level', 'medium shot, waist up, at eye level', 'medium shot, knees up, slightly low angle', 'medium wide shot, three-quarter angle', 'medium close shot, chest up, at eye level'],
+  dia1: ['close medium shot, softly blurred lights behind', 'chest up, warm backlight', 'close medium shot', 'three-quarter back view looking over the shoulder, chest up', 'medium shot, slightly low angle', 'medium shot'],
+  dia2: ['low angle, chest up', 'dynamic wide shot from the side', 'medium shot', 'low angle, full body', 'medium shot from slightly above', 'medium shot, seen from the side'],
+};
+// momen: gambar pertemuannya ikut dikirim sebagai contoh baju. satu: kedua wajah ada di satu lembar.
+export function perintahZaman(p, c, a, gaya, { satu = false, momen = false, koreksi = '', catatan = '' } = {}) {
+  const z = c.zaman[a.zaman], k = a.siapa.map((n) => c.karakter.find((x) => x.nama === n)).filter(Boolean), baju = (x) => bersih(z.baju[c.karakter.indexOf(x)]);
+  const film = 'Vertical 9:16 full-frame illustration of one moment in a romantic film.', tempat = `Place: ${bersih(a.latar_en)}.`, cocok = `Everything fits the place and the year ${bersih(z.tahun)}: clothes, footwear, hair ornaments, buildings and objects.`;
+  if (a.babak.startsWith('dia')) {
+    return `${film} ${tempat} Only one main character: ${sebut(p, k[0])}. Reference image 1 shows the face, keep it exactly.${momen ? ' Reference image 2 is another moment of the same film: copy the clothes, colors, light and painting style of this character from it, but this is a different moment and the other main character is NOT here.' : ' Ignore the plain grey shirt of the reference.'} Clothes: ${baju(k[0])}. Action: ${bersih(a.aksi_en)}. The character is ${DEWASA}. ${cocok}${koreksi} Style: ${gaya}. Camera: ${LENSA[a.babak][a.zaman % 6]}. ${PENUH}${catatan}`;
+  }
+  const contoh = satu ? `The reference image shows two faces side by side: on the left ${sebut(p, k[0])}, on the right ${sebut(p, k[1])}.` : k.map((x, i) => `Reference image ${i + 1} shows the face of ${sebut(p, x)}.`).join(' ');
+  return `${film} ${tempat} ${contoh} Keep their drawn faces, hairstyles, glasses if any, and skin tones exactly so they are clearly the same two people. Ignore the plain grey shirts of the references. ${k.map((x) => `The ${jk(p, k[0].nama) === jk(p, k[1].nama) ? (x === k[0] ? 'first person' : 'second person') : ORANG[jk(p, x.nama)]} wears ${baju(x)}.`).join(' ')} Action: ${bersih(a.aksi_en)}. Both are ${DEWASA.replace('a grown adult', 'grown adults').replace('normal sized head', 'normal sized heads')}, similar in height. Show each of them exactly once. ${cocok}${koreksi} Style: ${gaya}. Camera: ${a.babak === 'nikah' ? LENSA.temu[3] : LENSA.temu[a.zaman % 6]}. Keep faces in the upper two thirds. ${PENUH}${catatan}`;
+}
+export function perintahKlip(a, detik) {
+  return `Animate this picture into one continuous ${detik} second shot, vertical 9:16. Start exactly from the picture.
+${bersih((a.rencana?.gerak || []).join(' ') || a.aksi_en)}
+Keep every character exactly the same as in the picture: face, glasses, hair, body shape, size, clothes and colors. Keep the same place, light and art style. Slow gentle camera push in, no cuts. Nobody talks. No text, no captions, no logo.`;
+}
