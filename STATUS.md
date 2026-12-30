@@ -20,7 +20,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Template **Prewedding lintas zaman** (30 Desember 2026): kartun, 3–6 kehidupan, tanpa narator | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Film realistis** (30 Desember 2026): pemeran rekaan, semua adegan video, akhirnya bisa dari rekaman pasangan sendiri | Jadi, menunggu dicoba pemilik |
-| Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app: naskah dan pemeran bagus, 14 gambar pertama kaku. Aturan gambarnya sudah diperbaiki, tapi gambar barunya belum dicoba karena saldo OpenRouter ditolak (tercatat sisa $0,76) |
+| Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app sampai MP4 (4 kehidupan, gambar bergerak, narator gratis). Versi dengan klip video AI dari dalam app belum dites (±$1,9) |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |

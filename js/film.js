@@ -4,7 +4,7 @@ import { ambilFoto, bacaGambar } from './foto.js';
 import { diApk, layarNyala } from './perangkat.js';
 import { buatMusik, buatDesir, buatDentum, acakan } from './musik.js';
 import { prewed, nyata, aksi } from './zaman.js';
-import { waktuAksi, hentakan, sapuan, jalanAksi, kameraAksi, warnaAksi, butiran, sapuSemua, judulZaman, teksAksi, penutupAksi, muatHuruf } from './filmaksi.js';
+import { waktuAksi, hentakan, sapuan, jalanAksi, kameraAksi, warnaAksi, butiran, butirFilm, sapuSemua, judulZaman, teksAksi, penutupAksi, muatHuruf } from './filmaksi.js';
 import { waktuZaman, lukisKartu, lukisPenutup, kameraZaman, teksZaman } from './filmzaman.js';
 
 export const AWAL = 0.3, CEPAT = 1.2; // CEPAT = video adegan prewedding boleh dipercepat sedikit supaya kejadiannya selesai
@@ -321,8 +321,9 @@ function lukisAksi(c, f, i, t, w, h) {
     const v = tampakKlip(f, slot, t) && (f.ekspor?.[slot] || f.klip[slot].v.readyState > 1 && f.klip[slot].v), k = kameraAksi(f, ke, t), b = v ? bingkai(f.klip[slot].atur) : { z: 1, y: 0 }, cam = { z: k.z * b.z, x: k.x, y: b.y || k.y }, g = v || f.gambar[ke];
     pasangGambar(c, g, w, h, cam);
     if (k.sinar > 0.12) { c.globalAlpha = Math.min(0.35, k.sinar); pasangGambar(c, g, w, h, { ...cam, z: cam.z * 1.06 }); c.globalAlpha = 1; }
-    warnaAksi(c, f, w, h, k.sinar); warnaFilm(c, f, w, h, false);
+    warnaAksi(c, f, t, w, h, k.sinar); warnaFilm(c, f, w, h, false);
     if (!a.rekam) butiran(c, f, f.e.cerita.zaman[a.zaman].efek, t, w, h);
+    butirFilm(c, f, t, w, h);
     if (n < 0) judulZaman(c, f, i, t, w, h);
     if (f.atur.teks) teksAksi(c, f, t, w, h);
   }

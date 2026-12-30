@@ -37,7 +37,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Pemeran dan gambar ----------
   await utama(); await tunggu('Gambar 2 tokoh'); await utama(); await tunggu('Setujui karakter'); await utama(); await tunggu('Gambar semua'); m.lukis = []; await utama(); await tunggu('Setujui gambar'); await cek('gambar');
-  const dekat = m.lukis.filter((l) => /dekat number/.test(l.js.prompt)); ok('gambar bergaya laga, sopan, tanpa darah', m.lukis.length === 12 && m.lukis.every((l) => /historical action romance/.test(l.js.prompt) && /No blood/.test(l.js.prompt) && /opaque and modest/.test(l.js.prompt) && /fictional act/.test(l.js.prompt)));
+  const dekat = m.lukis.filter((l) => /dekat number/.test(l.js.prompt)); ok('gambar bergaya laga, sopan, tanpa darah', m.lukis.length === 12 && m.lukis.every((l) => /epic historical romance feature film/.test(l.js.prompt) && /key light from the side or from behind/.test(l.js.prompt) && /No blood/.test(l.js.prompt) && /opaque and modest/.test(l.js.prompt) && /fictional act/.test(l.js.prompt)));
   ok('adegan berdua lain mencontoh baju dari pertemuannya', dekat.length === 2 && dekat.every((l) => l.js.input_references.length === 3 && /Reference image 3 is another moment/.test(l.js.prompt)));
 
   // ---------- Suara ----------

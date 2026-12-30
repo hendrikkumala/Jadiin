@@ -45,6 +45,8 @@ async function pasangSuara(p, e, i, blob, kata) {
   const a = e.cerita.adegan[i], u = ukurSuara(await bacaSuara(blob)), detik = u.sampai - u.dari;
   if (!u.keras) throw gagal('rusak', 'Suaranya kosong. Coba lagi.');
   if (kata !== undefined && hitungKata(a.narasi) / detik > 6.5) throw gagal('rusak', 'Suaranya terpotong. Coba lagi, atau pilih model lain.');
+  // Suara gratis kadang mengulang-ulang kalimatnya. Angka dibaca lebih panjang dari satu kata.
+  if (kata !== undefined && detik > 3 + hitungKata(a.narasi) * 0.85 + (a.narasi.match(/\d+/g) || []).length * 2) throw gagal('rusak', 'Suaranya mengulang-ulang kalimatnya. Coba lagi, atau pilih model lain.');
   const lama = a.suara?.id;
   a.suara = { id: await simpanBerkas(blob), detik, kata: kata || null, teks: tulisan(a) };
   e.suaraOk = false; e.videoOk = 0; delete e.sunyi;
@@ -52,14 +54,14 @@ async function pasangSuara(p, e, i, blob, kata) {
   hapusFoto([lama]);
 }
 function bacakan(p, e, nomor) {
-  const sedang = new Set(), antre = [...nomor], semua = nomor.length;
+  const sedang = new Set(), antre = [...nomor], semua = nomor.length, diulang = new Set();
   return app.jalankan(p, e, 'mik', semua > 1 ? `Narator membacakan 1 dari ${semua}` : 'Narator sedang membaca', async (o) => {
     let jadi = 0, salah = null;
     const satu = async () => {
-      const i = antre.shift(), a = e.cerita.adegan[i];
+      const i = antre.shift(), a = e.cerita.adegan[i]; let h = null;
       sedang.add(`s${i}`); o.segar();
       try {
-        const dialog = bertokoh(a), h = dialog ? await bacaDialog(p, a, o) : await suarakan(p, a.narasi, { ...o, rasa: a.aksi?.rasa });
+        const dialog = bertokoh(a); h = dialog ? await bacaDialog(p, a, o) : await suarakan(p, a.narasi, { ...o, rasa: a.aksi?.rasa });
         e.biaya = (e.biaya || 0) + (h.biaya || 0);
         await pasangSuara(p, e, i, h.blob, h.kata);
         const n = suaraProyek(p);
@@ -67,7 +69,11 @@ function bacakan(p, e, nomor) {
         if (n.butuhAcuan && !n.acuan && !dialog) n.acuan = { id: await simpanBerkas(h.blob), teks: a.narasi };
         simpan(p, e);
         jadi++;
-      } catch (x) { salah = Object.assign(x, { henti: !['ditolak', 'rusak', 'sibuk', 'lama'].includes(x.kind) }); }
+      } catch (x) {
+        // Rusak dan gratis: diulang sekali sendiri. Yang berbayar menunggu pengguna.
+        if (x.kind === 'rusak' && h?.biaya === 0 && !diulang.has(i) && !o.signal.aborted) { diulang.add(i); antre.push(i); }
+        else salah = Object.assign(x, { henti: !['ditolak', 'rusak', 'sibuk', 'lama'].includes(x.kind) });
+      }
       sedang.delete(`s${i}`);
       if (semua > 1) o.kabar(`Narator membacakan, ${jadi} dari ${semua} jadi`);
       o.segar();
