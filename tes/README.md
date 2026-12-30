@@ -36,9 +36,11 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t27 | Prewedding hasil Film realistis: pemeran rekaan, gambar tidak bisa dimasukkan bebas, semua adegan video, rekaman sendiri tidak dikirim ke AI, video dibuka bergiliran, cadangan |
 | t28 | Prewedding hasil Aksi romantis: alur dan kalimat narator dulu lalu gambarnya, pilihan baju pengantin, klip berbunyi, pembuka berkelebat, efek di tiap bingkai, teks saja tanpa narator, cadangan |
 | t29 | Wajah sendiri: izin, foto yang ditolak, gambar pemeran dari foto, wajah dijaga di tiap adegan, tanda AI, cadangan, foto ikut terhapus |
-| t14, t19, t21, t23, t26, t27, t28, t29 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t30 | Menu Jenis dan bahan sendiri: isian, gambar yang ditolak, dipakai Penulis dan Pelukis, pilihan per adegan, Buku proyek, cadangan, ikut terhapus |
+| t31 | Efek visual: aturan otomatis, 22 efek tampil dan selalu sama, batas kilatan, pilihan per adegan, bunyi, cadangan, proyek lama |
+| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t30.js`, nanti ikut dijalankan sendiri.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t32.js`, nanti ikut dijalankan sendiri.
 
 ## APK
 `node apk.js <alamat uji.apk>` memasang APK rakitan debug di HP yang tersambung lewat adb, lalu mencoba login, membuat video sampai masuk galeri, bagikan, cadangan, tombol kembali, dan membuka ulang aplikasi. GitHub menjalankannya otomatis di HP tiruan tiap kali isi app berubah; catatan dan tangkapan layarnya ada di artifact `hasil-uji`.

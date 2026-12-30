@@ -1,6 +1,6 @@
 // Musik latar yang dihitung di perangkat dari nol: gratis dan tidak ada pemilik lain yang bisa mengklaimnya.
 export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah'], ['romantis', 'Romantis']];
-export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri' }[jenis] || 'santai');
+export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri', horor: 'misteri', romantis: 'romantis', aksi: 'megah' }[jenis] || 'santai');
 
 // akor = nada dasar + jarak (semitone dari C4). tangga = nada melodi.
 const M = [0, 4, 7], m = [0, 3, 7], M7 = [0, 4, 7, 11], m7 = [0, 3, 7, 10];

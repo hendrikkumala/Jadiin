@@ -54,7 +54,7 @@ export async function pilihanSuara(p, siapa = '', arah = '') {
 }
 
 // ---------- Kirim ----------
-const ARAH = { anak: 'hangat, lembut, dan ceria untuk anak kecil', lucu: 'jenaka dan bersemangat', inspiratif: 'hangat dan menyentuh', fakta: 'antusias dan penasaran', misteri: 'pelan, tenang, dan bikin penasaran', olahraga: 'heboh seperti komentator pertandingan' };
+const ARAH = { anak: 'hangat, lembut, dan ceria untuk anak kecil', lucu: 'jenaka dan bersemangat', inspiratif: 'hangat dan menyentuh', fakta: 'antusias dan penasaran', misteri: 'pelan, tenang, dan bikin penasaran', olahraga: 'heboh seperti komentator pertandingan', romantis: 'lembut, dekat, dan penuh perasaan', aksi: 'tegas, cepat, dan menegangkan', horor: 'pelan, berbisik rendah, dan mencekam' };
 // Tokoh yang sudah punya contoh. Contoh saja tidak cukup: di tes kami nada Nenek 178 Hz naik jadi 222-271, dengan perintah ini 193-232.
 const arahanTetap = (n) => `Keep exactly the same voice, pitch and age as the reference speaker${n.arah ? `: ${n.arah.replace(/[.\s]+$/, '')}` : ''}. Natural, expressive storytelling.`;
 const ARAH_AKSI = 'seperti pemeran utama film yang mengenang cintanya, dekat, dalam, dan penuh perasaan';

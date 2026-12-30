@@ -98,7 +98,7 @@ function model() {
 }
 
 // ---------- Cara memakai dan kalau macet ----------
-const TAHAP = [['lampu', 'Ide', 'Tulis idemu, atau minta dicarikan. Pilih satu dari tiga cerita.'], ['naskah', 'Cerita', 'Baca dan ubah naskah tiap adegan, lalu setujui.'], ['manekin', 'Karakter', 'Tokohnya digambar dan diberi suara sekali, lalu dipakai terus.'], ['kamera', 'Gambar', 'Satu gambar untuk tiap adegan. Pemeriksa menandai yang tidak nyambung.'], ['mik', 'Suara', 'Narator dan tokoh membacakan ceritanya.'], ['klaper', 'Video', 'Jadikan beberapa adegan video kalau mau, lalu buat file MP4 dan simpan.']];
+const TAHAP = [['lampu', 'Ide', 'Tulis idemu, atau minta dicarikan. Pilih satu dari tiga cerita.'], ['naskah', 'Cerita', 'Baca dan ubah naskah tiap adegan, lalu setujui.'], ['manekin', 'Karakter', 'Tokohnya digambar dan diberi suara sekali, lalu dipakai terus.'], ['kamera', 'Gambar', 'Satu gambar untuk tiap adegan. Pemeriksa menandai yang tidak nyambung.'], ['mik', 'Suara', 'Narator dan tokoh membacakan ceritanya.'], ['klaper', 'Video', 'Pilih musik dan efek visual, jadikan beberapa adegan video kalau mau, lalu buat file MP4 dan simpan.']];
 const MACET = [
   ['Saldo OpenRouter tiba-tiba turun banyak', 'Saat video dibuat, OpenRouter menahan saldo lebih besar dari harganya, lalu mengembalikan sisanya. Lihat lagi setelah videonya jadi.'],
   ['Model gratis sedang penuh', 'Banyak orang memakainya bersamaan. Tunggu beberapa menit, atau ketuk tombol ganti model yang muncul di bawah pesannya.'],
@@ -126,7 +126,7 @@ export function layarPanduan(layar, jalur, ulang) {
     el('nav', { class: 'jalur', 'aria-label': 'Cara memakai AI' }, Object.entries(JALUR).map(([id, [nama, ket]]) => el('a', { href: `#/panduan/${id}`, 'aria-current': id === jalur ? 'page' : undefined }, el('b', {}, nama), el('span', {}, ket)))),
     el('div', { class: 'isijalur' }, tempat ? null : kabar, { gratis, praktis, api, model }[jalur]()),
     el('div', { class: 'carapakai' },
-      el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket)))), el('p', {}, 'Mau video untuk pasangan? Coba ', el('a', { href: '#/prewed' }, 'Prewedding lintas zaman'), '. Pilih kartun yang mirip kalian, film realistis, atau aksi romantis dengan narator dan efek. Di dua yang terakhir, pemerannya bisa orang rekaan atau wajah kalian sendiri dari foto. Lalu ikuti tombol yang sama.')),
+      el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket)))), el('p', {}, 'Punya tokoh, tempat, baju, atau benda sendiri? Buka "Bahan sendiri" di menu Buat, lalu masukkan foto atau tulis cirinya. Yang tidak diisi dikarang timmu.'), el('p', {}, 'Mau video untuk pasangan? Pilih ', el('a', { href: '#/prewed' }, 'Prewedding lintas zaman'), '. Pilih kartun yang mirip kalian, film realistis, atau aksi romantis dengan narator dan efek. Di dua yang terakhir, pemerannya bisa orang rekaan atau wajah kalian sendiri dari foto. Lalu ikuti tombol yang sama.')),
       el('div', {}, el('h2', {}, 'Kalau macet'), MACET.map(([a, b]) => el('details', { class: 'macet', open: buka.includes(a) }, el('summary', {}, a), el('p', {}, b))),
         pasangAndroid(), el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '.')))));
   kembalikanFokus();

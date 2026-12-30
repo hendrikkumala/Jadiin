@@ -1,5 +1,5 @@
 // Bilah langkah berikutnya: satu tombol utama yang selalu ada di bawah layar episode, supaya pengguna tidak perlu mencari-cari.
-import { otomatis as lukisSendiri, fotoTokoh, perintahTokoh, perintahAdegan } from './pelukis.js';
+import { otomatis as lukisSendiri, fotoTokoh, potretSendiri, perintahAdegan, bergambar } from './pelukis.js';
 import { otomatis as bacaSendiri } from './narator.js';
 import { perluRencana } from './gerak.js';
 import { koreksi, semuaTemuan, perluDilihat, perluUlang } from './pemeriksa.js';
@@ -63,7 +63,7 @@ function isi(p, e, { lihat, kini, g }) {
     if (tanya) return tanya;
     if (belum.length && lukisSendiri()) return { teks: `${nyata(p) ? 'Dua pemeran rekaan digambar sekali, lalu dipakai di semua kehidupan.' : prewed(e) ? 'Wajah kalian digambar sekali, lalu dipakai di semua kehidupan.' : 'Tokohnya digambar sekali, lalu dipakai di semua adegan dan episode.'}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length > 1 ? `Gambar ${belum.length} tokoh` : `Gambar ${belum[0].nama}`, p, e, belum.map((x) => `t${x.nama}`), 'utama')] };
     if (belum.length && nyata(p)) return butuhPelukis();
-    if (belum.length) return pandu(p, e, `t${belum[0].nama}`, belum[0].nama, () => perintahTokoh(p, belum[0], app.catatan(e.id + `t${belum[0].nama}`), false), `Tokoh ${n - belum.length + 1} dari ${n}.`);
+    if (belum.length) return pandu(p, e, `t${belum[0].nama}`, belum[0].nama, () => potretSendiri(p, belum[0], app.catatan(e.id + `t${belum[0].nama}`)).perintah, `Tokoh ${n - belum.length + 1} dari ${n}.`, potretSendiri(p, belum[0]).lampiran.map(([s]) => s).join(' dan '));
     if (suara.length) { const h = hargaCerita(p); return { teks: 'Wajahnya sudah ada. Sekarang suaranya, dipakai di semua episode.', tombol: [tombol(`${suara.length > 1 ? `Buat ${suara.length} contoh suara` : `Buat contoh suara ${suara[0] || 'narator'}`}${h ? ` (paling banyak ${h})` : ''}`, () => buatContoh(p, e, suara), 'utama')] }; }
     const bicara = perluSuara(e).length && bacaSendiri(p);
     return { teks: nyata(p) ? 'Sudah cocok? Pemeran ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : prewed(e) ? 'Sudah mirip kalian? Wajah ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : `Pastikan wajah${bicara ? ' dan suaranya' : 'nya'} sudah cocok, karena dipakai di semua adegan dan episode.`, tombol: [ya('karakter', () => { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${c.karakter.map((x) => x.nama).join(', ')} disetujui`); })] };
@@ -77,7 +77,7 @@ function isi(p, e, { lihat, kini, g }) {
     if (!lukisSendiri() && perluRencana(p, e)) return { teks: 'Penulis menyusun dulu gerakan tiap adegan yang akan jadi video.', tombol: [tombol('Susun gerakan', () => susun(p, e), 'utama')] };
     if (belum.length) {
       const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : prewed(e) ? urutanGambar(c, belum)[0] : belum[0], a = c.adegan[i], temu = gambarTemu(c, a);
-      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, [...a.siapa.filter((s) => fotoTokoh(p, s)), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
+      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, [...a.siapa.filter((s) => fotoTokoh(p, s)), ...bergambar(p, a).map((b) => b.nama), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
     }
     if (kosong.length) {
       const a = kosong.includes(c.adegan[app.buka.get(e.id)]) ? c.adegan[app.buka.get(e.id)] : kosong[0], i = c.adegan.indexOf(a);

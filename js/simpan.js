@@ -33,7 +33,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; kini.wajah = p.wajah || kini.wajah; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; kini.wajah = p.wajah || kini.wajah; kini.izin = p.izin || kini.izin; kini.bahan = p.bahan || kini.bahan; }
   kini.diubah = Date.now();
   return tulis();
 }

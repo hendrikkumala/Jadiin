@@ -168,6 +168,25 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
 
+## Menu Jenis dan bahan sendiri (permintaan pemilik, 30 Desember 2026)
+- **Prewedding dipilih di menu Jenis** (`TEMPLAT` di `js/penulis.js`), bukan kartu terpisah. Memilihnya membuka `#/prewed`, dan di sana menu Jenis yang sama bisa membawanya kembali. `draf.jenis` tidak pernah berisi `prewed`, supaya pilihan ceritanya tidak hilang. Templat baru: tambah di `TEMPLAT` dan buat halaman isiannya.
+- Jenis `romantis`, `aksi`, `horor`: tokohnya dewasa dan sopan, laga tanpa darah, horor lewat suasana, bukan sadis.
+- **Bahan sendiri** (`js/bahan.js`, `js/kartubahan.js`): tokoh, lokasi, baju, benda. Kosong = dikarang tim, jadi pengguna baru tidak perlu mengisi apa pun. `p.bahan = [{ id, jenis, nama, teks, en, kunci, foto: [id], asli, untuk }]`, `adegan.bahan = [id]`. Sebelum proyeknya ada, disimpan di `draf.bahan` dengan foto titipan.
+- Gambar dibaca Pemeriksa sekali (`bacaBahan`) jadi ciri tertulis, lalu gambarnya sendiri dicontoh Pelukis. **Foto lokasi, baju, atau benda yang ada wajah orangnya tidak disimpan**: hanya cirinya yang dipakai, karena orang itu belum tentu setuju.
+- Tokoh berupa foto orang mengikuti aturan wajah asli (`js/wajah.js`): dewasa, setuju, dicek, foto pindah ke `p.wajah`, tanda AI di akhir film. Tokoh film atau kartun terkenal ditolak (`milik`).
+- Ciri dari pengguna menang: Penulis tidak bisa mengubahnya (`tokohTetap` + `rapikan`), dan naskah yang lupa memakai bahan diminta ulang sekali (`terlewat` di `kurang`). Bahan yang ditambahkan sesudah episode jadi hanya wajib di episode berikutnya.
+- Urutan gambar contoh saat menggambar adegan: tokoh, lokasi, baju, benda. Kalau modelnya tidak muat, yang belakang cukup ditulis cirinya (`wajib` di `lukis`). **Lokasi tidak pernah dijajarkan di lembar contoh**, karena jadi terlihat seperti benda kecil di samping tokohnya. Baju yang `untuk`-nya terisi dipasang sekali di gambar tokohnya, jadi tidak dikirim lagi di tiap adegan.
+
+## Efek visual (permintaan pemilik, 30 Desember 2026)
+- 22 efek di `js/efek.js`, digambar di kanvas perangkat: tanpa AI, tanpa biaya. Lima kelompok: romantis, lucu, aksi, horor, suasana. Layarnya `js/kartuefek.js`, di tahap Video.
+- `e.film.efek`: 'otomatis' (bawaan cerita dan prewedding kartun), 'sendiri', atau 'tanpa' (bawaan Film realistis). **Tidak ada isinya = proyek dari sebelum fitur ini, tetap tanpa efek.** Pilihan per adegan: `adegan.efek = { id, kuat: 1|2|3 }`.
+- Otomatis = aturan kata (`efekOtomatis`), dihitung saat dibutuhkan dan tidak disimpan. Efek yang mengejutkan (hentakan, garis kejut, getar, kilat) tidak pernah di dua adegan berturut-turut. Menambah kata: tambahkan juga contohnya di `tes/t31.js`, karena kata yang mirip mudah salah dibaca ("menghujani" bukan hujan).
+- **Semua efek harus murni dari waktu film** (acaknya dari `acak`), supaya pratinjau, geser, dan file jadinya sama persis. Efek yang menggeser gambar selalu memperbesarnya sedikit, jadi tepi hitam tidak pernah terlihat.
+- **Kilatan paling banyak tiga per detik**, untuk penonton yang peka cahaya. Dijaga `tes/t31.js`.
+- Kecepatan: gambar kecil yang dibesarkan selayar penuh itu mahal tanpa kartu grafis (9 sampai 21 ms per bingkai). Lapisan yang diam lewat `pas()` (dibesarkan sekali), awan dan debu lewat `diKecil()`. Efek baru: usahakan di bawah 20 ms di 1080x1920.
+- Bunyi hanya untuk hentakan, kilat, dan hujan. `pasangEfek(f)` mencampur ulang suara hanya kalau bunyinya berubah.
+- Aksi romantis memakai efek laganya sendiri di `js/film.js`, tidak memakai `js/efek.js`.
+
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
 - **Hasil Kartun: cirinya saja, bukan fotonya.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
@@ -239,7 +258,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/studio.js` | Layar tahap Suara dan Video |
 | `js/naskahaksi.js`, `js/filmaksi.js` | Aksi romantis: naskah dan aturannya; urutan waktu, efek, dan tulisan di filmnya |
 | `js/wajah.js`, `js/kartuwajah.js` | Wajah sendiri: aturan, penyimpanan foto dan izin; deretan foto dan saran model |
+| `js/bahan.js`, `js/kartubahan.js` | Bahan sendiri: aturan, pembacaan gambar, kalimat untuk Penulis dan Pelukis; panel isian dan pilihan per adegan |
 | `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
+| `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |

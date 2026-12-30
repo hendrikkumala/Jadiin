@@ -8,6 +8,7 @@ import { fotoTokoh } from './pelukis.js';
 import { gambarFoto } from './foto.js';
 import { disetujui } from './narator.js';
 import { tombolPutar } from './studio.js';
+import { panelBahan } from './kartubahan.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
 const mencatat = new Map(); // id episode -> 'jalan' atau pesan gagalnya
@@ -65,7 +66,7 @@ export function layarBuku(layar, p, ulang) {
   const ingatan = bagian('Ingatan cerita', 'Dibaca Penulis sebelum menulis episode berikutnya.', cerita.length ? cerita.map((e) => { const x = b.ingatan[e.id]; return el('div', { class: 'butir dua' }, el('b', { class: 'no' }, String(nomor(p, e))), el('div', {}, el('h3', {}, judulEp(p, e)), isian(x.teks, (v) => { if (v) x.teks = v; }, { 'aria-label': `Ringkasan episode ${nomor(p, e)}`, maxlength: 400 }), isian(x.akibat, (v) => { x.akibat = v; }, { 'aria-label': `Akibat episode ${nomor(p, e)}`, placeholder: 'Yang berubah setelah episode ini' }))); }) : el('p', {}, 'Terisi setelah naskah disetujui dan usulannya kamu terima.'));
   const tgl = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
   layar.replaceChildren(el('section', { class: 'buku' }, el('header', {}, el('div', {}, el('a', { class: 'balik', href: `#/p/${p.id}` }, namaProyek(p)), el('h1', {}, 'Buku proyek'), el('p', {}, 'Ingatan serial ini. Dibaca semua AI di timmu, dan hanya berubah kalau kamu setuju.')), el('a', { class: 'biasa', href: '#/tanya' }, 'Tanya Produser')),
-    usulan, el('div', { class: 'halaman' }, el('div', {}, orang, ingatan), el('div', {},
+    usulan, el('div', { class: 'halaman' }, el('div', {}, orang, p.templat ? null : bagian('Bahan sendiri', 'Tokoh, lokasi, baju, dan benda dari kamu. Dipakai Penulis di episode berikutnya, dan bisa dipilih per adegan di tahap Gambar.', panelBahan({ p }, true)), ingatan), el('div', {},
       bagian('Aturan kamu', 'Wajib dipatuhi di semua episode. AI tidak bisa mengubahnya.', daftar('aturan', 'Jangan ada adegan yang menakutkan')), dunia,
       bagian('Catatan', 'Ide dan hal yang belum selesai.', daftar('catatan', 'Episode 3: Gembul ketemu teman baru')),
       b.riwayat.length ? el('details', { class: 'aturklip riwayat' }, el('summary', {}, 'Riwayat keputusan'), el('ol', {}, [...b.riwayat].reverse().map((x) => el('li', {}, el('time', {}, tgl(x.t)), el('span', {}, x.teks))))) : null))));

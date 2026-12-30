@@ -7,12 +7,14 @@ import { bertokoh, tulisan } from './ucap.js';
 import { jejak } from './buku.js';
 import { simpanBerkas, hapusFoto, urlFoto } from './foto.js';
 import { SUASANA, suasanaUntuk } from './musik.js';
-import { siapkan, lukis, buatVideo, bisaBuat, TIDAK_BISA, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
+import { siapkan, pasangEfek, lukis, buatVideo, bisaBuat, TIDAK_BISA, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
+import { efekAdegan, kunciEfek } from './efek.js';
+import { pilihEfek } from './kartuefek.js';
 import { jadiVideo, bibirBasi } from './gerak.js';
 import { daftarVideo, langkahKlip } from './klip.js';
 import { diApk, simpanKeHp, bagikan, salin as salinTeks } from './perangkat.js';
 import { hitungKata } from './penulis.js';
-import { prewed, aksi } from './zaman.js';
+import { prewed, aksi, nyata } from './zaman.js';
 import { bersuara } from './status.js';
 import { bukaTugas } from './tim.js';
 import { el, tombol, tanyaDulu } from './ui.js';
@@ -146,9 +148,9 @@ export function batalRekam() { if (merekam) { merekam = null; selesaiRekam(); } 
 const jadi = new Map(); // id episode -> { url, blob, w, h, detik, kunci }. Hanya di memori: filenya besar dan bisa dibuat lagi gratis.
 let film = null; // { kunci, janji }
 const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && !bibirBasi(a) && a.video) || null);
-const filmAwal = (p, e) => ({ musik: aksi(e) ? 'romantis' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true });
+const filmAwal = (p, e) => ({ musik: aksi(e) ? 'romantis' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true, ...(!aksi(e) && { efek: nyata(p) && prewed(e) ? 'tanpa' : 'otomatis' }) });
 const kunciFilm = (p, e) => JSON.stringify([e.id, prewed(e) && [e.cerita.zaman.map((z) => [z.atas, z.nama, z.tahun]), e.cerita.penutup, !!e.sunyi], e.film.musik, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
-const kunciVideo = (p, e) => kunciFilm(p, e) + e.film.teks + e.film.judul + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
+const kunciVideo = (p, e) => kunciFilm(p, e) + e.film.teks + e.film.judul + (aksi(e) || !e.film.efek ? '' : kunciEfek(efekAdegan(p, e))) + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
 function ambilFilm(p, e) {
   const kunci = kunciFilm(p, e);
   if (film?.kunci !== kunci) {
@@ -157,7 +159,7 @@ function ambilFilm(p, e) {
     const ini = film;
     film.janji.catch(() => { if (film === ini) film = null; });
   }
-  return film.janji.then((f) => { klipnya(p, e).forEach((v, i) => { if (f.klip[i] && v) f.klip[i].atur = v; }); return Object.assign(f, { atur: e.film }); });
+  return film.janji.then(async (f) => { klipnya(p, e).forEach((v, i) => { if (f.klip[i] && v) f.klip[i].atur = v; }); Object.assign(f, { p, e, atur: e.film }); await pasangEfek(f); return f; });
 }
 const jam = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function rakit(p, e) {
@@ -222,6 +224,8 @@ export function layarVideo(p, e, k) {
   const ubah = (nama, nilai) => { e.film[nama] = nilai; simpan(p, e); if (nama === 'musik') app.gambarUlang(); else { tampil(); hasil(); } };
   const musik = el('select', { id: 'musik', onchange: () => ubah('musik', musik.value) }, [...SUASANA, ['tanpa', 'Tanpa musik']].map(([v, n]) => el('option', { value: v }, n)));
   musik.value = e.film.musik;
+  // Bunyi efeknya ikut berubah, jadi suaranya dicampur lagi sebelum pratinjaunya digambar.
+  const efekBaru = () => { hentikan(); ambilFilm(p, e).then(() => { tampil(); hasil(); }).catch(() => {}); };
   const saklar = (nama, teks) => el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film[nama], onchange: (x) => ubah(nama, x.target.checked) }), el('span', {}), teks);
   const kotak = el('div', { class: 'hasil' }), cap = teksUnggah(e), pesan = el('p', { role: 'status' });
   let awal = true;
@@ -238,5 +242,6 @@ export function layarVideo(p, e, k) {
     el('div', { class: 'tonton' }, el('figure', {}, kanvas, info), el('div', { class: 'kendali' }, putar, geser, waktu)),
     el('div', { class: 'aturan' }, kotak, daftarVideo(p, e, k, keAdegan),
       k ? null : el('div', { class: 'pilihan' }, el('label', { for: 'musik' }, 'Musik latar'), musik, el('p', {}, 'Dibuat Jadiin sendiri, jadi aman dari klaim hak cipta.'), saklar('teks', prewed(e) && !aksi(e) ? 'Teks di layar' : 'Teks mengikuti suara'), prewed(e) ? null : saklar('judul', 'Judul di awal')),
+      k || aksi(e) ? null : el('div', { class: 'pilihan' }, pilihEfek(p, e, { berubah: efekBaru, keAdegan: keAdegan.lompat })),
       el('div', { class: 'pilihan' }, el('h2', {}, 'Untuk unggahan'), el('p', {}, e.cerita.caption), el('p', {}, e.cerita.tagar.join(' ')), el('div', { class: 'aksi' }, tombol('Salin caption', async () => { try { await salinTeks(cap); pesan.textContent = 'Caption tersalin.'; } catch { pesan.textContent = 'Belum bisa disalin.'; } })), pesan)))];
 }

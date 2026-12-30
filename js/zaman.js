@@ -68,7 +68,7 @@ const jk = (p, nama) => p.pasangan?.find((x) => x.nama === nama)?.jk || 'p';
 const sebut = (p, k) => `the ${ORANG[jk(p, k.nama)]} (${bersih(k.kunci_en || k.ciri_en)})`;
 const MATA = 'Nobody looks at the camera.';
 // Wajah sendiri: kalimat ini hasil tes 30 Des 2026. Tanpa "do not slim, beautify", modelnya merapikan wajahnya sampai tidak mirip.
-const JAGA = 'Keep the facial identity unchanged and instantly recognizable: same face shape and cheeks, same eyebrows, eyes, nose and lips, same skin tone, same hair or headscarf, same facial hair, same body build. Do not slim, beautify or change the age.';
+export const JAGA = 'Keep the facial identity unchanged and instantly recognizable: same face shape and cheeks, same eyebrows, eyes, nose and lips, same skin tone, same hair or headscarf, same facial hair, same body build. Do not slim, beautify or change the age.';
 // Film realistis: pemerannya orang yang tidak ada, kecuali yang memasukkan fotonya sendiri dan setuju (js/wajah.js).
 function perintahPemeran(p, k, gaya, catatan, adaAcuan, n) {
   const j = jk(p, k.nama);

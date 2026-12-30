@@ -22,6 +22,9 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Wajah sendiri** di Prewedding Film realistis dan Aksi romantis (30 Desember 2026): foto orang yang setuju, dicek, jadi gambar pemeran, dipakai di semua adegan | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Film realistis** (30 Desember 2026): pemeran rekaan, semua adegan video, akhirnya bisa dari rekaman pasangan sendiri | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app sampai MP4 (4 kehidupan, gambar bergerak, narator gratis). Versi dengan klip video AI dari dalam app belum dites (±$1,9) |
+| **Menu Jenis**: Prewedding pindah ke sini, ditambah Romantis, Aksi, dan Horor (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
+| **Bahan sendiri** untuk semua cerita: tokoh (termasuk wajah asli), lokasi, baju, benda, dari foto atau tulisan (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
+| **Efek visual**: 22 efek (romantis, lucu, aksi, horor, suasana), otomatis dari cerita atau diatur per adegan, gratis (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
@@ -33,6 +36,8 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
 - Prewedding dengan OpenRouter asli: Majapahit 1350, Sydney 1932, Bandung 2026, dari dua foto rekaan sampai MP4 34 detik. Wajah, baju, dan kacamata tetap sama di 10 gambar.
 - Film realistis dengan OpenRouter asli: Chang'an 750, Amsterdam 1637, dan Jakarta 2026 dari klip pengganti rekaman, sampai MP4 40 detik 1080p, 24 MB. Total $0,75 termasuk satu kali mengulang gambar.
+- Bahan sendiri dengan OpenRouter asli: tokoh, lokasi, dan benda dari tiga gambar, dari menu Buat sampai empat adegan bergambar. Ketiganya tetap sama di semua adegan. $0,12 (5 gambar FLUX 3.1 Image).
+- Efek visual di Chromium: ke-22 efek, dan file MP4-nya. Tanpa kartu grafis, video 12 detik jadi dalam 9 detik tanpa efek, 13 sampai 17 detik dengan efek di semua adegan.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
@@ -40,6 +45,8 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Tombol "Gambar otomatis" di paket Gratis: login Pollinations dengan akun asli, apakah saldo gratisnya terbaca, dan berapa saldo yang didapat akun baru (sebagian akun dikunci sampai pembelian pertama), dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
+- Efek visual di HP murah: kelancaran pratinjau dan lama membuat videonya.
+- Bahan sendiri dengan baju, dan dengan foto orang asli, lewat provider asli.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.
 - Dua tokoh yang bicara dalam satu video.
 - Film realistis dengan rekaman HP sungguhan (terutama rekaman iPhone berformat HEVC, dan rekaman besar), pemeran berhijab, dan enam kehidupan.

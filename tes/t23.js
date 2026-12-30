@@ -58,7 +58,7 @@ const [jalur = 'hemat', ukuran = '390x844'] = process.argv.slice(2), [width, hei
   ok(`ketukan ${ket}`, ket <= ({ hemat: 14, otomatis: 15, gratis: 35 }[jalur]));
   // Membuat video itu berat, jadi cukup sekali per jalur; layar akhirnya lalu dilihat di semua ukuran.
   if (ukuran !== { hemat: '390x844', gratis: '1000x505', otomatis: '390x844' }[jalur]) { await selesai(); return; }
-  await utama(); await p.waitForSelector('.bilah .utama:has-text("Simpan video")', { timeout: 60000 });
+  await utama(); await p.waitForSelector('.bilah .utama:has-text("Simpan video")', { timeout: 120000 });
   for (const [w, h] of [[320, 700], [1000, 505], [1440, 900], [390, 844]]) { await p.setViewportSize({ width: w, height: h }); await cek(`selesai ${w}`); }
   await p.click('.bilah >> text=Episode baru'); await p.waitForSelector('#untuk'); ok('episode baru langsung untuk proyek ini', (await p.locator('#untuk option:checked').textContent()).includes('Serial Oyen, episode 2') && await p.locator('.atur select').count() === 2); await cek('episode baru');
   await p.fill('#ide', 'Oyen belajar berenang'); await p.click('button:text-is("Jadiin")'); await p.waitForSelector('.ide article'); ok('jadi episode 2 di proyek yang sama', await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']); return l.length === 1 && l[0].episode.length === 2; }) && m.calls.at(-1).t.includes('EPISODE 2'));

@@ -1,6 +1,7 @@
 // Layar isian template Prewedding: data pasangan, kehidupan yang dilewati, dan suasananya.
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
 import { GAYA } from './gaya.js';
+import { JENIS, TEMPLAT } from './penulis.js';
 import { GERAK } from './gerak.js';
 import { SUASANA_PW, JUMLAH_REKAM, BATAS_AKSI, BENDA, GAUN, nyata, aksi, BATAS, CONTOH, CONTOH_AKSI, lamaPw, lamaAksi, jumlahGambar, angkaTahun } from './zaman.js';
 import { bacaCiri } from './prewed.js';
@@ -141,8 +142,12 @@ export function layarPrewed(layar, id, app) {
   const izin = (teks) => el('label', { class: 'izin' }, el('input', { id: 'izin', type: 'checkbox', checked: setuju, onchange: (x) => { setuju = x.target.checked; } }), el('span', {}, teks));
   const cerita = el('textarea', { id: 'pw-cerita', rows: 2, maxlength: 500, value: d.cerita, placeholder: 'Ketemu di kedai kopi karena pesanan tertukar. Menikah di Bandung.', oninput: () => { d.cerita = cerita.value; tumbuh(cerita); simpanDraf(); } });
   const tanggal = el('input', { id: 'pw-tanggal', type: 'date', class: 'isi', value: d.tanggal, onchange: () => { d.tanggal = tanggal.value; simpanDraf(); } });
+  // Sama dengan menu Jenis di halaman Buat, jadi mudah kembali ke jenis cerita lain.
+  const jenis = el('select', { id: 'jenis', onchange: () => { const v = jenis.value; jenis.value = 'prewed'; if (v !== 'prewed') app.jenis(v); } }, el('optgroup', { label: 'Cerita' }, JENIS.map(([v, n]) => el('option', { value: v }, n))), el('optgroup', { label: 'Untuk pasangan' }, TEMPLAT.map(([v, n]) => el('option', { value: v }, n))));
+  jenis.value = 'prewed';
   layar.replaceChildren(el('section', { class: 'prewed adabilah' },
     el('header', {}, alat('cincin'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Prewedding lintas zaman'), el('p', {}, 'Kalian selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Pilih kartun, film yang terlihat sungguhan, atau laga romantis.'))),
+    p ? null : el('div', { class: 'kotak jenispw' }, el('label', {}, 'Jenis', jenis)),
     el('div', { class: 'isipw' },
       el('div', { class: 'pasangan' }, hasil, kini, direkam() ? izin('Kami berdua sudah dewasa dan setuju tampil di video ini.') : null, el('h2', {}, 'Pasangannya'),
         p || film() ? null : izin('Kami berdua sudah dewasa dan setuju fotonya dibaca AI. Foto dikirim sekali ke provider Pemeriksa, tidak disimpan di Jadiin, dan hanya ciri tertulisnya yang dipakai.'),

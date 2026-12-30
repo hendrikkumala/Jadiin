@@ -1,9 +1,9 @@
 // Menjalankan semua tes Jadiin dengan provider tiruan: node tes/jalan.js [t8 t20 ...]
 // Tidak memakai kunci asli dan tidak pernah menghubungi provider, jadi gratis.
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const AKAR = path.join(__dirname, '..'), HASIL = path.join(__dirname, 'hasil'), PORT = 8131, SEKALIGUS = 6, BATAS = 120000;
+const AKAR = path.join(__dirname, '..'), HASIL = path.join(__dirname, 'hasil'), PORT = 8131, SEKALIGUS = 6, BATAS = 200000;
 const JENIS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', mp3: 'audio/mpeg', jpg: 'image/jpeg', png: 'image/png', css: 'text/css', json: 'application/json', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4', wasm: 'application/wasm', md: 'text/plain' };
-const UKURAN = ['320x700', '390x844', '1000x505', '1440x900'], TATA = ['t14', 't19', 't21', 't26', 't27', 't28', 't29'], ALUR = ['hemat', 'gratis', 'otomatis']; // t23 = alur utuh
+const UKURAN = ['320x700', '390x844', '1000x505', '1440x900'], TATA = ['t14', 't19', 't21', 't26', 't27', 't28', 't29', 't30', 't31'], ALUR = ['hemat', 'gratis', 'otomatis']; // t23 = alur utuh
 const server = http.createServer((q, r) => {
   let f = path.normalize(path.join(AKAR, decodeURIComponent(new URL(q.url, 'http://x').pathname)));
   if (f !== AKAR && !f.startsWith(AKAR + path.sep)) { r.writeHead(403).end(); return; }

@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -272,7 +272,46 @@ def cincin(m):
     o = [cyl(putih, .17, .2, (0, 1.24, 0), (90, 0, 0)), lathe(batu, [(0, -.3), (.32, .06), (.32, .1), (.19, .22), (0, .22)], (0, 1.52, 0), (-90, 0, 0), 8, 20)]
     group([a], (-.58, .12, -.12), (84, 14, -26)); group([b, *o], (.6, -.1, .02), (76, -14, 34))
     return (0, -8, 2.2), 4.5
-ICON = dict(cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def lokasi(m):
+    # Miniatur tempat: alas kayu bundar, bukit, rumah kecil, pohon, dan penanda lokasi oranye.
+    kayu = mat('kayu', (.36, .19, .08), .55, bump=.15, scale=30, var=.25, coat=.2); rumput = mat('rumput', (.12, .3, .1), .9, bump=.7, scale=26, var=.35); tembok = mat('tembok', (.88, .84, .76), .7, bump=.1); atap = mat('atap', (.42, .12, .06), .6, bump=.25, scale=30); daun = mat('daun', (.07, .22, .08), .85, bump=.9, scale=14, var=.4); air = mat('air', (.1, .32, .45), .08, coat=1)
+    o = [cyl(kayu, 1.75, .3, (0, 0, -1.25), b=.07), ell(rumput, (1.62, 1.62, .2), (0, 0, -1.1)), ell(rumput, (.95, .7, .62), (-.62, .62, -1.02)), ell(rumput, (.8, .6, .42), (.72, .8, -1.02)), ell(air, (.52, .3, .03), (.62, -.86, -.945))]
+    o += [box(tembok, (.6, .5, .42), (-.72, -.42, -.75), (0, 0, 18), .02), box(atap, (.46, .62, .06), (-.89, -.475, -.44), (0, -40, 18), .015), box(atap, (.46, .62, .06), (-.55, -.365, -.44), (0, 40, 18), .015), box(mat('pintu', (.2, .1, .05), .5), (.14, .02, .24), (-.64, -.665, -.83), (0, 0, 18), .01)]
+    for x, y, h in ((1.05, .05, 1), (1.32, .42, .75), (-1.25, .2, .8)): o += [cyl(kayu, .05, .4 * h, (x, y, -.85), b=.01), lathe(daun, [(0, .72 * h), (.1, .56 * h), (.27 * h, .1), (.2, 0), (0, 0)], (x, y, -.74), n=24)]
+    pin = lathe(m['orange'], [(0, -.95), (.05, -.86), (.3, -.3), (.5, .05), (.56, .32), (.5, .6), (.33, .8), (0, .88)], (.12, .02, .42), n=96, sharp=60)
+    o += [pin, cyl(tembok, .24, .1, (.12, -.52, .74), (82, 0, 0), .03)]
+    group(o, (0, 0, -.05), (0, 0, -12)); return (1.4, -8, 3.6), 4.1
+def baju(m):
+    # Gaun oranye di patung penjahit, berdiri di tiang kayu.
+    kain = mat('kain', (.86, .8, .7), .9, bump=.12, scale=90); gaun = mat('gaun', (.88, .2, .04), .62, bump=.1, scale=120); kayu = mat('kayu', (.36, .19, .08), .5, bump=.12, scale=40, var=.25, coat=.3); emas = mat('emas', (.9, .62, .24), .25, 1)
+    def rok(prof, lipat=11, n=220):
+        v, f, k = [], [], len(prof)
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            for r, z, d in prof: q = r + d * math.sin(a * lipat) + d * .35 * math.sin(a * 5 + 1); v.append((q * math.cos(a), q * .82 * math.sin(a), z))
+        for i in range(n):
+            for j in range(k - 1): f.append((i * k + j, (i + 1) % n * k + j, (i + 1) % n * k + j + 1, i * k + j + 1))
+        me = D.meshes.new('r'); me.from_pydata(v, [], f); return put(me, gaun)
+    o = [rok([(1.12, -1.28, .1), (1.06, -1.1, .1), (.9, -.7, .08), (.7, -.25, .055), (.5, .12, .025), (.37, .32, .008), (.355, .38, 0)])]
+    o += [rok([(.355, .36, 0), (.38, .5, 0), (.47, .75, 0), (.52, .93, 0), (.5, 1.06, 0), (.46, 1.12, 0)]), rok([(.375, .3, 0), (.395, .34, 0), (.395, .42, 0), (.375, .46, 0)])]
+    b = lathe(kain, [(.46, 1.02), (.52, 1.15), (.54, 1.3), (.42, 1.44), (.2, 1.52), (.155, 1.62), (.15, 1.74), (0, 1.75)]); b.scale = (1, .8, 1)
+    o += [b, lathe(kayu, [(0, 0), (.16, 0), (.17, .05), (.1, .1), (.07, .16), (.1, .22), (.06, .3), (0, .32)], (0, 0, 1.74)), cyl(emas, .165, .05, (0, 0, 1.75), b=.01), cyl(kayu, .07, .8, (0, 0, -1.55), b=.01), cyl(kayu, .55, .12, (0, 0, -1.94), b=.04)]
+    for x in (-1, 1): o += [pipe(gaun, [(x * .33, -.28, 1.08), (x * .36, -.2, 1.28), (x * .36, 0, 1.405), (x * .33, .22, 1.2)], .035)]
+    group(o, (0, 0, .02), (0, 0, 14)); return (1.2, -8, 1.6), 4.6
+def benda(m):
+    # Peti properti: kayu tua, sabuk kulit oranye, sudut kuningan, tutup sedikit terbuka.
+    kayu = mat('kayu', (.3, .15, .06), .5, bump=.25, scale=30, var=.35, coat=.25); emas = mat('emas', (.9, .62, .24), .25, 1); kulit = mat('kulit', (.85, .25, .05), .5, bump=.25, scale=70); gelap = mat('gelap', (.05, .03, .02), .9); payung = mat('payung', (.12, .32, .42), .7, bump=.1); kuk = mat('kuk', (.9, .86, .78), .35, coat=.6)
+    o = [box(kayu, (2.5, 1.5, 1.15), (0, 0, -.55), bevel=.06), box(gelap, (2.3, 1.3, .04), (0, 0, .035), bevel=0)]
+    for x in (-.72, .72): o += [box(kulit, (.24, 1.56, 1.2), (x, 0, -.55), bevel=.03), box(emas, (.32, .05, .26), (x, -.79, -.2), bevel=.02)]
+    for x in (-1.22, 1.22):
+        for z in (-1.06, -.06): o += [box(emas, (.2, .2, .2), (x, -.7, z), bevel=.05)]
+    o += [box(emas, (.34, .06, .34), (0, -.77, -.12), bevel=.05), cyl(gelap, .05, .03, (0, -.81, -.12), (90, 0, 0), .005)]
+    tutup = [box(kayu, (2.5, 1.5, .3), (0, -.75, .15), bevel=.08)] + [box(kulit, (.24, 1.56, .34), (x, -.75, .15), bevel=.03) for x in (-.72, .72)] + [box(emas, (.2, .2, .3), (x, -1.42, .15), bevel=.05) for x in (-1.2, 1.2)]
+    o += [group(tutup, (0, .75, .04), (-68, 0, 0))]
+    # Isi peti: guci, payung, dan bola oranye.
+    o += [lathe(kuk, [(0, -.4), (.26, -.4), (.4, -.1), (.36, .22), (.17, .42), (.17, .52), (.25, .6), (.2, .6), (.12, .5), (0, .5)], (-.62, -.1, .3)), ell(m['orange'], (.34, .34, .34), (.22, -.22, .2)), lathe(payung, [(0, -.8), (.05, -.76), (.17, -.1), (.14, .5), (.05, .72), (0, .74)], (.78, .05, .55), (0, 24, 0), n=16, sharp=10), pipe(kayu, [(1.06, .05, 1.2), (1.18, .05, 1.46), (1.27, .05, 1.56), (1.38, .05, 1.52), (1.41, .05, 1.4)], .045)]
+    group(o, (0, 0, -.12), (0, 0, -22)); return (1.0, -8, 3.4), 4.3
+ICON = dict(lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

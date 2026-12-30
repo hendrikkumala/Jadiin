@@ -6,7 +6,9 @@ import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
 import { letakKalimat } from './pemeriksa.js';
-import { perintahWajah, perintahZaman, gambarTemu, aksi } from './zaman.js';
+import { perintahWajah, perintahZaman, gambarTemu, aksi, JAGA } from './zaman.js';
+import { asli, berwajah, fotoAsli } from './wajah.js';
+import { cariTokoh, bajuTokoh, bahanAdegan, kalimatBahan, ciriBahan } from './bahan.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 
 const mesin = () => tim().pilih.pelukis;
@@ -14,13 +16,22 @@ export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().pr
 export const fotoTokoh = (p, nama) => p.foto[nama.toLowerCase()];
 
 // ---------- Perintah ----------
-const gaya = (p) => (p.gaya === SENDIRI ? p.gayaTeks : gayaDari(p.gaya)[2]);
+// Gaya "Seperti foto" biasanya meminta orang rekaan. Untuk wajah sendiri kalimat itu dihilangkan.
+const FOTO = 'photorealistic photo, natural light, 50mm lens, real skin texture';
+const gaya = (p, k) => (p.gaya === SENDIRI ? p.gayaTeks : p.gaya === 'nyata' && (k ? asli(p, k.nama) : berwajah(p)) ? FOTO : gayaDari(p.gaya)[2]);
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
-// foto = banyaknya foto asli yang ikut dikirim (js/wajah.js).
-export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0) {
+// foto = banyaknya foto asli yang ikut dikirim (js/wajah.js), dariBahan = contohnya gambar dari pengguna (js/bahan.js), baju = nomor gambar contoh bajunya.
+export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { dariBahan = false, baju = 0 } = {}) {
   if (p.templat) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
-  return `${adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Standing in a neutral pose facing the viewer, friendly face. Style: ${gaya(p)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
+  const b = bajuTokoh(p, k.nama), pakaian = b ? ` Wearing ${baju ? `exactly the outfit in reference image ${baju}: ` : ''}${ciriBahan(b)}.` : '';
+  if (asli(p, k.nama)) return `Character reference picture of the real grown adult in the reference ${foto > 1 ? `images. The first ${foto} images show the same person` : 'image'}, who agreed to appear in this video. ${p.gaya === 'nyata' ? '' : 'Drawn in the style below, but instantly recognizable as this person. '}${JAGA}${pakaian || ' Simple everyday clothes.'} Shown from the head to the hips, slight three-quarter view toward the viewer, calm friendly expression, plain solid white background, exactly one person, no text. Style: ${gaya(p, k)}.${catat(catatan)}`;
+  return `${dariBahan ? 'The first reference image shows the character made by the user. Redraw this same character with the same design, colors, markings and proportions, in the style below. ' : adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''}${pakaian} Standing in a neutral pose facing the viewer, ${p.jenis === 'horor' ? 'calm' : 'friendly'} face. Style: ${gaya(p, k)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
+}
+// Contoh untuk gambar tokoh kalau dibuat sendiri di ChatGPT atau Gemini: perintahnya, dan gambar apa saja yang dilampirkan.
+export function potretSendiri(p, k, catatan = '') {
+  const b = cariTokoh(p, k.nama), foto = asli(p, k.nama) ? fotoAsli(p, k.nama) : [], gambar = !foto.length && b?.foto?.length ? b.foto : [], baju = bajuTokoh(p, k.nama)?.foto || [], n = foto.length + gambar.length;
+  return { perintah: perintahTokoh(p, k, catatan, false, foto.length, { dariBahan: gambar.length > 0, baju: baju.length ? n + 1 : 0 }), lampiran: p.templat ? [] : [...[...foto, ...gambar].map((id, i) => [`${k.nama}${n > 1 ? ` ${i + 1}` : ''}`, id]), ...baju.map((id) => [bajuTokoh(p, k.nama).nama, id])] };
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
 // satu = semua tokoh ada di satu lembar contoh, berjajar dari kiri.
@@ -31,16 +42,20 @@ const KAMERA = [
   'very low angle looking up, a huge sky above, characters seen from the waist up', 'dynamic tilted close shot full of motion', 'medium wide shot at eye level',
 ];
 const kamera = (e, a) => { const l = e.cerita.adegan, i = l.indexOf(a); return i === l.length - 1 ? 'warm wide shot at eye level, everyone and everything visible' : KAMERA[Math.max(0, i) % KAMERA.length]; };
+export const bergambar = (p, a) => bahanAdegan(p, a).filter((b) => b.foto?.length);
 export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a.rencana.awal;
-export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '') {
+// kirim = berapa gambar contoh yang dikirim satu per satu; kosong = semuanya.
+export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '', kirim = Infinity) {
   if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
+  const muat = bergambar(p, a).filter((b) => !satu || b.jenis !== 'lokasi').slice(0, satu ? undefined : Math.max(0, kirim - t.length)), wajah = p.gaya === 'nyata' ? t.filter((k) => asli(p, k.nama)) : [];
+  const milik = kalimatBahan(p, a, (b) => { const i = muat.indexOf(b); return i < 0 ? '' : satu ? `item ${t.length + i + 1} from the left in the reference image` : `reference image ${t.length + i + 1}`; });
   // Gambar untuk video = momen sebelum aksi, dengan ruang kosong supaya ada tempat untuk bergerak.
   const awal = pakaiAwal(p, e, a);
   const isi = awal ? `This is the opening frame of a video, the instant right before the action: ${bersih(a.rencana.awal)}` : `Action: ${bersih(a.aksi_en || a.pose_en)}`, lensa = awal && a.cara === 'bicara' ? 'medium shot at eye level, the speaking character is large and close to the viewer, head turned in three-quarter view toward the viewer, the slightly open mouth clearly visible and not covered by anything (a trunk is lifted up to the side)' : awal ? 'medium wide shot at eye level, whole bodies visible, free space around and above the characters so there is room to move' : kamera(e, a);
-  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
+  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------
@@ -102,16 +117,22 @@ function hasil(prov, d) {
   }
   return d.data?.[0]?.b64_json;
 }
-// buat(satu) menyusun perintah; satu = tokohnya dijajarkan di satu lembar, atau hanya contoh pertama yang dikirim (cukupSatu). Hasil: { blob, biaya (dolar, kalau diberi tahu) }.
-export async function lukis(buat, acuan, { signal, tegak = true, cukupSatu = false, kabar = () => {} }) {
+// buat(satu, n) menyusun perintah; satu = contohnya dijajarkan di satu lembar, atau hanya contoh pertama yang dikirim (cukupSatu); n = banyaknya gambar yang dikirim.
+// wajib = berapa contoh pertama yang tidak boleh hilang: kalau model tidak muat semuanya, contoh sesudahnya cukup ditulis cirinya. lembar = yang dijajarkan kalau harus satu lembar.
+// Hasil: { blob, biaya (dolar, kalau diberi tahu) }.
+export async function lukis(buat, acuan, { signal, tegak = true, cukupSatu = false, wajib = 0, lembar = acuan, kabar = () => {} }) {
   const m = mesin(), n = PROV[m.prov].nama;
   if (!otomatis()) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
   const lepas = saldoGratis() ? await jagaSaldo() : null;
   let ditolak = false;
   const waktu = AbortSignal.timeout(180000), batas = AbortSignal.any ? AbortSignal.any([signal, waktu]) : signal;
   try {
-    const s = await sifat(m), satu = acuan.length > (s.maks || 1);
-    const [url, isi] = await minta(m, buat(satu), satu ? [cukupSatu ? acuan[0] : await lembarAcuan(acuan)] : acuan, tegak, s);
+    const s = await sifat(m), maks = s.maks || 1;
+    let satu = false, kirim = acuan;
+    if (acuan.length > maks) {
+      if (cukupSatu) { satu = true; kirim = [acuan[0]]; } else if (wajib && maks > wajib) kirim = acuan.slice(0, maks); else if (lembar.length <= maks) kirim = lembar; else { satu = true; kirim = [await lembarAcuan(lembar)]; }
+    }
+    const [url, isi] = await minta(m, buat(satu, kirim.length), kirim, tegak, s);
     for (let i = 0; ; i++) {
       const res = await fetch(url, { method: 'POST', signal: batas, ...isi }), teks = await res.text();
       let d = {};

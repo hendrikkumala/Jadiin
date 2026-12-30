@@ -5,6 +5,8 @@ import { diApk, layarNyala } from './perangkat.js';
 import { buatMusik, buatDesir, buatDentum, acakan } from './musik.js';
 import { prewed, nyata, aksi } from './zaman.js';
 import { waktuAksi, hentakan, sapuan, jalanAksi, kameraAksi, warnaAksi, butiran, butirFilm, sapuSemua, judulZaman, teksAksi, penutupAksi, muatHuruf } from './filmaksi.js';
+import { berwajah, TANDA_AI } from './wajah.js';
+import { efekAdegan, kunciBunyi, bunyiEfek, denganGerak, lukisEfek } from './efek.js';
 import { waktuZaman, lukisKartu, lukisPenutup, kameraZaman, teksZaman } from './filmzaman.js';
 
 export const AWAL = 0.3, CEPAT = 1.2; // CEPAT = video adegan prewedding boleh dipercepat sedikit supaya kejadiannya selesai
@@ -118,11 +120,20 @@ export async function siapkan(p, e, atur, video = []) {
     b.ganti = null;
     return { blob, v, url, sedikit, atur: x, detik: x.detik, nol, dari: nol - b.mulai < 0.45 ? b.mulai : nol, sampai: habis - akhir < 0.9 ? habis : akhir, laju: 1 };
   });
-  f.suara = await campur(f, suara, laga ? await Promise.all(klip.map((b, i) => (b && !a[i].rekam ? bacaSuara(b).catch(() => null) : null))) : []);
+  f.mentah = [suara, laga ? await Promise.all(klip.map((b, i) => (b && !a[i].rekam ? bacaSuara(b).catch(() => null) : null))) : []];
+  await pasangEfek(f);
   f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
   await document.fonts?.load('800 60px Archivo', 'Aa').catch(() => {});
   if (laga) await muatHuruf();
   return f;
+}
+// Efek dibaca ulang setiap pilihannya berubah. Suaranya hanya dicampur lagi kalau bunyi efeknya ikut berubah.
+export async function pasangEfek(f) {
+  f.efek = f.laga ? [] : efekAdegan(f.p, f.e);
+  const kunci = kunciBunyi(f.efek);
+  if (f.kunciBunyi === kunci) return;
+  const s = await campur(f, ...f.mentah); // kalau pilihannya berubah lagi sementara ini, yang terakhir yang dipakai
+  if (kunciBunyi(f.efek) === kunci) { f.suara = s; f.kunciBunyi = kunci; }
 }
 // Potongan pilihan pengguna: video = { detik, mulai, besar: 1–1,5, potong: 'rata' | 'bawah' | 'atas' }.
 const lajuKlip = (v, lama, maks = 1) => Math.min(maks, Math.max(0.6, (v.detik - (v.mulai || 0)) / lama));
@@ -158,7 +169,7 @@ async function campur(f, suara, bunyi = []) {
   rata.connect(c.destination);
   const pasang = (buf, volume) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = volume; s.connect(g).connect(rata); return [s, g]; };
   if (!f.penutup || f.laga) f.babak.forEach((b, i) => { if (!suara[i]) return; const [s] = pasang(suara[i], b.u.keras ? Math.min(6, 0.16 / b.u.keras) : 1); s.start(b.ucap, b.u.dari, b.bicara); });
-  if (f.laga) bunyiAksi(c, f, bunyi, pasang);
+  if (f.laga) bunyiAksi(c, f, bunyi, pasang); else bunyiEfek(c, f, pasang, HZ);
   if (f.atur.musik && f.atur.musik !== 'tanpa') {
     const [l, r] = buatMusik(f.atur.musik, f.durasi, HZ, f.e.id, f.laga ? tenagaAksi(f) : null), m = c.createBuffer(2, l.length, HZ);
     m.getChannelData(0).set(l); m.getChannelData(1).set(r);
@@ -229,7 +240,7 @@ function kamera(f, i, t) {
 }
 function gambarBabak(c, f, i, t, w, h) {
   const v = tampakKlip(f, i, t) && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v);
-  pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kamera(f, i, t));
+  denganGerak(c, f, i, t, w, h, () => pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kamera(f, i, t)));
 }
 function baris(c, teks, maks) { // [{ teks, i, x }] per baris
   const penuh = c.measureText(teks.join(' ')).width;
@@ -278,6 +289,12 @@ function kartuJudul(c, f, t, w, h) {
   });
   c.restore();
 }
+// Video dengan wajah asli selalu ditandai di akhir, termasuk cerita biasa.
+function tandaAi(c, f, t, w, h) {
+  const m = halus((t - f.durasi + 2.4) / 0.4); if (m <= 0) return;
+  c.save(); c.globalAlpha = m; c.font = `600 ${w * 0.032}px Archivo, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  c.lineWidth = w * 0.009; c.strokeStyle = '#17120e'; c.strokeText(TANDA_AI, w / 2, h * 0.9); c.fillStyle = '#fff'; c.fillText(TANDA_AI, w / 2, h * 0.9); c.restore();
+}
 export function lukis(c, f, t, w, h) {
   let i = f.babak.findIndex((b) => t < b.mulai + b.lama);
   if (i < 0) i = f.babak.length - 1;
@@ -294,8 +311,10 @@ export function lukis(c, f, t, w, h) {
     c.globalAlpha = 0.28 * d.z * (0.6 + 0.4 * Math.sin(t * 1.3 + d.f)); c.beginPath(); c.arc(X, Y, w * 0.0045 * d.z, 0, 6.29); c.fill();
   }
   c.globalAlpha = 1;
+  lukisEfek(c, f, i, t, w, h, x < 1 ? halus(x) : 1);
   if (f.atur.teks) takarir(c, f, t, w, h);
   if (f.atur.judul) kartuJudul(c, f, t, w, h);
+  if (berwajah(f.p)) tandaAi(c, f, t, w, h);
 }
 
 function lukisZaman(c, f, i, t, w, h) {
@@ -303,8 +322,9 @@ function lukisZaman(c, f, i, t, w, h) {
   c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (t >= f.penutup.mulai) { lukisPenutup(c, f.e, f.penutup, t, w, h, f.p); return; }
   if (t < b.mulai) { lukisKartu(c, f.e, b.kartu, t, w, h); return; }
-  pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kameraZaman(a, (t - b.mulai) / b.lama));
+  denganGerak(c, f, i, t, w, h, () => pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kameraZaman(a, (t - b.mulai) / b.lama)));
   if (f.nyata) warnaFilm(c, f, w, h);
+  lukisEfek(c, f, i, t, w, h);
   if (f.atur.teks) teksZaman(c, a.narasi, b, t, w, h);
 }
 // Satu nada warna untuk semuanya, supaya rekaman HP dan adegan AI terasa dari film yang sama.

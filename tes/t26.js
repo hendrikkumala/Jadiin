@@ -14,7 +14,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const foto = async (i) => { const [f] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.orangpw').nth(i).locator('text=/^Baca/').click()]); await f.setFiles(`${D}/fx-a.jpg`); };
 
   // ---------- Isian ----------
-  await p.goto(U); await p.waitForSelector('#ide'); await p.click('text=Prewedding lintas zaman'); await p.waitForSelector('.prewed'); await cek('isian');
+  await p.goto(U); await p.waitForSelector('#ide'); await p.selectOption('#jenis', 'prewed'); await p.waitForSelector('.prewed'); await cek('isian');
   ok('contoh lima kehidupan, tidak bisa lewat enam', await p.locator('.zamanpw li').count() === 5);
   await p.click('text=Tambah kehidupan'); ok('enam: tombol tambah hilang', await p.locator('.zamanpw li').count() === 6 && await p.locator('text=Tambah kehidupan').count() === 0);
   for (let i = 0; i < 3; i++) await p.locator('.zamanpw >> text=Hapus').nth(1).click(); ok('paling sedikit tiga', await p.locator('.zamanpw li').count() === 3 && await p.locator('.zamanpw >> text=Hapus').count() === 0);
