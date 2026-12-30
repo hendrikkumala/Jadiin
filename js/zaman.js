@@ -1,6 +1,7 @@
 // Template Prewedding: satu pasangan yang selalu bertemu di beberapa kehidupan. Isi file ini: data tetap, waktu, dan perintah gambarnya.
 // Proyek: p.templat = 'prewedding', p.pasangan = [{ nama, jk: 'p' | 'l', ciri }, x2], p.gaya = 'film' untuk Film realistis (pemerannya orang rekaan).
 // Episode: e.pw = { zaman: [{ tempat, tahun }], suasana: 'romantis' | 'lucu', tanggal: 'YYYY-MM-DD' | '', cerita, rekam }.
+//   gaun = baju pengantin di adegan pernikahan (GAUN). Tidak ada = Penulis yang memilih.
 //   rekam = true (hanya Film realistis): kehidupan terakhir dan penutupnya diisi rekaman pasangan sendiri. Rekamannya tidak pernah dikirim ke AI.
 // Cerita: c.zaman = [{ atas, nama, tahun, baju: [en, en] }] (yang terakhir = pernikahan, tanpa kartu), c.penutup = [baris x4].
 // Aksi romantis: e.pw.aksi = true dan e.pw.benda = benda pengikatnya (BENDA). Pemerannya tetap orang rekaan (p.gaya = 'film'). Tiap kehidupan punya satu adegan lagi, babak 'dekat', dan ada narator.
@@ -22,6 +23,17 @@ export const BATAS_AKSI = 5; // lebih dari ini videonya lewat dari 90 detik
 export const EFEK = ['bara', 'kelopak', 'tanpa'];
 // Satu benda yang dibawa dari kehidupan ke kehidupan. Warnanya juga dipakai kain yang menyapu layar.
 export const BENDA = [['pita', 'Pita merah', 'a long red silk ribbon', [200, 22, 30]], ['selendang', 'Selendang emas', 'a long golden silk shawl', [206, 148, 40]], ['kain', 'Kain biru', 'a long deep blue silk sash', [34, 74, 168]]];
+// Baju pengantin di adegan pernikahan: { p: perempuan, l: laki-laki }. Yang terakhir membiarkan Penulis mengikuti tempat kehidupan terakhir.
+export const GAUN = [
+  ['putih', 'Gaun putih, jas', { p: 'a modest ivory white wedding gown with long lace sleeves, a high neckline, a full satin skirt, a long soft veil and closed white satin shoes', l: 'a classic black tuxedo with a white shirt, a black bow tie, a white flower on the lapel and black leather shoes' }],
+  ['kebaya', 'Kebaya, beskap', { p: 'a modest fully lined ivory kebaya with long sleeves, a long batik wrap skirt, jasmine hair ornaments and closed gold slippers', l: 'a black embroidered beskap jacket, a long batik wrap cloth, a blangkon headdress and black closed slippers' }],
+  ['tionghoa', 'Merah Tionghoa', { p: 'a modest red Chinese wedding jacket and long skirt with gold phoenix embroidery, a gold hairpin and red embroidered shoes', l: 'a dark red Chinese wedding tunic with gold dragon embroidery, black trousers and black cloth shoes' }],
+  ['bebas', 'Ikut tempatnya', null],
+];
+export function bajuNikah(p, e) {
+  const g = !e.pw.rekam && GAUN.find((x) => x[0] === e.pw.gaun)?.[2];
+  return g ? `BAJU PENGANTIN sudah dipilih pengguna, wajib dipakai di "nikah" dan jangan diganti baju adat lain: ${p.pasangan.map((o, i) => `orang ${i + 1} = ${g[o.jk]}`).join('; ')}. Kalau cirinya berhijab, rambutnya tertutup kerudung yang senada.\n` : '';
+}
 export const bendaDari = (id) => BENDA.find((b) => b[0] === id) || BENDA[0];
 export const batasTeks = 8; // kata di layar saat mereka bertemu
 export const jumlahGambar = (n, rekam = false, laga = false) => (laga ? n * 4 : n * 3 + 1) - (rekam ? JUMLAH_REKAM : 0);
@@ -56,16 +68,24 @@ const MATA = 'Nobody looks at the camera.';
 // Film realistis: pemerannya selalu orang yang tidak ada. Foto atau ciri pasangannya tidak pernah dipakai di sini.
 function perintahPemeran(p, k, gaya, catatan, adaAcuan) {
   const j = jk(p, k.nama);
-  return `${adaAcuan ? 'Keep the same fictional person as in the reference image, changing only what is requested. ' : ''}Photorealistic casting portrait of one fictional ${j === 'l' ? 'actor' : 'actress'}, a person who does not exist and does not resemble any real or famous person: a grown adult ${ORANG[j]}, ${bersih(k.ciri_en)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Clearly an adult face, never a teenager. Head and shoulders, three-quarter view, a warm soft smile with friendly eyes, plain light grey t-shirt, plain light wall, even soft daylight so the skin tone is exactly as described. Exactly one person, no text. Style: ${gaya}.${catatan}`;
+  return `${adaAcuan ? 'Keep the same fictional person as in the reference image, changing only what is requested. ' : ''}Photorealistic casting portrait of one fictional ${j === 'l' ? 'actor' : 'actress'}, a person who does not exist and does not resemble any real or famous person: a grown adult ${ORANG[j]}, ${bersih(k.ciri_en)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''} Clearly an adult, never a teenager, and looking exactly the stated age, not older: healthy even skin, bright eyes, no wrinkles or eye bags. Good-looking and well groomed like the lead of a romantic film. Head and shoulders, three-quarter view, a warm soft closed-mouth smile with friendly eyes, plain light grey t-shirt, plain light wall, even soft daylight so the skin tone is exactly as described. Exactly one person, no text. Style: ${gaya}.${catatan}`;
 }
-// Aksi romantis: gerakan dan sudut kameranya ditulis Penulis per adegan, jadi tidak memakai daftar LENSA.
+// Aksi romantis: jarak kameranya berganti di tiap adegan, supaya tidak semua gambar berisi orang berdiri dari kepala sampai kaki.
+const LENSA_AKSI = {
+  dia1: ['epic very wide shot, the character stands out in the lower third against a huge landscape', 'low angle medium shot, waist up, the character close to the camera', 'dynamic low angle from the front side, full body in strong motion', 'medium shot from the side, waist up, soft glowing background'],
+  dia2: ['dynamic low angle, full body in the middle of a leap or a strike', 'dynamic side view, full body, strong rim light', 'medium close shot, chest up, three-quarter view, hair and cloth blowing', 'low angle medium shot, knees up'],
+  temu: ['medium shot, waist up, side view, low angle, both faces close to each other', 'medium close shot, chest up, side view, both faces close to each other', 'medium close shot, chest up, three-quarter side view', 'medium shot, knees up, side view'],
+  dekat: ['medium close shot, waist up, golden backlight, foreheads almost touching', 'low angle medium wide shot, knees up', 'medium close shot, chest up, strong golden backlight', 'medium shot, waist up, side view'],
+  nikah: ['medium shot, knees up, slightly low angle'],
+};
+export const lensaAksi = (babak, i) => LENSA_AKSI[babak][i % LENSA_AKSI[babak].length];
 const GAYA_AKSI = 'photorealistic cinematic film still from an epic high budget historical action romance, shot on anamorphic 35mm film, dramatic backlight, volumetric light, rich color grading, real human skin texture, real fabric, crisp detail; not a painting, not an illustration, not 3D, not a video game';
 function perintahAksi(p, c, a, { satu, momen, koreksi, catatan }) {
   const z = c.zaman[a.zaman], k = a.siapa.map((n) => c.karakter.find((x) => x.nama === n)).filter(Boolean), sama = k.length > 1 && jk(p, k[0].nama) === jk(p, k[1].nama), rapi = (t) => bersih(t).replace(/\.+$/, ''), baju = (x) => rapi(z.baju[c.karakter.indexOf(x)]).replace(/[;,.]?\s*(no|without) (eye)?glasses/gi, '');
   const sosok = (x) => `the ${ORANG[jk(p, x.nama)]} (fictional ${jk(p, x.nama) === 'l' ? 'actor' : 'actress'}, ${bersih(x.kunci_en || x.ciri_en)})`, sebutan = (x) => (sama ? (x === k[0] ? 'first person' : 'second person') : ORANG[jk(p, x.nama)]);
   const lama = angkaTahun(z.tahun) < 1700, contoh = satu && k.length > 1 ? `The reference image shows two faces side by side: on the left ${sosok(k[0])}, on the right ${sosok(k[1])}.` : k.map((x, i) => `Reference image ${i + 1} shows the face of ${sosok(x)}.`).join(' ');
   const acuan = momen ? ` Reference image ${k.length + 1} is another moment of the same film: copy the clothes, armor and colors ${k.length > 1 ? 'of both' : 'of this character'} from it, but this is a different moment${k.length > 1 ? '' : ' and the other main character is NOT here'}.` : ' Ignore the t-shirts and plain wall of the references.';
-  return `${GAYA_AKSI}. One moment in the film. Place: ${rapi(a.latar_en)}, year ${bersih(z.tahun)}.${lama ? ' Only natural handmade materials, no modern paving, metal gates, glass or plastic.' : ''} ${k.length > 1 ? '' : 'Only one main character. '}${contoh} Keep ${k.length > 1 ? 'their faces and skin tones exactly so they are clearly the same two actors' : 'the face and skin tone exactly'}.${acuan} ${k.map((x) => `The ${sebutan(x)} wears ${baju(x)}.`).join(' ')} Action: ${rapi(a.aksi_en)}. ${k.length > 1 ? 'Both are grown adults, similar in height. Show each of them exactly once.' : 'A grown adult.'} Natural human proportions, correct hands with five fingers. ${MATA} No blood, no wounds. Clothes are thick, opaque and modest. Everything fits the place and the year.${koreksi} Keep faces in the upper two thirds. ${PENUH}${catatan}`;
+  return `${GAYA_AKSI}. One moment in the film. Place: ${rapi(a.latar_en)}, year ${bersih(z.tahun)}.${lama ? ' Only natural handmade materials, no modern paving, metal gates, glass or plastic.' : ''} ${k.length > 1 ? '' : 'Only one main character. '}${contoh} Keep ${k.length > 1 ? 'their faces and skin tones exactly so they are clearly the same two actors' : 'the face and skin tone exactly'}.${acuan} ${k.map((x) => `The ${sebutan(x)} wears ${baju(x)}.`).join(' ')} Action: ${rapi(a.aksi_en)}. The expressions come from this action, not from the calm smile in the reference portraits. ${k.length > 1 ? 'Both are grown adults, similar in height. Show each of them exactly once.' : 'A grown adult.'} Natural human proportions, correct hands with five fingers. ${MATA} No blood, no wounds. Clothes are thick, opaque and modest. Everything fits the place and the year.${koreksi} Camera: ${lensaAksi(a.babak, a.zaman)}. Keep faces in the upper two thirds. ${PENUH}${catatan}`;
 }
 function perintahFilm(p, c, a, gaya, { satu, momen, koreksi, catatan }) {
   const z = c.zaman[a.zaman], k = a.siapa.map((n) => c.karakter.find((x) => x.nama === n)).filter(Boolean), baju = (x) => bersih(z.baju[c.karakter.indexOf(x)]).replace(/[;,.]?\s*(no|without) (eye)?glasses/gi, '').replace(/\.+$/, '');

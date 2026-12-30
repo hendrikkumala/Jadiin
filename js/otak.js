@@ -10,13 +10,13 @@ export const pakaiPenulis = () => tim().pilih.pemeriksa.prov === 'jadiin';
 export const modelPeran = (peran) => tim().pilih[peran === 'pemeriksa' && !pakaiPenulis() ? 'pemeriksa' : 'penulis'];
 
 // gambar = [data:image/jpeg;base64,...]
-function isiPesan(prov, model, prompt, schema, pikir, gambar) {
+function isiPesan(prov, model, prompt, schema, pikir, gambar, jatah) {
   const isi = (g) => (prov === 'claude' ? { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: g.split(',')[1] } } : { type: 'image_url', image_url: { url: g } });
   const messages = [{ role: 'user', content: gambar.length ? [...gambar.map(isi), { type: 'text', text: prompt }] : prompt }];
   if (prov === 'claude') return { model, max_tokens: 16000, messages, output_config: { format: { type: 'json_schema', schema } } };
   return { model, messages, response_format: { type: 'json_schema', json_schema: { name: 'jawaban', strict: true, schema } },
     // OpenRouter menahan saldo sebesar max_tokens, jadi dibatasi; provider yang tidak mendukung bentuk jawaban dilewati.
-    ...(prov === 'openrouter' ? { max_tokens: 12000, provider: { require_parameters: true }, ...(pikir && { reasoning: pikir === 'mati' ? { enabled: false } : { effort: 'low' } }) } : {}) };
+    ...(prov === 'openrouter' ? { max_tokens: jatah, provider: { require_parameters: true }, ...(pikir && { reasoning: pikir === 'mati' ? { enabled: false } : { effort: 'low' } }) } : {}) };
 }
 function masalah(prov, status, info, gratis, siapa) {
   const n = PROV[prov].nama;
@@ -36,8 +36,9 @@ const tidur = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms)
 const JEDA = [4000, 10000]; // model gratis yang penuh biasanya lega lagi dalam hitungan detik
 
 // peran: 'penulis' atau 'pemeriksa'. tagih(dolar) dipanggil kalau provider memberi tahu biayanya.
+// jatah: panjang jawaban paling banyak, termasuk berpikirnya; naskah laga butuh lebih dari 12.000.
 // pikir: 'tanpa' = selalu langsung jawab, 'mati' = langsung jawab di model gratis, 'singkat' = berpikir sebentar. kabar(teks) dipanggil saat harus menunggu.
-export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', kabar = () => {}, tagih = () => {}, peran = 'penulis', gambar = [] }) {
+export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', kabar = () => {}, tagih = () => {}, peran = 'penulis', gambar = [], jatah = 12000 }) {
   const { prov, id, kat, pikir: bisaPikir } = modelPeran(peran), key = kunci.ambil(prov), n = PROV[prov]?.nama || prov;
   if (!key) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
   if (prov === 'google') return tanyaGemini(prompt, schema, { key, signal, suhu, model: id, gambar });
@@ -49,7 +50,7 @@ export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', k
     if (bisa) cara = pikir === 'tanpa' || pikir === 'mati' && kat === 0 ? 'mati' : 'singkat';
   }
   const kirim = async () => {
-    const res = await fetch(CHAT[prov] || 'https://api.anthropic.com/v1/messages', { method: 'POST', signal: batas, headers: { 'Content-Type': 'application/json', ...kepala(prov, key) }, body: JSON.stringify(isiPesan(prov, id, prompt, schema, cara, gambar)) });
+    const res = await fetch(CHAT[prov] || 'https://api.anthropic.com/v1/messages', { method: 'POST', signal: batas, headers: { 'Content-Type': 'application/json', ...kepala(prov, key) }, body: JSON.stringify(isiPesan(prov, id, prompt, schema, cara, gambar, jatah)) });
     const teks = await res.text();
     try { data = JSON.parse(teks); } catch { data = {}; }
     return !res.ok || data.error ? { status: res.ok ? Number(data.error.code) || 500 : res.status, info: JSON.stringify(data.error || teks).slice(0, 2000) } : null;

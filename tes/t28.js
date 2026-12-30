@@ -18,16 +18,19 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.goto(U + '#/prewed'); await p.waitForSelector('.prewed');
   await p.click('[name=hasilpw][value=aksi] + span'); ok('empat kehidupan laga, tanpa foto dan suasana', await p.locator('.zamanpw li').count() === 4 && await p.inputValue('#zt1') === 'Jepang' && await p.locator('#pw-suasana, #pc0, #pw-gaya').count() === 0 && await p.isChecked('[name=kinipw][value=rekaan]'));
   await p.click('[name=hasilpw][value=kartun] + span'); ok('kembali ke kartun: contohnya ikut kembali', await p.locator('.zamanpw li').count() === 5 && await p.locator('#pw-suasana').count() === 1);
-  await p.click('[name=hasilpw][value=aksi] + span'); await p.locator('.zamanpw >> text=Hapus').nth(1).click(); await p.selectOption('#pw-benda', 'selendang');
+  await p.click('[name=hasilpw][value=aksi] + span'); await p.locator('.zamanpw >> text=Hapus').nth(1).click(); await p.selectOption('#pw-benda', 'selendang'); ok('baju pengantin bisa dipilih, awalnya gaun putih', await p.inputValue('#pw-gaun') === 'putih'); await p.selectOption('#pw-gaun', 'tionghoa'); await p.click('[name=kinipw][value=sendiri] + span'); ok('rekaman sendiri: pilihan bajunya hilang', await p.locator('#pw-gaun').count() === 0); await p.click('[name=kinipw][value=rekaan] + span'); ok('pilihannya diingat', await p.inputValue('#pw-gaun') === 'tionghoa');
   await p.fill('#pn0', 'Raka'); await p.selectOption('#pj0', 'l'); await p.fill('#pn1', 'Sekar'); await p.selectOption('#pj1', 'p'); await cek('isian');
   await utama(); await p.waitForSelector('.paket'); await p.click('.paket button:has(b:text-is("Bagus"))'); await p.waitForSelector('.paket [aria-pressed=true] b:text-is("Bagus")'); await utama(); await p.waitForSelector('.prewed');
   await p.waitForFunction(() => /\$/.test(document.querySelector('#kirapw').textContent)); console.log(await p.innerText('#kirapw')); ok('perkiraan: 12 video AI, lama sesuai', /Videonya 5\d detik, dari 12 adegan video AI\./.test(await p.innerText('#kirapw')));
 
   // ---------- Naskah ----------
-  m.zaman = (y, t) => { if (!/belum lengkap/.test(t)) y.zaman[1].temu.narasi = 'Aku tahu 900 tahun itu lama, tapi aku tetap menunggu dia di tempat yang sama setiap malam sampai pagi datang.'; };
-  await utama(); await tunggu('Setujui naskah'); m.zaman = null; const tanya = m.calls.map((c) => c.t).filter((t) => /PENULIS PREWEDDING/.test(t));
-  ok('Penulis: benda pengikat, orang pertama, orang rekaan', /Selendang emas/.test(tanya[0]) && /NARATORNYA Raka/.test(tanya[0]) && /PEMERAN REKAAN/.test(tanya[0]) && /sembilan ratus tahun/.test(tanya[0]) && !/DIREKAM SENDIRI/.test(tanya[0]));
-  ok('kalimat terlalu panjang dan berangka: diperbaiki sekali', tanya.length === 2 && /lebih dari 14 kata/.test(tanya[1]) && /angka di kalimat narator/.test(tanya[1]));
+  m.alur = (y, t) => { if (!/belum pas/.test(t)) y.zaman[1].temu.narasi = 'Aku tahu 900 tahun itu lama, tapi aku tetap menunggu dia di tempat yang sama setiap malam sampai pagi datang.'; };
+  m.zaman = (y, t) => { if (!/belum lengkap/.test(t)) y.zaman[1].baju2_en = 'dark armor number 2, loose trousers'; };
+  await utama(); await tunggu('Setujui naskah'); m.zaman = m.alur = null; const semua = m.calls.map((c) => c.t), alur = semua.filter((t) => /PENULIS ALUR/.test(t)), tanya = semua.filter((t) => /PENULIS PREWEDDING/.test(t));
+  ok('alur dulu: benda pengikat, orang pertama, jarak waktu', /Selendang emas/.test(alur[0]) && /Raka bercerita sebagai "aku"/.test(alur[0]) && /JARAK WAKTU: sekitar sembilan ratus tahun/.test(alur[0]) && !/direkam sendiri/.test(alur[0]));
+  ok('lalu gambarnya mengikuti alur, orang rekaan, baju pengantin pilihan', /Selendang emas/.test(tanya[0]) && /PEMERAN REKAAN/.test(tanya[0]) && /temu: Sekar beraksi temu 1 \(narator: "Tapi di tengah duel/.test(tanya[0]) && /orang 1 = a dark red Chinese wedding tunic.*orang 2 = a modest red Chinese wedding jacket/.test(tanya[0]) && !/DIREKAM SENDIRI/.test(tanya[0]));
+  ok('kalimat terlalu panjang dan berangka: alurnya diperbaiki sekali', alur.length === 2 && /lebih dari 14 kata/.test(alur[1]) && /angka di kalimat narator/.test(alur[1]));
+  ok('alas kaki lupa disebut: gambarnya saja yang diperbaiki', tanya.length === 2 && /alas kaki belum disebut di baju2_en/.test(tanya[1]) && !/lebih dari 14 kata/.test(tanya[1]));
   let d = await data(), e = d.episode[0], a = e.cerita.adegan;
   ok('dua belas adegan, pembuka jadi kalimat pertama', d.gaya === 'film' && e.pw.aksi && a.map((y) => y.babak).join() === 'dia1,dia2,temu,dekat,dia1,dia2,temu,dekat,dia1,dia2,temu,nikah' && /^Kamu percaya.*\? Kami dilatih/.test(a[0].narasi) && a[2].aksi.kuat && a[2].aksi.tekan === 'jatuh cinta' && !a[1].narasi);
   ok('ada tahap Suara', await p.locator('.langkah, nav, ol').locator('text=Suara').count() > 0 && /Kalimat narator/.test(await p.innerText('.periksa'))); await cek('naskah');
@@ -43,7 +46,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Video ----------
   await utama(); await tunggu('Jadikan 12 video'); await cek('video'); m.pesan = []; await utama(); await tunggu('Buat video');
-  ok('klip laga dengan bunyi asli', m.pesan.length === 12 && m.pesan.every((y) => /historical action romance film/.test(y.js.prompt) && /Sound: only realistic sound effects: sword clang/.test(y.js.prompt) && y.js.generate_audio === true && y.js.duration === 5)); ok('musik Megah', await p.inputValue('#musik') === 'megah');
+  ok('klip laga dengan bunyi asli', m.pesan.length === 12 && m.pesan.every((y) => /historical action romance film/.test(y.js.prompt) && /Sound: only realistic sound effects: sword clang/.test(y.js.prompt) && y.js.generate_audio === true && y.js.duration === 5)); ok('musik Romantis', await p.inputValue('#musik') === 'romantis');
   const f = await film(`async (f, e, { sinkron, lukis }) => {
     const buka = []; for (let t = 0; t < f.durasi; t += 2) { sinkron(f, t, false, () => {}); buka.push(f.klip.filter((k) => k && k.v.src).length); }
     const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = 540; k.height = 960;

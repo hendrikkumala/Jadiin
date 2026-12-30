@@ -140,7 +140,7 @@ export function batalRekam() { if (merekam) { merekam = null; selesaiRekam(); } 
 const jadi = new Map(); // id episode -> { url, blob, w, h, detik, kunci }. Hanya di memori: filenya besar dan bisa dibuat lagi gratis.
 let film = null; // { kunci, janji }
 const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && !bibirBasi(a) && a.video) || null);
-const filmAwal = (p, e) => ({ musik: aksi(e) ? 'megah' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true });
+const filmAwal = (p, e) => ({ musik: aksi(e) ? 'romantis' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : suasanaUntuk(p.jenis), teks: true, judul: true });
 const kunciFilm = (p, e) => JSON.stringify([e.id, prewed(e) && [e.cerita.zaman.map((z) => [z.atas, z.nama, z.tahun]), e.cerita.penutup, !!e.sunyi], e.film.musik, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
 const kunciVideo = (p, e) => kunciFilm(p, e) + e.film.teks + e.film.judul + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
 function ambilFilm(p, e) {

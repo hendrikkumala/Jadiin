@@ -3,7 +3,7 @@ import { semua, simpan, hapus, buatId } from './simpan.js';
 import { ambilFoto, simpanBerkas, hapusFoto } from './foto.js';
 import { GAYA, SENDIRI, FILM } from './gaya.js';
 import { JENIS, DURASI } from './penulis.js';
-import { BATAS, SUASANA_PW, BENDA, EFEK } from './zaman.js';
+import { BATAS, SUASANA_PW, BENDA, EFEK, GAUN } from './zaman.js';
 
 const gagal = (message) => Object.assign(new Error(message), { kind: 'cadangan' });
 // Semua id berkas di satu proyek, lewat fungsi ganti(id) -> id baru.
@@ -103,7 +103,7 @@ function adegan(a) {
     ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(Number.isFinite(v.di) && { di: N(v.di, -5, 300), nada: N(v.nada, 0, 300) }), ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
 }
 // Prewedding: isian dan zamannya harus lengkap, karena filmnya disusun dari sana.
-function isianPw(v) { const zaman = L(v.zaman, BATAS[1]).map(O).map((z) => ({ tempat: T(z.tempat, 60), tahun: T(z.tahun, 8) })); return zaman.length < BATAS[0] ? null : { zaman, suasana: SUASANA_PW.some(([s]) => s === v.suasana) ? v.suasana : SUASANA_PW[0][0], tanggal: /^\d{4}-\d\d-\d\d$/.test(v.tanggal) ? v.tanggal : '', cerita: T(v.cerita, 500), ...(v.rekam === true && { rekam: true }), ...(v.aksi === true && { aksi: true, benda: BENDA.some(([b]) => b === v.benda) ? v.benda : BENDA[0][0] }) }; }
+function isianPw(v) { const zaman = L(v.zaman, BATAS[1]).map(O).map((z) => ({ tempat: T(z.tempat, 60), tahun: T(z.tahun, 8) })); return zaman.length < BATAS[0] ? null : { zaman, suasana: SUASANA_PW.some(([s]) => s === v.suasana) ? v.suasana : SUASANA_PW[0][0], tanggal: /^\d{4}-\d\d-\d\d$/.test(v.tanggal) ? v.tanggal : '', cerita: T(v.cerita, 500), ...(v.rekam === true && { rekam: true }), ...(GAUN.some(([g]) => g === v.gaun) && { gaun: v.gaun }), ...(v.aksi === true && { aksi: true, benda: BENDA.some(([b]) => b === v.benda) ? v.benda : BENDA[0][0] }) }; }
 const dua = (l, n) => [T(L(l, 2)[0], n), T(L(l, 2)[1], n)];
 function zamanPw(c, pw) { const zaman = L(c.zaman, BATAS[1] + 1).map(O).map((z) => ({ atas: T(z.atas, 40), nama: T(z.nama, 40), tahun: T(z.tahun, 8), ...(EFEK.includes(z.efek) && { efek: z.efek }), baju: dua(z.baju, 1200), baju_id: dua(z.baju_id, 300) })); return zaman.length === pw.zaman.length + 1 ? { zaman, penutup: [0, 1, 2, 3].map((i) => T(L(c.penutup, 4)[i], 50)) } : null; }
 function episode(e) {
