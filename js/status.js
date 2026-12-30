@@ -35,6 +35,7 @@ export function status(p, e, bekerja = false) {
     if ((e.suaraOk || prewed(e)) && n === semua) return e.videoOk ? ['Video selesai', ''] : ['Siap jadi video', klip ? `Buat atau masukkan ${klip} video adegan, lalu buat videonya` : 'Buat videonya'];
     return n === semua ? ['Suara siap dicek', 'Dengarkan suaranya, lalu setujui'] : n ? [`Suara ${n} dari ${semua} adegan`, 'Lengkapi suaranya'] : ['Gambar disetujui', 'Buat suaranya'];
   }
+  if (e.karakterOk && e.cerita.adegan.every((a) => a.foto || a.rekam) && e.cerita.adegan.some((a) => !a.foto)) return ['Menunggu rekaman kalian', `Masukkan ${e.cerita.adegan.filter((a) => a.rekam && !a.video).length} rekaman`];
   if (e.karakterOk) { const n = sudahGambar(e), semua = e.cerita.adegan.length; return n < semua ? [`Gambar ${n} dari ${semua} adegan`, 'Lengkapi gambar adegannya'] : ['Gambar siap dicek', 'Cek gambarnya, lalu setujui']; }
   if (e.setuju) return !tokohLengkap(p, e) ? ['Naskah disetujui', 'Buat gambar tokohnya'] : suaraSiap(p, e) ? ['Karakter siap dicek', 'Cek tokohnya, lalu setujui'] : ['Wajah tokoh sudah ada', 'Buat contoh suara tokohnya'];
   if (e.cerita) return ['Naskah siap dicek', 'Baca naskahnya, lalu setujui'];

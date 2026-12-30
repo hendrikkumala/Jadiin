@@ -1,6 +1,6 @@
 // Pelukis: menyusun perintah gambar dan mengirimnya ke provider pilihan pengguna.
 import { kunci, tim } from './simpan.js';
-import { GAYA, SENDIRI } from './gaya.js';
+import { SENDIRI, gayaDari } from './gaya.js';
 import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung } from './provider.js';
 import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
@@ -14,7 +14,7 @@ export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().pr
 export const fotoTokoh = (p, nama) => p.foto[nama.toLowerCase()];
 
 // ---------- Perintah ----------
-const gaya = (p) => (p.gaya === SENDIRI ? p.gayaTeks : (GAYA.find((g) => g[0] === p.gaya) || GAYA[0])[2]);
+const gaya = (p) => (p.gaya === SENDIRI ? p.gayaTeks : gayaDari(p.gaya)[2]);
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
 export function perintahTokoh(p, k, catatan = '', adaAcuan = false) {

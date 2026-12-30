@@ -33,9 +33,10 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t24 | Bagian aplikasi Android dengan jembatan tiruan: login, galeri, bagikan, cadangan, kabar versi baru |
 | t25 | Gambar otomatis di paket Gratis: saldo habis di tengah, dikunci, akun yang punya saldo berbayar, login batal atau berakhir, pindah cara |
 | t26 | Template Prewedding: isian, persetujuan foto, naskah per zaman, urutan gambar, Pemeriksa Zaman, film tanpa narator, cadangan, versi kedua |
-| t14, t19, t21, t23, t26 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t27 | Prewedding hasil Film realistis: pemeran rekaan, foto tidak bisa dimasukkan, semua adegan video, rekaman sendiri tidak dikirim ke AI, video dibuka bergiliran, cadangan |
+| t14, t19, t21, t23, t26, t27 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t27.js`, nanti ikut dijalankan sendiri.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t28.js`, nanti ikut dijalankan sendiri.
 
 ## APK
 `node apk.js <alamat uji.apk>` memasang APK rakitan debug di HP yang tersambung lewat adb, lalu mencoba login, membuat video sampai masuk galeri, bagikan, cadangan, tombol kembali, dan membuka ulang aplikasi. GitHub menjalankannya otomatis di HP tiruan tiap kali isi app berubah; catatan dan tangkapan layarnya ada di artifact `hasil-uji`.

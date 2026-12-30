@@ -1,7 +1,7 @@
 // Cadangan proyek: satu file .zip berisi proyek.json dan semua gambar, suara, serta videonya. Kunci API tidak pernah ikut.
 import { semua, simpan, hapus, buatId } from './simpan.js';
 import { ambilFoto, simpanBerkas, hapusFoto } from './foto.js';
-import { GAYA, SENDIRI } from './gaya.js';
+import { GAYA, SENDIRI, FILM } from './gaya.js';
 import { JENIS, DURASI } from './penulis.js';
 import { BATAS, SUASANA_PW } from './zaman.js';
 
@@ -95,7 +95,7 @@ const BABAK = ['dia1', 'dia2', 'temu', 'nikah'];
 function adegan(a) {
   const s = O(a.suara), v = O(a.video), r = O(a.rencana), j = O(a.tugas), w = O(a.wajah);
   const ucap = L(a.ucap, 12).map(O).map((x) => ({ siapa: T(x.siapa, 80), teks: T(x.teks) })).filter((x) => x.teks);
-  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }), ...(a.cara === 'bicara' && { cara: 'bicara' }), ...(a.ke > 0 && { ke: N(a.ke, 0, 1e4) }), ...(BABAK.includes(a.babak) && { zaman: N(a.zaman, 0, BATAS[1]), babak: a.babak, detik: N(a.detik, 0.5, 20), ...(a.tilik && { tilik: tilik(O(a.tilik)) }) }),
+  return { narasi: T(a.narasi), ...(ucap.some((x) => x.siapa) && { ucap }), gambar: T(a.gambar), latar_en: T(a.latar_en), aksi_en: T(a.aksi_en || a.pose_en), siapa: teksL(a.siapa, 8), ...(ID(a.foto) && { foto: a.foto }), ...(a.awal && { awal: true }), ...(typeof a.vid === 'boolean' && { vid: a.vid }), ...(a.cara === 'bicara' && { cara: 'bicara' }), ...(a.ke > 0 && { ke: N(a.ke, 0, 1e4) }), ...(BABAK.includes(a.babak) && { zaman: N(a.zaman, 0, BATAS[1]), babak: a.babak, detik: N(a.detik, 0.5, 20), ...(a.rekam === true && { rekam: true }), ...(a.tilik && { tilik: tilik(O(a.tilik)) }) }),
     ...(/^[\w-]{1,120}$/.test(j.id) && ID(j.foto) && { tugas: { id: j.id, cara: j.cara === 'bicara' ? 'bicara' : 'aksi', foto: j.foto, waktu: N(j.waktu), ...(j.cara === 'bicara' && { di: N(j.di, -5, 300), nada: N(j.nada, 0, 300) }) } }),
     ...(ID(w.foto) && L(w.kotak, 4).filter(Number.isFinite).length === 4 && { wajah: { foto: w.foto, siapa: T(w.siapa, 80), kotak: w.kotak.slice(0, 4).map((x) => N(x, 0, 1)) } }),
     ...(a.catat && { catat: catat(O(a.catat)) }), ...(a.lihat && { lihat: lihat(O(a.lihat)) }), ...(ID(a.biar) && { biar: a.biar }), ...((r.teks || a.babak && r.gerak) && { rencana: { awal: T(r.awal), gerak: teksL(r.gerak), teks: T(r.teks) } }),
@@ -103,7 +103,7 @@ function adegan(a) {
     ...(ID(v.id) && v.detik > 0 && { video: { id: v.id, detik: N(v.detik, 0.5, 120), foto: ID(v.foto), mulai: N(v.mulai, 0, 119), besar: N(v.besar, 1, 1.5), potong: ['bawah', 'atas'].includes(v.potong) ? v.potong : 'rata', ...(Number.isFinite(v.di) && { di: N(v.di, -5, 300), nada: N(v.nada, 0, 300) }), ...(v.lihat && { lihat: { sig: T(O(v.lihat).sig, 20000), masalah: teksL(O(v.lihat).masalah, 5) } }) } }) };
 }
 // Prewedding: isian dan zamannya harus lengkap, karena filmnya disusun dari sana.
-function isianPw(v) { const zaman = L(v.zaman, BATAS[1]).map(O).map((z) => ({ tempat: T(z.tempat, 60), tahun: T(z.tahun, 8) })); return zaman.length < BATAS[0] ? null : { zaman, suasana: SUASANA_PW.some(([s]) => s === v.suasana) ? v.suasana : SUASANA_PW[0][0], tanggal: /^\d{4}-\d\d-\d\d$/.test(v.tanggal) ? v.tanggal : '', cerita: T(v.cerita, 500) }; }
+function isianPw(v) { const zaman = L(v.zaman, BATAS[1]).map(O).map((z) => ({ tempat: T(z.tempat, 60), tahun: T(z.tahun, 8) })); return zaman.length < BATAS[0] ? null : { zaman, suasana: SUASANA_PW.some(([s]) => s === v.suasana) ? v.suasana : SUASANA_PW[0][0], tanggal: /^\d{4}-\d\d-\d\d$/.test(v.tanggal) ? v.tanggal : '', cerita: T(v.cerita, 500), ...(v.rekam === true && { rekam: true }) }; }
 const dua = (l, n) => [T(L(l, 2)[0], n), T(L(l, 2)[1], n)];
 function zamanPw(c, pw) { const zaman = L(c.zaman, BATAS[1] + 1).map(O).map((z) => ({ atas: T(z.atas, 40), nama: T(z.nama, 40), tahun: T(z.tahun, 8), baju: dua(z.baju, 1200), baju_id: dua(z.baju_id, 300) })); return zaman.length === pw.zaman.length + 1 ? { zaman, penutup: [0, 1, 2, 3].map((i) => T(L(c.penutup, 4)[i], 50)) } : null; }
 function episode(e) {
@@ -116,7 +116,7 @@ function episode(e) {
 }
 function proyek(p) {
   const n = O(p.narator), pasangan = p.templat === 'prewedding' ? L(p.pasangan, 2).map(O).map((o) => ({ nama: T(o.nama, 24), jk: o.jk === 'l' ? 'l' : 'p', ciri: T(o.ciri, 600) })).filter((o) => o.nama) : [];
-  return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], durasi: Object.hasOwn(DURASI, p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
+  return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], durasi: Object.hasOwn(DURASI, p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) || p.gaya === FILM[0] && pasangan.length === 2 ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
     ...(MODE(p.gerak) && { gerak: p.gerak }), ...(pasangan.length === 2 && { templat: 'prewedding', pasangan }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
     tinggi: Object.fromEntries(Object.entries(O(p.tinggi)).slice(0, 40).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [T(k, 80), N(v, 5, 100)])),
     foto: Object.fromEntries(Object.entries(O(p.foto)).slice(0, 40).filter(([, f]) => ID(O(f).id)).map(([k, f]) => [T(k, 80), { id: f.id, dari: ID(f.dari) }])),

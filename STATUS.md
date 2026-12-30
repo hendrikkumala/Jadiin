@@ -19,15 +19,17 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Alur baru: satu tombol langkah berikutnya di bawah layar, login di tempat lalu lanjut sendiri | Jadi, menunggu dicoba pemilik |
 | Proyek sebagai folder berisi episode | Jadi, menunggu dicoba pemilik |
 | Template **Prewedding lintas zaman** (30 Desember 2026): kartun, 3–6 kehidupan, tanpa narator | Jadi, menunggu dicoba pemilik |
+| Prewedding hasil **Film realistis** (30 Desember 2026): pemeran rekaan, semua adegan video, akhirnya bisa dari rekaman pasangan sendiri | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
-Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video (biaya asli di tes).
+Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes).
 
 ## Sudah dites
 - Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
 - Dengan OpenRouter asli: Gembul episode 1 dan 2 dari ide sampai MP4. Episode 2 (7 gambar, 3 video AI) dinilai "sudah bagus, mantap" oleh pemilik.
 - Prewedding dengan OpenRouter asli: Majapahit 1350, Sydney 1932, Bandung 2026, dari dua foto rekaan sampai MP4 34 detik. Wajah, baju, dan kacamata tetap sama di 10 gambar.
+- Film realistis dengan OpenRouter asli: Chang'an 750, Amsterdam 1637, dan Jakarta 2026 dari klip pengganti rekaman, sampai MP4 40 detik 1080p, 24 MB. Total $0,75 termasuk satu kali mengulang gambar.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
@@ -37,6 +39,8 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.
 - Dua tokoh yang bicara dalam satu video.
+- Film realistis dengan rekaman HP sungguhan (terutama rekaman iPhone berformat HEVC, dan rekaman besar), pemeran berhijab, dan enam kehidupan.
+- Pemeriksa Video Prewedding menangkap klip yang benar-benar rusak: aturannya baru diuji pada 6 klip yang bagus.
 - Prewedding dengan foto pasangan sungguhan, tokoh berhijab, enam kehidupan, dan model selain FLUX 3 Klein.
 
 ## Kekurangan yang diketahui
@@ -47,7 +51,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
 1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-3. Template berikutnya: **Iklan usaha** (bentuk produk tidak boleh berubah, tanpa klaim atau harga karangan), lalu **Edukasi** (fakta dicek ke sumber). Prewedding dengan orang asli sebagai full video: baru dipikirkan, belum disetujui.
+3. Template berikutnya: **Iklan usaha** (bentuk produk tidak boleh berubah, tanpa klaim atau harga karangan), lalu **Edukasi** (fakta dicek ke sumber).
 4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
 5. Perintah lewat chat Produser selain mencatat.
 6. Cari ide viral (YouTube Data API), Koleksi Jadiin.

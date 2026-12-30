@@ -3,7 +3,7 @@
 import { ambilFoto, bacaGambar } from './foto.js';
 import { diApk, layarNyala } from './perangkat.js';
 import { buatMusik, buatDesir, acakan } from './musik.js';
-import { prewed } from './zaman.js';
+import { prewed, nyata } from './zaman.js';
 import { waktuZaman, lukisKartu, lukisPenutup, kameraZaman, teksZaman } from './filmzaman.js';
 
 export const AWAL = 0.3, CEPAT = 1.2; // CEPAT = video adegan prewedding boleh dipercepat sedikit supaya kejadiannya selesai
@@ -87,18 +87,20 @@ export async function siapkan(p, e, atur, video = []) {
     const tengah = kata.slice(0, -1).map((k, j) => [Math.abs((kata[j + 1].dari - ucap) / bicara - 0.52) + (/[.!?…,]["”']?$/.test(k.teks) ? 0 : 0.3), kata[j + 1].dari]).sort((q, z) => q[0] - z[0])[0];
     return { mulai, lama, ucap, bicara, u, kata, tepat, potong: potongTeks(kata), ganti: bicara > 3.4 && tengah ? tengah[1] - 0.12 : null };
   });
-  const f = { p, e, atur, babak, gambar, durasi: pw ? pw.durasi : t, judul: e.cerita.judul, penutup: pw?.penutup };
+  const f = { p, e, atur, babak, gambar, durasi: pw ? pw.durasi : t, judul: e.cerita.judul, penutup: pw?.penutup, nyata: zaman && nyata(p) };
+  const sedikit = klip.filter(Boolean).length <= 6; // lebih dari itu, HP tidak sanggup membuka semuanya sekaligus: dibuka saat hampir tampil
   f.klip = klip.map((blob, i) => {
     if (!blob) return null;
     const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; if (sedikit) v.src = url;
     // Video yang kependekan diperlambat sedikit, lalu bingkai terakhirnya ditahan.
     const b = babak[i], x = video[i], sela = zaman ? 0 : PUDAR, habis = b.mulai + b.lama + sela;
-    if (x.di === undefined) return { blob, v, atur: x, detik: x.detik, nol: b.mulai, dari: b.mulai, sampai: habis, get laju() { return lajuKlip(this.atur, b.lama + sela, zaman ? CEPAT : 1); } };
+    if (x.di === undefined) return { blob, v, url, sedikit, atur: x, detik: x.detik, nol: b.mulai, dari: b.mulai, sampai: habis, get laju() { return lajuKlip(this.atur, b.lama + sela, zaman && !a[i].rekam ? CEPAT : 1); } };
     // Video bicara dipasang tepat di atas ucapannya, tanpa diperlambat, supaya bibirnya pas. Sebelum dan sesudahnya memakai gambar adegannya.
     const nol = b.ucap + x.di - b.u.dari, akhir = nol + x.detik;
     b.ganti = null;
-    return { blob, v, atur: x, detik: x.detik, nol, dari: nol - b.mulai < 0.45 ? b.mulai : nol, sampai: habis - akhir < 0.9 ? habis : akhir, laju: 1 };
+    return { blob, v, url, sedikit, atur: x, detik: x.detik, nol, dari: nol - b.mulai < 0.45 ? b.mulai : nol, sampai: habis - akhir < 0.9 ? habis : akhir, laju: 1 };
   });
   f.suara = await campur(f, suara);
   f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
@@ -113,13 +115,18 @@ export function pasangGambar(c, g, w, h, k) {
   const lw = g.videoWidth || g.width, lh = g.videoHeight || g.height, s = Math.max(w / lw, h / lh) * k.z, gw = lw * s, gh = lh * s;
   c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
 }
-export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); URL.revokeObjectURL(k.v.src); k.v.removeAttribute('src'); } }); }
+export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); URL.revokeObjectURL(k.url); k.v.removeAttribute('src'); } }); }
 const tampakKlip = (f, i, t) => !!f.klip[i] && t >= f.klip[i].dari && t < f.klip[i].sampai;
 const detikKlip = (f, i, t) => Math.min(f.klip[i].detik - 0.05, (f.klip[i].atur.mulai || 0) + Math.max(0, (t - f.klip[i].nol) * f.klip[i].laju));
 // Pratinjau: elemen video mengikuti posisi film. segar dipanggil begitu bingkainya siap.
 export function sinkron(f, t, jalan, segar) {
   f.klip.forEach((k, i) => {
     if (!k) return;
+    if (!k.sedikit) {
+      const dekat = t > k.dari - 5 && t < k.sampai + 0.5;
+      if (dekat && !k.v.src) k.v.src = k.url; else if (!dekat && k.v.src) { k.v.onseeked = k.v.onloadeddata = null; k.v.pause(); k.v.removeAttribute('src'); k.v.load(); }
+      if (!dekat) return;
+    }
     const v = k.v, ke = tampakKlip(f, i, t) ? detikKlip(f, i, t) : null, main = jalan && ke !== null && ke < k.detik - 0.06;
     v.onseeked = v.onloadeddata = ke === null ? null : segar;
     if (ke !== null && Math.abs(v.currentTime - ke) > (main ? (k.atur.di === undefined ? 0.3 : 0.12) : 0.03)) v.currentTime = ke;
@@ -245,6 +252,11 @@ function lukisZaman(c, f, i, t, w, h) {
   if (t >= f.penutup.mulai) { lukisPenutup(c, f.e, f.penutup, t, w, h); return; }
   if (t < b.mulai) { lukisKartu(c, f.e, b.kartu, t, w, h); return; }
   pasangGambar(c, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : kameraZaman(a, (t - b.mulai) / b.lama));
+  if (f.nyata) { // satu nada warna untuk semuanya, supaya rekaman HP dan adegan AI terasa dari film yang sama
+    c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = 'rgba(255,186,120,.2)'; c.fillRect(0, 0, w, h); c.restore();
+    c.fillStyle = f.tepi ||= (() => { const g = c.createRadialGradient(0, 0, 0.62, 0, 0, 1.12); g.addColorStop(0, 'rgba(10,6,4,0)'); g.addColorStop(1, 'rgba(10,6,4,.42)'); return g; })();
+    c.save(); c.translate(w / 2, h / 2); c.scale(w / 2, h / 2); c.fillRect(-1, -1, 2, 2); c.restore();
+  }
   if (f.atur.teks) teksZaman(c, a.narasi, b, t, w, h);
 }
 

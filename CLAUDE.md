@@ -170,11 +170,19 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
-- **Hanya kartun, bukan wajah asli.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
+- **Hasil Kartun: bukan wajah asli.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
 - Warna kulit ditulis dengan istilah pasti (kuning langsat = fair warm beige, dan seterusnya), karena "cokelat muda" digambar terlalu gelap.
 - Tiap kehidupan: orang pertama sendiri, orang kedua sendiri, lalu bertemu. Pertemuan digambar dulu (`urutanGambar`) dan jadi contoh baju untuk dua gambar sendirinya. Alas kaki wajib disebut di baju, dicek pasti di `kurangZaman`.
 - Pemeriksa Zaman (`tilikGambar`) mengecek orangnya lengkap, terlihat dewasa, serta baju dan benda cocok dengan tahunnya. Penjaga kesinambungan benda tidak dipakai, karena tiap zaman memang berbeda tempat.
 - Video: semua pertemuan kecuali yang terakhir, ditambah pernikahan. Tanpa narator, jadi tanpa tahap Suara; lamanya tetap (`LAMA`), diambil dari video contoh yang disukai pemilik.
+
+### Hasil "Film realistis" (disetujui pemilik, 30 Desember 2026)
+- `p.gaya = 'film'` (`FILM` di `js/gaya.js`, tidak muncul di pilihan gaya halaman depan). Semua cabangnya lewat `nyata(p)`. Semua adegan jadi video AI (`e.gerak = 'video'`), lamanya `LAMA_FILM`.
+- **Aturan tetap: Jadiin tidak memasang wajah orang asli ke gambar atau video realistis.** Kehidupan lalu diperankan orang rekaan karangan Penulis. Karena itu di mode ini tidak ada baca foto, tidak ada isian ciri wajah, dan tidak ada tombol memasukkan gambar sendiri (tahap Karakter dan Gambar). Jangan ditambahkan kembali.
+- `e.pw.rekam`: kehidupan terakhir dan penutupnya (4 adegan, `a.rekam`) diisi rekaman HP pasangannya. Rekaman hanya dipotong dan disamakan warnanya di perangkat; tidak pernah dikirim ke Pelukis, Videografer, atau Pemeriksa. `a.foto`-nya potongan gambar dari rekaman itu, hanya untuk ditampilkan. Persetujuan keduanya wajib dicentang.
+- Penyamaan warna (`f.nyata` di `js/film.js`): lapisan hangat tipis dan pinggir gelap di semua adegan. Bintik film sengaja tidak dipakai, karena file-nya jadi dua kali lebih besar.
+- Lebih dari 6 klip dibuka bergiliran di pratinjau (`k.sedikit` di `js/film.js`), karena HP tidak sanggup membuka belasan video sekaligus.
+- Pelajaran dari tes asli: asal orangnya harus disebut di `ciri_en` (tanpa itu wajahnya jadi Eropa), tahi lalat jangan dipakai (jadi banyak), dan "no glasses" di baju membuang kacamata. Pemeriksa Video untuk Prewedding hanya mencari kerusakan gambar; dulu ia menegur semua klip karena detail kecil di kalimatnya tidak terlihat.
 
 ## Peta kode
 | File | Isi |

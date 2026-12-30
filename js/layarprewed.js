@@ -2,8 +2,9 @@
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
 import { GAYA } from './gaya.js';
 import { GERAK } from './gerak.js';
-import { SUASANA_PW, BATAS, CONTOH, lamaPw, jumlahGambar, angkaTahun } from './zaman.js';
+import { SUASANA_PW, JUMLAH_REKAM, nyata, BATAS, CONTOH, lamaPw, jumlahGambar, angkaTahun } from './zaman.js';
 import { bacaCiri } from './prewed.js';
+import { tawaranAi } from './klip.js';
 import { tersambung, uang } from './provider.js';
 import { kiraPrewed } from './tim.js';
 import { memakai as saldoGratis } from './gratis.js';
@@ -12,23 +13,25 @@ import { sesi } from './perangkat.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
 const DRAF = 'jadiin.draf.prewed', GAYA_PW = ['lukis', 'anime', 'dongeng', '3d', 'komik'];
-const awal = () => ({ untuk: '', orang: [{ nama: '', jk: 'p', ciri: '' }, { nama: '', jk: 'l', ciri: '' }], zaman: [0, 1, 2, 3, 9].map((i) => ({ tempat: CONTOH[i][0], tahun: CONTOH[i][1] })), suasana: 'lucu', gaya: 'lukis', gerak: '', tanggal: '', cerita: '' });
+const awal = () => ({ untuk: '', orang: [{ nama: '', jk: 'p', ciri: '' }, { nama: '', jk: 'l', ciri: '' }], zaman: [0, 1, 2, 3, 9].map((i) => ({ tempat: CONTOH[i][0], tahun: CONTOH[i][1] })), suasana: 'lucu', hasil: 'kartun', rekam: true, gaya: 'lukis', gerak: '', tanggal: '', cerita: '' });
 let d = awal(), setuju = false, sibuk = -1, henti = null; // izin foto tidak disimpan: ditanya lagi tiap kali app dibuka
 try { d = { ...d, ...JSON.parse(sesi.getItem(DRAF)) }; } catch {}
 const simpanDraf = () => { try { sesi.setItem(DRAF, JSON.stringify(d)); } catch {} };
-const gerakKini = () => d.gerak || (tim().pilih.video.prov === 'jadiin' ? 'gambar' : 'semi');
+const film = () => d.hasil === 'film', direkam = () => film() && d.rekam;
+const gerakKini = () => (film() ? 'video' : '') || d.gerak || (tim().pilih.video.prov === 'jadiin' ? 'gambar' : 'semi');
 
 // Mengembalikan [pesan, id isian yang salah], atau null kalau sudah lengkap.
 function kurang() {
   for (const [i, o] of d.orang.entries()) {
     if (!o.nama.trim()) return [`Isi dulu nama ${i ? 'orang kedua' : 'orang pertama'}.`, `pn${i}`];
-    if (!d.untuk && o.ciri.trim().length < 15) return [`Ciri ${o.nama.trim()} belum cukup. Baca dari foto, atau tulis rambut, wajah, dan umurnya.`, `pc${i}`];
+    if (!d.untuk && !film() && o.ciri.trim().length < 15) return [`Ciri ${o.nama.trim()} belum cukup. Baca dari foto, atau tulis rambut, wajah, dan umurnya.`, `pc${i}`];
   }
   if (d.orang[0].nama.trim().toLowerCase() === d.orang[1].nama.trim().toLowerCase()) return ['Namanya sama. Bedakan sedikit supaya tidak tertukar.', 'pn1'];
   for (const [i, z] of d.zaman.entries()) {
     if (!z.tempat.trim()) return [`Isi tempat kehidupan ke-${i + 1}.`, `zt${i}`];
     if (angkaTahun(z.tahun) === null) return [`Isi tahun kehidupan ke-${i + 1}, misalnya 1812.`, `zh${i}`];
   }
+  if (direkam() && !setuju) return ['Centang dulu persetujuan untuk rekaman kalian.', 'izin'];
   return null;
 }
 function mulai(app, pesan) {
@@ -36,8 +39,8 @@ function mulai(app, pesan) {
   if (k) { pesan.textContent = k[0]; document.getElementById(k[1])?.focus(); return; }
   if (!tersambung(tim().pilih.penulis.prov)) { sambungDulu({ jenis: 'buka', ke: alamat() }); return; }
   const lama = d.untuk && ambil(d.untuk), gerak = gerakKini(), rapi = (t) => t.trim().replace(/\s+/g, ' '), nama = d.orang.map((o) => rapi(o.nama));
-  const e = { ...episodeBaru(`Prewedding ${nama.join(' & ')}`), gerak, pw: { zaman: d.zaman.map((z) => ({ tempat: rapi(z.tempat), tahun: rapi(z.tahun) })), suasana: d.suasana, tanggal: d.tanggal, cerita: d.cerita.trim() } };
-  const p = lama || { id: buatId(), dibuat: Date.now(), nama: `Prewedding ${nama.join(' & ')}`.slice(0, 60), templat: 'prewedding', pasangan: d.orang.map((o, i) => ({ nama: nama[i], jk: o.jk, ciri: rapi(o.ciri) })), jenis: 'inspiratif', durasi: '45', gaya: d.gaya, gayaTeks: '', gerak, ucap: false, tokoh: [], foto: {}, episode: [] };
+  const e = { ...episodeBaru(`Prewedding ${nama.join(' & ')}`), gerak, pw: { zaman: d.zaman.map((z) => ({ tempat: rapi(z.tempat), tahun: rapi(z.tahun) })), suasana: d.suasana, tanggal: d.tanggal, cerita: d.cerita.trim(), ...(direkam() && { rekam: true }) } };
+  const p = lama || { id: buatId(), dibuat: Date.now(), nama: `Prewedding ${nama.join(' & ')}`.slice(0, 60), templat: 'prewedding', pasangan: d.orang.map((o, i) => ({ nama: nama[i], jk: o.jk, ciri: film() ? (o.hijab && o.jk === 'p' ? 'Berhijab' : '') : rapi(o.ciri) })), jenis: 'inspiratif', durasi: '45', gaya: film() ? 'film' : d.gaya, gayaTeks: '', gerak, ucap: false, tokoh: [], foto: {}, episode: [] };
   p.episode.push(e);
   if (!simpan(p)) { p.episode.pop(); pesan.textContent = 'Penyimpanan perangkat penuh atau dimatikan, jadi belum bisa disimpan.'; return; }
   d = awal(); setuju = false; simpanDraf();
@@ -48,7 +51,7 @@ const alamat = () => `#/prewed${d.untuk ? `/${d.untuk}` : ''}`;
 function kartuOrang(i, ulang) {
   const o = d.orang[i], tetap = !!d.untuk, pesan = el('p', { role: 'status' }), apa = i ? 'kedua' : 'pertama';
   const nama = el('input', { id: `pn${i}`, class: 'isi', maxlength: 24, autocomplete: 'off', value: o.nama, disabled: tetap, placeholder: i ? 'Raka' : 'Sekar', oninput: () => { o.nama = nama.value; simpanDraf(); } });
-  const jk = el('select', { id: `pj${i}`, class: 'kotakpilih', disabled: tetap, onchange: () => { o.jk = jk.value; simpanDraf(); } }, [['p', 'Perempuan'], ['l', 'Laki-laki']].map(([v, n]) => el('option', { value: v }, n)));
+  const jk = el('select', { id: `pj${i}`, class: 'kotakpilih', disabled: tetap, onchange: () => { o.jk = jk.value; simpanDraf(); if (film()) ulang(); } }, [['p', 'Perempuan'], ['l', 'Laki-laki']].map(([v, n]) => el('option', { value: v }, n)));
   jk.value = o.jk;
   const ciri = el('textarea', { id: `pc${i}`, rows: 3, maxlength: 600, value: o.ciri, disabled: tetap || sibuk === i, placeholder: i ? 'Akhir 20-an, kacamata bulat, rambut hitam pendek berombak, janggut tipis' : 'Akhir 20-an, rambut hitam sebahu dengan poni, tahi lalat di bawah mata kanan', oninput: () => { o.ciri = ciri.value; tumbuh(ciri); simpanDraf(); } });
   const foto = () => {
@@ -67,8 +70,9 @@ function kartuOrang(i, ulang) {
   };
   pesan.id = `ps${i}`; if (sibuk === i) pesan.textContent = 'Membaca ciri dari fotonya';
   return el('fieldset', { class: 'orangpw' }, el('legend', {}, `Orang ${apa}`),
-    el('div', { class: 'duaisi' }, el('div', {}, el('label', { for: `pn${i}` }, 'Nama panggilan'), nama), el('div', {}, el('label', { for: `pj${i}` }, 'Digambar sebagai'), jk)),
-    tetap ? el('p', {}, 'Wajahnya memakai gambar yang sudah disetujui.') : [el('label', { for: `pc${i}` }, 'Ciri wajahnya'), ciri, el('div', { class: 'aksi' }, tombol(o.ciri.trim() ? 'Baca foto lain' : 'Baca dari foto', foto, 'biasa', { disabled: sibuk >= 0 }), sibuk === i ? tombol('Berhenti', () => henti?.abort()) : null)], pesan);
+    el('div', { class: 'duaisi' }, el('div', {}, el('label', { for: `pn${i}` }, 'Nama panggilan'), nama), el('div', {}, el('label', { for: `pj${i}` }, film() ? 'Pemerannya' : 'Digambar sebagai'), jk)),
+    tetap ? el('p', {}, film() ? 'Pemerannya sama dengan versi sebelumnya.' : 'Wajahnya memakai gambar yang sudah disetujui.')
+      : film() ? (o.jk === 'p' ? el('label', { class: 'saklar' }, el('input', { id: `ph${i}`, type: 'checkbox', checked: !!o.hijab, onchange: (x) => { o.hijab = x.target.checked; simpanDraf(); } }), el('span', {}), 'Pemerannya berhijab') : null) : [el('label', { for: `pc${i}` }, 'Ciri wajahnya'), ciri, el('div', { class: 'aksi' }, tombol(o.ciri.trim() ? 'Baca foto lain' : 'Baca dari foto', foto, 'biasa', { disabled: sibuk >= 0 }), sibuk === i ? tombol('Berhenti', () => henti?.abort()) : null)], pesan);
 }
 function barisZaman(z, i, ulang, hitung) {
   const isi = (f, id, attr) => { const t = el('input', { id, class: 'isi', autocomplete: 'off', value: z[f], oninput: () => { z[f] = t.value; if (f === 'tempat') { const c = CONTOH.find(([n]) => n === t.value); if (c) { z.tahun = c[1]; document.getElementById(`zh${i}`).value = c[1]; } } simpanDraf(); hitung(); }, ...attr }); return t; };
@@ -79,29 +83,35 @@ function barisZaman(z, i, ulang, hitung) {
 // app = { mulai(p, e), ulang() }
 export function layarPrewed(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat ? lama : null, ulang = app.ulang;
-  if ((d.untuk || '') !== (p?.id || '')) { d = { ...awal(), untuk: p?.id || '', ...(p && { orang: p.pasangan.map((o) => ({ ...o })), gaya: p.gaya }) }; simpanDraf(); }
+  if ((d.untuk || '') !== (p?.id || '')) { d = { ...awal(), untuk: p?.id || '', ...(p && { orang: p.pasangan.map((o) => ({ ...o })), gaya: p.gaya, hasil: nyata(p) ? 'film' : 'kartun' }) }; setuju = false; simpanDraf(); }
   document.title = 'Prewedding - Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa', id: 'kirapw' });
   const hitung = () => {
     pesan.textContent = '';
-    const n = d.zaman.length, lamanya = Math.round(lamaPw(n)), awalan = `Videonya ${lamanya} detik, dari ${jumlahGambar(n)} gambar${gerakKini() === 'semi' ? ` dan ${n} adegan video` : ''}.`;
+    const n = d.zaman.length, lamanya = Math.round(lamaPw(n, film())), awalan = film() ? `Videonya ${lamanya} detik, dari ${jumlahGambar(n, d.rekam)} adegan video AI${d.rekam ? ` dan ${JUMLAH_REKAM} rekaman kalian` : ''}.` : `Videonya ${lamanya} detik, dari ${jumlahGambar(n)} gambar${gerakKini() === 'semi' ? ` dan ${n} adegan video` : ''}.`;
     kira.textContent = awalan;
-    if (tersambung(tim().pilih.penulis.prov)) kiraPrewed(n, gerakKini(), p ? 0 : 2).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${awalan} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
+    if (tersambung(tim().pilih.penulis.prov)) kiraPrewed(n, gerakKini(), p ? 0 : 2, direkam()).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${awalan} ${film() && tim().pilih.video.prov !== 'openrouter' ? `Belum termasuk video AI-nya. ` : ''}${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
   };
   const pilih = (nama, judul, opsi, nilai = d[nama]) => { const s = el('select', { id: `pw-${nama}`, onchange: () => { d[nama] = s.value; simpanDraf(); hitung(); } }, opsi.map(([v, n]) => el('option', { value: v }, n))); s.value = nilai; return el('label', {}, judul, s); };
+  // Dua pilihan yang mengubah isi layarnya. Teks di bawahnya menjelaskan pilihan yang sedang aktif.
+  const segmen = (nama, judul, opsi, nilai, f) => el('fieldset', { class: 'pilihgerak' }, el('legend', {}, judul), el('div', { class: 'segmen' }, opsi.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: nama, value: v, checked: v === nilai, onchange: () => { f(v); setuju = false; simpanDraf(); ulang(); document.querySelector(`[name=${nama}]:checked`)?.focus({ preventScroll: true }); } }), el('span', {}, n)))), el('p', {}, opsi.find(([v]) => v === nilai)[2]));
+  const hasil = p ? null : segmen('hasilpw', 'Hasilnya', [['kartun', 'Kartun', 'Wajahnya kartun yang mirip kalian. Paling hemat.'], ['film', 'Film realistis', 'Seperti film sungguhan, semua adegannya video. Kehidupan lalu diperankan orang rekaan, bukan wajah kalian.']], d.hasil, (v) => { d.hasil = v; });
+  const kini = film() ? segmen('kinipw', 'Kehidupan sekarang dan penutupnya', [['sendiri', 'Rekaman kalian', 'Kalian tampil sendiri. Rekam 4 video pendek dengan HP, petunjuknya dibuatkan. Rekamannya tidak dikirim ke AI.'], ['rekaan', 'Pemeran rekaan', 'Dibuat AI juga, jadi kalian tidak perlu merekam apa pun.']], d.rekam ? 'sendiri' : 'rekaan', (v) => { d.rekam = v === 'sendiri'; }) : null;
+  const izin = (teks) => el('label', { class: 'izin' }, el('input', { id: 'izin', type: 'checkbox', checked: setuju, onchange: (x) => { setuju = x.target.checked; } }), el('span', {}, teks));
   const cerita = el('textarea', { id: 'pw-cerita', rows: 2, maxlength: 500, value: d.cerita, placeholder: 'Ketemu di kedai kopi karena pesanan tertukar. Menikah di Bandung.', oninput: () => { d.cerita = cerita.value; tumbuh(cerita); simpanDraf(); } });
   const tanggal = el('input', { id: 'pw-tanggal', type: 'date', class: 'isi', value: d.tanggal, onchange: () => { d.tanggal = tanggal.value; simpanDraf(); } });
   layar.replaceChildren(el('section', { class: 'prewed adabilah' },
-    el('header', {}, alat('cincin'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Prewedding lintas zaman'), el('p', {}, 'Kalian selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Hasilnya kartun bergerak, bukan wajah asli.'))),
+    el('header', {}, alat('cincin'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Prewedding lintas zaman'), el('p', {}, 'Kalian selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Pilih kartun, atau film yang terlihat sungguhan.'))),
     el('div', { class: 'isipw' },
-      el('div', { class: 'pasangan' }, el('h2', {}, 'Pasangannya'),
-        p ? null : el('label', { class: 'izin' }, el('input', { id: 'izin', type: 'checkbox', checked: setuju, onchange: (x) => { setuju = x.target.checked; } }), el('span', {}, 'Kami berdua sudah dewasa dan setuju fotonya dibaca AI. Foto dikirim sekali ke provider Pemeriksa, tidak disimpan di Jadiin, dan hanya ciri tertulisnya yang dipakai.')),
+      el('div', { class: 'pasangan' }, hasil, kini, direkam() ? izin('Kami berdua sudah dewasa dan setuju tampil di video ini.') : null, el('h2', {}, 'Pasangannya'),
+        p || film() ? null : izin('Kami berdua sudah dewasa dan setuju fotonya dibaca AI. Foto dikirim sekali ke provider Pemeriksa, tidak disimpan di Jadiin, dan hanya ciri tertulisnya yang dipakai.'),
         [0, 1].map((i) => kartuOrang(i, ulang))),
-      el('div', { class: 'ceritapw' }, el('h2', {}, 'Kehidupan yang dilewati'), el('p', {}, 'Tempat dan tahunnya bebas. Yang terakhir zaman kalian sekarang, lalu ditutup dengan pernikahan.'),
+      el('div', { class: 'ceritapw' }, el('h2', {}, 'Kehidupan yang dilewati'), el('p', {}, `Tempat dan tahunnya bebas. ${direkam() ? 'Yang terakhir zaman kalian sekarang, dari rekaman kalian sendiri.' : 'Yang terakhir zaman kalian sekarang, lalu ditutup dengan pernikahan.'}`),
         el('datalist', { id: 'tempatpw' }, CONTOH.map(([n]) => el('option', { value: n }))),
         el('ol', { class: 'zamanpw' }, d.zaman.map((z, i) => barisZaman(z, i, ulang, hitung))),
         d.zaman.length < BATAS[1] ? el('div', { class: 'aksi' }, tombol('Tambah kehidupan', () => { const ada = new Set(d.zaman.map((z) => z.tempat)), c = CONTOH.find(([n]) => !ada.has(n)) || ['', '']; d.zaman.splice(-1, 0, { tempat: c[0], tahun: c[1] }); simpanDraf(); ulang(); })) : null,
-        el('div', { class: 'kotak' }, el('div', { class: `atur${p ? ' dua' : ''}` }, pilih('suasana', 'Suasana', SUASANA_PW), p ? null : pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => GAYA_PW.includes(g)).sort((a, b) => GAYA_PW.indexOf(a[0]) - GAYA_PW.indexOf(b[0]))), pilih('gerak', 'Gerakan', GERAK.filter(([v]) => v !== 'video'), gerakKini()))),
+        el('div', { class: 'kotak' }, el('div', { class: `atur${p || film() ? ' dua' : ''}` }, pilih('suasana', 'Suasana', SUASANA_PW), p || film() ? null : pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => GAYA_PW.includes(g)).sort((a, b) => GAYA_PW.indexOf(a[0]) - GAYA_PW.indexOf(b[0]))), film() ? null : pilih('gerak', 'Gerakan', GERAK.filter(([v]) => v !== 'video'), gerakKini()))),
+        film() ? tawaranAi(ulang) : null,
         el('label', { for: 'pw-tanggal' }, 'Tanggal menikah, kalau sudah ada'), tanggal,
         el('label', { for: 'pw-cerita' }, 'Cerita kalian, kalau mau dimasukkan'), cerita)),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: sibuk >= 0 })))));

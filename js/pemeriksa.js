@@ -238,13 +238,14 @@ export async function periksaVideo(p, e, a, o) {
   const out = await bertanya(`Kamu PEMERIKSA VIDEO. Ini ${l.length} potret berurutan dari satu video pendek, dari awal sampai akhir. Jawab apa adanya: yang BENAR-BENAR terlihat. Jangan menebak.
 ${benda.length ? `- "benda": untuk tiap benda, "awal" = jumlahnya di potret pertama, "terbanyak" = jumlah terbanyak yang terlihat bersamaan di satu potret.\n${benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}\n` : ''}${t.length ? `- "tokoh": jumlah terbanyak tiap tokoh ini di satu potret.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}- "asing": benda, orang, atau tulisan yang tiba-tiba muncul padahal tidak ada di potret pertama dan tidak disebut kalimatnya. Satu kalimat bahasa Indonesia, kosong kalau tidak ada.
 - "berubah": tokoh yang wajah, warna, atau pakaiannya jelas berubah di tengah video. Kosong kalau tidak ada.
-- "cocok": apakah kejadiannya cocok dengan kalimat ini: ${kutip(prewed(e) ? `${a.gambar} Setelah itu: ${(a.rencana?.gerak || []).join(' ')}` : a.narasi)} "alasan": satu kalimat bahasa Indonesia sederhana.`,
-  obj({ ...(benda.length && { benda: obj(Object.fromEntries(benda.map((_, i) => [`b${i + 1}`, obj({ awal: I, terbanyak: I })]))) }), ...(t.length && { tokoh: obj(Object.fromEntries(t.map((_, i) => [`t${i + 1}`, I]))) }), asing: S, berubah: S, cocok: B, alasan: S }), o, l);
+${prewed(e) ? '- "janggal": satu kalimat bahasa Indonesia tentang kerusakan gambar yang langsung mengganggu penonton, contoh wajah rusak, tangan atau kaki berlebih, badan menembus benda. Gerakan yang kurang lengkap atau detail kecil yang tidak terlihat BUKAN kerusakan. Kosong kalau tidak ada.' : `- "cocok": apakah kejadiannya cocok dengan kalimat ini: ${kutip(a.narasi)} "alasan": satu kalimat bahasa Indonesia sederhana.`}`,
+  obj({ ...(benda.length && { benda: obj(Object.fromEntries(benda.map((_, i) => [`b${i + 1}`, obj({ awal: I, terbanyak: I })]))) }), ...(t.length && { tokoh: obj(Object.fromEntries(t.map((_, i) => [`t${i + 1}`, I]))) }), asing: S, berubah: S, ...(prewed(e) ? { janggal: S } : { cocok: B, alasan: S }) }), o, l);
   const m = [];
   benda.forEach((b, i) => { const x = out.benda?.[`b${i + 1}`]; if (x && b.tunggal && x.terbanyak > 1 && x.awal <= 1) m.push(`${b.nama} menjadi ${x.terbanyak} di tengah video.`); });
   t.forEach((k, i) => { if (out.tokoh?.[`t${i + 1}`] > 1) m.push(`${k.nama} muncul dobel.`); });
   if (kosong(out.asing)) m.push(kosong(out.asing));
   if (kosong(out.berubah)) m.push(kosong(out.berubah));
-  if (out.cocok === false && kosong(out.alasan)) m.push(`Kurang pas dengan ${prewed(e) ? 'kejadiannya' : 'narasinya'}: ${kosong(out.alasan)}`);
+  if (out.cocok === false && kosong(out.alasan)) m.push(`Kurang pas dengan narasinya: ${kosong(out.alasan)}`);
+  if (kosong(out.janggal)) m.push(kosong(out.janggal));
   v.lihat = { sig, masalah: m.slice(0, 5) };
 }

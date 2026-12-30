@@ -20,7 +20,7 @@ export const sudahDipilih = (e) => e.cerita.adegan.some((a) => typeof a.vid === 
 const bawaan = (n) => (n >= 6 ? [0, Math.floor(n / 3), n - 2] : [0, Math.max(1, n - 2)]);
 export function jadiVideo(p, e, a) {
   const m = modeGerak(p, e);
-  return m === 'video' || m === 'semi' && (sudahDipilih(e) ? !!a.vid : bawaan(e.cerita.adegan.length).includes(e.cerita.adegan.indexOf(a)));
+  return !!a.rekam || m === 'video' || m === 'semi' && (sudahDipilih(e) ? !!a.vid : bawaan(e.cerita.adegan.length).includes(e.cerita.adegan.indexOf(a)));
 }
 export function tandai(p, e, a, ya) { const l = e.cerita.adegan, kini = l.map((x) => jadiVideo(p, e, x)); l.forEach((x, i) => { x.vid = kini[i]; }); a.vid = ya; e.videoOk = 0; }
 export const adeganVideo = (p, e) => (e.cerita?.adegan || []).filter((a) => jadiVideo(p, e, a));
@@ -49,7 +49,7 @@ export const bibirBasi = (a) => a.video?.nada !== undefined && a.video.nada !== 
 
 const angka = (x) => String(Math.round(x * 2) / 2);
 export function perintahVideo(p, e, a, detik) {
-  if (a.babak) return perintahKlip(a, detik || lamaVideo(a).pilih);
+  if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih);
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
   let gerak = r.join(' ') || a.aksi_en || '';
   if (r.length && r.length === k.length && a.suara) {
@@ -77,6 +77,18 @@ export function ukurVideo(blob) {
     v.onerror = () => selesai(no, salah('File itu tidak bisa dibaca sebagai video. Pakai MP4.'));
     v.src = u;
   });
+}
+// Satu potongan gambar dari video, untuk ditampilkan di papan adegan.
+export async function potret(blob, detik) {
+  const v = document.createElement('video'), u = URL.createObjectURL(blob), k = document.createElement('canvas'), tunggu = (nama) => new Promise((ok, no) => { const t = setTimeout(ok, 8000); v[nama] = () => { clearTimeout(t); ok(); }; v.onerror = () => { clearTimeout(t); no(Object.assign(new Error('Videonya tidak bisa dibaca browser ini. Pakai MP4.'), { kind: 'rusak' })); }; });
+  try {
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const siap = tunggu('onloadeddata'); v.src = u; await siap;
+    const pindah = tunggu('onseeked'); v.currentTime = Math.max(0.05, detik); await pindah;
+    const s = Math.min(1, 1536 / Math.max(v.videoWidth, v.videoHeight)); k.width = Math.round(v.videoWidth * s); k.height = Math.round(v.videoHeight * s);
+    k.getContext('2d').drawImage(v, 0, 0, k.width, k.height);
+    return await new Promise((ok) => k.toBlob(ok, 'image/jpeg', 0.88));
+  } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
 }
 // Beberapa potret dari bagian video yang benar-benar dipakai, untuk Pemeriksa.
 export async function bingkaiKlip(blob, a, n) {
