@@ -9,7 +9,7 @@ const wav = (detik, hz = 8000) => { const n = Math.round(detik * hz), b = Buffer
   const data = async () => (await x.ep()).episode[0], siapTonton = () => p.waitForFunction(() => document.querySelector('.kendali button')?.disabled === false, null, { timeout: 30000 });
   const isiFile = async (tombol, file) => { const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click(tombol)]); await f.setFiles(file); };
   await siapTonton();
-  ok('lima alat, masing-masing satu ikon', await p.$$eval('.tabvideo button', (l) => l.map((b) => b.textContent.trim() + b.querySelectorAll('img').length).join()) === 'Teks1,Musik1,Efek1,Sampul1,Layar1');
+  ok('enam alat, masing-masing satu ikon', await p.$$eval('.tabvideo button', (l) => l.map((b) => b.textContent.trim() + b.querySelectorAll('img').length).join()) === 'Teks1,Musik1,Kamera1,Efek1,Sampul1,Layar1');
 
   // Digeser ke tengah dulu, seperti jari pengguna, supaya tidak tertutup bilah bawah.
   const centang = async (y) => { const b = p.locator(y); await b.evaluate((e) => e.closest('label').scrollIntoView({ block: 'center' })); await b.check({ force: true }); };
