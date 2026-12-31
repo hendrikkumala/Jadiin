@@ -11,6 +11,8 @@ import { usulBaru } from './layarbuku.js';
 import { lihatDulu } from './produser.js';
 import { diApk, tempat, simpanKeHp, bagikan } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, lipat } from './ui.js';
+import { kotakRencana } from './rencana.js';
+import { datar } from './bentuk.js';
 
 let app = null; // { bekerja, berhenti(e), fotoAdegan(e), episodeBaru(p), gambarUlang }
 export const pasangProyek = (x) => { app = x; };
@@ -26,7 +28,7 @@ const hitungan = (p) => `${p.episode.length} episode${p.episode.length ? `, ${be
 function barisEpisode(p, e, bisaHapus) {
   const [s, perlu] = status(p, e, app.bekerja(e.id));
   return el('div', { class: 'proyek' }, el('a', { href: alamat(p, e) }, el('b', { class: 'no' }, String(nomor(p, e))), el('span', {}, el('b', {}, judulEp(p, e)), el('span', { class: s === 'Video selesai' ? 'k0' : 'k1' }, s), perlu && !app.bekerja(e.id) ? `. ${perlu}.` : null)),
-    bisaHapus ? tombol('Hapus', () => tanyaDulu(`Hapus "${sebutan(p, e)}"? Ini tidak bisa dibatalkan.`, 'Hapus', () => { app.berhenti(e); hapusFoto(app.fotoAdegan(e)); p.episode = p.episode.filter((x) => x !== e); simpan(p); app.gambarUlang(); }), 'tautan', { 'aria-label': `Hapus ${sebutan(p, e)}` }) : null);
+    bisaHapus ? tombol('Hapus', () => tanyaDulu(`Hapus "${sebutan(p, e)}"? Ini tidak bisa dibatalkan.`, 'Hapus', () => { app.berhenti(e); hapusFoto([...app.fotoAdegan(e), ...app.laguSisa([e])]); p.episode = p.episode.filter((x) => x !== e); simpan(p); app.gambarUlang(); }), 'tautan', { 'aria-label': `Hapus ${sebutan(p, e)}` }) : null);
 }
 const folder = new Map(); // id proyek -> terbuka atau tidak
 export function semuaProyek(layar) {
@@ -60,11 +62,12 @@ export function satuProyek(layar, p) {
   document.title = `${namaProyek(p)} - Jadiin`;
   lihatDulu(p); folder.set(p.id, true);
   const nama = el('input', { id: 'nama', maxlength: 60, value: p.nama, placeholder: namaBawaan(p), onchange: () => { p.nama = nama.value.trim(); simpan(p); document.title = `${namaProyek(p)} - Jadiin`; } }), tokoh = tokohTetap(p, {});
-  layar.replaceChildren(el('section', { class: 'serial' },
+  layar.replaceChildren(el('section', { class: `serial${datar(p) ? ' mendatar' : ''}` },
     el('header', {}, el('div', {}, el('a', { class: 'balik', href: '#/proyek' }, 'Semua proyek'), el('h1', {}, el('label', { for: 'nama', class: 'sr' }, 'Nama proyek'), nama), el('p', {}, rincian(p)))),
     el('div', { class: 'daftar' }, el('div', { class: 'judulbaris' }, el('h2', {}, 'Episode'), tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p), 'utama')), p.episode.length ? p.episode.map((e) => barisEpisode(p, e, true)) : el('p', {}, 'Belum ada episode.')),
-    el('div', { class: 'tokoh' }, el('h2', {}, 'Tokoh tetap'), tokoh.length ? [el('p', {}, 'Dipakai lagi di episode berikutnya, dengan wajah dan suara yang sama.'), tokoh.map((k) => el('div', { class: 'orang' }, fotoTokoh(p, k.nama) ? gambarFoto(fotoTokoh(p, k.nama).id) : null, el('p', {}, el('b', {}, k.nama), `: ${k.ciri}`)))] : el('p', {}, 'Muncul setelah naskah pertama jadi.'),
+    p.templat ? null : kotakRencana(p),
+    p.album ? null : el('div', { class: 'tokoh' }, el('h2', {}, 'Tokoh tetap'), tokoh.length ? [el('p', {}, 'Dipakai lagi di episode berikutnya, dengan wajah dan suara yang sama.'), tokoh.map((k) => el('div', { class: 'orang' }, fotoTokoh(p, k.nama) ? gambarFoto(fotoTokoh(p, k.nama).id) : null, el('p', {}, el('b', {}, k.nama), `: ${k.ciri}`)))] : el('p', {}, 'Muncul setelah naskah pertama jadi.'),
       el('a', { class: 'kebuku', href: `#/p/${p.id}/buku` }, alat('buku'), el('span', {}, el('b', {}, 'Buku proyek'), usulBaru(p) ? `${usulBaru(p)} usulan menunggu kamu` : 'Tokoh, dunia, ingatan cerita, dan aturanmu'))),
     lipat('Cadangan dan lainnya', `lain${p.id}`, kotakCadangan([p], true), el('div', { class: 'aksi' }, el('a', { class: 'biasa', href: '#/tanya' }, 'Tanya Produser'),
-      tombol('Hapus proyek', () => tanyaDulu(`Hapus "${namaProyek(p)}" dan semua episodenya? Ini tidak bisa dibatalkan.`, 'Hapus', () => { p.episode.forEach(app.berhenti); hapusFoto([...p.episode.flatMap(app.fotoAdegan), ...Object.values(p.foto).map((f) => f.id), p.narator?.acuan?.id, ...semuaWajah(p), ...berkasBahan(p.bahan), ...Object.values(p.suara || {}).map((s) => s.acuan?.id)]); hapus(p.id); location.hash = '#/proyek'; }))))));
+      tombol('Hapus proyek', () => tanyaDulu(`Hapus "${namaProyek(p)}" dan semua episodenya? Ini tidak bisa dibatalkan.`, 'Hapus', () => { p.episode.forEach(app.berhenti); hapusFoto([...p.episode.flatMap(app.fotoAdegan), ...app.laguSisa(p.episode), ...Object.values(p.foto).map((f) => f.id), p.narator?.acuan?.id, ...semuaWajah(p), ...berkasBahan(p.bahan), ...Object.values(p.suara || {}).map((s) => s.acuan?.id)]); hapus(p.id); location.hash = '#/proyek'; }))))));
 }

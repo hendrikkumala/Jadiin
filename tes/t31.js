@@ -32,13 +32,8 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Layar Video ----------
   // Suara tiruan, supaya filmnya bisa disusun.
-  await p.evaluate(async () => {
-    const F = await import('/js/foto.js'), { tulisan } = await import('/js/ucap.js'), hz = 8000, w = (d) => { const n = hz * d, b = new DataView(new ArrayBuffer(44 + n * 2)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, hz, true); b.setUint32(28, hz * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, 6000 * Math.sin(i * 0.3), true); return new Blob([b], { type: 'audio/wav' }); };
-    const l = JSON.parse(localStorage['jadiin.projects']); l[0].jenis = 'lucu'; const a = l[0].episode[0].cerita.adegan; a[1].gambar = 'Kura menabrak pohon'; a[2].latar_en = 'river bank, raining'; a[3].narasi = 'Mereka pulang dan tidur.';
-    for (const y of a) y.suara = { id: await F.simpanBerkas(w(2)), teks: tulisan(y), detik: 2 };
-    localStorage['jadiin.projects'] = JSON.stringify(l);
-  });
-  await p.reload(); await p.waitForSelector('.tahap'); await p.screenshot({ path: `${S}/cek/efek-${ukuran}-0.png`, fullPage: true }); await p.waitForSelector('.isiefek');
+  await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']); l[0].jenis = 'lucu'; const a = l[0].episode[0].cerita.adegan; a[1].gambar = 'Kura menabrak pohon'; a[2].latar_en = 'river bank, raining'; a[3].narasi = 'Mereka pulang dan tidur.'; localStorage['jadiin.projects'] = JSON.stringify(l); }); await x.suara(2);
+  await p.reload(); await p.waitForSelector('.tahap'); await p.screenshot({ path: `${S}/cek/efek-${ukuran}-0.png`, fullPage: true }); await x.tab('Efek'); await p.waitForSelector('.isiefek');
   await p.waitForFunction(() => !document.querySelector('.kendali button')?.disabled, null, { timeout: 20000 });
   ok('proyek baru memakai efek otomatis', await p.isChecked('[name=efek][value=otomatis]')); const isiOto = await p.locator('.daftarefek button').allInnerTexts();
   ok(`daftarnya bisa dibaca: ${isiOto.join(' | ')}`, isiOto.length === 2 && /Adegan 1.*Garis kejut/s.test(isiOto[0]) && /Adegan 3.*Hujan/s.test(isiOto[1])); await foto('otomatis');
@@ -64,6 +59,6 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const pulih = await p.evaluate(async () => { const { buatCadangan, pulihkan } = await import('/js/cadangan.js'), l = JSON.parse(localStorage['jadiin.projects']); l[0].episode[0].cerita.adegan[1].efek = { id: 'jahat', kuat: 1 }; const [q] = await pulihkan(new File([(await buatCadangan(l)).blob], 'x.zip')); return [q.episode[0].film.efek, q.episode[0].cerita.adegan.map((a) => a.efek?.id || '')]; });
   ok('cadangan membawa pilihan efek yang sah', pulih[0] === 'sendiri' && pulih[1].join() === ',,kilau,kilau');
   // Proyek lama yang videonya sudah pernah diatur tidak berubah sendiri.
-  await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']), e = l[0].episode[0]; e.film = { musik: 'ceria', teks: true, judul: true }; e.cerita.adegan.forEach((a) => delete a.efek); localStorage['jadiin.projects'] = JSON.stringify(l); }); await p.reload(); await p.waitForSelector('.isiefek'); ok('proyek lama tetap tanpa efek', await p.isChecked('[name=efek][value=tanpa]'));
+  await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']), e = l[0].episode[0]; e.film = { musik: 'ceria', teks: true, judul: true }; e.cerita.adegan.forEach((a) => delete a.efek); localStorage['jadiin.projects'] = JSON.stringify(l); }); await p.reload(); await x.tab('Efek'); await p.waitForSelector('.isiefek'); ok('proyek lama tetap tanpa efek', await p.isChecked('[name=efek][value=tanpa]'));
   await selesai();
 })().catch((e) => { console.log('FAIL', e.message.slice(0, 600)); process.exit(1); });

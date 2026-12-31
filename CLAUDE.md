@@ -187,6 +187,17 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Bunyi hanya untuk hentakan, kilat, dan hujan. `pasangEfek(f)` mencampur ulang suara hanya kalau bunyinya berubah.
 - Aksi romantis memakai efek laganya sendiri di `js/film.js`, tidak memakai `js/efek.js`.
 
+## Tujuh fitur (permintaan pemilik "masukan semua", 31 Desember 2026)
+- **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Efek, Sampul, Layar. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
+- **Gaya teks** (`js/gayateks.js`): 6 gaya, 6 warna. Kata yang diucapkan menyala dari `b.kata` (perkiraan waktu per kata, meleset sekitar 0,08 detik di tes). Semua gambar film murni dari waktunya: detik yang sama selalu menghasilkan gambar yang sama.
+- **Lagu sendiri** (`js/lagu.js`): disimpan di perangkat, hanya potongan yang dipakai yang dibuka (`pustaka/mediabunny.min.mjs`, cadangannya `decodeAudioData`), karena membuka lagu utuh di HP bisa menghabiskan memori. Filenya dihapus hanya kalau tidak ada episode yang memakainya (`laguDipakai`). Selalu ada kalimat soal izin lagu. **Jangan menyediakan atau mencarikan lagu terkenal.**
+- **Sampul** (`js/sampul.js`): judul digambar app, bukan AI, supaya tidak ada huruf yang salah. `kilas` = sampul tampil 0,5 detik terakhir, untuk dipilih sebagai sampul di TikTok.
+- **Bentuk layar** (`js/bentuk.js`): `p.bentuk = 'datar'` mengubah perintah gambar dan video ke 16:9 sejak awal; `e.film.bentuk` hanya mengubah hasil akhirnya (gambar yang beda bentuk ditaruh di tengah dengan latar kabur).
+- **Video momen** (`js/momen.js`, `js/naskahmomen.js`, `js/layarmomen.js`): ulang tahun, anniversary, Lebaran, kenangan, ucapan lain, ditutup kartu ucapan (`js/salam.js`). **Foto album tampil apa adanya dan TIDAK PERNAH dikirim ke AI, termasuk ke Pemeriksa**: Penulis hanya menerima keterangannya. Itu sebabnya foto anak boleh. "Digambar AI" tidak menawarkan gaya realistis. Album tidak punya tahap Ide, Karakter, dan Gambar.
+- **Contoh hasil** (`js/contoh.js`, `aset/film/contoh*.mp4`): videonya baru diunduh setelah diketuk, dan hanya satu yang berputar. Jangan memakai wajah orang sungguhan di contoh.
+- **Rencana seminggu** (`js/rencana.js`): `p.rencana` = 7 ide; ide yang dipakai mendapat `ep` (id episodenya).
+- **Menu Jenis** (`js/jenis.js`) dipakai bersama halaman depan, Prewedding, dan Video momen. Template tetap hanya ada di menu itu, bukan kartu di halaman depan.
+
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
 - **Hasil Kartun: cirinya saja, bukan fotonya.** Foto dibaca AI sekali jadi ciri tertulis lalu dibuang; pelukis tidak pernah menerima fotonya. Alasannya: di tes, foto yang dikirim ke model gambar jadi wajah foto yang ditempel di badan kartun, dan badannya seperti anak kecil. Izin dan pernyataan dewasa wajib dicentang tiap kali app dibuka. Foto dengan lebih dari satu wajah atau orang yang tidak jelas dewasa ditolak. Gaya "Seperti foto" tidak ditawarkan di sini.
@@ -260,6 +271,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/wajah.js`, `js/kartuwajah.js` | Wajah sendiri: aturan, penyimpanan foto dan izin; deretan foto dan saran model |
 | `js/bahan.js`, `js/kartubahan.js` | Bahan sendiri: aturan, pembacaan gambar, kalimat untuk Penulis dan Pelukis; panel isian dan pilihan per adegan |
 | `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
+| `js/kartuvideo.js`, `js/gayateks.js`, `js/sampul.js`, `js/bentuk.js`, `js/lagu.js` | Tab alat di tahap Video; gaya teks, sampul, bentuk layar, lagu sendiri |
+| `js/momen.js`, `js/naskahmomen.js`, `js/layarmomen.js`, `js/salam.js` | Video momen: data, penulis kalimat, isian, kartu ucapan penutup |
+| `js/rencana.js`, `js/contoh.js`, `js/jenis.js` | Rencana seminggu, contoh hasil, menu Jenis bersama |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |

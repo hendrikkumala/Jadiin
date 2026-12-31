@@ -10,6 +10,7 @@ import { bacaSuara, AWAL } from './film.js';
 import { jadiWav } from './narator.js';
 import { caraVideo, bagianBicara, lamaVideo, perintahVideo, ukurVideo } from './gerak.js';
 import { bisaLihat, TIDAK_LIHAT, cariWajah, periksaVideo } from './pemeriksa.js';
+import { datar, RASIO } from './bentuk.js';
 
 const API = 'https://openrouter.ai/api/v1/videos', HZ = 48000;
 const mesinAksi = async () => { const m = (await daftar('openrouter', 'video')).find((x) => x.id === tim().pilih.video.id); if (!m) throw gagal('model', `${tim().pilih.video.nama} sudah tidak ada di OpenRouter. Pilih model lain.`); return m; };
@@ -31,8 +32,8 @@ async function suaraBicara(a, b) {
   return jadiWav(new Blob([pcm]), HZ);
 }
 // Didekatkan ke wajah tokoh yang bicara, supaya mulutnya terlihat dan tokoh lain tidak ikut bicara. kotak = letak kepala, 0–1.
-export function bidikWajah(w, h, [x0, y0, x1, y1]) {
-  const L = Math.min(w, h * 9 / 16), W = Math.min(L, Math.max((x1 - x0) * w * 1.18, L * 0.42)), H = W * 16 / 9, jepit = (v, n) => Math.min(Math.max(0, v), n);
+export function bidikWajah(w, h, [x0, y0, x1, y1], mendatar = false) {
+  const R = mendatar ? 16 / 9 : 9 / 16, L = Math.min(w, h * R), W = Math.min(L, Math.max((x1 - x0) * w * (mendatar ? 3.4 : 1.18), L * 0.42)), H = W / R, jepit = (v, n) => Math.min(Math.max(0, v), n);
   return { x: jepit((x0 + x1) / 2 * w - W / 2, w - W), y: jepit((y0 + y1) / 2 * h - H * 0.36, h - H), w: W, h: H };
 }
 async function gambarDekat(p, e, a, siapa, o) {
@@ -44,8 +45,8 @@ async function gambarDekat(p, e, a, siapa, o) {
     a.wajah = { foto: a.foto, siapa, kotak: await cariWajah(e, a, berkas, siapa, o) };
     simpan(p, e);
   }
-  const b = await bacaGambar(berkas), k = document.createElement('canvas'), r = bidikWajah(b.width, b.height, a.wajah.kotak);
-  k.width = 864; k.height = 1536;
+  const b = await bacaGambar(berkas), k = document.createElement('canvas'), r = bidikWajah(b.width, b.height, a.wajah.kotak, datar(p));
+  [k.width, k.height] = datar(p) ? [1536, 864] : [864, 1536];
   const c = k.getContext('2d');
   c.imageSmoothingQuality = 'high'; c.drawImage(b, r.x, r.y, r.w, r.h, 0, 0, k.width, k.height); b.close();
   return jadiBlob(k);
@@ -70,7 +71,7 @@ async function pesanan(p, e, a, o) {
   }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik), berkas = await ambilFoto(a.foto);
   if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
-  return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: '9:16', ...(m.bisu && { generate_audio: aksi(e) && !m.bunyiMahal }) } };
+  return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: RASIO(p), ...(m.bisu && { generate_audio: aksi(e) && !m.bunyiMahal }) } };
 }
 const sidik = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
 const jawaban = async (r) => { const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch {} return { status: r.status, ok: r.ok, d, info: JSON.stringify(d.error || t).slice(0, 2000) }; };

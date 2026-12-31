@@ -6,6 +6,8 @@
 // Pemeriksa (js/pemeriksa.js): cerita.benda, .mula, .nyambung; adegan.catat, .lihat, .biar; adegan.video = { id, detik, foto, mulai, besar, potong, lihat, di, nada }.
 // Video AI (js/video.js): adegan.cara, .tugas = pesanan yang sedang dibuat { id, cara, foto, waktu, di, nada }, .wajah = { foto, siapa, kotak }, .ke = nomor pesanan. Data baru wajib ditambahkan juga di js/cadangan.js.
 // Template Prewedding: p.templat, p.pasangan, e.pw, cerita.zaman, cerita.penutup, dan adegan.zaman/.babak/.detik/.tilik dijelaskan di js/zaman.js.
+// Bentuk layar p.bentuk (js/bentuk.js), sampul e.sampul (js/sampul.js), kartu ucapan cerita.salam (js/salam.js), lagu sendiri e.film.lagu (js/lagu.js), gaya teks e.film.gayaTeks & .warnaTeks (js/gayateks.js).
+// Template Momen: p.templat = 'momen', p.album, dan e.momen dijelaskan di js/momen.js. Rencana konten p.rencana di js/rencana.js.
 // Wajah sendiri: p.wajah dan p.izin dijelaskan di js/wajah.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
 const PROYEK = 'jadiin.projects', LAMA = 'jadiin.projects.v1', TIM = 'jadiin.tim', KUNCI = 'jadiin.key.', OBROLAN = 'jadiin.obrolan';
@@ -33,7 +35,7 @@ export function simpan(p, e) {
   let kini = ambil(p.id);
   if (!kini) { list.push(p); kini = p; }
   // Tab lain bisa sudah memuat ulang daftar: ganti hanya episode ini, jangan menimpa yang lain.
-  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; kini.wajah = p.wajah || kini.wajah; kini.izin = p.izin || kini.izin; kini.bahan = p.bahan || kini.bahan; }
+  if (e && kini !== p) { const i = kini.episode.findIndex((x) => x.id === e.id); if (i >= 0) kini.episode[i] = e; kini.foto = { ...kini.foto, ...p.foto }; kini.narator = p.narator || kini.narator; kini.suara = { ...kini.suara, ...p.suara }; kini.buku = p.buku || kini.buku; kini.ucap = p.ucap ?? kini.ucap; kini.tinggi = { ...kini.tinggi, ...p.tinggi }; kini.gerak = p.gerak || kini.gerak; kini.wajah = p.wajah || kini.wajah; kini.izin = p.izin || kini.izin; kini.bahan = p.bahan || kini.bahan; kini.rencana = p.rencana || kini.rencana; }
   kini.diubah = Date.now();
   return tulis();
 }

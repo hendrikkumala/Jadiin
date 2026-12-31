@@ -23,10 +23,10 @@ async function kerja(cara, tugas) {
 export async function bacaGambar(blob) {
   try { return await createImageBitmap(blob); } catch { throw Object.assign(new Error('File itu tidak bisa dibaca sebagai gambar. Pakai JPG, PNG, atau WebP.'), { kind: 'rusak' }); }
 }
-export const jadiBlob = (kanvas) => new Promise((ok, no) => kanvas.toBlob((b) => (b ? ok(b) : no(gagal('Gambarnya gagal diolah. Coba lagi.'))), 'image/jpeg', 0.88));
+export const jadiBlob = (kanvas, mutu = 0.88) => new Promise((ok, no) => kanvas.toBlob((b) => (b ? ok(b) : no(gagal('Gambarnya gagal diolah. Coba lagi.'))), 'image/jpeg', mutu));
 // Dikecilkan dulu supaya puluhan episode tetap muat.
-async function kecilkan(blob) {
-  const b = await bacaGambar(blob), s = Math.min(1, SISI / Math.max(b.width, b.height)), k = document.createElement('canvas');
+async function kecilkan(blob, sisi) {
+  const b = await bacaGambar(blob), s = Math.min(1, sisi / Math.max(b.width, b.height)), k = document.createElement('canvas');
   k.width = Math.round(b.width * s); k.height = Math.round(b.height * s);
   const c = k.getContext('2d');
   c.fillStyle = '#fff'; c.fillRect(0, 0, k.width, k.height); c.drawImage(b, 0, 0, k.width, k.height); b.close();
@@ -42,8 +42,8 @@ export async function kecilkanData(sumber, sisi = 1024) {
 }
 
 const alamat = new Map(); // id -> Promise<blob: url | ''>
-export async function simpanFoto(blob) {
-  const kecil = await kecilkan(blob), id = buatId();
+export async function simpanFoto(blob, sisi = SISI) {
+  const kecil = await kecilkan(blob, sisi), id = buatId();
   await kerja('readwrite', (t) => { t.put(kecil, id); });
   navigator.storage?.persist?.().catch(() => {}); // minta browser tidak menghapusnya diam-diam
   return id;
@@ -65,6 +65,10 @@ export function gambarFoto(id, alt = '') {
   const g = el('img', { alt });
   urlFoto(id).then((u) => { if (u) g.src = u; else g.replaceWith(el('span', { class: 'hilang' }, 'Gambarnya hilang dari perangkat ini. Buat lagi.')); });
   return g;
+}
+export async function unduhBlob(blob, nama) {
+  if (diApk) return simpanKeHp(blob, nama);
+  const u = URL.createObjectURL(blob); unduhWeb(u, nama); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 export async function unduhFoto(id, nama) {
   const u = await urlFoto(id);

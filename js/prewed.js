@@ -5,6 +5,7 @@ import { ambilFoto, kecilkanData } from './foto.js';
 import { skemaAksi, susunAksi, kurangAksi, kiniAksi, dasarAksi, tulisAlur, gabungAlur } from './naskahaksi.js';
 import { asli, berwajah } from './wajah.js';
 import { KE, LAMA, LAMA_FILM, prewed, nyata, aksi, penutupBawaan, tanggalTeks, gambarTemu, batasTeks, bajuNikah } from './zaman.js';
+import { datar } from './bentuk.js';
 
 // Yang diekspor di bagian ini juga dipakai js/naskahaksi.js.
 export const S = { type: 'string' }, B = { type: 'boolean' }, pilihan = (l) => ({ type: 'string', enum: l });
@@ -93,7 +94,7 @@ export async function tulisZaman(p, e, o, catatan = '', tetap = []) {
   if (laga) o.kabar?.('Penulis menyusun alur ceritanya');
   const alur = laga ? await tulisAlur(p, e, o, catatan) : null, opt = laga ? { ...o, jatah: 24000 } : o;
   if (laga) o.kabar?.('Penulis merincikan tiap adegan');
-  const dasar = laga ? dasarAksi(p, e, alur) : `Kamu PENULIS PREWEDDING. Kamu menyusun ${film ? 'film pendek tegak yang terlihat seperti film bioskop,' : 'video kartun tegak yang pendek'} dan tanpa narator: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah.
+  const dasar = laga ? dasarAksi(p, e, alur) : `Kamu PENULIS PREWEDDING. Kamu menyusun ${film ? `film pendek ${datar(p) ? 'mendatar' : 'tegak'} yang terlihat seperti film bioskop,` : `video kartun ${datar(p) ? 'mendatar' : 'tegak'} yang pendek`} dan tanpa narator: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah.
 PASANGAN: ${kutip(JSON.stringify(orang))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
 ${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${cerita ? `CERITA ASLI MEREKA, pakai di kehidupan terakhir dan pernikahannya: ${kutip(cerita)}\n` : ''}Suasana: ${lucu ? 'LUCU. Setiap pertemuan berisi satu kejadian konyol yang langsung terbaca dari gambarnya tanpa penjelasan (contoh: dua-duanya menarik tangkai tulip yang sama, sampai kelopaknya rontok). Tidak menghina siapa pun, dan tidak ada yang terluka.' : 'ROMANTIS. Setiap pertemuan berisi satu kejadian kecil yang manis dan berbeda (contoh: tangan mereka memegang lampion yang sama). Lembut, tidak lebay.'}

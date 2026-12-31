@@ -10,6 +10,8 @@ await proyek(FISH,{gambarOk:false});await tim({pilih:{pelukis:FLUX,pemeriksa:MAT
 ok('belum diperiksa',/belum diperiksa/.test(await p.locator('.laporan').innerText()));await p.click('text=Periksa gambar');await diam();await p.waitForSelector('text=Semua gambar nyambung');
 ok('4 gambar dilihat satu-satu',m.cek.filter(c=>c.jenis=='PEMERIKSA GAMBAR').length==4&&m.cek.every(c=>c.jenis!='PEMERIKSA GAMBAR'||c.foto==1));ok('catatan dibuat sekali',m.cek.filter(c=>c.jenis=='PENJAGA KESINAMBUNGAN').length==1);
 ok('biaya pemeriksa tercatat',(await E()).biaya>0);ok('letak benda tampil',/Perahu merah/i.test(await p.locator('.periksa').innerText()));
+// 1b. perabot yang berdiri di lantai tidak dianggap "di atas meja", benda lain tetap ditandai
+ok('meja tidak dianggap di atas meja',await p.evaluate(async()=>{const{temuan}=await import('/js/pemeriksa.js'),q=JSON.parse(localStorage['jadiin.projects'])[0],e=q.episode[0],c=e.cerita,hitung=n=>{c.benda[0].nama=n;c.adegan.forEach(a=>{for(const l of[a.catat.saat,a.catat.akhir])l[0].letak='lantai';a.lihat.benda[0].letak='meja'});return c.adegan.flatMap((_,i)=>temuan(q,e,i)).filter(x=>/terlihat di atas meja/.test(x.masalah)).length};return hitung('Meja makan kayu')===0&&hitung('Lampu meja')===4}));
 // 2. selalu salah: berhenti di batas 3 gambar dan 2 putaran
 m.cek=[];m.lukis=[];m.lihat=()=>({benda:{b1:{letak:'meja',jumlah:1}}});await kosong();await buka();ok('saklar perbaikan + biaya',/paling banyak 3 gambar \(±\$0,027\)/.test(await p.locator('.saklar .ket').innerText().catch(()=>'')));
 await p.click('button:has-text("Gambar semua")');await p.waitForSelector('.pita-kerja');await p.waitForSelector('.pita-kerja',{state:'detached',timeout:25000});

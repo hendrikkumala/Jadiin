@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -311,7 +311,117 @@ def benda(m):
     # Isi peti: guci, payung, dan bola oranye.
     o += [lathe(kuk, [(0, -.4), (.26, -.4), (.4, -.1), (.36, .22), (.17, .42), (.17, .52), (.25, .6), (.2, .6), (.12, .5), (0, .5)], (-.62, -.1, .3)), ell(m['orange'], (.34, .34, .34), (.22, -.22, .2)), lathe(payung, [(0, -.8), (.05, -.76), (.17, -.1), (.14, .5), (.05, .72), (0, .74)], (.78, .05, .55), (0, 24, 0), n=16, sharp=10), pipe(kayu, [(1.06, .05, 1.2), (1.18, .05, 1.46), (1.27, .05, 1.56), (1.38, .05, 1.52), (1.41, .05, 1.4)], .045)]
     group(o, (0, 0, -.12), (0, 0, -22)); return (1.0, -8, 3.4), 4.3
-ICON = dict(lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def kado(m):
+    # Kotak kado: kertas gading bertekstur, pita oranye dengan simpul besar.
+    kertas = mat('kertaskado', (.86, .82, .74), .6, bump=.1, scale=90); pita = mat('pita', (.95, .17, .02), .3, coat=.45)
+    o = [box(kertas, (2.2, 2.2, 1.55), (0, 0, -.62), bevel=.05), box(kertas, (2.38, 2.38, .42), (0, 0, .33), bevel=.05)]
+    for r in ((.42, 2.24, 1.57), (2.24, .42, 1.57)): o.append(box(pita, r, (0, 0, -.62), bevel=.015))
+    for r in ((.42, 2.42, .44), (2.42, .42, .44)): o.append(box(pita, r, (0, 0, .335), bevel=.015))
+    def daun(a):
+        # Satu telinga pita: lembaran yang melengkung lalu kembali ke tengah.
+        v, f, n = [], [], 40
+        for i in range(n + 1):
+            t = i / n; w = .13 + .17 * math.sin(math.pi * t); x = 1.02 * math.sin(math.pi * t) ** .8; z = .1 + .62 * math.sin(math.pi * t) * (1 - t) * 1.5 + .06
+            v += [(x, -w, z), (x, w, z)]
+        for i in range(n): f.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+        me = D.meshes.new('p'); me.from_pydata(v, [], f); q = put(me, pita, True, (0, 0, .5), (0, 0, a)); s = q.modifiers.new('s', 'SOLIDIFY'); s.thickness = .035; return q
+    o += [daun(8), daun(188), daun(98), daun(278), ell(pita, (.25, .25, .2), (0, 0, .7))]
+    group(o, (0, 0, -.02), (0, 0, 28)); return (0, -8, 4.4), 4.5
+def kalender(m):
+    # Kalender meja: papan kayu, lembar kertas berjilid spiral, tujuh kotak hari, satu sudah oranye.
+    o = [box(m['paper'], (2.5, .05, 2.05), (0, -.3 - i * .012, .05 - i * .012), (-14, 0, 0), .01) for i in range(4)]
+    depan = []
+    depan += [box(m['orange'], (2.5, .02, .5), (0, -.045, .78), bevel=.01)]
+    for i in range(7):
+        x, z = (-.84 + .56 * (i % 4), .2) if i < 4 else (-.84 + .56 * (i - 4), -.42); depan.append(box(m['orange'] if i == 2 else m['black'] if i < 2 else mat('kotak%d' % i, (.6, .57, .5), .7), (.42, .03, .42), (x, -.035, z), bevel=.03))
+    o += [group(depan, (0, -.34, .02), (-14, 0, 0)), box(m['wood'], (2.8, .16, 2.3), (0, .1, .02), (-14, 0, 0), .05), box(m['wood'], (2.8, 1.5, .16), (0, .1, -1.2), bevel=.05), box(m['wood'], (2.6, .14, 2.1), (0, .72, -.1), (20, 0, 0), .04)]
+    for i in range(9):
+        a = [(-1.08 + i * .27, -.12 + .19 * math.cos(t), 1.12 + .19 * math.sin(t)) for t in [k * math.pi / 10 for k in range(21)]]; o.append(pipe(m['steel'], a, .028))
+    group(o, (0, 0, .02), (0, 0, 24)); return (0, -8, 2.6), 4.2
+def bingkai(m):
+    # Bingkai poster di penyangga lukis kecil: gambar matahari terbenam di atas bukit.
+    langit = mat('langit', (.95, .42, .14), .7); bukit = mat('bukit', (.1, .13, .2), .8); bukit2 = mat('bukit2', (.3, .16, .2), .8); surya = mat('surya', (1, .8, .45), .5, emit=1.2); emas = mat('emasb', (.86, .6, .26), .28, 1, bump=.05)
+    o = [box(langit, (1.62, .04, 2.3), bevel=0), cyl(surya, .4, .03, (.12, -.035, .32), (90, 0, 0), .005)]
+    def gunung(mm, pts, y):
+        me = D.meshes.new('g'); me.from_pydata([(x, y, z) for x, z in pts] + [(.81, y, -1.15), (-.81, y, -1.15)], [], [list(range(len(pts) + 2))]); return put(me, mm, False)
+    o += [gunung(bukit2, [(-.81, -.1), (-.4, .22), (0, -.12), (.4, .1), (.81, -.2)], -.06), gunung(bukit, [(-.81, -.55), (-.3, -.3), (.2, -.62), (.81, -.34)], -.075)]
+    for x in (-.92, .92): o.append(box(emas, (.26, .2, 2.82), (x, 0, 0), bevel=.05))
+    for z in (-1.28, 1.28): o.append(box(emas, (2.1, .2, .26), (0, 0, z), bevel=.05))
+    p = [group(o, (0, -.1, .2), (-12, 0, 0)), box(m['wood'], (2.3, .5, .14), (0, -.2, -1.32), bevel=.03)]
+    for x in (-.62, .62): p.append(box(m['wood'], (.14, .12, 3.2), (x, .22, -.22), (-12, -x * 9, 0), .03))
+    p.append(box(m['wood'], (.14, .12, 2.6), (0, .95, -.55), (28, 0, 0), .03))
+    group(p, (0, 0, .06), (0, 0, 22)); return (0, -8, 1.7), 3.9
+def huruf(m):
+    # Balok huruf cetak "Aa" dari logam, satu berwarna oranye.
+    def balok(t, mm, loc, rot, s):
+        c = D.curves.new('t', 'FONT'); c.body = t; c.size = 1.9; c.extrude = .02; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.bevel_depth = .015
+        f = next((x for x in ('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf') if os.path.exists(x)), None)
+        if f: c.font = D.fonts.load(f)
+        x = D.objects.new('t', c); bpy.context.collection.objects.link(x); x.rotation_euler = (math.radians(90), 0, 0); x.location = (0, -.62, 0); x.scale = (s, s, 1); c.materials.append(m['paper'] if mm is not m['paper'] else m['ink'])
+        return group([box(mm, (1.5, 1.2, 1.7), bevel=.07), x], loc, rot)
+    group([balok('A', m['orange'], (-.72, 0, -.18), (0, 0, 10), .86), balok('a', m['black'], (.92, .1, -.18), (0, 0, -16), .95), box(m['wood'], (3.5, 1.7, .2), (.08, .05, -1.14), bevel=.05)], (0, 0, .12), (0, 0, 8)); return (0, -8, 2.8), 4.2
+def piringan(m):
+    # Pemutar piringan hitam: kotak kayu, piringan beralur, label oranye, lengan baja.
+    hitam = mat('vinil', (.02, .02, .024), .22, coat=.8)
+    o = [box(m['wood'], (3, 2.6, .5), (0, 0, -.5), bevel=.08), box(m['black'], (2.8, 2.4, .06), (0, 0, -.24), bevel=.02), cyl(m['steel'], 1.13, .1, (-.25, 0, -.17), b=.03, n=128)]
+    prof = [(0, .03)] + [(.38 + i * .035, .03 + (.012 if i % 2 else 0)) for i in range(20)] + [(1.07, .03), (1.08, 0), (0, 0)]
+    o += [lathe(hitam, prof, (-.25, 0, -.11), n=160, sharp=12), cyl(m['orange'], .36, .02, (-.25, 0, -.07), b=.005), cyl(m['steel'], .035, .14, (-.25, 0, -.02), b=.01)]
+    o += [cyl(m['steel'], .19, .22, (1.16, .82, -.12), b=.03), cyl(m['black'], .13, .2, (1.16, .82, .06), b=.02), pipe(m['steel'], [(1.16, 1.02, .12), (1.16, .82, .13), (1.13, .1, .13), (1.0, -.25, .12), (.72, -.52, .08)], .045), box(m['black'], (.17, .32, .09), (.64, -.6, .05), (0, 0, -46), .02), cyl(m['orange'], .11, .1, (1.18, -.95, -.17), b=.02), cyl(m['steel'], .08, .08, (.86, -.98, -.17), b=.02)]
+    group(o, (0, 0, .2), (0, 0, -18)); return (0, -8, 5.4), 4.3
+def percik(m):
+    # Pistol konfeti: tabung oranye menyemburkan kertas warna-warni dan bola cahaya.
+    w = [mat('p%d' % i, c, .45, coat=.3) for i, c in enumerate([(1, .22, .03), (.95, .62, .12), (.12, .45, .62), (.85, .83, .78), (.75, .1, .16)])]; nyala = mat('nyala', (1, .75, .4), .4, emit=4)
+    o = [lathe(m['orange'], [(0, -1.3), (.3, -1.3), (.34, -1.24), (.62, .32), (.66, .36), (.6, .4), (.5, .3), (0, .2)], n=96), lathe(m['brass'], [(.655, .24), (.7, .27), (.7, .42), (.655, .45), (.6, .42)], n=96, sharp=60)]
+    for z in (-.95, -.5, -.05): r = .34 + (z + 1.24) / 1.56 * .28 + .012; o.append(lathe(m['white'], [(r - .02, z), (r + .006, z), (r + .034, z + .16), (r, z + .17)], n=96))
+    a = [group(o, (-.72, 0, -.78), (0, 38, 0))]
+    for i in range(46):
+        u = random.random(); s = random.uniform(-1, 1); k = math.radians(38 + s * 30); L = .75 + 2.1 * u; x, z = -.72 + math.sin(k) * L, -.78 + math.cos(k) * L; y = random.uniform(-.5, .3); r = [random.uniform(0, 180) for _ in range(3)]
+        if i % 6 == 0: a.append(pipe(w[i % 5], [(x + .09 * math.cos(t * 1.1), y + .09 * math.sin(t * 1.1), z + t * .05) for t in range(12)], .022))
+        elif i % 7 == 1: a.append(ell(nyala, (.055, .055, .055), (x, y, z)))
+        else: a.append(box(w[i % 5], (.2, .02, .13), (x, y, z), r, .004))
+    group(a, (-.12, 0, -.06)); return (0, -8, 1.2), 4.4
+def bentuk(m):
+    # Dua layar: HP tegak di depan, layar lebar mendatar di belakang.
+    layar = mat('layarb', (.95, .36, .1), .25, emit=.55); layar2 = mat('layarc', (.16, .3, .42), .25, emit=.6)
+    lebar = [box(m['black'], (3.1, .16, 1.86), bevel=.06), box(layar2, (2.9, .02, 1.63), (0, -.085, 0), bevel=.01), cyl(m['steel'], .09, .5, (0, .06, -1.1), b=.01), cyl(m['steel'], .62, .07, (0, .02, -1.35), b=.02)]
+    hp = [box(m['steel'], (.98, .15, 1.9), bevel=.07), box(m['ink'], (.9, .02, 1.82), (0, -.075, 0), bevel=.03), box(layar, (.84, .02, 1.6), (0, -.086, 0), bevel=.01), box(m['ink'], (.26, .01, .05), (0, -.1, .74), bevel=.01)]
+    group([group(lebar, (-.18, .5, .32), (0, 0, 0)), group(hp, (1.12, -.5, -.42), (-6, 0, -10))], (-.12, 0, .06), (0, 0, 14)); return (0, -8, 1.9), 4.4
+def tongkat(m):
+    # Tongkat ajaib: batang hitam, ujung baja, bintang emas menyala dan percikan di sekelilingnya. Dipakai untuk efek visual.
+    emas = mat('emast', (1, .62, .16), .25, 1); nyala = mat('nyalat', (1, .72, .34), .4, emit=5)
+    def bintang(mm, R, r, tebal, loc, rot, n=5):
+        v = [(math.sin(i * math.pi / n) * (r if i % 2 else R), 0, math.cos(i * math.pi / n) * (r if i % 2 else R)) for i in range(2 * n)]; v += [(0, -tebal, 0), (0, tebal, 0)]; k = 2 * n
+        me = D.meshes.new('s'); me.from_pydata(v, [], [(i, (i + 1) % k, k) for i in range(k)] + [((i + 1) % k, i, k + 1) for i in range(k)]); return put(me, mm, False, loc, rot)
+    o = [cyl(m['black'], .13, 2.7, (0, 0, -.55), b=.03), cyl(m['steel'], .155, .34, (0, 0, .7), b=.03), cyl(m['steel'], .155, .26, (0, 0, -1.85), b=.03), cyl(m['orange'], .162, .1, (0, 0, .45), b=.02), bintang(emas, .82, .36, .24, (0, 0, 1.45), (0, 0, 0))]
+    a = [group(o, (-.1, 0, -.35), (0, 40, 0))]
+    for x, y, z, r in ((-.72, -.2, 1.3, .3), (1.62, -.3, -.42, .26), (-1.2, .1, .52, .17), (.1, -.2, 1.72, .16), (1.72, 0, 1.42, .2), (.95, -.4, -.95, .13)): a.append(bintang(nyala, r, r * .22, r * .14, (x, y, z), (0, 12, 0), 4))
+    for x, z in ((-.35, .95), (-.95, 1.02), (1.25, -.05), (.55, -.62), (1.95, .1), (-1.5, .98)): a.append(ell(nyala, (.045, .045, .045), (x, -.2, z)))
+    group(a, (-.02, 0, -.08)); return (0, -8, 1), 4.3
+def putar(m):
+    # Tombol putar: cakram oranye berbingkai baja dengan segitiga putih yang timbul.
+    o = [lathe(m['steel'], [(0, -.2), (1.2, -.2), (1.32, -.1), (1.32, .06), (1.22, .16), (1.12, .16), (1.08, .1), (0, .1)], n=160), lathe(m['orange'], [(0, .1), (1.07, .1), (1.07, .16), (.98, .22), (0, .27)], n=160)]
+    v = [(.62 * math.cos(math.radians(a)) + .06, .62 * math.sin(math.radians(a)), 0) for a in (0, 120, 240)]
+    me = D.meshes.new('t'); me.from_pydata([(x, y, z) for z in (.24, .4) for x, y, _ in v], [], [(2, 1, 0), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]); t = put(me, m['white'], False); b = t.modifiers.new('b', 'BEVEL'); b.width = .07; b.segments = 5; o.append(t)
+    group(o, (0, 0, 0), (78, 0, 14)); return (0, -8, 1), 3.1
+def lentera(m):
+    # Lentera Lebaran: rangka kuningan bersegi enam, kaca hangat, cahaya di dalam, dan bulan sabit di puncaknya.
+    kaca = mat('kacal', (1, .42, .09), .3, emit=.75); api = mat('apil', (1, .8, .45), .4, emit=4); k = m['brass']
+    seg = lambda r, h, z, mm, b=.03, r2=None: lathe(mm, [(0, -h/2), (r, -h/2), (r2 or r, h/2), (0, h/2)], (0, 0, z), (0, 0, 0), 6, 20)
+    o = [seg(.92, .16, -1.25, k), seg(.78, .12, -1.12, k), seg(.62, 1.5, -.32, kaca, r2=.72), seg(.86, .14, .48, k), seg(.8, .5, .8, k, r2=.2), cyl(k, .13, .2, (0, 0, 1.12), b=.03)]
+    for i in range(6):
+        t = i * math.pi / 3; o.append(pipe(k, [(.63 * math.cos(t), .63 * math.sin(t), -1.08), (.735 * math.cos(t), .735 * math.sin(t), .45)], .045))
+        u = t + math.pi / 6; r0, r1 = .55, .625
+        x, y = math.cos(u), math.sin(u); tx, ty = -y, x
+        for s in (1, -1): o.append(pipe(k, [(x * r0 + tx * .02 * s, y * r0 + ty * .02 * s, -.98), (x * .6 + tx * .24 * s, y * .6 + ty * .24 * s, -.35), (x * r1 + tx * .02 * s, y * r1 + ty * .02 * s, .36)], .022))
+        o.append(ell(api, (.07, .07, .07), (x * .6, y * .6, -.35)))
+    # bulan sabit
+    v, f, n = [], [], 40
+    for i in range(n + 1):
+        a = math.radians(40 + 280 * i / n); b = math.radians(28 + 304 * i / n); v += [(.3 * math.cos(a), 0, .3 * math.sin(a)), (.09 + .245 * math.cos(b), 0, .245 * math.sin(b))]
+    for i in range(n): f.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+    me = D.meshes.new('b'); me.from_pydata(v, [], f); q = put(me, k, False, (0, 0, 1.52), (0, -20, 0)); z = q.modifiers.new('s', 'SOLIDIFY'); z.thickness = .09; z.offset = 0; o.append(q)
+    group(o, (0, 0, -.12), (0, 0, 12)); return (0, -8, 2.1), 3.9
+ICON = dict(putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

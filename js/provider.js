@@ -156,8 +156,8 @@ const BUKAN_INDONESIA = /deepgram|orpheus|csm-1b|kokoro|chatterbox|mai-voice-2(-
 export const SARAN = { versi: 2, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS], video: ['tbc/mischief-2', 'heygen/heygen-video-1'] }, bibir: ['heygen/heygen-avatar-6-turbo', 'heygen/heygen-avatar-6'] };
 // Hasil adu video kita sendiri, 28 Des 2026: adegan yang sama untuk semua model.
 const TES_VIDEO = { 'tbc/mischief-2': 'Paling hidup dan paling hemat di tes Jadiin', 'heygen/heygen-video-1': 'Gerakannya bagus di tes Jadiin', 'google/veo-3.1-lite': 'Rapi, tapi gerakannya kecil di tes Jadiin', 'x-ai/grok-imagine-video-1.5-lite': 'Bentuk tokohnya sempat berubah di tes Jadiin', 'alibaba/wan-3.0': 'Pakaian tokohnya sempat berubah di tes Jadiin' };
-// Video AI yang bisa kita pakai: mulai dari gambar kita, bentuk 9:16, dan panjang 4–10 detik. Harga = per detik di 720p, tanpa suara kalau bisa.
-const bisaVideo = (m) => (m.supported_frame_images || []).includes('first_frame') && (m.supported_aspect_ratios || []).includes('9:16') && (m.supported_durations || []).some((d) => d >= 4 && d <= 10);
+// Video AI yang bisa kita pakai: mulai dari gambar kita, bentuk 9:16 dan 16:9, dan panjang 4–10 detik. Harga = per detik di 720p, tanpa suara kalau bisa.
+const bisaVideo = (m) => (m.supported_frame_images || []).includes('first_frame') && ['9:16', '16:9'].every((r) => (m.supported_aspect_ratios || []).includes(r)) && (m.supported_durations || []).some((d) => d >= 4 && d <= 10);
 function perDetik(h = {}) {
   const l = Object.entries(h).filter(([k]) => /^(duration_seconds|cents_per_(video_output_second|second_output))/.test(k)).map(([k, v]) => [k, Number(v) * (k.startsWith('cents') ? 0.01 : 1)]).filter(([, v]) => v > 0);
   const hd = l.filter(([k]) => /7(20|68)p/.test(k)), pilih = (hd.length ? hd : l).map(([, v]) => v);
@@ -220,9 +220,9 @@ const BACA = {
     }
     const raw = semua.filter((m) => !/:batch$|\(batch\)/i.test(`${m.id} ${m.name}`)); // batch = antrean berjam-jam, bukan untuk dipakai langsung
     if (tugas === 'pelukis') {
-      // Harus menerima gambar contoh dan bentuk 9:16, supaya tokohnya tetap sama.
+      // Harus menerima gambar contoh, bentuk tegak, dan bentuk mendatar, supaya tokohnya tetap sama.
       const urut = Object.keys(TES_GAMBAR), ke = (m) => (urut.indexOf(m.id) + 1 || 99);
-      return raw.filter((m) => { const i = m.architecture?.input_modalities || [], a = m.supported_parameters?.aspect_ratio?.values; return i.includes('image') && i.includes('text') && (!a || (a.includes('9:16') && a.includes('1:1'))) && !/vector/.test(m.id); })
+      return raw.filter((m) => { const i = m.architecture?.input_modalities || [], a = m.supported_parameters?.aspect_ratio?.values; return i.includes('image') && i.includes('text') && (!a || ['9:16', '16:9', '1:1'].every((r) => a.includes(r))) && !/vector/.test(m.id); })
         .map((m) => ({ id: m.id, nama: m.name, tanda: TES_GAMBAR[m.id]?.[1], maks: m.supported_parameters?.input_references?.max || 1, r1k: (m.supported_parameters?.resolution?.values || []).includes('1K'), ...(TES_GAMBAR[m.id] ? perGambar(TES_GAMBAR[m.id][0]) : { harga: CEK }), kat: 2 }))
         .sort((a, b) => ke(a) - ke(b));
     }

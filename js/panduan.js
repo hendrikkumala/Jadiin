@@ -98,7 +98,7 @@ function model() {
 }
 
 // ---------- Cara memakai dan kalau macet ----------
-const TAHAP = [['lampu', 'Ide', 'Tulis idemu, atau minta dicarikan. Pilih satu dari tiga cerita.'], ['naskah', 'Cerita', 'Baca dan ubah naskah tiap adegan, lalu setujui.'], ['manekin', 'Karakter', 'Tokohnya digambar dan diberi suara sekali, lalu dipakai terus.'], ['kamera', 'Gambar', 'Satu gambar untuk tiap adegan. Pemeriksa menandai yang tidak nyambung.'], ['mik', 'Suara', 'Narator dan tokoh membacakan ceritanya.'], ['klaper', 'Video', 'Pilih musik dan efek visual, jadikan beberapa adegan video kalau mau, lalu buat file MP4 dan simpan.']];
+const TAHAP = [['lampu', 'Ide', 'Tulis idemu, atau minta dicarikan. Pilih satu dari tiga cerita.'], ['naskah', 'Cerita', 'Baca dan ubah naskah tiap adegan, lalu setujui.'], ['manekin', 'Karakter', 'Tokohnya digambar dan diberi suara sekali, lalu dipakai terus.'], ['kamera', 'Gambar', 'Satu gambar untuk tiap adegan. Pemeriksa menandai yang tidak nyambung.'], ['mik', 'Suara', 'Narator dan tokoh membacakan ceritanya.'], ['klaper', 'Video', 'Atur teks, musik, efek, sampul, dan bentuk layar, lalu buat file MP4 dan simpan.']];
 const MACET = [
   ['Saldo OpenRouter tiba-tiba turun banyak', 'Saat video dibuat, OpenRouter menahan saldo lebih besar dari harganya, lalu mengembalikan sisanya. Lihat lagi setelah videonya jadi.'],
   ['Model gratis sedang penuh', 'Banyak orang memakainya bersamaan. Tunggu beberapa menit, atau ketuk tombol ganti model yang muncul di bawah pesannya.'],

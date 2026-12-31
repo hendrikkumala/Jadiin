@@ -1,10 +1,10 @@
 # Status Jadiin (serah terima)
 
-Diperbarui: 30 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
+Diperbarui: 31 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Sekarang sampai mana
-Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → Video**, sampai jadi file MP4 tegak.
+Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → Video**, sampai jadi file MP4 tegak atau mendatar.
 
 | Bagian | Keadaan |
 |---|---|
@@ -26,6 +26,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Bahan sendiri** untuk semua cerita: tokoh (termasuk wajah asli), lokasi, baju, benda, dari foto atau tulisan (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | **Efek visual**: 22 efek (romantis, lucu, aksi, horor, suasana), otomatis dari cerita atau diatur per adegan, gratis (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
+| **Tujuh fitur** (31 Desember 2026): sampul video, enam gaya teks yang menyala mengikuti suara, lagu sendiri, versi mendatar, template Video momen, contoh hasil di halaman depan, rencana tujuh ide seminggu | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -38,6 +39,9 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Film realistis dengan OpenRouter asli: Chang'an 750, Amsterdam 1637, dan Jakarta 2026 dari klip pengganti rekaman, sampai MP4 40 detik 1080p, 24 MB. Total $0,75 termasuk satu kali mengulang gambar.
 - Bahan sendiri dengan OpenRouter asli: tokoh, lokasi, dan benda dari tiga gambar, dari menu Buat sampai empat adegan bergambar. Ketiganya tetap sama di semua adegan. $0,12 (5 gambar FLUX 3.1 Image).
 - Efek visual di Chromium: ke-22 efek, dan file MP4-nya. Tanpa kartu grafis, video 12 detik jadi dalam 9 detik tanpa efek, 13 sampai 17 detik dengan efek di semua adegan.
+- Video momen dengan OpenRouter asli: "Ulang tahun Kirana", dari isian sampai MP4 41 detik, 1080p (3 tokoh, 5 adegan, paket Hemat). $0,14 termasuk beberapa gambar yang diulang; tanpa mengulang sekitar $0,07. Filenya dipakai sebagai contoh di halaman depan.
+- Kalimat album foto dan rencana seminggu dengan Penulis asli: tujuh ide yang nyambung, foto terkirim ke AI: 0. Kurang dari $0,001 per kali.
+- Satu gambar mendatar dengan FLUX 3 Klein asli: 1360 x 768, wajahnya tetap sama.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
@@ -45,6 +49,8 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Tombol "Gambar otomatis" di paket Gratis: login Pollinations dengan akun asli, apakah saldo gratisnya terbaca, dan berapa saldo yang didapat akun baru (sebagian akun dikunci sampai pembelian pertama), dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
+- Lagu sendiri dengan file dari HP asli (MP3, M4A), video mendatar di HP asli, dan sampul yang dipilih di TikTok atau Instagram.
+- Album dengan 12 foto besar langsung dari kamera HP murah.
 - Efek visual di HP murah: kelancaran pratinjau dan lama membuat videonya.
 - Bahan sendiri dengan baju, dan dengan foto orang asli, lewat provider asli.
 - iPhone (Safari), terutama membuat file video. Tes otomatis hanya memakai Chromium.

@@ -3,6 +3,7 @@
 import { LAMA_AKSI, bendaDari } from './zaman.js';
 import { acakan } from './musik.js';
 import { berwajah, TANDA_AI } from './wajah.js';
+import { ruang } from './bentuk.js';
 
 const TERANG = '#fbf4ea', REDUP = '#f0dfc8', EMAS = '#ffcf7d', SAPU = 0.38, AWALAN = 0.35, SISA = 0.5;
 const jepit = (x) => Math.min(1, Math.max(0, x)), halus = (x) => { const t = jepit(x); return t * t * (3 - 2 * t); };
@@ -31,7 +32,7 @@ export function waktuAksi(e, suara) {
     const s = suara[i], bicara = s ? s.u.sampai - s.u.dari : 0, ucap = !i ? 0.15 : t + AWALAN + (a.zaman !== l[i - 1].zaman ? 0.15 : 0);
     const lama = Math.max(a.detik, s ? ucap + bicara + SISA - t : 0);
     const kata = (s?.kata || []).map((k) => ({ ...k, dari: ucap + k.dari - s.u.dari, sampai: ucap + k.sampai - s.u.dari }));
-    babak.push({ mulai: t, lama, ucap, bicara, u: s?.u, kata, kalimat: perKalimat(kata), potong: [], ganti: null, tepat: false, baru: a.zaman !== l[i - 1]?.zaman });
+    babak.push({ mulai: t, lama, ucap, bicara, u: s?.u, kata, kalimat: perKalimat(kata), potong: [], ganti: null, baru: a.zaman !== l[i - 1]?.zaman });
     t += lama;
   });
   // Pembuka: enam kelebatan dari adegan yang paling seru di belakang. Pernikahannya tidak dibocorkan.
@@ -86,7 +87,7 @@ export function warnaAksi(c, f, t, w, h, sinar) {
 }
 // Butiran film, berganti 24 kali per detik.
 export function butirFilm(c, f, t, w, h) {
-  const N = 256, sisi = Math.max(64, Math.round(N * 1.7 * w / 1080));
+  const N = 256, sisi = Math.max(64, Math.round(N * 1.7 * Math.min(w, h) / 1080));
   if (f.pola?.sisi !== sisi) {
     const k = kecil(f, 'film', N, N), r = acakan('film'), d = k.createImageData(N, N), u = document.createElement('canvas'), g = u.getContext('2d');
     for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 105; d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v + (r() - 0.5) * 26; d.data[i + 3] = 255; }
@@ -100,6 +101,7 @@ function butir(f) { const r = acakan(`${f.e.id}aksi`), satu = () => ({ x: r(), y
 export function butiran(c, f, efek, t, w, h, kuat = 1) {
   if (efek !== 'bara' && efek !== 'kelopak') return;
   f.butir ||= butir(f);
+  const S = Math.min(w, h);
   c.save();
   if (efek === 'bara') {
     c.globalCompositeOperation = 'lighter';
@@ -107,12 +109,12 @@ export function butiran(c, f, efek, t, w, h, kuat = 1) {
     if (!f.bara) { const g = k.createRadialGradient(24, 24, 0, 24, 24, 24); [[0, 'rgba(255,214,150,1)'], [0.12, 'rgba(255,160,70,.75)'], [0.4, 'rgba(255,95,25,.2)'], [1, 'rgba(255,70,10,0)']].forEach((x) => g.addColorStop(...x)); k.fillStyle = g; k.fillRect(0, 0, 48, 48); f.bara = true; }
     // Kebanyakan kecil dan jauh. Beberapa dekat lensa, jadi besar dan kabur.
     f.butir.forEach((d, n) => {
-      const dekat = n % 9 === 0, X = ((d.x + d.s * t * 0.6 + 0.02 * Math.sin(t * 2 + d.f)) % 1 + 1) % 1 * w, Y = ((d.y - d.v * t * (dekat ? 2.4 : 1.5)) % 1.1 + 1.1) % 1.1 * h, R = w * (dekat ? 0.05 + 0.03 * d.z : 0.004 + 0.009 * d.z * d.z);
+      const dekat = n % 9 === 0, X = ((d.x + d.s * t * 0.6 + 0.02 * Math.sin(t * 2 + d.f)) % 1 + 1) % 1 * w, Y = ((d.y - d.v * t * (dekat ? 2.4 : 1.5)) % 1.1 + 1.1) % 1.1 * h, R = S * (dekat ? 0.05 + 0.03 * d.z : 0.004 + 0.009 * d.z * d.z);
       c.globalAlpha = jepit(kuat * (dekat ? 0.13 : 0.62) * (0.6 + 0.4 * Math.sin(t * 7 + d.f)) * Math.min(1, Y / (h * 0.3)));
       c.drawImage(k.canvas, X - R, Y - R * 1.25, R * 2, R * 2.5);
     });
   } else for (const d of f.butir.slice(0, 18)) {
-    const X = (((d.x + (d.s + 0.05) * t + 0.03 * Math.sin(t * 1.6 + d.f)) % 1.1 + 1.1) % 1.1 - 0.05) * w, Y = (((d.y + d.v * t) % 1.1 + 1.1) % 1.1 - 0.05) * h, R = w * 0.013 * (0.6 + d.z);
+    const X = (((d.x + (d.s + 0.05) * t + 0.03 * Math.sin(t * 1.6 + d.f)) % 1.1 + 1.1) % 1.1 - 0.05) * w, Y = (((d.y + d.v * t) % 1.1 + 1.1) % 1.1 - 0.05) * h, R = S * 0.013 * (0.6 + d.z);
     c.save(); c.translate(X, Y); c.rotate(t * d.p + d.f); c.scale(1, 0.35 + 0.45 * Math.abs(Math.sin(t * d.p * 0.8 + d.f))); c.globalAlpha = 0.8 * kuat; c.fillStyle = d.z > 0.7 ? '#f8d2d8' : '#f2bcc6';
     c.beginPath(); c.moveTo(-R, 0); c.quadraticCurveTo(0, -R * 1.05, R, 0); c.quadraticCurveTo(0, R * 0.8, -R, 0); c.fill(); c.restore();
   }
@@ -136,8 +138,9 @@ export function sapu(c, f, u, ke, w, h) {
 export function sapuSemua(c, f, t, w, h) { f.sapuan.forEach((s, n) => { const u = (t - s + SAPU) / (2 * SAPU); if (u > 0 && u < 1) sapu(c, f, u, n, w, h); }); }
 
 // ---------- Tulisan ----------
-function skala(c, w, h, f) { c.save(); c.scale(w / 1080, h / 1920); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; f(); c.restore(); }
-function gelap(c, atas, bawah, kuat, alfa, balik) { const g = c.createLinearGradient(0, atas, 0, bawah); g.addColorStop(balik ? 1 : 0, 'rgba(8,6,6,0)'); g.addColorStop(balik ? 0 : 1, `rgba(8,6,6,${kuat})`); c.globalAlpha = jepit(alfa); c.fillStyle = g; c.fillRect(0, atas, 1080, bawah - atas); }
+// naik = sejauh apa lembarnya digeser ke atas di layar mendatar (lihat bentuk.js).
+function skala(c, w, h, naik, f) { ruang(c, w, h, naik, (lebar) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; f(lebar, w > h); }); }
+function gelap(c, atas, bawah, kuat, alfa, balik) { const g = c.createLinearGradient(0, atas, 0, bawah); g.addColorStop(balik ? 1 : 0, 'rgba(8,6,6,0)'); g.addColorStop(balik ? 0 : 1, `rgba(8,6,6,${kuat})`); c.globalAlpha = jepit(alfa); c.fillStyle = g; c.fillRect(-1000, atas, 3080, bawah - atas); }
 function muat(c, teks, y, px, huruf, warna, alfa) { if (!teks || alfa <= 0) return; c.font = huruf(px); const k = Math.min(1, 940 / c.measureText(teks).width); if (k < 1) c.font = huruf(px * k); c.globalAlpha = jepit(alfa); c.fillStyle = warna; c.fillText(teks, 540, y); }
 // "Kehidupan kedua / Jepang, 1336" di atas gambar pertamanya, tanpa layar hitam.
 // Letaknya di antara wajah dan narasi: wajah selalu di paruh atas, jadi judul di atas pernah menutupinya.
@@ -146,8 +149,8 @@ export function judulZaman(c, f, i, t, w, h) {
   if (!z.atas || u < 0 || u > 3.1) return;
   const alfa = Math.min((u - 0.3) / 0.35, (3.05 - u) / 0.4);
   if (alfa <= 0) return;
-  skala(c, w, h, () => {
-    gelap(c, 860, 1920, 0.5, alfa); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 24 * w / 1080;
+  skala(c, w, h, 560, (lebar, datar) => {
+    gelap(c, 860, datar ? 1640 : 1920, 0.5, alfa); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 24 * Math.min(w, h) / 1080;
     muat(c, z.atas, 1150, 44, (x) => TEKS(x, 450), REDUP, alfa); muat(c, [z.nama, z.tahun].filter(Boolean).join(', '), 1268, 112, JUDUL, TERANG, alfa);
   });
 }
@@ -161,12 +164,13 @@ export function teksAksi(c, f, t, w, h) {
   const akhir = (b.kalimat[k + 1]?.[0].dari ?? l.at(-1).sampai + 0.4) - 0.04, alfa = Math.min((t - l[0].dari + 0.06) / 0.18, (akhir - t) / 0.16);
   if (alfa <= 0) return;
   const tekan = (f.e.cerita.adegan[n].aksi?.tekan || '').split(/\s+/).map(polos).filter(Boolean), kata = l.map((x) => x.teks), dari = tekan.length ? kata.findIndex((_, i) => tekan.every((x, j) => polos(kata[i + j] || '') === x)) : -1;
-  skala(c, w, h, () => {
-    gelap(c, 1160, 1920, 0.74, alfa); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 18 * w / 1080; c.font = TEKS(62); c.textAlign = 'left';
+  skala(c, w, h, 545, (luas, datar) => {
+    const maks = 888 * Math.min(1.5, luas);
+    gelap(c, 1160, datar ? 1625 : 1920, 0.74, alfa); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 18 * Math.min(w, h) / 1080; c.font = TEKS(62); c.textAlign = 'left';
     const lebar = (a, z) => c.measureText(kata.slice(a, z).join(' ')).width, spasi = c.measureText(' ').width, baris = [];
     // Baris sesedikit mungkin, lalu dirapatkan selama jumlahnya tetap, supaya panjangnya seimbang dan tidak ada kata yang sendirian.
-    const susun = (maks) => { const l = []; for (let a = 0; a < kata.length;) { let z = a + 1; while (z < kata.length && lebar(a, z + 1) <= maks) z++; l.push([a, z]); a = z; } return l; }, simpan = f.alat.baris ||= new Map(), kunci = kata.join(' ');
-    if (!simpan.has(kunci)) { let l = susun(888); for (let m = 860; m > 200; m -= 28) { const x = susun(m); if (x.length > l.length || x.some(([a, z]) => lebar(a, z) > 888)) break; l = x; } simpan.set(kunci, l); }
+    const susun = (batas) => { const l = []; for (let a = 0; a < kata.length;) { let z = a + 1; while (z < kata.length && lebar(a, z + 1) <= batas) z++; l.push([a, z]); a = z; } return l; }, simpan = f.alat.baris ||= new Map(), kunci = maks + kata.join(' ');
+    if (!simpan.has(kunci)) { let l = susun(maks); for (let m = maks - 28; m > 200; m -= 28) { const x = susun(m); if (x.length > l.length || x.some(([a, z]) => lebar(a, z) > maks)) break; l = x; } simpan.set(kunci, l); }
     baris.push(...simpan.get(kunci));
     baris.forEach(([a, z], j) => {
       let x = 540 - lebar(a, z) / 2; const y = 1500 - (baris.length - 1 - j) * 77 + (baris.length > 2 ? 77 : 0);
@@ -178,5 +182,5 @@ export function penutupAksi(c, f, t, w, h) {
   const [kecil1, besar, nama, tanggal] = f.e.cerita.penutup, u = t - f.penutup.mulai, habis = jepit((f.penutup.lama - u) / 0.45), muncul = (v) => halus((u - v) / 0.6) * habis;
   c.globalAlpha = 1; c.fillStyle = '#0d0a0a'; c.fillRect(0, 0, w, h);
   butiran(c, f, 'bara', t, w, h, 0.8 * habis);
-  skala(c, w, h, () => { muat(c, besar, 860, 150, JUDUL, TERANG, muncul(0.25)); muat(c, kecil1, 960, 48, (x) => TEKS(x, 450), REDUP, muncul(0.5)); muat(c, nama, 1210, 76, JUDUL, EMAS, muncul(0.8)); muat(c, tanggal, 1286, 40, (x) => TEKS(x, 450), '#cdbfae', muncul(1)); if (berwajah(f.p)) muat(c, TANDA_AI, 1770, 32, (x) => TEKS(x, 450), REDUP, muncul(0.5)); });
+  skala(c, w, h, 500, (lebar, datar) => { muat(c, besar, 860, 150, JUDUL, TERANG, muncul(0.25)); muat(c, kecil1, 960, 48, (x) => TEKS(x, 450), REDUP, muncul(0.5)); muat(c, nama, 1210, 76, JUDUL, EMAS, muncul(0.8)); muat(c, tanggal, 1286, 40, (x) => TEKS(x, 450), '#cdbfae', muncul(1)); if (berwajah(f.p)) muat(c, TANDA_AI, datar ? 1530 : 1770, 32, (x) => TEKS(x, 450), REDUP, muncul(0.5)); });
 }

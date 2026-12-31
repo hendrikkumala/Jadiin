@@ -4,24 +4,27 @@ import { ambilFoto, bacaGambar, gambarFoto } from './foto.js';
 import { KELOMPOK, KUAT, NAMA_EFEK, efekOtomatis, sahEfek, denganGerak, lukisEfek } from './efek.js';
 import { el, tombol } from './ui.js';
 
-const PILIH = [['otomatis', 'Otomatis'], ['sendiri', 'Atur sendiri'], ['tanpa', 'Tanpa']], LEBAR = 108, TINGGI = 144, LAMA = 3.2;
+const PILIH = [['otomatis', 'Otomatis'], ['sendiri', 'Atur sendiri'], ['tanpa', 'Tanpa']], LAMA = 3.2;
+export const LEBAR = 108, TINGGI = 144;
 let ingat = { id: '', i: 0, kelompok: '' }; // adegan yang sedang diatur, tetap sama walau layarnya digambar ulang
 const nama = (x) => (x ? `${NAMA_EFEK[x.id]}${x.kuat === 2 ? '' : `, ${KUAT[x.kuat - 1][1].toLowerCase()}`}` : 'Tanpa efek');
 
 // Semua kotak digambar satu putaran yang sama, 20 kali per detik, dan hanya yang terlihat.
-function putarContoh(kotak, daftar, gambar) {
+// tambah(c, d, t) = yang digambar di atas gambarnya, kalau contohnya bukan efek. awal = saat yang tampil sebelum bergerak.
+export function putarContoh(kotak, daftar, gambar, tambah = null, awal = 1.62) {
   const diam = matchMedia('(prefers-reduced-motion: reduce)').matches, mulai = performance.now();
   let lalu = -1;
   const satu = (d, t) => {
     const c = d.kanvas.getContext('2d', { alpha: false }), f = { efek: [d.efek], babak: [{ mulai: 0, lama: LAMA, ganti: 1.5 }] }, s = Math.max(LEBAR / gambar.width, TINGGI / gambar.height) * 1.04, W = gambar.width * s, H = gambar.height * s;
     c.setTransform(d.kanvas.width / LEBAR, 0, 0, d.kanvas.width / LEBAR, 0, 0); c.imageSmoothingQuality = 'high';
     denganGerak(c, f, 0, t, LEBAR, TINGGI, () => c.drawImage(gambar, (LEBAR - W) / 2, (TINGGI - H) * 0.35, W, H));
+    if (tambah) { tambah(c, d, t); return; }
     // Efek yang menyalin gambarnya sendiri memakai ukuran asli kanvas, jadi skalanya dilepas dulu.
     c.setTransform(1, 0, 0, 1, 0, 0); if (d.efek) lukisEfek(c, f, 0, t, d.kanvas.width, d.kanvas.height);
   };
   const langkah = (kini) => {
     if (!kotak.isConnected) { gambar.close?.(); return; }
-    if (lalu < 0) daftar.forEach((d) => satu(d, 1.62)); // semua langsung berisi, juga yang belum tergulir
+    if (lalu < 0) daftar.forEach((d) => satu(d, awal)); // semua langsung berisi, juga yang belum tergulir
     if (diam) return;
     const n = Math.floor((kini - mulai) / 50);
     if (n !== lalu && !document.hidden) { lalu = n; const t = (kini - mulai) / 1000 % LAMA; for (const d of daftar) { const r = d.kanvas.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight && r.width) satu(d, t); } }

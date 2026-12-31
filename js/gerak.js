@@ -6,6 +6,7 @@ import { tinggiKalimat } from './tinggi.js';
 import { bertokoh, tulisan } from './ucap.js';
 import { perintahKlip, aksi } from './zaman.js';
 import { lamaBabak } from './filmaksi.js';
+import { datar } from './bentuk.js';
 
 export const GERAK = [
   ['gambar', 'Gambar bergerak', 'Semua adegan digerakkan app dari gambarnya. Gratis, tanpa langkah tambahan.'],
@@ -60,7 +61,7 @@ export function perintahVideo(p, e, a, detik) {
     k.forEach((x, i) => { const t = i ? (AWAL + (w[Math.min(n, w.length - 1)].dari - nol)) * skala : 0, y = l.at(-1); n += pecahKata(x).length; if (y && t - y.t < 0.75) y.isi += ` ${r[i]}`; else l.push({ t, isi: r[i] }); });
     gerak = l.map((x, i) => `From ${angka(x.t)} to ${i < l.length - 1 ? angka(l[i + 1].t) : pilih} seconds: ${x.isi}`).join('\n');
   }
-  return `Animate this picture into one continuous ${pilih} second shot, vertical 9:16. Start exactly from the picture.
+  return `Animate this picture into one continuous ${pilih} second shot, ${datar(p) ? 'horizontal 16:9' : 'vertical 9:16'}. Start exactly from the picture.
 ${gerak}
 The last action keeps going until the end of the clip, do not reset or undo it.
 Keep every character exactly the same as in the picture: face, body shape, size, clothes and colors. ${tinggiKalimat(p, e, a)}
@@ -92,9 +93,9 @@ export async function potret(blob, detik) {
   } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
 }
 // Beberapa potret dari bagian video yang benar-benar dipakai, untuk Pemeriksa.
-export async function bingkaiKlip(blob, a, n) {
+export async function bingkaiKlip(blob, a, n, mendatar) {
   const v = document.createElement('video'), u = URL.createObjectURL(blob), k = document.createElement('canvas'), out = [], tunggu = (nama, f) => new Promise((ok, no) => { const t = setTimeout(() => no(Object.assign(new Error('Videonya terlalu lama dibuka. Coba lagi.'), { kind: 'rusak' })), 15000); v[nama] = () => { clearTimeout(t); ok(); }; v.onerror = () => { clearTimeout(t); no(Object.assign(new Error('Videonya tidak bisa dibaca browser ini.'), { kind: 'rusak' })); }; f?.(); });
-  k.width = 576; k.height = 1024;
+  [k.width, k.height] = mendatar ? [1024, 576] : [576, 1024];
   try {
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     await tunggu('onloadeddata', () => { v.src = u; });

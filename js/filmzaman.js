@@ -1,6 +1,7 @@
 // Film prewedding: tanpa narator. Tiap kehidupan dibuka kartu hitam dengan benang merah yang makin dekat, dan terikat jadi hati di akhir.
 import { LAMA } from './zaman.js';
 import { berwajah, TANDA_AI } from './wajah.js';
+import { ruang } from './bentuk.js';
 
 const LATAR = '#0c0b0b', TERANG = '#f6efe6', REDUP = '#cdbfae', BENANG = '#c8323c';
 const jepit = (x) => Math.min(1, Math.max(0, x)), lepas = (x) => 1 - (1 - jepit(x)) ** 3;
@@ -13,7 +14,7 @@ export function waktuZaman(e) {
   l.forEach((a, i) => {
     const kartu = a.zaman !== l[i - 1]?.zaman && e.cerita.zaman[a.zaman].atas ? { mulai: t, lama: LAMA.kartu, zaman: a.zaman } : null;
     if (kartu) t += kartu.lama;
-    babak.push({ mulai: t, lama: a.detik, kartu, ucap: t, bicara: 0, kata: [], potong: [], ganti: null, tepat: false });
+    babak.push({ mulai: t, lama: a.detik, kartu, ucap: t, bicara: 0, kata: [], potong: [], ganti: null });
     t += a.detik;
   });
   return { babak, penutup: { mulai: t, lama: LAMA.penutup }, durasi: t + LAMA.penutup };
@@ -28,8 +29,10 @@ function titik(awal, ...l) {
 }
 const KIRI = titik([0, 1190], [120, 1090, 220, 1290, 340, 1190], [460, 1090, 480, 1130, 540, 1190]), KANAN = titik([1080, 1190], [960, 1290, 860, 1090, 740, 1190], [620, 1290, 600, 1250, 540, 1190]);
 const HATI = titik([540, 1190], [540, 1130, 470, 1080, 430, 1130], [390, 1190, 480, 1260, 540, 1310], [600, 1260, 690, 1190, 650, 1130], [610, 1080, 540, 1130, 540, 1190]);
-function garis(c, l, bagian) {
+// lebar = lebar layar dibanding lembarnya, supaya benangnya tetap datang dari tepi layar mendatar.
+function garis(c, l, bagian, lebar = 1) {
   if (bagian <= 0) return;
+  if (lebar > 1) l = l.map(([x, y]) => [540 + (x - 540) * lebar, y]);
   const jarak = l.slice(1).map((p, i) => Math.hypot(p[0] - l[i][0], p[1] - l[i][1]));
   let sisa = jarak.reduce((n, x) => n + x, 0) * jepit(bagian);
   c.beginPath(); c.moveTo(...l[0]);
@@ -44,25 +47,25 @@ function tengah(c, teks, y, px, tebal, warna, alfa) {
   if (k < 1) c.font = huruf(px * k, tebal);
   c.globalAlpha = jepit(alfa); c.fillStyle = warna; c.fillText(teks, 540, y);
 }
-function kanvas(c, w, h, f) { c.save(); c.globalAlpha = 1; c.fillStyle = LATAR; c.fillRect(0, 0, w, h); c.scale(w / 1080, h / 1920); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; f(); c.restore(); }
+function kanvas(c, w, h, naik, kecil, f) { c.save(); c.globalAlpha = 1; c.fillStyle = LATAR; c.fillRect(0, 0, w, h); ruang(c, w, h, naik, (lebar) => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; f(lebar); }, kecil); c.restore(); }
 const jumlah = (e) => e.cerita.zaman.filter((z) => z.atas).length;
 export function lukisKartu(c, e, k, t, w, h) {
   const z = e.cerita.zaman[k.zaman], u = t - k.mulai, akhir = (k.lama - u) / 0.2, tampil = Math.min(u / 0.28, akhir);
-  kanvas(c, w, h, () => {
+  kanvas(c, w, h, 480, 1, (lebar) => {
     tengah(c, z.atas, 806, 46, 400, REDUP, tampil);
     tengah(c, [z.nama, z.tahun].filter(Boolean).join(', '), 916, 92, 650, TERANG, tampil);
     c.globalAlpha = jepit(akhir);
     const x = (k.zaman + lepas(u / 0.92)) / (jumlah(e) + 0.4);
-    garis(c, KIRI, x); garis(c, KANAN, x);
+    garis(c, KIRI, x, lebar); garis(c, KANAN, x, lebar);
   });
 }
 export function lukisPenutup(c, e, k, t, w, h, p) {
   const [atas, besar, nama, tanggal] = e.cerita.penutup, u = t - k.mulai, n = jumlah(e), dari = n / (n + 0.4), habis = jepit((k.lama - u) / 0.42), muncul = (v, l) => lepas((u - v) / l) * habis;
-  kanvas(c, w, h, () => {
+  kanvas(c, w, h, 558, 0.82, (lebar) => {
     tengah(c, atas, 690, 46, 400, REDUP, muncul(0.67, 0.58)); tengah(c, besar, 800, 92, 650, TERANG, muncul(0.67, 0.58));
     c.globalAlpha = habis;
     const x = dari + (1 - dari) * lepas(u / 0.42);
-    garis(c, KIRI, x); garis(c, KANAN, x); garis(c, HATI, lepas((u - 0.17) / 1.4));
+    garis(c, KIRI, x, lebar); garis(c, KANAN, x, lebar); garis(c, HATI, lepas((u - 0.17) / 1.4));
     tengah(c, nama, 1460, 64, 600, TERANG, muncul(1.4, 0.58)); tengah(c, tanggal, 1530, 40, 400, REDUP, muncul(1.6, 0.58));
     if (p && berwajah(p)) tengah(c, TANDA_AI, 1770, 32, 400, REDUP, muncul(0.67, 0.58));
   });
@@ -77,18 +80,20 @@ export function kameraZaman(a, u) {
 export function teksZaman(c, teks, b, t, w, h) {
   const alfa = jepit((t - b.mulai - 0.35) / 0.4);
   if (!teks || alfa <= 0) return;
-  c.save(); c.scale(w / 1080, h / 1920); c.globalAlpha = alfa;
-  const g = c.createLinearGradient(0, 1300, 0, 1920);
-  g.addColorStop(0, 'rgba(8,6,6,0)'); g.addColorStop(1, 'rgba(8,6,6,.72)'); c.fillStyle = g; c.fillRect(0, 1300, 1080, 620);
-  c.font = huruf(60, 600); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14 * w / 1080; c.shadowOffsetY = 2;
-  const kata = teks.trim().split(/\s+/), lebar = (l) => c.measureText(l.join(' ')).width, baris = [];
+  c.save(); c.globalAlpha = alfa;
+  const g = c.createLinearGradient(0, h * (w > h ? 0.6 : 0.677), 0, h);
+  g.addColorStop(0, 'rgba(8,6,6,0)'); g.addColorStop(1, 'rgba(8,6,6,.72)'); c.fillStyle = g; c.fillRect(0, h * 0.6, w, h * 0.4);
+  ruang(c, w, h, 640, (luas) => {
+  c.font = huruf(60, 600); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14 * Math.min(w, h) / 1080; c.shadowOffsetY = 2;
+  const maks = 900 * Math.min(1.5, luas), kata = teks.trim().split(/\s+/), lebar = (l) => c.measureText(l.join(' ')).width, baris = [];
   // Dua baris dibagi seimbang; yang lebih panjang mengalir biasa.
-  if (lebar(kata) <= 900) baris.push(kata);
+  if (lebar(kata) <= maks) baris.push(kata);
   else {
     const bagi = kata.slice(1).map((_, i) => [Math.max(lebar(kata.slice(0, i + 1)), lebar(kata.slice(i + 1))), i + 1]).sort((x, y) => x[0] - y[0])[0];
-    if (bagi && bagi[0] <= 900) baris.push(kata.slice(0, bagi[1]), kata.slice(bagi[1]));
-    else kata.forEach((k) => { if (baris.length && lebar([...baris.at(-1), k]) <= 900) baris.at(-1).push(k); else baris.push([k]); });
+    if (bagi && bagi[0] <= maks) baris.push(kata.slice(0, bagi[1]), kata.slice(bagi[1]));
+    else kata.forEach((k) => { if (baris.length && lebar([...baris.at(-1), k]) <= maks) baris.at(-1).push(k); else baris.push([k]); });
   }
-  baris.forEach((l, i) => c.fillText(l.join(' '), 540, 1605 - (baris.length - 1 - i) * 75, 960));
+  baris.forEach((l, i) => c.fillText(l.join(' '), 540, 1605 - (baris.length - 1 - i) * 75, maks + 60));
+  });
   c.restore();
 }

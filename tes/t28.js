@@ -46,7 +46,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Video ----------
   await utama(); await tunggu('Jadikan 12 video'); await cek('video'); m.pesan = []; await utama(); await tunggu('Buat video');
-  ok('klip laga dengan bunyi asli', m.pesan.length === 12 && m.pesan.every((y) => /historical action romance film/.test(y.js.prompt) && /Sound: only realistic sound effects: sword clang/.test(y.js.prompt) && y.js.generate_audio === true && y.js.duration === 5)); ok('musik Romantis', await p.inputValue('#musik') === 'romantis');
+  ok('klip laga dengan bunyi asli', m.pesan.length === 12 && m.pesan.every((y) => /historical action romance film/.test(y.js.prompt) && /Sound: only realistic sound effects: sword clang/.test(y.js.prompt) && y.js.generate_audio === true && y.js.duration === 5)); await p.click('.tabvideo button:has-text("Musik")'); ok('musik Romantis', await p.inputValue('#musik') === 'romantis');
   const f = await film(`async (f, e, { sinkron, lukis }) => {
     const buka = []; for (let t = 0; t < f.durasi; t += 2) { sinkron(f, t, false, () => {}); buka.push(f.klip.filter((k) => k && k.v.src).length); }
     const k = document.createElement('canvas'), c = k.getContext('2d'); k.width = 540; k.height = 960;

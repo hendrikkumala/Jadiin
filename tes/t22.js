@@ -23,6 +23,6 @@ const { siap } = require('./siap.js'); (async () => {
   ok('dua episode di dalamnya', await seri.locator('.isifolder .proyek').count() === 2); await seri.locator('text=Oyen Kedua').click(); await p.waitForSelector('.tahap'); ok('langsung ke episodenya', (await p.innerText('h1')) === 'Episode 2: Oyen Kedua');
   await p.click('.balik'); await p.waitForSelector('.serial'); ok('halaman proyek: episode di atas, cadangan dilipat', await p.locator('.cadangan').isHidden() && await p.evaluate(() => document.querySelector('.serial .daftar').getBoundingClientRect().top < document.querySelector('.serial .tokoh').getBoundingClientRect().top + 1)); await p.screenshot({ path: S + '/cek/proyek1.png', fullPage: true });
   await p.click('text=Episode baru'); await p.waitForSelector('#untuk'); ok('proyeknya terpilih', await p.inputValue('#untuk') === 'px' && (await p.innerText('.ikut')).includes('Mengikuti proyeknya')); await p.screenshot({ path: S + '/cek/untuk.png', fullPage: true });
-  await p.selectOption('#untuk', ''); ok('ganti ke proyek baru: pilihannya lengkap lagi', await p.locator('.atur select').count() === 5);
+  await p.selectOption('#untuk', ''); ok('ganti ke proyek baru: pilihannya lengkap lagi', await p.locator('.atur select').count() === 6);
   console.log(m.errs.join()); if (m.errs.length) g++; console.log('GAGAL', g); await b.close();
 })().catch((e) => { console.log('ERR', e.message.slice(0, 500)); process.exit(1); });

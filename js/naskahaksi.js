@@ -3,6 +3,7 @@ import { obj, arr, teks, kutip, kata, orangnya, wajahnya, baju, KAKI, JK, S, B, 
 import { KE, LAMA_AKSI, EFEK, bendaDari, penutupBawaan, tanggalTeks, selisihTahun, bajuNikah, lensaAksi } from './zaman.js';
 import { kalimat } from './gerak.js';
 import { tanya } from './otak.js';
+import { datar } from './bentuk.js';
 
 export const BATAS_KATA = 14; // kata per kalimat narator, supaya masih muat di adegan 5 detik
 const BAGIAN = [['satu', 'dia1'], ['dua', 'dia2'], ['temu', 'temu'], ['dekat', 'dekat']], NAMA = Object.fromEntries(BAGIAN.map(([n, b]) => [b, n]));
@@ -116,7 +117,7 @@ const alurTeks = (x, n) => [...Array.from({ length: n }, (_, i) => { const l = x
 // ---------- Langkah 2: gambar tiap adegan ----------
 export function dasarAksi(p, e, alur) {
   const { zaman, cerita, tanggal, rekam } = e.pw, n = zaman.length, [, benda, bendaEn] = bendaDari(e.pw.benda), aku = p.pasangan[0].nama, dia = p.pasangan[1].nama;
-  return `Kamu PENULIS PREWEDDING untuk film laga romantis tegak yang terlihat seperti film bioskop: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Aksinya seru, tapi intinya cinta mereka.
+  return `Kamu PENULIS PREWEDDING untuk film laga romantis ${datar(p) ? 'mendatar' : 'tegak'} yang terlihat seperti film bioskop: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Aksinya seru, tapi intinya cinta mereka.
 PASANGAN: ${kutip(JSON.stringify(p.pasangan.map((o, i) => ({ orang: i + 1, nama: o.nama, jenis: JK[o.jk], ...(o.ciri && { ciri: o.ciri }) }))))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
 BENDA PENGIKAT: ${benda} (${bendaEn}).

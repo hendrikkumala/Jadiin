@@ -67,6 +67,11 @@ export async function kiraPrewed(n, gerak, wajah = 2, rekam = false, laga = fals
   const gambar = jumlahGambar(n, rekam, laga), klip = gerak === 'video' ? gambar : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(laga ? [['narator', p.narator.biaya]] : []), ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
+// Video momen dari foto sendiri: hanya Penulis dan Narator yang bekerja.
+export async function kiraAlbum() {
+  const p = tim().pilih, l = ['penulis', 'narator'];
+  return l.some((t) => p[t].kat > 0 && !p[t].biaya) ? null : l.reduce((s, t) => s + (p[t].kat > 0 ? p[t].biaya : 0), 0);
+}
 // Model yang dipakai bermasalah: tawarkan satu pengganti yang sudah dites. Tidak pernah pindah sendiri.
 export async function pengganti(tugas) {
   const kini = tim().pilih[tugas];
@@ -197,7 +202,7 @@ function sendiri() {
     el('div', { class: 'tugas' }, Object.entries(TUGAS).map(([id, x]) => el('button', { type: 'button', 'aria-pressed': String(id === lihat.tugas), onclick: () => { Object.assign(lihat, { tugas: id, prov: null, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, alat(x.ikon), el('b', {}, x.nama), el('small', {}, t.pilih[id].nama)))),
     el('div', { class: 'prov' }, bisa.map((id) => el('button', { type: 'button', class: tersambung(id) ? 'on' : '', 'aria-pressed': String(id === lihat.prov), onclick: () => { Object.assign(lihat, { prov: id, cari: '', semua: false, isiKunci: false }); beriKabar(''); gambarLayar(); } }, PROV[id].nama, el('small', {}, statusProv(id))))),
     el('div', { class: 'model' }, pesan(), sambungan(lihat.prov),
-      lihat.tugas === 'video' && lihat.prov !== 'jadiin' ? el('p', { class: 'catatan' }, 'Daftar ini hanya berisi model yang bisa memulai video dari gambarmu, dalam bentuk tegak. ' + (lihat.prov === 'openrouter' ? 'Bibir tokoh yang bicara selalu memakai HeyGen Avatar, karena model lain bibirnya tidak pas di tes kami.' : 'Belum bisa dipakai langsung dari sini. Pakai OpenRouter, atau buat videonya di Google Flow lalu masukkan di tahap Video.')) : null,
+      lihat.tugas === 'video' && lihat.prov !== 'jadiin' ? el('p', { class: 'catatan' }, 'Daftar ini hanya berisi model yang bisa memulai video dari gambarmu, tegak maupun mendatar. ' + (lihat.prov === 'openrouter' ? 'Bibir tokoh yang bicara selalu memakai HeyGen Avatar, karena model lain bibirnya tidak pas di tes kami.' : 'Belum bisa dipakai langsung dari sini. Pakai OpenRouter, atau buat videonya di Google Flow lalu masukkan di tahap Video.')) : null,
       PROV[lihat.prov].cara === 'pc' || PROV[lihat.prov].nanti ? null : el('div', { class: 'saring' }, el('input', { type: 'search', 'aria-label': 'Cari model', placeholder: 'Cari model', value: lihat.cari, oninput: (e) => { lihat.cari = e.target.value; segarkan(); } }),
         el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: lihat.bebas, onchange: (e) => { lihat.bebas = e.target.checked; segarkan(); } }), el('span', {}), 'Tanpa isi saldo')), kotak),
   ];

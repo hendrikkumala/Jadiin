@@ -106,11 +106,12 @@ export function gerakEfek(f, i, t) {
 export function denganGerak(c, f, i, t, w, h, gambar) {
   const g = gerakEfek(f, i, t);
   if (!g) { gambar(); return; }
-  c.save(); c.translate(w / 2 + g.x * w, h / 2 + g.y * w); c.rotate(g.r); c.scale(g.z, g.z); c.translate(-w / 2, -h / 2); gambar(); c.restore();
+  c.save(); c.translate(w / 2 + g.x * Math.min(w, h), h / 2 + g.y * Math.min(w, h)); c.rotate(g.r); c.scale(g.z, g.z); c.translate(-w / 2, -h / 2); gambar(); c.restore();
 }
 
 // ---------- Efeknya ----------
-// Tiap fungsi: (c, w, h, t, k, u, b): t = waktu film, k = kekuatan (0,55 sampai 1,5, mengecil saat masuk dan keluar), u = detik sejak kejutan terakhir.
+// Tiap fungsi: (c, w, h, t, k, u, pd): t = waktu film, k = kekuatan (0,55 sampai 1,5, mengecil saat masuk dan keluar), u = detik sejak kejutan terakhir,
+// pd = sisi pendek layar, ukuran untuk semua benda supaya sama besarnya di layar tegak dan mendatar.
 const kelopak = (nama, terang, gelap) => sprit(nama, 64, 64, (g) => {
   const x = g.createLinearGradient(8, 20, 56, 46); x.addColorStop(0, terang); x.addColorStop(0.55, gelap[0]); x.addColorStop(1, gelap[1]);
   g.fillStyle = x; g.beginPath(); g.moveTo(5, 34); g.bezierCurveTo(14, 8, 42, 6, 57, 24); g.quadraticCurveTo(52, 30, 59, 36); g.bezierCurveTo(44, 56, 16, 56, 5, 34); g.fill();
@@ -125,7 +126,7 @@ const daun = (nama, a, b) => sprit(nama, 64, 64, (g) => {
 function berguguran(c, w, h, t, k, l, gambar, buram, { n, cepat, besar }) {
   for (const [j, d] of banyak(l, k, n).entries()) {
     const dekat = d.z > 0.88, v = (0.07 + 0.1 * d.z) * cepat * (dekat ? 1.7 : 1), X = (putar(d.x + (0.02 + 0.05 * d.s) * t + 0.035 * Math.sin(t * 1.3 * d.p + d.f), 1.2) - 0.1) * w, Y = (putar(d.y + v * t, 1.2) - 0.1) * h;
-    const R = w * besar * (dekat ? 3 : 0.5 + 0.8 * d.z);
+    const R = Math.min(w, h) * besar * (dekat ? 3 : 0.5 + 0.8 * d.z);
     helai(c, (dekat ? buram : gambar)[j % gambar.length], X, Y, R, t * d.p * 0.8 + d.f, 0.3 + 0.7 * Math.abs(Math.sin(t * d.p * 0.9 + d.f)), dekat ? 0.62 : 0.95);
   }
 }
@@ -149,33 +150,33 @@ const LUKIS = {
     const g = [daun('daun1', '#f0a23c', '#c4551d'), daun('daun2', '#e2702a', '#97301a'), daun('daun3', '#f3c451', '#cf7f22')];
     berguguran(c, w, h, t, k, taburan('daun', 54), g, g.map((x, i) => kabur(`daun${i}`, x, 9)), { n: 24, cepat: 1.15, besar: 0.033 });
   },
-  bokeh(c, w, h, t, k) {
+  bokeh(c, w, h, t, k, u, pd) {
     const warna = ['255,176,84', '255,132,110', '255,206,130', '255,140,160'], g = warna.map((x, i) => sprit(`bokeh${i}`, 96, 96, (q) => { const s = q.createRadialGradient(48, 48, 0, 48, 48, 46); s.addColorStop(0, `rgba(${x},.5)`); s.addColorStop(0.7, `rgba(${x},.56)`); s.addColorStop(0.84, `rgba(${x},.62)`); s.addColorStop(1, `rgba(${x},0)`); q.fillStyle = s; q.fillRect(0, 0, 96, 96); }));
     c.globalCompositeOperation = 'screen';
     for (const [j, d] of banyak(taburan('bokeh', 50), k, 24).entries()) {
       const X = putar(d.x + 0.03 * Math.sin(t * 0.35 * d.p + d.f), 1), Y = putar(d.y - 0.016 * d.p * t, 1.2) - 0.1, jauh = Math.hypot(X - 0.5, (Y - 0.45) * 0.9);
-      c.globalAlpha = jepit(3.4 * jepit(jauh - 0.17) * (0.6 + 0.4 * Math.sin(t * 0.9 * d.p + d.f)) * Math.min(1.2, k + 0.2)); tempel(c, g[j % 4], X * w, Y * h, w * (0.09 + 0.25 * d.z * d.z));
+      c.globalAlpha = jepit(3.4 * jepit(jauh - 0.17) * (0.6 + 0.4 * Math.sin(t * 0.9 * d.p + d.f)) * Math.min(1.2, k + 0.2)); tempel(c, g[j % 4], X * w, Y * h, pd * (0.09 + 0.25 * d.z * d.z));
     }
   },
-  kunang(c, w, h, t, k) {
+  kunang(c, w, h, t, k, u, pd) {
     const g = cahaya('kunang', [[0, 'rgba(255,255,225,1)'], [0.1, 'rgba(240,255,150,.9)'], [0.32, 'rgba(190,235,70,.28)'], [1, 'rgba(150,220,40,0)']]);
     c.globalCompositeOperation = 'lighter';
     for (const d of banyak(taburan('kunang', 60), k, 28)) {
       const X = putar(d.x + 0.07 * Math.sin(t * 0.5 * d.p + d.f) + 0.03 * Math.sin(t * 1.3 * d.p + d.f * 2), 1), Y = 0.2 + 0.78 * putar(d.y + 0.04 * Math.sin(t * 0.7 * d.p + d.f * 3) - 0.008 * t, 1), nyala = Math.max(0, Math.sin(t * 1.5 * d.p + d.f)) ** 1.6;
-      c.globalAlpha = nyala; tempel(c, g, X * w, Y * h, w * (0.06 + 0.13 * d.z * d.z));
+      c.globalAlpha = nyala; tempel(c, g, X * w, Y * h, pd * (0.06 + 0.13 * d.z * d.z));
     }
   },
-  hati(c, w, h, t, k) {
+  hati(c, w, h, t, k, u, pd) {
     const g = ['#ff5c7f', '#ff8aa3', '#e83e68'].map((x, i) => sprit(`hati${i}`, 64, 64, (q) => { q.beginPath(); q.moveTo(32, 56); q.bezierCurveTo(4, 36, 6, 10, 22, 10); q.bezierCurveTo(28, 10, 32, 16, 32, 20); q.bezierCurveTo(32, 16, 36, 10, 42, 10); q.bezierCurveTo(58, 10, 60, 36, 32, 56); const s = q.createRadialGradient(22, 20, 2, 32, 32, 34); s.addColorStop(0, '#ffe2e8'); s.addColorStop(0.35, x); s.addColorStop(1, '#b9234c'); q.fillStyle = s; q.fill(); })), buram = g.map((x, i) => kabur(`hati${i}`, x, 8));
     for (const [j, d] of banyak(taburan('hati', 40), k, 16).entries()) {
-      const naik = putar(d.y + (0.09 + 0.08 * d.z) * d.p * t, 1.15), Y = 1.08 - naik, dekat = d.z > 0.85, R = w * (dekat ? 0.085 : 0.022 + 0.03 * d.z);
+      const naik = putar(d.y + (0.09 + 0.08 * d.z) * d.p * t, 1.15), Y = 1.08 - naik, dekat = d.z > 0.85, R = pd * (dekat ? 0.085 : 0.022 + 0.03 * d.z);
       helai(c, (dekat ? buram : g)[j % 3], (putar(d.x, 1) + 0.035 * Math.sin(t * 1.2 * d.p + d.f)) * w, Y * h, R * (1 + 0.06 * Math.sin(t * 5 + d.f)), 0.3 * Math.sin(t * 0.9 * d.p + d.f), 1, jepit(naik * 6) * jepit((1.05 - naik) * 3) * (dekat ? 0.55 : 0.92));
     }
   },
-  konfeti(c, w, h, t, k) {
+  konfeti(c, w, h, t, k, u, pd) {
     const warna = [['#ff5a4e', '#b92f28'], ['#ffd23f', '#c99712'], ['#35c48d', '#1b8259'], ['#4aa3ff', '#2466b0'], ['#ff8ac2', '#bf4d86']];
     for (const [j, d] of banyak(taburan('konfeti', 110), k, 54).entries()) {
-      const X = (putar(d.x + 0.05 * Math.sin(t * 1.7 * d.p + d.f), 1.1) - 0.05) * w, Y = (putar(d.y + (0.2 + 0.2 * d.z) * t, 1.15) - 0.08) * h, m = Math.cos(t * 5 * d.p + d.f), R = w * (0.01 + 0.014 * d.z);
+      const X = (putar(d.x + 0.05 * Math.sin(t * 1.7 * d.p + d.f), 1.1) - 0.05) * w, Y = (putar(d.y + (0.2 + 0.2 * d.z) * t, 1.15) - 0.08) * h, m = Math.cos(t * 5 * d.p + d.f), R = pd * (0.01 + 0.014 * d.z);
       c.save(); c.translate(X, Y); c.rotate(t * 1.8 * d.p + d.f); c.scale(1, Math.max(0.12, Math.abs(m))); c.fillStyle = warna[j % 5][m > 0 ? 0 : 1];
       if (j % 4 === 3) { c.beginPath(); c.arc(0, 0, R * 0.8, 0, TAU); c.fill(); } else c.fillRect(-R, -R * 0.62, R * 2, R * 1.24);
       c.restore();
@@ -198,26 +199,26 @@ const LUKIS = {
     for (const z of [1.035, 1.075, 1.12]) { const s = 1 + (z - 1) * Math.min(1.4, g); c.globalAlpha = jepit(0.3 * g); c.drawImage(c.canvas, w / 2 - w * s / 2, h / 2 - h * s / 2, w * s, h * s); }
     warnai(c, w, h, '#ffe9c4', 0.55 * g * jepit(1 - u * 6), 'overlay');
   },
-  garis(c, w, h, t, k) {
+  garis(c, w, h, t, k, u, pd) {
     const g = sprit('garis', 256, 8, (q) => { const x = q.createLinearGradient(0, 0, 256, 0); x.addColorStop(0, 'rgba(255,255,255,0)'); x.addColorStop(0.15, 'rgba(255,255,255,1)'); x.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = x; q.beginPath(); q.moveTo(0, 4); q.quadraticCurveTo(40, 0, 256, 3.4); q.lineTo(256, 4.6); q.quadraticCurveTo(40, 8, 0, 4); q.fill(); });
     c.translate(w / 2, h / 2); c.rotate(-0.1); c.translate(-w / 2, -h / 2);
     for (const d of banyak(taburan('garis', 110), k, 56)) {
       const L = w * (0.35 + 0.8 * d.s), X = w * 1.15 - putar(d.x + (2.2 + 1.6 * d.z) * t / 1.9, 1) * (w * 1.3 + L), y = putar(d.y + Math.floor(t * (2.2 + 1.6 * d.z) / 1.9 + d.x) * 0.37, 1), sisi = Math.abs(y - 0.45) * 2;
-      c.globalAlpha = jepit((0.12 + 0.75 * sisi) * (0.4 + 0.6 * d.z)); c.drawImage(g, X, (y * 1.2 - 0.1) * h, L, w * (0.007 + 0.042 * d.z ** 3));
+      c.globalAlpha = jepit((0.12 + 0.75 * sisi) * (0.4 + 0.6 * d.z)); c.drawImage(g, X, (y * 1.2 - 0.1) * h, L, pd * (0.007 + 0.042 * d.z ** 3));
     }
   },
-  bara(c, w, h, t, k) {
+  bara(c, w, h, t, k, u, pd) {
     const g = cahaya('bara', [[0, 'rgba(255,224,170,1)'], [0.12, 'rgba(255,160,70,.8)'], [0.4, 'rgba(255,95,25,.22)'], [1, 'rgba(255,70,10,0)']]);
     warnai(c, w, h, '#ff7a2a', 0.22 * k, 'soft-light'); c.globalCompositeOperation = 'lighter';
     for (const d of banyak(taburan('bara', 130), k, 64)) {
-      const dekat = d.z > 0.9, X = putar(d.x + (0.05 * d.s + 0.02) * t + 0.03 * Math.sin(t * 1.9 * d.p + d.f), 1), Y = putar(d.y - (0.13 + 0.12 * d.z) * (dekat ? 1.8 : 1) * t, 1.1), R = w * (dekat ? 0.14 + 0.08 * d.s : 0.016 + 0.045 * d.z * d.z);
+      const dekat = d.z > 0.9, X = putar(d.x + (0.05 * d.s + 0.02) * t + 0.03 * Math.sin(t * 1.9 * d.p + d.f), 1), Y = putar(d.y - (0.13 + 0.12 * d.z) * (dekat ? 1.8 : 1) * t, 1.1), R = pd * (dekat ? 0.14 + 0.08 * d.s : 0.016 + 0.045 * d.z * d.z);
       c.globalAlpha = jepit((dekat ? 0.3 : 1) * (0.6 + 0.4 * Math.sin(t * 7 * d.p + d.f)) * jepit(Y * 3)); tempel(c, g, X * w, Y * h, R, R * 1.25);
     }
   },
-  debu(c, w, h, t, k) {
+  debu(c, w, h, t, k, u, pd) {
     const g = sprit('debu', 128, 128, (q) => { const r = acakan('debu'); for (let i = 0; i < 26; i++) { const X = 64 + (r() - 0.5) * 62, Y = 64 + (r() - 0.5) * 46, R = 14 + r() * 20, x = q.createRadialGradient(X, Y, 0, X, Y, R); x.addColorStop(0, 'rgba(226,192,146,.13)'); x.addColorStop(1, 'rgba(210,170,120,0)'); q.fillStyle = x; q.fillRect(0, 0, 128, 128); } }), pasir = cahaya('pasir', [[0, 'rgba(240,222,190,1)'], [0.4, 'rgba(230,205,165,.6)'], [1, 'rgba(220,190,150,0)']]);
     diKecil(c, w, h, (c, w, h) => { for (const d of banyak(taburan('debu', 34), k, 15)) { const X = putar(d.x - (0.05 + 0.06 * d.s) * t, 1.6) - 0.3, Y = 0.72 + 0.32 * d.y, S = w * (0.55 + 0.5 * d.z) * (1 + 0.06 * Math.sin(t * 0.8 + d.f)); c.globalAlpha = jepit(0.8 * (0.6 + 0.4 * d.p) * Math.min(1.2, k + 0.25)); tempel(c, g, X * w, Y * h, S, S * 0.7); } });
-    for (const d of banyak(taburan('pasir', 90), k, 40)) { const X = putar(d.x - (0.18 + 0.3 * d.z) * t, 1), Y = putar(d.y + 0.03 * Math.sin(t * 2.1 * d.p + d.f), 1); c.globalAlpha = jepit(0.35 + 0.5 * Y); tempel(c, pasir, X * w, Y * h, w * (0.006 + 0.012 * d.z * d.z)); }
+    for (const d of banyak(taburan('pasir', 90), k, 40)) { const X = putar(d.x - (0.18 + 0.3 * d.z) * t, 1), Y = putar(d.y + 0.03 * Math.sin(t * 2.1 * d.p + d.f), 1); c.globalAlpha = jepit(0.35 + 0.5 * Y); tempel(c, pasir, X * w, Y * h, pd * (0.006 + 0.012 * d.z * d.z)); }
   },
   kabut(c, w, h, t, k) {
     warnai(c, w, h, '#8f9db4', 0.22 * k); berkabut(c, w, h, t, [[0.02, 0.18, 0.95, 2.6, 0.5 * k], [-0.034, 0.4, 0.75, 1.9, 0.72 * k], [0.05, 0.62, 0.5, 1.5, 0.6 * k]]); tepiGelap(c, w, h, 0.4 * k, 0.5);
@@ -233,16 +234,16 @@ const LUKIS = {
       q.shadowColor = '#020306'; q.shadowBlur = 13; q.shadowOffsetX = 1000; q.translate(-1000, 0); q.scale(2.5, 2.5); q.beginPath(); q.ellipse(48, 27, 12, 16, 0, 0, TAU); q.moveTo(40, 34); q.lineTo(39.5, 48); q.bezierCurveTo(35, 52, 21, 53, 17, 66); q.bezierCurveTo(12, 92, 11, 124, 14, 200); q.lineTo(82, 200); q.bezierCurveTo(85, 124, 84, 92, 79, 66); q.bezierCurveTo(75, 53, 61, 52, 56.5, 48); q.lineTo(56, 34); q.fill();
     });
     warnai(c, w, h, '#6b7690', 0.3 * k);
-    if (u < 1) { const x = 1.35 - 1.7 * u; c.globalAlpha = jepit(0.93 * Math.min(1, k + 0.15) * jepit(4 * Math.min(u, 1 - u))); c.drawImage(g, x * w - w * 0.37, h * (0.24 + 0.007 * Math.sin(u * 22)), w * 0.74, w * 0.74 * 440 / 240); }
+    if (u < 1) { const x = 1.35 - 1.7 * u; c.globalAlpha = jepit(0.93 * Math.min(1, k + 0.15) * jepit(4 * Math.min(u, 1 - u))); const L = Math.min(w, h * 9 / 16); c.drawImage(g, x * w - L * 0.37, h * (0.24 + 0.007 * Math.sin(u * 22)), L * 0.74, L * 0.74 * 440 / 240); }
     tepiGelap(c, w, h, k * (0.78 + 0.16 * Math.sin(t * 1.7)), 0.28);
   },
-  statik(c, w, h, t, k, u) {
+  statik(c, w, h, t, k, u, pd) {
     const N = sprit('derau', 180, 320, (q, W, H) => { const r = acakan('derau'), d = q.createImageData(W, H); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } q.putImageData(d, 0, 0); }), n = Math.floor(t * 18), parah = u < 0.45 ? 1 - u / 0.45 : 0;
     if (parah) {
-      const s = w * 0.012 * k; c.globalCompositeOperation = 'lighten'; c.globalAlpha = 0.5; c.drawImage(c.canvas, s, 0, w, h); c.drawImage(c.canvas, -s, 0, w, h); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      const s = pd * 0.012 * k; c.globalCompositeOperation = 'lighten'; c.globalAlpha = 0.5; c.drawImage(c.canvas, s, 0, w, h); c.drawImage(c.canvas, -s, 0, w, h); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       for (let j = 0; j < 4 + 4 * k; j++) { const y = acak(j, n) * h, T = h * (0.012 + 0.06 * acak(j, n + 5)), g = (acak(j, n + 11) - 0.5) * w * 0.3 * k * parah; c.drawImage(c.canvas, 0, y, w, T, g, y, w, T); }
     }
-    c.globalCompositeOperation = 'overlay'; c.globalAlpha = jepit(0.2 * k + 0.2 * parah); const D = pas(N, 'derau', w * 0.7, h * 0.7), x = Math.round(acak(n) * w * 0.4), y = Math.round(acak(n, 2) * h * 0.4); for (let X = -x; X < w; X += D.width) for (let Y = -y; Y < h; Y += D.height) c.drawImage(D, X, Y); c.globalCompositeOperation = 'source-over';
+    c.globalCompositeOperation = 'overlay'; c.globalAlpha = jepit(0.2 * k + 0.2 * parah); const D = pas(N, 'derau', pd * 0.7, pd * 0.7 * 16 / 9), x = Math.round(acak(n) * w * 0.4), y = Math.round(acak(n, 2) * h * 0.4); for (let X = -x; X < w; X += D.width) for (let Y = -y; Y < h; Y += D.height) c.drawImage(D, X, Y); c.globalCompositeOperation = 'source-over';
     c.fillStyle = '#000'; c.globalAlpha = jepit(0.16 * k); const L = h / 160; for (let Y = 0; Y < h; Y += L) c.fillRect(0, Y, w, L * 0.45);
     const pita = putar(t * 0.23, 1.3) - 0.15, g = c.createLinearGradient(0, (pita - 0.07) * h, 0, (pita + 0.07) * h); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = jepit(k); c.fillStyle = g; c.fillRect(0, (pita - 0.07) * h, w, h * 0.14);
     tepiGelap(c, w, h, 0.55 * k, 0.5);
@@ -252,38 +253,38 @@ const LUKIS = {
     warnai(c, w, h, '#6d7da6', 0.42 * k * (1 - 0.8 * jepit(s))); if (s > 0.01) { warnai(c, w, h, '#cfdcff', 0.62 * Math.min(1.2, k) * s, 'screen'); warnai(c, w, h, '#f4f7ff', 0.5 * Math.min(1.2, k) * s, 'soft-light'); }
     tepiGelap(c, w, h, 0.45 * k * (1 - jepit(s)), 0.45);
   },
-  hujan(c, w, h, t, k) {
+  hujan(c, w, h, t, k, u, pd) {
     warnai(c, w, h, '#8a9ab5', 0.3 * k);
     const g = sprit('tetes', 8, 128, (q) => { const x = q.createLinearGradient(0, 0, 0, 128); x.addColorStop(0, 'rgba(225,235,255,0)'); x.addColorStop(0.8, 'rgba(230,240,255,.85)'); x.addColorStop(1, 'rgba(255,255,255,.95)'); q.fillStyle = x; q.beginPath(); q.moveTo(4, 0); q.lineTo(6.4, 122); q.arc(4, 122, 2.4, 0, Math.PI); q.lineTo(1.6, 122); q.fill(); }), miring = 0.13;
     c.translate(w * 0.06, 0); c.rotate(miring);
-    for (const d of banyak(taburan('hujan', 280), k, 160)) { const v = 1.5 + 1.3 * d.z, P = h * (0.045 + 0.1 * d.z), siklus = Math.floor(d.y + v * t / 1.25), X = putar(d.x + siklus * 0.317, 1) * w * 1.4 - w * 0.06, Y = putar(d.y + v * t / 1.25, 1) * (h * 1.3) - P; c.globalAlpha = jepit(0.2 + 0.4 * d.z); c.drawImage(g, X, Y - h * 0.12, w * (0.0035 + 0.0055 * d.z * d.z), P); }
+    for (const d of banyak(taburan('hujan', 280), k, 160)) { const v = 1.5 + 1.3 * d.z, P = h * (0.045 + 0.1 * d.z), siklus = Math.floor(d.y + v * t / 1.25), X = putar(d.x + siklus * 0.317, 1) * w * 1.4 - w * 0.06, Y = putar(d.y + v * t / 1.25, 1) * (h * 1.3) - P; c.globalAlpha = jepit(0.2 + 0.4 * d.z); c.drawImage(g, X, Y - h * 0.12, pd * (0.0035 + 0.0055 * d.z * d.z), P); }
   },
-  salju(c, w, h, t, k) {
+  salju(c, w, h, t, k, u, pd) {
     const g = cahaya('salju', [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,.9)'], [0.75, 'rgba(240,246,255,.35)'], [1, 'rgba(235,243,255,0)']]), buram = cahaya('saljukabur', [[0, 'rgba(255,255,255,.55)'], [0.5, 'rgba(250,252,255,.34)'], [1, 'rgba(240,246,255,0)']]);
     warnai(c, w, h, '#c3d2ea', 0.24 * k);
-    for (const d of banyak(taburan('salju', 170), k, 84)) { const dekat = d.z > 0.92, X = (putar(d.x + 0.02 * t + (0.02 + 0.03 * d.s) * Math.sin(t * 0.8 * d.p + d.f), 1.1) - 0.05) * w, Y = (putar(d.y + (0.07 + 0.14 * d.z) * (dekat ? 1.7 : 1) * t, 1.1) - 0.05) * h; c.globalAlpha = dekat ? 0.75 : 0.55 + 0.45 * d.z; tempel(c, dekat ? buram : g, X, Y, w * (dekat ? 0.1 + 0.05 * d.s : 0.008 + 0.024 * d.z * d.z)); }
+    for (const d of banyak(taburan('salju', 170), k, 84)) { const dekat = d.z > 0.92, X = (putar(d.x + 0.02 * t + (0.02 + 0.03 * d.s) * Math.sin(t * 0.8 * d.p + d.f), 1.1) - 0.05) * w, Y = (putar(d.y + (0.07 + 0.14 * d.z) * (dekat ? 1.7 : 1) * t, 1.1) - 0.05) * h; c.globalAlpha = dekat ? 0.75 : 0.55 + 0.45 * d.z; tempel(c, dekat ? buram : g, X, Y, pd * (dekat ? 0.1 + 0.05 * d.s : 0.008 + 0.024 * d.z * d.z)); }
   },
-  cahaya(c, w, h, t, k) {
+  cahaya(c, w, h, t, k, u, pd) {
     const g = [0, 1].map((n) => sprit(`sinar${n}`, 135, 240, (q, W, H) => { const r = acakan(`sinar${n}`); q.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = 0.62 + (i + r() * 0.8) * 0.14, b = 0.02 + r() * 0.05, X = -24, Y = -30, J = 330; for (let s = 0; s < 8; s++) { const L = b * (1 - s / 9), x = q.createRadialGradient(X, Y, 20, X, Y, J); x.addColorStop(0, 'rgba(255,190,96,.13)'); x.addColorStop(0.45, 'rgba(255,170,74,.05)'); x.addColorStop(0.95, 'rgba(255,160,60,0)'); q.fillStyle = x; q.beginPath(); q.moveTo(X, Y); q.lineTo(X + Math.cos(a - L) * J, Y + Math.sin(a - L) * J); q.lineTo(X + Math.cos(a + L) * J, Y + Math.sin(a + L) * J); q.fill(); } } })), d0 = cahaya('butir', [[0, 'rgba(255,246,220,1)'], [0.3, 'rgba(255,236,190,.5)'], [1, 'rgba(255,226,170,0)']]);
     warnai(c, w, h, '#ffbe6a', 0.2 * k, 'soft-light'); c.globalCompositeOperation = 'screen'; c.globalAlpha = jepit(k * (0.62 + 0.2 * Math.sin(t * 0.7))); c.drawImage(pas(g[0], 'sinar0', w, h), 0, 0); c.globalAlpha = jepit(k * (0.5 - 0.22 * Math.sin(t * 0.53 + 1))); c.drawImage(pas(g[1], 'sinar1', w * 1.08, h), Math.round(-w * 0.04), 0);
-    for (const d of banyak(taburan('butir', 70), k, 34)) { const X = putar(d.x + 0.015 * t + 0.03 * Math.sin(t * 0.4 * d.p + d.f), 1), Y = putar(d.y - 0.012 * d.p * t + 0.02 * Math.sin(t * 0.6 + d.f), 1); c.globalAlpha = jepit((0.35 + 0.5 * Math.sin(t * 1.1 * d.p + d.f)) * (1.25 - 0.8 * Y)); tempel(c, d0, X * w, Y * h, w * (0.012 + 0.036 * d.z * d.z)); }
+    for (const d of banyak(taburan('butir', 70), k, 34)) { const X = putar(d.x + 0.015 * t + 0.03 * Math.sin(t * 0.4 * d.p + d.f), 1), Y = putar(d.y - 0.012 * d.p * t + 0.02 * Math.sin(t * 0.6 + d.f), 1); c.globalAlpha = jepit((0.35 + 0.5 * Math.sin(t * 1.1 * d.p + d.f)) * (1.25 - 0.8 * Y)); tempel(c, d0, X * w, Y * h, pd * (0.012 + 0.036 * d.z * d.z)); }
   },
-  kilau(c, w, h, t, k) {
+  kilau(c, w, h, t, k, u, pd) {
     const g = sprit('kilau', 96, 96, (q) => { q.globalCompositeOperation = 'lighter'; const x = q.createRadialGradient(48, 48, 0, 48, 48, 46); x.addColorStop(0, 'rgba(255,240,190,.8)'); x.addColorStop(0.2, 'rgba(255,214,120,.25)'); x.addColorStop(1, 'rgba(255,200,90,0)'); q.fillStyle = x; q.fillRect(0, 0, 96, 96); q.fillStyle = 'rgba(255,252,235,1)'; q.beginPath(); for (let i = 0; i < 8; i++) { const R = i % 2 ? 5 : 46, a = i * Math.PI / 4; q.lineTo(48 + Math.cos(a) * R, 48 + Math.sin(a) * R); } q.fill(); });
     c.globalCompositeOperation = 'screen';
-    for (const [j, d] of banyak(taburan('kilau', 56), k, 26).entries()) { const s = t * 0.55 * d.p + d.s, n = Math.floor(s), u = s - n, b = Math.sin(Math.PI * u), R = w * (0.025 + 0.085 * d.z * d.z) * (0.4 + 0.6 * b); c.globalAlpha = b; c.save(); c.translate(acak(j, n) * w, (acak(j, n + 40) - 0.03 * u) * h); c.rotate(0.35 * (u - 0.5)); c.drawImage(g, -R, -R, R * 2, R * 2); c.restore(); }
+    for (const [j, d] of banyak(taburan('kilau', 56), k, 26).entries()) { const s = t * 0.55 * d.p + d.s, n = Math.floor(s), u = s - n, b = Math.sin(Math.PI * u), R = pd * (0.025 + 0.085 * d.z * d.z) * (0.4 + 0.6 * b); c.globalAlpha = b; c.save(); c.translate(acak(j, n) * w, (acak(j, n + 40) - 0.03 * u) * h); c.rotate(0.35 * (u - 0.5)); c.drawImage(g, -R, -R, R * 2, R * 2); c.restore(); }
   },
-  gelembung(c, w, h, t, k) {
+  gelembung(c, w, h, t, k, u, pd) {
     const g = sprit('gelembung', 96, 96, (q) => { const x = q.createRadialGradient(48, 48, 26, 48, 48, 45); x.addColorStop(0, 'rgba(210,240,255,.04)'); x.addColorStop(0.75, 'rgba(210,240,255,.22)'); x.addColorStop(0.94, 'rgba(240,252,255,.85)'); x.addColorStop(1, 'rgba(240,252,255,0)'); q.fillStyle = x; q.beginPath(); q.arc(48, 48, 45, 0, TAU); q.fill(); const s = q.createRadialGradient(33, 30, 0, 33, 30, 12); s.addColorStop(0, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = s; q.fillRect(16, 14, 34, 34); });
     warnai(c, w, h, '#a6d8ea', 0.16 * k);
-    for (const d of banyak(taburan('gelembung', 54), k, 24)) { const Y = 1.08 - putar(d.y + (0.07 + 0.1 * d.z) * d.p * t, 1.16), S = w * (0.022 + 0.12 * d.z * d.z); c.globalAlpha = 0.9; tempel(c, g, (d.x + 0.022 * Math.sin(t * 2.2 * d.p + d.f)) * w, Y * h, S * (1 + 0.05 * Math.sin(t * 4 + d.f)), S * (1 - 0.05 * Math.sin(t * 4 + d.f))); }
+    for (const d of banyak(taburan('gelembung', 54), k, 24)) { const Y = 1.08 - putar(d.y + (0.07 + 0.1 * d.z) * d.p * t, 1.16), S = pd * (0.022 + 0.12 * d.z * d.z); c.globalAlpha = 0.9; tempel(c, g, (d.x + 0.022 * Math.sin(t * 2.2 * d.p + d.f)) * w, Y * h, S * (1 + 0.05 * Math.sin(t * 4 + d.f)), S * (1 - 0.05 * Math.sin(t * 4 + d.f))); }
   },
 };
 // x = seberapa jauh adegan ini sudah menggantikan adegan sebelumnya (0 sampai 1). Efek yang sama di dua adegan berturut-turut tidak terputus.
 export function lukisEfek(c, f, i, t, w, h, x = 1) {
   const kini = f.efek?.[i], lalu = i && x < 1 ? f.efek?.[i - 1] : null, satu = (ef, ke, kuat) => {
     if (!ef || !LUKIS[ef.id] || kuat < 0.02) return;
-    c.save(); c.globalAlpha = 1; c.imageSmoothingQuality = 'low'; LUKIS[ef.id](c, w, h, t, kuat, sejak(f.babak[ke], ef.kuat, t)); c.restore();
+    c.save(); c.globalAlpha = 1; c.imageSmoothingQuality = 'low'; LUKIS[ef.id](c, w, h, t, kuat, sejak(f.babak[ke], ef.kuat, t), Math.min(w, h)); c.restore();
   };
   if (kini && lalu && kini.id === lalu.id) { satu(kini, i, DASAR[lalu.kuat] * (1 - x) + DASAR[kini.kuat] * x); return; }
   if (lalu) satu(lalu, i - 1, DASAR[lalu.kuat] * (1 - x));

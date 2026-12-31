@@ -10,6 +10,7 @@ import { perintahWajah, perintahZaman, gambarTemu, aksi, JAGA } from './zaman.js
 import { asli, berwajah, fotoAsli } from './wajah.js';
 import { cariTokoh, bajuTokoh, bahanAdegan, kalimatBahan, ciriBahan } from './bahan.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
+import { BINGKAI } from './bentuk.js';
 
 const mesin = () => tim().pilih.pelukis;
 export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
@@ -23,7 +24,7 @@ const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
 // foto = banyaknya foto asli yang ikut dikirim (js/wajah.js), dariBahan = contohnya gambar dari pengguna (js/bahan.js), baju = nomor gambar contoh bajunya.
 export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { dariBahan = false, baju = 0 } = {}) {
-  if (p.templat) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
+  if (p.pasangan) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
   const b = bajuTokoh(p, k.nama), pakaian = b ? ` Wearing ${baju ? `exactly the outfit in reference image ${baju}: ` : ''}${ciriBahan(b)}.` : '';
   if (asli(p, k.nama)) return `Character reference picture of the real grown adult in the reference ${foto > 1 ? `images. The first ${foto} images show the same person` : 'image'}, who agreed to appear in this video. ${p.gaya === 'nyata' ? '' : 'Drawn in the style below, but instantly recognizable as this person. '}${JAGA}${pakaian || ' Simple everyday clothes.'} Shown from the head to the hips, slight three-quarter view toward the viewer, calm friendly expression, plain solid white background, exactly one person, no text. Style: ${gaya(p, k)}.${catat(catatan)}`;
   return `${dariBahan ? 'The first reference image shows the character made by the user. Redraw this same character with the same design, colors, markings and proportions, in the style below. ' : adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''}${pakaian} Standing in a neutral pose facing the viewer, ${p.jenis === 'horor' ? 'calm' : 'friendly'} face. Style: ${gaya(p, k)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
@@ -31,7 +32,7 @@ export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { 
 // Contoh untuk gambar tokoh kalau dibuat sendiri di ChatGPT atau Gemini: perintahnya, dan gambar apa saja yang dilampirkan.
 export function potretSendiri(p, k, catatan = '') {
   const b = cariTokoh(p, k.nama), foto = asli(p, k.nama) ? fotoAsli(p, k.nama) : [], gambar = !foto.length && b?.foto?.length ? b.foto : [], baju = bajuTokoh(p, k.nama)?.foto || [], n = foto.length + gambar.length;
-  return { perintah: perintahTokoh(p, k, catatan, false, foto.length, { dariBahan: gambar.length > 0, baju: baju.length ? n + 1 : 0 }), lampiran: p.templat ? [] : [...[...foto, ...gambar].map((id, i) => [`${k.nama}${n > 1 ? ` ${i + 1}` : ''}`, id]), ...baju.map((id) => [bajuTokoh(p, k.nama).nama, id])] };
+  return { perintah: perintahTokoh(p, k, catatan, false, foto.length, { dariBahan: gambar.length > 0, baju: baju.length ? n + 1 : 0 }), lampiran: p.pasangan ? [] : [...[...foto, ...gambar].map((id, i) => [`${k.nama}${n > 1 ? ` ${i + 1}` : ''}`, id]), ...baju.map((id) => [bajuTokoh(p, k.nama).nama, id])] };
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
 // satu = semua tokoh ada di satu lembar contoh, berjajar dari kiri.
@@ -55,7 +56,7 @@ export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = ''
   // Gambar untuk video = momen sebelum aksi, dengan ruang kosong supaya ada tempat untuk bergerak.
   const awal = pakaiAwal(p, e, a);
   const isi = awal ? `This is the opening frame of a video, the instant right before the action: ${bersih(a.rencana.awal)}` : `Action: ${bersih(a.aksi_en || a.pose_en)}`, lensa = awal && a.cara === 'bicara' ? 'medium shot at eye level, the speaking character is large and close to the viewer, head turned in three-quarter view toward the viewer, the slightly open mouth clearly visible and not covered by anything (a trunk is lifted up to the side)' : awal ? 'medium wide shot at eye level, whole bodies visible, free space around and above the characters so there is room to move' : kamera(e, a);
-  return `Vertical 9:16 full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
+  return `${BINGKAI(p)} full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------
@@ -90,19 +91,19 @@ async function sifat(m) {
   if (m.maks) return m;
   return (await daftar('openrouter', 'pelukis').catch(() => [])).find((x) => x.id === m.id) || { maks: 1 };
 }
-async function minta(m, prompt, acuan, tegak, s) {
+async function minta(m, prompt, acuan, rasio, s) {
   const key = kepala(m.prov), J = { ...key, 'Content-Type': 'application/json' }, json = (url, b) => [url, { headers: J, body: JSON.stringify(b) }];
   if (m.prov === 'openrouter') {
-    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: tegak ? '9:16' : '1:1', ...(s.r1k && { resolution: '1K' }), ...(m.id === MESIN_WAJAH && { quality: 'high' }),
+    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: rasio, ...(s.r1k && { resolution: '1K' }), ...(m.id === MESIN_WAJAH && { quality: 'high' }),
       ...(acuan.length && { input_references: await Promise.all(acuan.map(async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } }))) }) });
   }
   if (m.prov === 'google') {
     const gambar = await Promise.all(acuan.map(async (b) => ({ inlineData: { mimeType: 'image/jpeg', data: (await keB64(b)).split(',')[1] } })));
-    return json(`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, { contents: [{ role: 'user', parts: [...gambar, { text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: tegak ? '9:16' : '1:1' } } });
+    return json(`https://generativelanguage.googleapis.com/v1beta/models/${m.id}:generateContent`, { contents: [{ role: 'user', parts: [...gambar, { text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: rasio } } });
   }
   const pol = m.prov === 'pollinations', dasar = pol ? 'https://gen.pollinations.ai/v1' : 'https://api.openai.com/v1';
   const seed = pol && Math.floor(Math.random() * 1e9); // tanpa angka acak, Pollinations mengirim gambar yang sama untuk perintah yang sama
-  const size = !tegak ? '1024x1024' : pol ? '768x1344' : '1024x1536';
+  const size = { '1:1': '1024x1024', '9:16': pol ? '768x1344' : '1024x1536', '16:9': pol ? '1344x768' : '1536x1024' }[rasio];
   if (!acuan.length) return json(`${dasar}/images/generations`, { model: m.id, prompt, size, n: 1, ...(pol && { response_format: 'b64_json', seed }) });
   const f = new FormData();
   acuan.forEach((b, i) => f.append(pol ? 'image' : 'image[]', b, `acuan${i + 1}.jpg`));
@@ -120,7 +121,7 @@ function hasil(prov, d) {
 // buat(satu, n) menyusun perintah; satu = contohnya dijajarkan di satu lembar, atau hanya contoh pertama yang dikirim (cukupSatu); n = banyaknya gambar yang dikirim.
 // wajib = berapa contoh pertama yang tidak boleh hilang: kalau model tidak muat semuanya, contoh sesudahnya cukup ditulis cirinya. lembar = yang dijajarkan kalau harus satu lembar.
 // Hasil: { blob, biaya (dolar, kalau diberi tahu) }.
-export async function lukis(buat, acuan, { signal, tegak = true, cukupSatu = false, wajib = 0, lembar = acuan, kabar = () => {} }) {
+export async function lukis(buat, acuan, { signal, rasio = '9:16', cukupSatu = false, wajib = 0, lembar = acuan, kabar = () => {} }) {
   const m = mesin(), n = PROV[m.prov].nama;
   if (!otomatis()) throw gagal('key', `${n} belum tersambung. Sambungkan dulu di Tim & provider.`);
   const lepas = saldoGratis() ? await jagaSaldo() : null;
@@ -132,7 +133,7 @@ export async function lukis(buat, acuan, { signal, tegak = true, cukupSatu = fal
     if (acuan.length > maks) {
       if (cukupSatu) { satu = true; kirim = [acuan[0]]; } else if (wajib && maks > wajib) kirim = acuan.slice(0, maks); else if (lembar.length <= maks) kirim = lembar; else { satu = true; kirim = [await lembarAcuan(lembar)]; }
     }
-    const [url, isi] = await minta(m, buat(satu, kirim.length), kirim, tegak, s);
+    const [url, isi] = await minta(m, buat(satu, kirim.length), kirim, rasio, s);
     for (let i = 0; ; i++) {
       const res = await fetch(url, { method: 'POST', signal: batas, ...isi }), teks = await res.text();
       let d = {};

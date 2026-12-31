@@ -10,6 +10,7 @@ import { simpanBerkas, simpanFoto, hapusFoto, gambarFoto, unduhFoto } from './fo
 import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu } from './ui.js';
 import { prewed, nyata, aksi } from './zaman.js';
+import { datar } from './bentuk.js';
 
 let app = null; // { jalankan, gambarUlang, galat }
 export const pasangKlip = (x) => { app = x; };
@@ -172,7 +173,7 @@ export function daftarVideo(p, e, k, film) {
   if (perluRencana(p, e)) return el('div', { class: 'klipku' }, el('h2', {}, 'Siapkan adegan videonya'), el('p', {}, 'Penulis menyusun gerakan yang pas dengan narasinya untuk tiap adegan video.'));
   if (!l.length) return el('div', { class: 'klipku' }, el('p', {}, 'Belum ada adegan yang ditandai jadi video. Tandai di tahap Gambar.'));
   const cara = !belum.length ? null : ai ? el('p', {}, 'Dibuat AI dari gambar yang sudah kamu setujui, memakai saldo OpenRouter. Biarkan halaman ini terbuka.')
-    : [tawaranAi(), el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
+    : [tawaranAi(), el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. ', datar(p) ? 'Pilih mendatar (16:9).' : 'Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
       el('p', {}, `${aksi(e) ? 'Bunyi videonya ikut dipakai pelan di bawah narator.' : 'Suara bawaan videonya dimatikan.'} Adegan yang belum ada videonya tetap memakai gambar bergerak.`)];
   return el('div', { class: 'klipku' }, el('h2', {}, !belum.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`), cara, l.map((a) => satu(p, e, a, film)));
 }
