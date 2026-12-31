@@ -20,7 +20,7 @@ async function siap(buka) {
     const y = await p.evaluate(({ s, T, geser }) => {
       const l = s ? [...document.querySelectorAll(s)].filter((e) => e.offsetParent) : []; if (!l.length) return Math.max(0, geser);
       const r = l.map((e) => e.getBoundingClientRect()), a = Math.min(...r.map((q) => q.top)), b = Math.max(...r.map((q) => q.bottom)), kiri = Math.min(...r.map((q) => q.left)), kanan = Math.max(...r.map((q) => q.right)), d = document.createElement('div'); d.id = 'sorot';
-      Object.assign(d.style, { position: 'fixed', zIndex: 99, left: `${Math.max(4, kiri - 7)}px`, top: `${a - 7}px`, width: `${Math.min(innerWidth - 4, kanan + 7) - Math.max(4, kiri - 7)}px`, height: `${b - a + 14}px`, borderRadius: '16px', border: '3px solid #ff6b2b', boxShadow: '0 0 0 4px rgba(255,107,43,.28), 0 0 0 2000px rgba(8,10,12,.42)', pointerEvents: 'none', boxSizing: 'border-box' }); document.body.append(d);
+      Object.assign(d.style, { position: 'fixed', zIndex: 99, left: `${Math.max(4, kiri - 7)}px`, top: `${a - 7}px`, width: `${Math.min(innerWidth - 4, kanan + 7) - Math.max(4, kiri - 7)}px`, height: `${b - a + 14}px`, borderRadius: '16px', border: '3px solid #ff6b2b', boxShadow: '0 0 0 4px rgba(255,107,43,.28), 0 0 0 2000px rgba(8,10,12,.42)', pointerEvents: 'none', boxSizing: 'border-box' }); (l[0].closest('dialog') || document.body).append(d);
       return Math.min(innerHeight - T, Math.max(0, (a + b) / 2 - T / 2 + geser));
     }, { s: sasaran, T: TINGGI, geser });
     const png = await p.screenshot({ clip: { x: 0, y, width: 390, height: TINGGI } }); await p.evaluate(() => document.querySelector('#sorot')?.remove());
@@ -44,44 +44,44 @@ const TUTORIAL = {
   async mulai({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
     const ide = 'Gajah kecil yang bersinnya terlalu kencang, tapi hari ini bersinnya justru dibutuhkan orang sekampung';
     await bersih(false); await p.fill('#ide', ide); await foto('mulai-1', '#ide', 40);
-    await p.selectOption('#jenis', 'anak').catch(() => {}); await foto('mulai-2', '.kotak .atur');
-    await p.click('.aksi .utama:has-text("Jadiin")'); await p.waitForFunction(() => location.hash === '#/sambung'); await p.waitForTimeout(500); await foto('mulai-3', '#layar .utama');
+    await p.click('#ubah'); await p.waitForTimeout(300); await foto('mulai-2', '#atur .atur'); await p.click('#atur .utama');
+    await p.click('.kotak .utama'); await p.waitForFunction(() => location.hash === '#/sambung'); await p.waitForTimeout(500); await foto('mulai-3', '#layar .utama');
     await contoh('gembul'); await tahap((q, e) => { delete e.cerita; delete e.pilih; delete q.gerak; for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await foto('mulai-4', '.ide > :first-child');
     await contoh('gembul'); await tahap((q, e) => { for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await foto('mulai-5', '#narasi');
     await tahap((q, e) => { e.setuju = true; }); await foto('mulai-6', '.sosok');
-    await tahap((q, e) => { e.karakterOk = true; }); await foto('mulai-7', '.papan .adegan > button', -70);
+    await tahap((q, e) => { e.karakterOk = true; }); await foto('mulai-7', '.pitaadegan > button', -110);
     await tahap((q, e) => { e.gambarOk = true; }); await p.click('.bilah .utama'); await p.waitForTimeout(300); await diam(); await foto('mulai-8', '.atas .aksi button', 60);
     await p.click('.bilah .utama'); await p.waitForSelector('.studio'); await p.waitForTimeout(2500); await tab('Musik'); await foto('mulai-9', '.tabvideo', -90);
     // Dua adegan saja, supaya pembuatan videonya sebentar.
     await tahap((q, e) => { e.suaraOk = true; e.cerita.adegan.length = 2; e.cerita.adegan.forEach((a) => { a.vid = false; }); }); await p.waitForSelector('.studio'); await p.waitForTimeout(1500); await p.click('.bilah .utama'); await p.waitForSelector('.bilah a:has-text("Simpan video")', { timeout: 70000 }); await atasi('.studio'); await foto('mulai-10', '.bilah .aksi > :first-child');
   },
   async iklan({ p, foto, bersih, contoh, tahap, diam, file, tab, atasi }) {
-    await bersih(); await p.goto(`${U}#/iklan`); await p.waitForSelector('.iklan'); await file('#ik-foto', ['jus.jpg', 'jus-label.jpg']);
+    await bersih(); await p.poster('iklan'); await foto('iklan-2', '.poster [data-v=iklan]'); await p.goto(`${U}#/iklan`); await p.waitForSelector('section.iklan'); await file('#ik-foto', ['jus.jpg', 'jus-label.jpg']);
     await foto('iklan-1', '.barisfoto figure');
-    await foto('iklan-2', 'label:has(> #jenis)'); await foto('iklan-3', '.pilihmomen');
+    await foto('iklan-3', '.pilihmomen');
     await p.fill('#ik-nama', 'Kebun Pagi'); await p.fill('#ik-apa', 'Jus jeruk botol'); await p.fill('#ik-unggul', 'Rasa jeruknya segar dan dingin. Pas diminum pagi hari.'); await p.fill('#ik-slogan', 'Bikin pagi cerah'); await p.fill('#ik-ajakan', 'Pesan di WhatsApp'); await foto('iklan-4', '#ik-nama, #ik-apa, #ik-unggul');
     await p.selectOption('#ik-lama', '15'); await foto('iklan-5', '.segmen');
-    await contoh('iklan'); await tahap((q, e) => { q.gerak = 'semi'; delete e.gerak; for (const k of ['setuju', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; e.cerita.adegan.forEach((a, i) => { a.vid = i !== 1; }); }); await foto('iklan-6', '#narasi');
-    await tahap((q, e) => { e.setuju = true; }); await p.locator('.papan .adegan > button').nth(1).click(); await p.waitForTimeout(300); await foto('iklan-7', '.papan figure.layar');
+    await contoh('iklan'); await tahap((q, e) => { q.gerak = 'semi'; delete e.gerak; for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; e.cerita.adegan.forEach((a, i) => { a.vid = i !== 1; }); }); await foto('iklan-6', '#narasi');
+    await tahap((q, e) => { e.setuju = e.karakterOk = true; }); await p.locator('.pitaadegan > button').nth(1).click(); await p.waitForTimeout(300); await foto('iklan-7', '.papan figure.layar');
     await p.evaluate(async (b) => { const F = await import('/js/foto.js'), id = await F.simpanFoto(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })), l = JSON.parse(localStorage['jadiin.projects']); l[0].episode[0].cerita.adegan[2].foto = id; localStorage['jadiin.projects'] = JSON.stringify(l); }, fs.readFileSync(path.join(D, 'jus-adegan3.jpg')).toString('base64'));
     await tahap((q, e) => { e.gambarOk = true; }); await p.click('.bilah .utama'); await p.waitForTimeout(300); await diam(); await foto('iklan-8', '.atas .pilihsuara, .atas .aksi', 60);
-    await p.click('.bilah .utama'); await p.waitForSelector('.studio'); await p.waitForTimeout(2500); await p.locator('.tonton input[type=range]').evaluate((r) => { r.value = String(Number(r.max) * 0.27); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500); await atasi('.studio'); await foto('iklan-9', '.bilah .utama');
+    await p.click('.bilah .utama'); await p.waitForSelector('.studio'); await p.waitForTimeout(2500); await p.locator('.kendali input[type=range]').evaluate((r) => { r.value = String(Number(r.max) * 0.27); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500); await atasi('.studio'); await foto('iklan-9', '.bilah .utama');
     await tab('Efek'); await p.waitForTimeout(400); await foto('iklan-10', '.panelvideo .segmen');
-    await tab('Teks'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('iklan-11', '.tonton canvas');
+    await tab('Teks'); await p.click('summary:has-text("artu penutup")'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('iklan-11', '.tonton canvas');
   },
   async edukasi({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
-    await bersih(); await p.goto(`${U}#/edukasi`); await p.waitForSelector('.edukasi'); await foto('edukasi-1', 'label:has(> #jenis)');
+    await bersih(); await p.poster('edukasi'); await foto('edukasi-1', '.poster [data-v=edukasi]'); await p.goto(`${U}#/edukasi`); await p.waitForSelector('section.edukasi');
     await p.fill('#ed-topik', 'Bahaya bergadang'); await foto('edukasi-2', '.topikedu, .pilihmomen');
     await p.click('.bilah .utama'); await p.waitForSelector('.pilihartikel'); await p.locator('.pilihartikel div', { hasText: 'keadaan istirahat' }).locator('input').first().check(); await p.waitForTimeout(400); await foto('edukasi-3', '#ed-sumber .segmen, .pilihartikel');
     await p.fill('#ed-cerita', 'Oto, otak yang disuruh lembur karena Raka bergadang nonton video'); await foto('edukasi-4', '.pasangan .segmen, #ed-cerita');
     await contoh('edukasi'); await tahap((q, e) => { for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await p.locator('.papan .adegan > button').nth(3).click(); await p.waitForTimeout(300); await foto('edukasi-5', '.isifakta');
     await tahap((q, e) => { e.setuju = true; }); await foto('edukasi-6', '.potret article:first-child figure');
     await contoh('edukasi'); await tahap((q, e) => { delete e.videoOk; const a = e.cerita.adegan[3]; delete a.video; }); await p.waitForSelector('.klipku article'); await p.waitForTimeout(1500); await p.locator('.klipku article', { hasText: 'Jadikan video (' }).evaluate((x) => { x.id = 'belumvideo'; }); await foto('edukasi-7', '#belumvideo');
-    await contoh('edukasi'); await tahap((q, e) => { delete e.videoOk; }); await p.waitForSelector('.studio'); await p.waitForTimeout(2000); await tab('Teks'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('edukasi-8', '.tonton canvas');
+    await contoh('edukasi'); await tahap((q, e) => { delete e.videoOk; }); await p.waitForSelector('.studio'); await p.waitForTimeout(2000); await tab('Teks'); await p.click('summary:has-text("artu penutup")'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('edukasi-8', '.tonton canvas');
   },
   async momen({ p, m, foto, bersih, diam, file, tab }) {
     m.album = () => ({ judul: 'Basket sore', narasi: ['Lapangan ini saksi semua capek kita.', 'Selalu ada yang bawa minum dingin.', 'Lari pun jadi lebih ringan kalau bareng.', 'Sampai ketemu Sabtu depan, ya!'], caption: 'Sampai ketemu di lapangan.', tagar: ['basketsore'] });
-    await bersih(); await p.goto(`${U}#/momen`); await p.waitForSelector('.momen'); await foto('momen-1', 'label:has(> #jenis)');
+    await bersih(); await p.poster('momen'); await foto('momen-1', '.poster [data-v=momen]'); await p.goto(`${U}#/momen`); await p.waitForSelector('section.momen');
     await p.click('.pilihmomen label:has-text("Kenang")'); await foto('momen-2', '.pilihmomen');
     await p.fill('#mo-untuk', 'Tim Basket Sore'); await p.fill('#mo-dari', 'Rani'); await p.fill('#mo-cerita', 'Tiap Sabtu sore kami main bareng. Capek, tapi selalu pulang sambil tertawa.'); await foto('momen-3', '#mo-untuk, #mo-dari, #mo-cerita');
     await file('#mo-foto', ['basket1.jpg', 'basket2.jpg', 'basket3.jpg', 'basket4.jpg']); await p.fill('#mk0', 'Lapangan setelah hujan'); await foto('momen-4', '.fotomomen li:nth-child(-n+3)');

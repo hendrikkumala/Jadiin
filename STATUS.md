@@ -22,7 +22,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Wajah sendiri** di Prewedding Film realistis dan Aksi romantis (30 Desember 2026): foto orang yang setuju, dicek, jadi gambar pemeran, dipakai di semua adegan | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Film realistis** (30 Desember 2026): pemeran rekaan, semua adegan video, akhirnya bisa dari rekaman pasangan sendiri | Jadi, menunggu dicoba pemilik |
 | Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app sampai MP4 (4 kehidupan, gambar bergerak, narator gratis). Versi dengan klip video AI dari dalam app belum dites (±$1,9) |
-| **Menu Jenis**: Prewedding pindah ke sini, ditambah Romantis, Aksi, dan Horor (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
+| Jenis cerita Romantis, Aksi, dan Horor (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | **Bahan sendiri** untuk semua cerita: tokoh (termasuk wajah asli), lokasi, baju, benda, dari foto atau tulisan (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | **Efek visual**: 25 efek (romantis, lucu, aksi, horor, suasana, segar), otomatis dari cerita atau diatur per adegan, gratis (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
@@ -30,6 +30,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Template **Iklan produk** (31 Desember 2026): dari foto produk, label dicocokkan, efek air, filter film, kartu penutup | Jadi. Dites asli sampai MP4 (iklan air minum 27 detik), menunggu pendapat pemilik |
 | Template **Video edukasi** (31 Desember 2026): fakta dari Wikipedia atau materi sendiri, dicocokkan per kalimat, tulisan angka, kartu penutup bersumber | Jadi. Dites asli sampai MP4 ("Otakmu Lembur", 60 detik, tokohnya bicara), menunggu pendapat pemilik |
 | **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video edukasi, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
+| **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Selesai di cabang `tampilan-baru`, semua tes lulus. **Belum terbit**, menunggu pemilik melihat fotonya |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #17, 31 Desember 2026). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 

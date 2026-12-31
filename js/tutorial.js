@@ -10,7 +10,7 @@ export const TUTORIAL = {
     ke: ['#/', 'Mulai sekarang'], film: 'contoh', bahan: ['Satu ide, cukup satu kalimat', 'Akun OpenRouter. Daftarnya gratis', 'Saldo kalau mau otomatis. $5 cukup untuk banyak video'],
     langkah: [
       ['Tulis idemu', ['Buka menu Buat, lalu tulis idemu di kotak besar. Tidak perlu rapi. Belum punya ide? Ketuk "Carikan ide".'], 'Sebut siapa tokohnya dan apa masalahnya. "Gajah kecil yang bersinnya terlalu kencang" lebih bagus daripada "cerita gajah".'],
-      ['Pilih gaya dan gerakannya', ['Pilih jenis cerita, gaya gambar, durasi, dan bentuk layar. "Gambar" paling murah karena gambarnya digerakkan oleh app. "Semi video" menjadikan beberapa adegan video sungguhan.'], 'Untuk percobaan pertama, pilih 30 atau 45 detik dan "Gambar". Naikkan setelah kamu puas dengan ceritanya.'],
+      ['Atur videonya', ['Di bawah idemu tertulis pilihannya. Ketuk "Ubah" untuk mengganti jenis cerita, gaya gambar, durasi, gerakan, dan bentuk layar. "Gambar" paling murah karena gambarnya digerakkan oleh app. "Semi video" menjadikan beberapa adegan video sungguhan.'], 'Untuk percobaan pertama, pilih 30 atau 45 detik dan "Gambar". Naikkan setelah kamu puas dengan ceritanya.'],
       ['Sambungkan AI, sekali saja', ['Ketuk "Jadiin". Kalau belum tersambung, app menuntunmu login ke OpenRouter lalu memilih paket Gratis, Hemat, atau Bagus.'], 'Kuncinya hanya disimpan di perangkatmu. Jangan pernah mengirimnya ke orang lain.'],
       ['Pilih satu cerita', ['Penulis memberi tiga cerita. Pilih yang paling kamu suka, lalu tunggu naskahnya selesai.']],
       ['Baca naskahnya', ['Ketuk tiap adegan dan baca narasinya. Kamu boleh mengubah kalimatnya langsung, atau minta Penulis memperbaiki. Setelah cocok, ketuk tombol oranye di bawah.'], 'Baca dengan suara pelan. Kalau lidahmu tersandung, kalimatnya kepanjangan.'],
@@ -27,7 +27,7 @@ export const TUTORIAL = {
     ke: ['#/iklan', 'Buat iklanku'], film: 'contoh-iklan', bahan: ['Dua foto produk: satu utuh dari depan, satu dekat labelnya', 'Nama produk dan satu kelebihan yang benar', 'Saldo OpenRouter $2 atau lebih'],
     langkah: [
       ['Potret produknya', ['Taruh produk di meja dekat jendela pada siang hari. Matikan lampu kilat. Ambil satu foto utuh dari depan, lalu satu foto dekat yang memenuhi layar dengan labelnya.'], 'Lap dulu produknya, dan pastikan tulisan di labelnya terbaca di foto. Kalau kamu bisa membacanya, AI juga bisa.'],
-      ['Pilih Iklan produk di menu Jenis', ['Buka menu Buat, ketuk "Jenis", lalu pilih "Iklan produk".']],
+      ['Pilih poster Iklan produk', ['Buka menu Buat, ketuk poster "Iklan produk", tulis nama produknya, lalu lanjut ke isian lengkapnya.']],
       ['Pilih suasana dan masukkan fotonya', ['"Segar" untuk minuman dan sabun, "Lezat" untuk makanan, "Mewah" untuk parfum dan jam, "Alami" untuk perawatan dan kerajinan. Suasana menentukan cahaya, musik, warna, dan efeknya. Lalu masukkan kedua foto tadi.']],
       ['Ceritakan produkmu', ['Isi nama, jenis produk, dan apa yang membuatnya disukai. Slogan dan ajakan boleh kosong.'], 'Tulis yang benar saja. "Dingin dan ringan" aman. "Menyembuhkan" atau "terbaik" akan ditandai, karena janji seperti itu bisa melanggar aturan iklan.'],
       ['Pilih orang, gerakan, dan panjangnya', ['"Ada orangnya" memakai satu pemeran dewasa rekaan AI. Untuk gerakan, "Semi video" paling pas: dua atau tiga adegan jadi video sungguhan. "Full video" paling hidup, tapi paling mahal. Perkiraan harganya langsung tertulis di bawah layar.'], 'Kalau muncul saran model untuk label, terima saja. Model itu paling tepat menyalin tulisan di tes kami.'],
@@ -44,7 +44,7 @@ export const TUTORIAL = {
     buka: 'Kamu cukup punya satu pertanyaan. Tokoh karanganmu yang menjelaskan jawabannya, dan tiap faktanya dicocokkan dengan sumber sebelum jadi video.',
     ke: ['#/edukasi', 'Buat video edukasi'], film: 'contoh-edukasi', bahan: ['Satu topik atau pertanyaan', 'Materi sendiri kalau ada, misalnya dari buku pelajaran', 'Saldo kalau mau otomatis. Contoh di sini kira-kira $0,7'],
     langkah: [
-      ['Pilih Video edukasi di menu Jenis', ['Buka menu Buat, ketuk "Jenis", lalu pilih "Video edukasi".']],
+      ['Pilih poster Edukasi', ['Buka menu Buat, lalu ketuk poster "Edukasi". Topiknya bisa langsung kamu tulis di sana.']],
       ['Tulis pertanyaannya', ['Tulis satu topik, lalu pilih bentuknya: fakta unik, sebab akibat, cara membuat, atau sejarah.'], 'Pertanyaan yang sempit lebih seru. "Kenapa kurang tidur bikin susah fokus" lebih bagus daripada "tentang tidur".'],
       ['Tentukan sumbernya', ['Biarkan di "Wikipedia" dan centang artikel yang cocok, atau pilih "Materi sendiri" lalu tempel bahannya dan tulis asalnya. Penulis hanya boleh memakai fakta dari sana.'], 'Guru paling cocok memakai "Materi sendiri", supaya videonya sama dengan buku di kelas. Tulis juga angka dan contohnya.'],
       ['Beri tokoh yang lucu', ['Pilih untuk umum atau anak-anak, lalu tulis siapa tokohnya. Boleh dikosongkan, nanti Penulis yang mengarang. Pilih "Narator dan tokoh" supaya tokohnya ikut bicara.'], 'Ubah bagian yang membosankan jadi tokoh. Otak yang disuruh lembur lebih diingat daripada gambar otak.'],
@@ -59,7 +59,7 @@ export const TUTORIAL = {
     buka: 'Pilih beberapa foto keluarga atau teman. App menyusunnya jadi video ucapan dengan musik, tulisan, dan kartu penutup. Fotomu tidak dikirim ke AI.',
     ke: ['#/momen', 'Buat video momen'], film: 'contoh-momen', bahan: ['3 sampai 12 foto dari galeri', 'Nama yang diberi ucapan', 'Paket Gratis sudah cukup'],
     langkah: [
-      ['Pilih Video momen di menu Jenis', ['Buka menu Buat, ketuk "Jenis", lalu pilih "Video momen dan ucapan".']],
+      ['Pilih poster Video momen', ['Buka menu Buat, lalu ketuk poster "Video momen".']],
       ['Pilih momennya', ['Ada ulang tahun, anniversary, lebaran, dan kenang-kenangan. Untuk wisuda, kelahiran, atau Natal, pilih "Ucapan lain". Pilihan ini menentukan musik dan hiasannya.']],
       ['Isi nama dan ceritanya', ['Tulis untuk siapa dan dari siapa. Tambahkan satu atau dua kenangan supaya ucapannya terasa pribadi. Penulis hanya membaca tulisan ini.'], 'Sebut hal yang hanya kalian tahu, misalnya "selalu pulang sambil tertawa".'],
       ['Masukkan fotonya', ['Biarkan "Gambarnya" di "Foto sendiri", lalu pilih fotonya sekaligus dari galeri. Ketuk "Naik" atau "Turun" untuk mengurutkan. Fotonya tetap di perangkatmu.'], 'Enam sampai delapan foto paling pas untuk video 30 detik.'],

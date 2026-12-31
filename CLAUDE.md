@@ -53,6 +53,15 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
   selalu mengikuti isi (`tumbuh`), papan adegan digeser halamannya, teks di gambar maks 3 baris & mengikuti ukuran gambar.
 - Tampilan app berbeda dari **gaya video** (`js/gaya.js`). Satu proyek = satu gaya. "Seperti foto" di cerita biasa hanya tokoh karangan.
 
+## Tampilan baru (disetujui pemilik lewat sketsa, 31 Desember 2026: "Lebih ok yg baru bro gas")
+- Alasan: app dulu terasa seperti deretan formulir. Sekarang tiap layar menonjolkan satu hal: posternya, naskahnya, gambarnya, atau videonya.
+- **Halaman depan**: lima poster (Cerita, Edukasi, Iklan produk, Video momen, Prewedding) lalu satu kotak isian. Pengaturan lain ada di panel `<dialog id="atur">` yang dibuka lewat "Ubah"; ringkasannya selalu tertulis di bawah ide (`ringkasAtur`). Template mengisi yang penting dulu di depan (`awalIklan`, `awalEdukasi`, `awalMomen`, `awalPrewed`), lalu membuka halaman isian lengkapnya. Templat baru: tambah di `POSTER` dan buat fungsi isian awalnya.
+- **Di dalam episode menu utama disembunyikan** (`body.fokus`). Yang ada hanya "Keluar" dan tahapnya: rel di kiri untuk layar 900 piksel ke atas, garis kemajuan di HP.
+- **Cerita** dibaca sebagai naskah (`.naskahku`), diedit di panel sebelahnya; di HP panel itu pindah ke bawah adegan yang diketuk (`taruhPanel`). **Gambar dan Suara**: satu gambar besar, semua adegan berderet di bawah (`.pitaadegan`, lebarnya sesuai lama adegannya); tanda "Cek lagi" = ditandai Pemeriksa. **Video**: garis waktu (`.potongan`) yang bisa digeser, tab alat di samping atau di bawah.
+- `papan()` dan `layarVideo()` mengembalikan `{ info, dasar, isi }`. `dasar` (deretan adegan atau garis waktu) menempel di atas tombol langkah berikutnya, jadi tidak ada tinggi layar yang dikunci.
+- Tombol yang jarang dipakai dilipat di "Lainnya" (`lipat`). Nama tombol langkah: "Ceritanya oke", "Karakternya oke", "Gambarnya oke", "Suaranya oke".
+- Di tes: `p.menu()`, `p.atur()`, dan `p.poster()` di `tes/mock.js` untuk berpindah, membuka panel, dan memilih poster.
+
 ## Tim & provider (layar `#/tim`)
 - Tugas → provider → **model**, disimpan di `jadiin.tim`. "Praktis" = paket (di bawah) / "Atur sendiri" per tugas.
 - Kategori: **Gratis / Saldo gratis / Berbayar**. Daftar diambil langsung dari provider; harga hanya kalau datanya ada ("cek harga" / "tergantung akun" kalau tidak).
@@ -174,8 +183,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - 27 Des 2026, Bolt, `flux.2-klein-4b` + gambar contoh: badan, warna, tas, antena konsisten di 5 pose. Mata jadi dua di 2 pose
   → "Ciri yang tidak boleh berubah" diulang tiap pose; perintah pose tidak menyebut "eyes". **Tes ulang (Boneka 3D): lulus**, mata satu di 5 pose. Sisa serpihan putih di kaki → `cutout.js`.
 
-## Menu Jenis dan bahan sendiri (permintaan pemilik, 30 Desember 2026)
-- **Prewedding dipilih di menu Jenis** (`TEMPLAT` di `js/penulis.js`), bukan kartu terpisah. Memilihnya membuka `#/prewed`, dan di sana menu Jenis yang sama bisa membawanya kembali. `draf.jenis` tidak pernah berisi `prewed`, supaya pilihan ceritanya tidak hilang. Templat baru: tambah di `TEMPLAT` dan buat halaman isiannya.
+## Jenis cerita dan bahan sendiri (permintaan pemilik, 30 Desember 2026)
+- **Template dipilih lewat poster di halaman depan** (`js/poster.js`, lihat "Tampilan baru"), dulu lewat menu Jenis. `draf.poster` = poster terpilih, `draf.jenis` hanya jenis cerita, supaya pilihan ceritanya tidak hilang.
 - Jenis `romantis`, `aksi`, `horor`: tokohnya dewasa dan sopan, laga tanpa darah, horor lewat suasana, bukan sadis.
 - **Bahan sendiri** (`js/bahan.js`, `js/kartubahan.js`): tokoh, lokasi, baju, benda. Kosong = dikarang tim, jadi pengguna baru tidak perlu mengisi apa pun. `p.bahan = [{ id, jenis, nama, teks, en, kunci, foto: [id], asli, untuk }]`, `adegan.bahan = [id]`. Sebelum proyeknya ada, disimpan di `draf.bahan` dengan foto titipan.
 - Gambar dibaca Pemeriksa sekali (`bacaBahan`) jadi ciri tertulis, lalu gambarnya sendiri dicontoh Pelukis. **Foto lokasi, baju, atau benda yang ada wajah orangnya tidak disimpan**: hanya cirinya yang dipakai, karena orang itu belum tentu setuju.
@@ -194,7 +203,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Aksi romantis memakai efek laganya sendiri di `js/film.js`, tidak memakai `js/efek.js`.
 
 ## Tujuh fitur (permintaan pemilik "masukan semua", 31 Desember 2026)
-- **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Efek, Sampul, Layar. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
+- **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Efek, Sampul, Layar. Isian kartu penutup dilipat di tab Teks, dan sampul tampil di tempat videonya. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
 - **Gaya teks** (`js/gayateks.js`): 6 gaya, 6 warna. Kata yang diucapkan menyala dari `b.kata` (perkiraan waktu per kata, meleset sekitar 0,08 detik di tes). Semua gambar film murni dari waktunya: detik yang sama selalu menghasilkan gambar yang sama.
 - **Lagu sendiri** (`js/lagu.js`): disimpan di perangkat, hanya potongan yang dipakai yang dibuka (`pustaka/mediabunny.min.mjs`, cadangannya `decodeAudioData`), karena membuka lagu utuh di HP bisa menghabiskan memori. Filenya dihapus hanya kalau tidak ada episode yang memakainya (`laguDipakai`). Selalu ada kalimat soal izin lagu. **Jangan menyediakan atau mencarikan lagu terkenal.**
 - **Sampul** (`js/sampul.js`): judul digambar app, bukan AI, supaya tidak ada huruf yang salah. `kilas` = sampul tampil 0,5 detik terakhir, untuk dipilih sebagai sampul di TikTok.
@@ -202,10 +211,10 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Video momen** (`js/momen.js`, `js/naskahmomen.js`, `js/layarmomen.js`): ulang tahun, anniversary, Lebaran, kenangan, ucapan lain, ditutup kartu ucapan (`js/salam.js`). **Foto album tampil apa adanya dan TIDAK PERNAH dikirim ke AI, termasuk ke Pemeriksa**: Penulis hanya menerima keterangannya. Itu sebabnya foto anak boleh. "Digambar AI" tidak menawarkan gaya realistis. Album tidak punya tahap Ide, Karakter, dan Gambar.
 - **Contoh hasil** (`js/contoh.js`, `aset/film/contoh*.mp4`): videonya baru diunduh setelah diketuk, dan hanya satu yang berputar. Jangan memakai wajah orang sungguhan di contoh.
 - **Rencana seminggu** (`js/rencana.js`): `p.rencana` = 7 ide; ide yang dipakai mendapat `ep` (id episodenya).
-- **Menu Jenis** (`js/jenis.js`) dipakai bersama halaman depan, Prewedding, dan Video momen. Template tetap hanya ada di menu itu, bukan kartu di halaman depan.
+- Menu Jenis bersama (`js/jenis.js`) sudah dihapus, diganti poster di halaman depan.
 
 ## Template Iklan produk (permintaan pemilik, 31 Desember 2026)
-- Alur: Data → Cerita → Gambar → Suara → Video, tanpa tahap Karakter. Data di `e.iklan`, aturan di `js/iklan.js`.
+- Alur: Data → Cerita → Gambar → Suara → Video, tanpa tahap Karakter (`e.karakterOk` diisi saat naskah disetujui). Data di `e.iklan`, aturan di `js/iklan.js`.
 - **Bentuk dan label produk tidak boleh berubah.** Foto produk (1–3) dikirim sebagai contoh di tiap adegan yang ada produknya. Pemeriksa (`tilikProduk`) hanya membaca isi gambar; kode yang membandingkan tulisannya dengan label asli. Salah = digambar ulang otomatis satu kali. Label di botol yang miring masih bisa meleset.
 - Pelukis yang paling tepat menyalin label di tes: `openai/gpt-image-2.6-flare` (±$0,04–0,06 per gambar). Ditawarkan di formulir, tidak pernah dipasang diam-diam.
 - **Tanpa janji karangan**: `janji()` menandai "menyembuhkan", "terbaik", dan sejenisnya, di isian dan di naskah.
@@ -301,7 +310,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/iklan.js`, `js/naskahiklan.js`, `js/layariklan.js`, `js/filmiklan.js` | Iklan produk: data + perintah gambar; penulis, pembaca foto, pemeriksa label; isian; irama, filter, kartu penutup |
 | `js/edukasi.js`, `js/naskahedukasi.js`, `js/layaredukasi.js`, `js/filmedukasi.js` | Video edukasi: data + aturan fakta; pencari sumber, penulis, pencocok fakta; isian; tulisan penting dan kartu penutup |
 | `js/tutorial.js`, `tes/potret.js`, `aset/tutorial/` | Tutorial bergambar, pembuat fotonya, dan fotonya |
-| `js/rencana.js`, `js/contoh.js`, `js/jenis.js` | Rencana seminggu, contoh hasil, menu Jenis bersama |
+| `js/poster.js` | Poster jenis video di halaman depan dan isian awalnya |
+| `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
