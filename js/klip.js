@@ -8,7 +8,7 @@ import { susunGerak } from './penulis.js';
 import { periksaVideo, videoDilihat, bisaLihat } from './pemeriksa.js';
 import { simpanBerkas, simpanFoto, hapusFoto, gambarFoto, unduhFoto } from './foto.js';
 import { salin as salinTeks } from './perangkat.js';
-import { el, tombol, tanyaDulu } from './ui.js';
+import { el, tombol, tanyaDulu, lipat } from './ui.js';
 import { prewed, nyata, aksi } from './zaman.js';
 import { datar } from './bentuk.js';
 
@@ -132,8 +132,8 @@ export function tawaranAi(ulang = app.gambarUlang) {
 
 function satuRekaman(p, e, a, film) {
   const i = e.cerita.adegan.indexOf(a);
-  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', {}, el('h3', {}, `Adegan ${i + 1}, rekaman kalian`), el('p', { class: a.video ? 'k0' : undefined }, a.video ? `Rekaman ${Math.round(a.video.detik)} detik, dipakai ${(a.aksi ? lamaVideo(a).perlu : a.detik).toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik` : 'Belum ada rekamannya'),
-    el('div', { class: 'aksi' }, tombolRekam(p, e, a)), a.video ? aturKlip(p, e, a, i, film) : null));
+  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', { class: 'ketklip' }, el('h3', {}, `Adegan ${i + 1}, rekaman kalian`), el('p', {}, a.video ? `Rekaman ${Math.round(a.video.detik)} detik, dipakai ${(a.aksi ? lamaVideo(a).perlu : a.detik).toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik` : 'Belum ada rekamannya')),
+    el('div', { class: 'aksi' }, tombolRekam(p, e, a), a.video ? aturKlip(p, e, a, i, film) : null));
 }
 function satu(p, e, a, film) {
   if (a.rekam) return satuRekaman(p, e, a, film);
@@ -145,16 +145,16 @@ function satu(p, e, a, film) {
   tulisHasil();
   const atur = a.video && aturKlip(p, e, a, i, { ...film, berubah: () => { tulisHasil(); film.berubah(); } });
   const gambar = (kelas) => tombol('Simpan gambar', () => unduhFoto(a.foto, `${e.cerita.judul} ${i + 1}`), kelas), perintah = (kelas) => tombol('Salin perintah', salin, kelas), berkas = (kelas) => tombol(a.video ? 'Ganti video' : 'Masukkan video', () => masukkan(p, e, a), kelas);
-  const keadaan = pesanan ? 'Videonya sudah dipesan. Ambil hasilnya, tanpa biaya tambahan.' : a.video ? `${bicara ? 'Video bicara' : 'Video'} ${Math.round(a.video.detik)} detik sudah masuk` : ai ? 'Belum ada videonya' : `Butuh video ${pilih} detik`;
+  const keadaan = pesanan ? 'Videonya sudah dipesan. Ambil hasilnya, tanpa biaya tambahan.' : a.video ? `${bicara ? 'Video bicara' : 'Video'}, ${Math.round(a.video.detik)} detik` : ai ? 'Belum ada videonya' : `Butuh video ${pilih} detik`;
   return el('article', {}, el('figure', {}, gambarFoto(a.foto)),
-    el('div', {}, el('h3', {}, `Adegan ${i + 1}`), el('p', { class: a.video && !pesanan ? 'k0' : undefined }, keadaan),
+    el('div', { class: 'ketklip' }, el('h3', {}, `Adegan ${i + 1}`), el('p', {}, keadaan),
       a.video && !bicara ? hasil : null,
       a.video && a.video.foto !== a.foto ? el('p', { class: 'k1' }, 'Gambarnya sudah diganti sejak video ini dibuat.') : null,
       bibirBasi(a) ? el('p', { class: 'k1' }, 'Suaranya sudah diganti, jadi bibirnya tidak pas lagi. Untuk sementara adegan ini memakai gambar bergerak.') : null,
-      ai && !pesanan && (!a.video || bibirBasi(a)) ? pilihCara(p, e, a, i) : null,
-      el('div', { class: 'aksi' }, pesanan ? tombol('Ambil videonya', () => jadikan(p, e, [a])) : ai && (!a.video || bibirBasi(a)) ? tombolHarga(p, e, [a], 'Jadikan video', 'biasa') : null, ai && !a.video ? null : [a.video ? null : [gambar(), perintah()], berkas()]),
+      ai && !pesanan && (!a.video || bibirBasi(a)) ? pilihCara(p, e, a, i) : null, pesan),
+      el('div', { class: 'aksi' }, pesanan ? tombol('Ambil videonya', () => jadikan(p, e, [a])) : ai && (!a.video || bibirBasi(a)) ? tombolHarga(p, e, [a], 'Jadikan video', 'biasa') : null, ai && !a.video ? null : [a.video ? null : [gambar(), perintah()], a.video && !pesanan ? null : berkas()],
       atur,
-      a.video || ai ? el('div', { class: 'kecil' }, a.video ? cekLagi : null, perintah('tautan'), gambar('tautan'), ai && !a.video ? berkas('tautan') : null, ai && a.video && !pesanan && !bibirBasi(a) ? tombolHarga(p, e, [a], 'Buat ulang', 'tautan', `Buat ulang video adegan ${i + 1}? Video yang sekarang diganti.`) : null, a.video ? tombol('Hapus video', () => tanyaDulu(`Hapus video adegan ${i + 1}? Adegannya kembali memakai gambar bergerak.`, 'Hapus', () => { const id = a.video.id; delete a.video; e.videoOk = 0; simpan(p, e); hapusFoto([id]); app.gambarUlang(); }), 'tautan') : null) : null, pesan));
+      a.video || ai ? lipat('Lainnya', `klip${e.id}${i}`, el('div', { class: 'kecil' }, a.video && !pesanan ? berkas('tautan') : null, a.video ? cekLagi : null, perintah('tautan'), gambar('tautan'), ai && !a.video ? berkas('tautan') : null, ai && a.video && !pesanan && !bibirBasi(a) ? tombolHarga(p, e, [a], 'Buat ulang', 'tautan', `Buat ulang video adegan ${i + 1}? Video yang sekarang diganti.`) : null, a.video ? tombol('Hapus video', () => tanyaDulu(`Hapus video adegan ${i + 1}? Adegannya kembali memakai gambar bergerak.`, 'Hapus', () => { const id = a.video.id; delete a.video; e.videoOk = 0; simpan(p, e); hapusFoto([id]); app.gambarUlang(); }), 'tautan') : null)) : null));
 }
 // Langkah berikutnya di tahap Video, sebelum semuanya digabung. null = tidak ada yang perlu dibuat dulu.
 export function langkahKlip(p, e) {

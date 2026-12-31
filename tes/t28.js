@@ -26,7 +26,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   // ---------- Naskah ----------
   m.alur = (y, t) => { if (!/belum pas/.test(t)) y.zaman[1].temu.narasi = 'Aku tahu 900 tahun itu lama, tapi aku tetap menunggu dia di tempat yang sama setiap malam sampai pagi datang.'; };
   m.zaman = (y, t) => { if (!/belum lengkap/.test(t)) y.zaman[1].baju2_en = 'dark armor number 2, loose trousers'; };
-  await utama(); await tunggu('Setujui naskah'); m.zaman = m.alur = null; const semua = m.calls.map((c) => c.t), alur = semua.filter((t) => /PENULIS ALUR/.test(t)), tanya = semua.filter((t) => /PENULIS PREWEDDING/.test(t));
+  await utama(); await tunggu('Ceritanya oke'); m.zaman = m.alur = null; const semua = m.calls.map((c) => c.t), alur = semua.filter((t) => /PENULIS ALUR/.test(t)), tanya = semua.filter((t) => /PENULIS PREWEDDING/.test(t));
   ok('alur dulu: benda pengikat, orang pertama, jarak waktu', /Selendang emas/.test(alur[0]) && /Raka bercerita sebagai "aku"/.test(alur[0]) && /JARAK WAKTU: sekitar sembilan ratus tahun/.test(alur[0]) && !/direkam sendiri/.test(alur[0]));
   ok('lalu gambarnya mengikuti alur, orang rekaan, baju pengantin pilihan', /Selendang emas/.test(tanya[0]) && /PEMERAN REKAAN/.test(tanya[0]) && /temu: Sekar beraksi temu 1 \(narator: "Tapi di tengah duel/.test(tanya[0]) && /orang 1 = a dark red Chinese wedding tunic.*orang 2 = a modest red Chinese wedding jacket/.test(tanya[0]) && !/DIREKAM SENDIRI/.test(tanya[0]));
   ok('kalimat terlalu panjang dan berangka: alurnya diperbaiki sekali', alur.length === 2 && /lebih dari 14 kata/.test(alur[1]) && /angka di kalimat narator/.test(alur[1]));
@@ -36,12 +36,12 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('ada tahap Suara', await p.locator('.langkah, nav, ol').locator('text=Suara').count() > 0 && /Kalimat narator/.test(await p.innerText('.periksa'))); await cek('naskah');
 
   // ---------- Pemeran dan gambar ----------
-  await utama(); await tunggu('Gambar 2 tokoh'); await utama(); await tunggu('Setujui karakter'); await utama(); await tunggu('Gambar semua'); m.lukis = []; await utama(); await tunggu('Setujui gambar'); await cek('gambar');
+  await utama(); await tunggu('Gambar 2 tokoh'); await utama(); await tunggu('Karakternya oke'); await utama(); await tunggu('Gambar semua'); m.lukis = []; await utama(); await tunggu('Gambarnya oke'); await cek('gambar');
   const dekat = m.lukis.filter((l) => /dekat number/.test(l.js.prompt)); ok('gambar bergaya laga, sopan, tanpa darah', m.lukis.length === 12 && m.lukis.every((l) => /epic historical romance feature film/.test(l.js.prompt) && /key light from the side or from behind/.test(l.js.prompt) && /No blood/.test(l.js.prompt) && /opaque and modest/.test(l.js.prompt) && /fictional act/.test(l.js.prompt)));
   ok('adegan berdua lain mencontoh baju dari pertemuannya', dekat.length === 2 && dekat.every((l) => l.js.input_references.length === 3 && /Reference image 3 is another moment/.test(l.js.prompt)));
 
   // ---------- Suara ----------
-  m.suara = []; await utama(); await tunggu('Buat semua suara'); await cek('suara belum ada'); await utama(); await tunggu('Setujui suara'); await cek('suara jadi');
+  m.suara = []; await utama(); await tunggu('Buat semua suara'); await cek('suara belum ada'); await utama(); await tunggu('Suaranya oke'); await cek('suara jadi');
   d = await data(); a = d.episode[0].cerita.adegan; ok('sembilan kalimat dibacakan, adegan kosong dilewati', m.suara.length === 9 && a.filter((y) => y.suara).length === 9 && !a[1].suara && /laki-laki/.test(d.narator.arah)); ok('lama adegan 1 tidak menghitung kalimat pembuka', await p.evaluate(async () => { const { lamaBabak } = await import('/js/filmaksi.js'), a = JSON.parse(localStorage['jadiin.projects'])[0].episode[0].cerita.adegan[0]; a.suara.detik = 7.5; const l = lamaBabak(a); return l >= 3.4 && l < 5; })); ok('Dengarkan semua bisa dipakai', await p.locator('text=Dengarkan semua').count() === 1);
 
   // ---------- Video ----------

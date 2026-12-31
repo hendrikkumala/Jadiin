@@ -88,6 +88,10 @@ exports.mulai=async({lipatan,halaman,awal,...opt}={})=>{const b=halaman?{close()
   if(o.host=='api.anthropic.com')return J(m.mode=='refusal'?{stop_reason:'refusal',content:[]}:{stop_reason:'end_turn',content:[{type:'thinking',thinking:''},{type:'text',text:out}]});
   return J({choices:[{finish_reason:m.mode=='potong'?'length':'stop',message:{content:out}}]});});
  if(!lipatan)await c.addInitScript(()=>new MutationObserver(()=>document.querySelectorAll('.lipat:not([open])').forEach(x=>{x.open=true})).observe(document,{childList:true,subtree:true}));const p=halaman||await c.newPage();if(awal)await p.addInitScript(awal);await p.addInitScript(()=>{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms===4000||ms===10000?120:ms,...a)});p.setDefaultTimeout(8000);p.on('pageerror',e=>m.errs.push(e.message));p.on('console',x=>x.type()=='error'&&!/status of 4/.test(x.text())&&m.errs.push(x.text()));
+ // Jalan pengguna di tampilan baru: menu utama hanya ada di luar episode, pengaturan video ada di panel "Ubah", dan template dipilih lewat poster.
+ p.menu=async nama=>{if(await p.locator('body.fokus').count()){await p.click('.balik');await p.waitForSelector('body:not(.fokus)')}await p.click('.nav >> text='+nama)};
+ p.atur=async f=>{await p.click('#ubah');await p.waitForSelector('#atur[open]');const h=await f();if(await p.locator('#atur[open]').count())await p.click('#atur .utama');return h};
+ p.poster=async v=>{await p.click(`.poster [data-v=${v}]`);if(v!=='cerita'){await p.waitForSelector('.kotak.awal');}};
  let bad=0;const ok=(n,v,k)=>{if(!v&&k)n+=" → "+k;console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
  const selesai=async()=>{ok('kunci tak pernah di alamat',!m.bocor);ok('tanpa error halaman '+m.errs.join('|'),!m.errs.length);console.log('GAGAL',bad);await b.close()};
  return{b,c,p,m,ok,selesai}};

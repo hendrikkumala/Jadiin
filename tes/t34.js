@@ -11,9 +11,12 @@ const wav = (detik, hz = 8000) => { const n = Math.round(detik * hz), b = Buffer
   await siapTonton();
   ok('lima alat, masing-masing satu ikon', await p.$$eval('.tabvideo button', (l) => l.map((b) => b.textContent.trim() + b.querySelectorAll('img').length).join()) === 'Teks1,Musik1,Efek1,Sampul1,Layar1');
 
+  // Digeser ke tengah dulu, seperti jari pengguna, supaya tidak tertutup bilah bawah.
+  const centang = async (y) => { const b = p.locator(y); await b.evaluate((e) => e.closest('label').scrollIntoView({ block: 'center' })); await b.check({ force: true }); };
+
   // ---------- Gaya teks ----------
   await tab('Teks'); ok('enam gaya tulisan, bawaannya Tebal', await p.$$eval('.kisiefek button', (l) => l.length) === 6 && await p.innerText('.kisiefek [aria-pressed=true]') === 'Tebal');
-  await p.click('.kisiefek button:has-text("Karaoke")'); await p.locator('[name=warnateks][value=hijau]').check({ force: true }); let e = await data(); ok('gaya dan warnanya tersimpan', e.film.gayaTeks === 'karaoke' && e.film.warnaTeks === 'hijau');
+  await p.click('.kisiefek button:has-text("Karaoke")'); await centang('[name=warnateks][value=hijau]'); let e = await data(); ok('gaya dan warnanya tersimpan', e.film.gayaTeks === 'karaoke' && e.film.warnaTeks === 'hijau');
   await foto('teks');
   const g = await p.evaluate(async () => {
     const F = await import('/js/film.js'), T = await import('/js/gayateks.js'), q = JSON.parse(localStorage['jadiin.projects'])[0], y = q.episode[0], f = await F.siapkan(q, y, y.film), k = document.createElement('canvas'), out = {}; k.width = 270; k.height = 480; const c = k.getContext('2d', { willReadFrequently: true });
@@ -35,7 +38,7 @@ const wav = (detik, hz = 8000) => { const n = Math.round(detik * hz), b = Buffer
   }); ok(`musiknya mulai dari bagian yang dipilih ${nada}`, nada.join() === '880,330');
 
   // ---------- Sampul ----------
-  await tab('Sampul'); await p.fill('#judulsampul', 'Oyen Nekat'); await p.locator('[name=gayasampul][value=poster]').check({ force: true }); await p.locator('[name=letaksampul][value=atas]').check({ force: true }); await p.locator('.stripefek button').nth(1).click(); e = await data(); ok('pilihan sampul tersimpan', e.sampul.teks === 'Oyen Nekat' && e.sampul.gaya === 'poster' && e.sampul.letak === 'atas' && e.sampul.adegan === 1);
+  await tab('Sampul'); await p.fill('#judulsampul', 'Oyen Nekat'); await centang('[name=gayasampul][value=poster]'); await centang('[name=letaksampul][value=atas]'); await p.locator('.stripefek button').nth(1).click(); e = await data(); ok('pilihan sampul tersimpan', e.sampul.teks === 'Oyen Nekat' && e.sampul.gaya === 'poster' && e.sampul.letak === 'atas' && e.sampul.adegan === 1);
   await foto('sampul'); const [u] = await Promise.all([p.waitForEvent('download'), p.click('text=Simpan sampul')]), fs1 = `${S}/cek/alat-${ukuran}-sampul.jpg`; await u.saveAs(fs1); const uk = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height', '-of', 'csv=p=0', fs1]).toString().trim();
   ok(`filenya JPG 1080 × 1920 ${uk}`, uk === 'mjpeg,1080,1920' && /^sampul-.*\.jpg$/.test(u.suggestedFilename()));
   await p.locator('.panelvideo .saklar input').check({ force: true }); ok('sampul bisa ditaruh di akhir video', (await data()).sampul.kilas === true);

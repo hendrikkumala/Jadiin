@@ -28,7 +28,7 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
   await sh(`am start -W -a android.intent.action.VIEW -d 'jadiin://login?code=KODE' ${PKG}`); await p.waitForSelector('.ide article', { timeout: 40000 }); ok('kembali dari login: ide langsung dikerjakan', m.tukar?.code === 'KODE' && (await depan()).includes(PKG)); await foto('4-ide');
 
   // Suara sampai video
-  await x.proyek({ prov: 'openrouter', id: 'fish-audio/s3-pro:free', nama: 'Fish', kat: 0, harga: '$0' }); await foto('5-suara'); await p.click('text=Buat semua suara'); await p.click('text=Setujui suara'); await p.waitForSelector('.bilah >> text=Buat video'); await jeda(1500); await foto('6-video');
+  await x.proyek({ prov: 'openrouter', id: 'fish-audio/s3-pro:free', nama: 'Fish', kat: 0, harga: '$0' }); await foto('5-suara'); await p.click('text=Buat semua suara'); await p.click('text=Suaranya oke'); await p.waitForSelector('.bilah >> text=Buat video'); await jeda(1500); await foto('6-video');
   if (await p.evaluate(() => 'VideoEncoder' in window)) {
     const t = Date.now(); await p.click('.bilah >> text=Buat video'); const teks = await Promise.race([p.waitForSelector('.bilah >> text=sudah ada di galeri', { timeout: 420000 }), p.waitForSelector('.salah', { timeout: 420000 })]).then((e) => e.innerText()); console.log('hasil:', teks, `${Math.round((Date.now() - t) / 1000)} detik`); await foto('7-jadi');
     const berkas = await sh('ls /sdcard/Movies/Jadiin'); ok(`video ada di galeri: ${berkas}`, berkas.includes('oyen-dan-sungai-deras.mp4'));
@@ -36,7 +36,7 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
     const j = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_name,width,height,duration', '-of', 'csv=p=0', path.join(HASIL, 'video.mp4')]).toString(); console.log(j); ok('videonya tegak dan bersuara', /\d+,(1080,1920|720,1280)|(1080,1920|720,1280)/.test(j) && j.includes('aac'));
     await p.click('.bilah >> text=Bagikan'); await sampai('menu bagikan', async () => /Chooser|Resolver|intentresolver/i.test(await depan())); ok('menu bagikan HP terbuka', true); await foto('8-bagikan'); await sh('input keyevent 4'); await sampai('kembali ke Jadiin', async () => (await depan()).includes(PKG));
   } else ok('WebView punya pembuat video', false);
-  await p.click('text=Salin caption'); await p.waitForSelector('text=Caption tersalin'); ok('salin caption', true);
+  if (!await p.locator('text=Salin caption').isVisible()) await p.click('summary:has-text("Caption")'); await p.click('text=Salin caption'); await p.waitForSelector('text=Caption tersalin'); ok('salin caption', true);
 
   // Cadangan, tombol kembali, dan data tetap ada setelah aplikasi ditutup
   await p.goto(U + '#/proyek'); await p.waitForSelector('.folder'); await foto('9-proyek'); await p.click('text=Simpan semua'); await p.waitForSelector('text=Kirim ke Google Drive'); ok('cadangan ada di folder Download', /jadiin-semua-.*\.zip/.test(await sh('ls /sdcard/Download/Jadiin')));

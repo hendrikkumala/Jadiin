@@ -40,13 +40,13 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   while (await p.locator('.zamanpw >> text=Hapus').count()) await p.locator('.zamanpw >> text=Hapus').nth(1).click();
 
   // ---------- Naskah ----------
-  await utama(); await tunggu('Setujui naskah'); const minta = m.calls.at(-1).t;
+  await utama(); await tunggu('Ceritanya oke'); const minta = m.calls.at(-1).t;
   ok('Penulis tahu Raka bukan rekaan', /orang 2 BUKAN rekaan/.test(minta) && /Orang 1 rekaan/.test(minta) && /tahi lalat di bawah mata kanan/.test(minta));
   let d = await data(); const foto = d.wajah.raka; ok('fotonya tersimpan di proyek beserta waktu izinnya', foto.length === 2 && d.izin > 0 && !d.wajah.sekar && !(await p.evaluate(() => localStorage['jadiin.titipan'])));
   ok('ciri Raka dari fotonya, Sekar dikarang', /tahi lalat/.test(d.episode[0].cerita.karakter[1].ciri) && !/tahi lalat/.test(d.episode[0].cerita.karakter[0].ciri)); ok('tagar menyebut AI', d.episode[0].cerita.tagar.includes('#dibuatdenganAI'));
 
   // ---------- Pemeran ----------
-  await utama(); await tunggu('Gambar 2 tokoh'); await cek('sebelum digambar'); await utama(); await tunggu('Setujui karakter');
+  await utama(); await tunggu('Gambar 2 tokoh'); await cek('sebelum digambar'); await utama(); await tunggu('Karakternya oke');
   const [sekar, raka] = ['Sekar', 'Raka'].map((_, i) => m.lukis.find((l) => (l.js.input_references || []).length === (i ? 2 : 0)));
   ok('Raka dibuat dari dua fotonya, Sekar tidak dari foto', !!sekar && !!raka && /same person/.test(raka.js.prompt) && /Do not slim, beautify or change the age/.test(raka.js.prompt) && /does not exist/.test(sekar.js.prompt) && raka.js.quality === 'high');
   ok('foto aslinya tampil untuk dibandingkan', await p.locator('.aslinya').count() === 1 && await p.locator('.aslinya figure img').count() === 2 && /sudah mirip/.test(await p.innerText('.atas'))); await cek('pemeran');

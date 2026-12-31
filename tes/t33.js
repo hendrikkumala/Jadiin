@@ -10,10 +10,9 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const siapkan = (tim = true) => p.evaluate((tim) => { localStorage.clear(); sessionStorage.clear(); if (!tim) return; localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', pilih: { penulis: { prov: 'openrouter', id: 'nvidia/nemotron:free', nama: 'Nemotron', kat: 0, harga: '$0' } } }); }, tim);
 
   // ---------- Pengunjung baru ----------
-  await p.goto(U); await siapkan(false); await p.reload(); await p.waitForSelector('.contohku');
+  await p.goto(U); await siapkan(false); await p.reload(); await p.waitForSelector('.poster'); await foto('halaman depan pengunjung baru'); await p.click('.pintas >> text=Contoh hasil'); await p.waitForSelector('.contohku');
   const c = await p.evaluate(async () => { const { CONTOH } = await import('/js/contoh.js'), l = []; for (const x of CONTOH) for (const e of ['mp4', 'webp']) { const r = await fetch(`aset/film/${x.file}.${e}`); l.push(r.ok && (await r.blob()).size < 2.5e6); } return { n: CONTOH.length, l, video: document.querySelectorAll('video').length }; });
   ok('contohnya ada semua, kecil, dan belum diunduh', c.n >= 3 && c.l.every(Boolean) && c.video === 0, JSON.stringify(c));
-  await foto('halaman depan pengunjung baru');
   await p.click('.contohku >> nth=0 >> .bingkaicontoh button'); await p.waitForSelector('.contohku video'); await p.click('.contohku >> nth=1 >> .bingkaicontoh button'); ok('hanya satu contoh yang berputar', await p.$$eval('.contohku video', (l) => l.length) === 1);
   await p.click('.contohku >> nth=0 >> text=Buat seperti ini'); ok('contohnya mengisi formulir', /Gajah kecil/.test(await p.inputValue('#ide')) && !await p.$('.contohku video'));
   await p.goto(`${U}#/contoh`); await p.waitForSelector('.gridcontoh'); const lebar = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok('halaman contoh tidak melebar', lebar); await p.screenshot({ path: `${S}/cek/rencana-${ukuran}-contoh.png`, fullPage: true });
@@ -39,11 +38,12 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.fill('#mo-untuk', 'Rani & Dimas'); await p.fill('#mo-angka', '25'); await p.fill('#mo-ciri', 'Rani berhijab'); await p.selectOption('#mo-layar', 'datar'); await foto('digambar AI');
   await p.click('.bilah .utama'); await p.waitForSelector('.papan'); await diam(); let d = (await data()).find((q) => q.nama === 'Anniversary Rani & Dimas'), t = m.calls.findLast((y) => /VIDEO UCAPAN/.test(y.t))?.t || '';
   ok('memakai penulis cerita dengan aturan ucapan', /Rani berhijab/.test(t) && /25 tahun bersama/.test(t) && d.bentuk === 'datar' && !d.album && d.episode[0].cerita.salam.kecil === '25 tahun bersama' && d.episode[0].cerita.karakter.length === 1);
-  ok('mendatar tampil mendatar', await p.evaluate(() => { const r = document.querySelector('.papan .layar').getBoundingClientRect(); return r.width > r.height; }));
   await foto('naskah digambar AI');
   m.lukis = []; await p.click('.bilah .utama'); await p.waitForTimeout(500);
   const pr = await p.evaluate(async () => { const P = await import('/js/pelukis.js'), M = await import('/js/simpan.js'), q = M.semua().find((y) => y.bentuk === 'datar'), e = q.episode[0]; return [P.perintahAdegan(q, e, e.cerita.adegan[0])].flat(9).map((y) => (typeof y === 'string' ? y : JSON.stringify(y))).join(' '); }).catch(String);
   ok('perintah gambarnya mendatar', /16:9/.test(pr) && !/9:16/.test(pr), pr.slice(0, 200));
+  await p.evaluate((id) => { const l = JSON.parse(localStorage['jadiin.projects']), e = l.find((q) => q.id === id).episode[0]; e.setuju = e.karakterOk = true; localStorage['jadiin.projects'] = JSON.stringify(l); }, d.id); await p.reload(); await p.waitForSelector('.papan .layar');
+  ok('mendatar tampil mendatar', await p.evaluate(() => { const r = document.querySelector('.papan .layar').getBoundingClientRect(); return r.width > r.height; })); await foto('gambar mendatar');
   ok('proyek tegak tidak berubah', !d3.bentuk);
   ok('kunci tidak bocor, tanpa galat', !m.bocor && !m.errs.length, m.errs.join());
   await selesai();

@@ -27,10 +27,10 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.click('[name=kinipw][value=sendiri] + span'); await p.check('#izin'); await cek('isian lengkap');
 
   // ---------- Naskah dan pemeran ----------
-  await utama(); await tunggu('Setujui naskah'); const minta = m.calls.at(-1).t;
+  await utama(); await tunggu('Ceritanya oke'); const minta = m.calls.at(-1).t;
   ok('Penulis: pemeran rekaan, berhijab, akhir direkam sendiri', /PEMERAN REKAAN/.test(minta) && /Berhijab/.test(minta) && /DIREKAM SENDIRI/.test(minta) && !/kartun/.test(minta)); ok('ciri dari isian kartun tidak ikut', !/RAHASIACIRI/.test(minta));
   let d = await data(), e = d.episode[0]; ok('sepuluh adegan video, empat terakhir rekaman', d.gaya === 'film' && e.gerak === 'video' && e.cerita.adegan.length === 10 && e.cerita.adegan.map((a) => (a.rekam ? 'r' : 'a')).join('') === 'aaaaaarrrr' && e.cerita.adegan.every((a) => a.vid)); await cek('naskah');
-  await utama(); await tunggu('Gambar 2 tokoh'); ok('tidak bisa memasukkan foto pemeran', await p.locator('text=/Masukkan gambar|Ganti dari perangkat/').count() === 0); await utama(); await tunggu('Setujui karakter'); await cek('pemeran');
+  await utama(); await tunggu('Gambar 2 tokoh'); ok('tidak bisa memasukkan foto pemeran', await p.locator('text=/Masukkan gambar|Ganti dari perangkat/').count() === 0); await utama(); await tunggu('Karakternya oke'); await cek('pemeran');
   ok('pemeran digambar sebagai orang yang tidak ada', m.lukis.length === 2 && m.lukis.every((l) => !(l.js.input_references || []).length && /does not exist/.test(l.js.prompt) && !/artwork|drawn/.test(l.js.prompt)) && await p.locator('text=/Masukkan gambar|Ganti dari perangkat/').count() === 0);
 
   // ---------- Gambar dan rekaman ----------
@@ -40,7 +40,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const cekDulu = m.cek.length, tanyaDulu = m.calls.length;
   await pilihBerkas(utama, `${D}/fx-rusak.png`); await p.waitForSelector('.galat'); ok('berkas bukan video: ditolak', /MP4/.test(await p.innerText('.galat')) && !(await data()).episode[0].cerita.adegan[6].foto);
   for (const i of [7, 8, 9, 10]) { await tunggu(`Masukkan rekaman adegan ${i}`); await pilihBerkas(utama, `${D}/klip.mp4`); }
-  await tunggu('Setujui gambar'); await cek('semua terisi'); d = await data(); ok('rekaman tersimpan dengan potongan gambarnya', d.episode[0].cerita.adegan.slice(6).every((a) => a.foto && a.video?.foto === a.foto && a.video.mulai >= 0));
+  await tunggu('Gambarnya oke'); await cek('semua terisi'); d = await data(); ok('rekaman tersimpan dengan potongan gambarnya', d.episode[0].cerita.adegan.slice(6).every((a) => a.foto && a.video?.foto === a.foto && a.video.mulai >= 0));
   ok('rekaman tidak dikirim ke AI', m.cek.length === cekDulu && m.calls.length === tanyaDulu && m.lukis.length === 6);
 
   // ---------- Video ----------
@@ -58,7 +58,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.goto(`${U}#/p/${(await data()).id}`); await p.waitForSelector('.daftar'); ok('halaman proyek menyebut gayanya', /Film realistis/.test(await p.innerText('#layar')));
   const balik = await data(), rapi = (y) => JSON.stringify([y.gaya, y.episode[0].pw, y.episode[0].cerita.karakter, y.episode[0].cerita.adegan.map((a) => [a.babak, a.rekam, a.vid, a.detik, a.video?.mulai || 0, !!a.foto])]); ok('cadangan pulih utuh', rapi(balik) === rapi(asal));
   // Naskah diperbaiki: rekamannya tidak hilang.
-  await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']), y = l[0].episode[0]; Object.assign(y, { setuju: false, karakterOk: false, gambarOk: false, videoOk: 0 }); localStorage['jadiin.projects'] = JSON.stringify(l); }); await p.goto(`${U}#/p/${balik.id}/${balik.episode[0].id}`); await p.reload(); await tunggu('Setujui naskah');
+  await p.evaluate(() => { const l = JSON.parse(localStorage['jadiin.projects']), y = l[0].episode[0]; Object.assign(y, { setuju: false, karakterOk: false, gambarOk: false, videoOk: 0 }); localStorage['jadiin.projects'] = JSON.stringify(l); }); await p.goto(`${U}#/p/${balik.id}/${balik.episode[0].id}`); await p.reload(); await tunggu('Ceritanya oke');
   m.zaman = (z) => { z.zaman.forEach((y) => { y.sendiri1 += ' lagi'; y.sendiri1_en += ' Again.'; }); return z; }; await p.fill('#catatan', 'Ganti kejadiannya'); await p.click('text=Minta perbaikan'); await p.click('#yakin-ya'); await p.waitForFunction(() => / lagi$/.test(JSON.parse(localStorage['jadiin.projects'])[0].episode[0].cerita.adegan[0].gambar), null, { timeout: 15000 }); m.zaman = null;
   d = await data(); ok('perbaikan naskah: rekaman tetap, pemeran ikut disebut', d.episode[0].cerita.adegan.slice(6).every((a) => a.rekam && a.video && a.foto) && !d.episode[0].cerita.adegan[0].foto && /Pemeran sekarang/.test(m.calls.at(-1).t));
   // Tanpa Pelukis otomatis: tidak ada jalan memakai foto sendiri.

@@ -10,9 +10,9 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const diam = () => p.waitForSelector('.pita-kerja', { state: 'detached' });
 
   await p.goto(U); await p.evaluate(() => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', pilih: { penulis: { prov: 'openrouter', id: 'nvidia/nemotron:free', nama: 'Nemotron', kat: 0, harga: '$0' }, narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' } } }); }); await p.reload();
-  ok('template ada di menu Jenis, bukan kartu di depan', await p.$$eval('#jenis optgroup', (l) => l.map((g) => g.label).join()) === 'Cerita,Untuk pasangan,Untuk orang tersayang,Untuk jualan,Untuk berbagi ilmu' && !await p.$('#layar a[href^="#/prewed"], #layar a[href^="#/momen"]'));
-  await p.selectOption('#jenis', 'momen'); await p.waitForSelector('.momen');
-  ok('dipilih dari menu Jenis, dan bisa kembali', await p.inputValue('#jenis') === 'momen' && new URL(p.url()).hash === '#/momen');
+  ok('template dipilih lewat poster di depan', await p.$$eval('.poster b', (l) => l.map((g) => g.textContent).join()) === 'Cerita,Edukasi,Iklan produk,Video momen,Prewedding');
+  await p.poster('momen'); await p.click('.kotak .utama'); await p.waitForSelector('section.momen');
+  ok('dibuka dari posternya', new URL(p.url()).hash === '#/momen');
   ok('lima pilihan acara', await p.$$eval('.pilihmomen b', (l) => l.length) === 5);
   await foto('formulir kosong');
 
@@ -52,7 +52,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Versi baru memakai salinan fotonya ----------
   await p.goto(`${U}#/p/${d.id}`); await p.click('text=Versi baru'); await p.waitForFunction(() => document.querySelectorAll('.fotomomen li').length === 3);
-  ok('isian lama terbawa', await p.inputValue('#mo-untuk') === 'Kirana' && await p.inputValue('#mo-angka') === '7' && !await p.$('#jenis') && await berkas() === 9);
+  ok('isian lama terbawa', await p.inputValue('#mo-untuk') === 'Kirana' && await p.inputValue('#mo-angka') === '7' && await berkas() === 9);
   await p.fill('#mk2', ''); const sebelum = m.calls.length; await p.click('button:has-text("Pakai kalimatku sendiri")'); ok('kalimat kosong ditunjukkan', /foto 3/.test(await p.textContent('.bilah .salah')) && await p.evaluate(() => document.activeElement.id) === 'mk2');
   await p.fill('#mk2', 'Selamat ulang tahun, sayang.'); await p.click('button:has-text("Pakai kalimatku sendiri")'); await p.waitForSelector('.papan'); d = (await data()).find((q) => q.id === d.id);
   ok('kalimat sendiri tanpa AI', m.calls.length === sebelum && d.episode.length === 2 && d.episode[1].cerita.adegan[2].narasi === 'Selamat ulang tahun, sayang.');

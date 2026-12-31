@@ -1,7 +1,7 @@
 // Buku proyek
 const {siap}=require('./siap.js');(async()=>{const x=await siap(4);global.X=x;const {p,U,S,proyek,m,ok,ep,selesai}=x;
 await proyek(null,{setuju:false,karakterOk:false,gambarOk:false});
-await p.click('text=Setujui naskah');await p.waitForFunction(()=>JSON.parse(localStorage['jadiin.projects'])[0].buku?.usul?.length);
+await p.click('text=Ceritanya oke');await p.waitForFunction(()=>JSON.parse(localStorage['jadiin.projects'])[0].buku?.usul?.length);
 await p.waitForSelector('#usul >> text=/4 usulan/');let d=await ep();ok('usulan 4, tokoh asing dibuang',d.buku.usul.length==4&&!JSON.stringify(d.buku).includes('Hantu'));ok('belum masuk buku tanpa persetujuan',!Object.keys(d.buku.ingatan).length&&!d.buku.dunia.length&&!d.buku.catatan.length);
 await p.click('#usul >> text=Lihat');await p.waitForSelector('.usulan');await p.screenshot({path:S+'/b1.png',fullPage:true});
 await p.click('.usul li:has-text("Dunia") >> text=Terima');d=await ep();ok('terima satu',d.buku.dunia[0].nama=='Perahu merah'&&d.buku.dunia[0].en=='small red wooden boat'&&d.buku.usul.length==3);
@@ -15,7 +15,7 @@ await p.screenshot({path:S+'/b2.png',fullPage:true});
 // episode 2 membaca buku
 await p.goto(U+'#/p/px');await p.waitForSelector('.kebuku');await p.screenshot({path:S+'/b3.png',fullPage:true});
 m.calls.length=0;m.cocok=()=>({masalah:[{nomor:2,isi_buku:'takut air',masalah:'Oyen sudah tidak takut air.'},{nomor:99,isi_buku:'',masalah:'x'}]});
-await p.click('text=Episode baru');await p.waitForSelector('#untuk');await p.fill('#ide','Oyen naik Perahu merah lagi');await p.locator('main button:text-is("Jadiin"),#layar button:text-is("Jadiin"),button.utama:text-is("Jadiin")').first().click();const pi=p.locator('button:text-is("Pilih ini")').first();await pi.waitFor({timeout:4000}).then(()=>pi.click()).catch(()=>{});
+await p.click('text=Episode baru');await p.waitForSelector('#untuk',{state:'attached'});await p.fill('#ide','Oyen naik Perahu merah lagi');await p.locator('main button:text-is("Jadiin"),#layar button:text-is("Jadiin"),button.utama:text-is("Jadiin")').first().click();const pi=p.locator('button:text-is("Pilih ini")').first();await pi.waitFor({timeout:4000}).then(()=>pi.click()).catch(()=>{});
 await p.waitForSelector('text=Tidak cocok dengan Buku proyek',{timeout:15000});
 const tulis=m.calls.filter(c=>/Kamu PENULIS/i.test(c.t)||c.t.includes('"adegan"')&&!c.t.includes('PEMERIKSA BUKU')).map(c=>c.t).join('\n');
 ok('Penulis menerima ingatan',tulis.includes('tidak takut air lagi'));ok('Penulis menerima aturan',tulis.includes('Jangan ada adegan menakutkan'));ok('Penulis menerima dunia',tulis.includes('small red wooden boat'));ok('Penulis menerima sifat',tulis.includes('ceroboh sekali'));

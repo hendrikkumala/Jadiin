@@ -2,7 +2,7 @@
 const {siap}=require('./siap.js');const fs=require('fs');(async()=>{const x=await siap(3,{args:[],acceptDownloads:true}),{p,m,ok,U,S,ep,isi,diam,proyek,selesai}=x;p.setDefaultTimeout(9000);
 const FISH={prov:'openrouter',id:'fish-audio/s3-pro:free',nama:'Fish',kat:0,harga:'$0'};const E=async()=>(await ep()).episode[0];const buka=async()=>{await p.goto(U+'#/p/px/e1');await p.reload();await p.waitForSelector('.tahap')};
 await proyek(FISH,{gerak:'semi'});await p.evaluate(()=>{const t=JSON.parse(localStorage['jadiin.tim']);t.pilih.pemeriksa={prov:'openrouter',id:'x/mata',nama:'Mata',kat:2,harga:'x',lihat:true};localStorage['jadiin.tim']=JSON.stringify(t);const P=JSON.parse(localStorage['jadiin.projects']);P[0].episode[0].cerita.adegan.forEach((a,i)=>{a.vid=i<2;a.rencana={awal:'A',gerak:['G'],teks:a.narasi};a.awal=true});localStorage['jadiin.projects']=JSON.stringify(P)});await buka();
-await p.click('text=/^Buat semua suara/');await p.click('text=Setujui suara');await p.waitForSelector('.klipku');
+await p.click('text=/^Buat semua suara/');await p.click('text=Suaranya oke');await p.waitForSelector('.klipku');
 const pilih=async(sel,f)=>{const[fc]=await Promise.all([p.waitForEvent('filechooser'),p.locator(sel).first().click()]);await fc.setFiles(f)};
 m.tonton=()=>({asing:'Tikar kedua muncul di bawah.'});await pilih('.klipku >> text=Masukkan video',require('./mock.js').D+'/klip.mp4');await p.waitForFunction(()=>JSON.parse(localStorage['jadiin.projects'])[0].episode[0].cerita.adegan[0].video?.lihat);await diam();
 const c=m.cek.filter(c=>c.jenis=='PEMERIKSA VIDEO');ok('video diperiksa otomatis, '+c[0]?.foto+' potret',c.length==1&&c[0].foto>=3);ok('temuan tampil',/Tikar kedua/.test(await p.locator('.klipku').innerText()));

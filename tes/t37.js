@@ -29,7 +29,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('mulut bergerak hanya saat tokohnya bicara', /He waves\.\n/.test(mulut[0]) && /He jumps\. Oto is talking here/.test(mulut[0]) && !/Nobody talks/.test(mulut[0]) && /Nobody talks/.test(mulut[1]) && !/talking here/.test(mulut[1]), mulut.join('\n---\n'));
 
   // ---------- Isian ----------
-  await p.selectOption('#jenis', 'edukasi'); await p.waitForSelector('.edukasi'); ok('dibuka dari menu Jenis', new URL(p.url()).hash === '#/edukasi' && await utama() === 'Cari sumbernya');
+  await p.poster('edukasi'); await p.fill('#ed-topik', ''); await p.click('.kotak .utama'); ok('topik kosong ditegur di depan', /Tulis dulu topiknya/.test(await p.innerText('p.salah'))); await p.goto(U + '#/edukasi'); await p.waitForSelector('section.edukasi'); ok('isian edukasi terbuka', new URL(p.url()).hash === '#/edukasi' && await utama() === 'Cari sumbernya');
   await foto('formulir kosong'); await p.click('.bilah .utama'); ok('topik wajib diisi', /topiknya/.test(await kabar()) && !m.wiki);
   await p.click('.usul button >> nth=0'); ok('contoh topik mengisi kolomnya', /langit/.test(await p.inputValue('#ed-topik'))); await p.fill('#ed-topik', 'Kenapa bergadang bikin susah tidur');
   m.wikiSalah = 429; await p.click('.bilah .utama'); await p.waitForFunction(() => /membatasi/.test(document.getElementById('ed-kabar').textContent), null, { timeout: 12000 }); ok('Wikipedia penuh: dijelaskan, ditawari materi sendiri', /Materi sendiri/.test(await kabar()) && m.wiki.length === 2 && await p.inputValue('#ed-topik') !== ''); m.wikiSalah = 0;
@@ -52,11 +52,11 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('tiap fakta punya kalimat asli dari sumbernya', c.adegan[1].fakta.ok === true && c.adegan[1].fakta.kutip === ARTIKEL.Tidur.split('\n')[1] && c.adegan[0].fakta.klaim === false && c.adegan[1].papan.besar === '7 jam', JSON.stringify(c.adegan[1].fakta));
   ok('kartu penutup, sumber, dan tanda kesehatan', c.salam.edu && c.salam.sehat && c.salam.poin.join('|') === 'Tidur minimal 7 jam|Kurang tidur bikin susah fokus' && c.salam.cek.ok && /Sumber: Wikipedia \(Tidur\)\. Info umum, bukan pengganti dokter\./.test(c.caption), c.caption);
   ok('naskah juga dicek kesinambungannya', m.cek.some((y) => y.jenis === 'PENJAGA KESINAMBUNGAN'));
-  await p.click('.adegan button >> nth=1'); ok('sumber tampil di adegannya', /Orang dewasa sebaiknya tidur 7 jam/.test(await p.textContent('.isifakta.cocok')) && /Wikipedia: Tidur/.test(await p.textContent('.isifakta')) && !await p.$('.perlucek')); await foto('naskah dengan sumber');
-  await p.click('.adegan button >> nth=0'); ok('adegan cerita tidak dituduh', !!await p.$('.isifakta.cerita'));
+  await p.click('.adegan > button >> nth=1'); ok('sumber tampil di adegannya', /Orang dewasa sebaiknya tidur 7 jam/.test(await p.textContent('.isifakta.cocok')) && /Wikipedia: Tidur/.test(await p.textContent('.isifakta')) && !await p.$('.perlucek')); await foto('naskah dengan sumber');
+  await p.click('.adegan > button >> nth=0'); ok('adegan cerita tidak dituduh', !!await p.$('.isifakta.cerita'));
   // Pengguna mengubah kalimat dan tulisannya.
-  await p.click('.adegan button >> nth=1'); await p.fill('#narasi', 'Narator: Orang dewasa cukup tidur empat jam saja setiap malam.'); ok('kalimat yang diubah langsung ditandai', !!await p.$('.isifakta.basi') && await p.$$eval('.perlucek', (l) => l.length) === 1);
-  await p.fill('.duaisi .isi >> nth=0', '4 jam'); await p.waitForTimeout(500); await p.click('.adegan button >> nth=2'); await p.click('.adegan button >> nth=1'); ok('tulisan penting tersimpan', await p.inputValue('.duaisi .isi >> nth=0') === '4 jam');
+  await p.click('.adegan > button >> nth=1'); await p.fill('#narasi', 'Narator: Orang dewasa cukup tidur empat jam saja setiap malam.'); ok('kalimat yang diubah langsung ditandai', !!await p.$('.isifakta.basi') && await p.$$eval('.perlucek', (l) => l.length) === 1);
+  await p.fill('.duaisi .isi >> nth=0', '4 jam'); await p.waitForTimeout(500); await p.click('.adegan > button >> nth=2'); await p.click('.adegan > button >> nth=1'); ok('tulisan penting tersimpan', await p.inputValue('.duaisi .isi >> nth=0') === '4 jam');
   m.faktaku = (y) => { y.adegan.forEach((z) => Object.assign(z, { fakta: true, sumber: 0, kutip: '', sesuai: false, masalah: 'Sumber menulis 7 jam, bukan 4 jam.' })); return y; }; const dulu = m.calls.length;
   await p.click('.isifakta >> text=Cocokkan lagi'); await p.waitForSelector('.isifakta.tanpa'); await diam(); ok('yang salah dijelaskan, hanya adegan itu yang dicek', /Sumber menulis 7 jam/.test(await p.textContent('.isifakta')) && m.calls.length === dulu + 1 && JSON.parse(/^KALIMAT <<<(.+)>>>$/m.exec(m.calls.at(-1).t)[1]).length === 1);
   ok('bilahnya memberi tahu', /1 adegan belum terbukti/.test(await p.textContent('.bilah')) && /Adegan 2/.test(await p.textContent('.daftarperlu'))); await foto('fakta salah');
@@ -70,7 +70,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
     const F = await import('/js/foto.js'), M = await import('/js/simpan.js'), q = M.semua()[0], e = q.episode[0], b = new Blob([Uint8Array.from(atob(im), (c) => c.charCodeAt(0))], { type: 'image/jpeg' });
     for (const a of e.cerita.adegan) a.foto = await F.simpanFoto(b); Object.assign(e, { karakterOk: true, gambarOk: true, sunyi: true, suaraOk: true }); M.simpan(q);
   }, fs.readFileSync(`${__dirname}/data/fx-a.jpg`).toString('base64'));
-  await p.reload(); await p.waitForSelector('.tabvideo'); await p.click('.tabvideo button:has-text("Teks")'); await p.waitForSelector('#poin0'); ok('kartu penutup bisa diubah di tab Teks', await p.inputValue('#salam') === 'Tidur dulu, bro' && await p.inputValue('#poin1') === 'Kurang tidur bikin susah fokus' && /info umum/.test(await p.textContent('.panelvideo')));
+  await p.reload(); await p.waitForSelector('.tabvideo'); await p.click('.tabvideo button:has-text("Teks")'); await p.click('summary:has-text("Kartu penutup")'); await p.waitForSelector('#poin0'); ok('kartu penutup bisa diubah di tab Teks', await p.inputValue('#salam') === 'Tidur dulu, bro' && await p.inputValue('#poin1') === 'Kurang tidur bikin susah fokus' && /info umum/.test(await p.textContent('.panelvideo')));
   await p.fill('#judulfilm', 'Otakmu Lembur'); await p.waitForTimeout(400); ok('judul di awal video bisa diganti', (await data())[0].episode[0].cerita.judul === 'Otakmu Lembur');
   await p.fill('#poin2', 'Taruh HP sebelum tidur'); await foto('tab Teks');
   const f = await p.evaluate(async () => {

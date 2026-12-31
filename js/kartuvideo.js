@@ -12,7 +12,7 @@ import { pilihEfek, putarContoh, LEBAR, TINGGI } from './kartuefek.js';
 import { datar } from './bentuk.js';
 import { prewed, aksi } from './zaman.js';
 import { diApk, bagikan, simpanKeHp } from './perangkat.js';
-import { el, alat, tombol } from './ui.js';
+import { el, alat, tombol, lipat } from './ui.js';
 
 const TAB = [['adegan', 'rol', 'Adegan'], ['teks', 'huruf', 'Teks'], ['musik', 'piringan', 'Musik'], ['efek', 'tongkat', 'Efek'], ['sampul', 'bingkai', 'Sampul'], ['layar', 'bentuk', 'Layar']];
 let buka = { id: '', tab: '' }, mintaLagu = ''; // tab yang terbuka tetap sama walau layarnya digambar ulang
@@ -25,7 +25,7 @@ const isian = (id, judul, nilai, maks, f, bantu) => el('div', { class: 'isianv' 
 
 // klip = daftar video per adegan, kosong kalau episodenya tidak memakainya.
 // tampil() = gambar ulang pratinjau. hasil() = pilihannya berubah, tombol di bawah ikut berubah. suara() = musik atau bunyinya berubah. susun() = lama videonya berubah.
-export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, tombolPutar, klip }) {
+export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, pajang, tombolPutar, klip }) {
   const pw = prewed(e), laga = aksi(e), jual = iklan(e), punya = TAB.filter(([v]) => (v === 'efek' ? !laga : v !== 'adegan' || klip)), panel = el('div', { class: 'panelvideo' }), kotak = el('div', { class: 'alatvideo' });
   // Daftar video adegan yang baru muncul langsung dibuka, karena itu yang harus dikerjakan.
   if (buka.id !== e.id || !punya.some(([v]) => v === buka.tab) || klip && !buka.klip) buka = { id: e.id, tab: punya[0][0] };
@@ -35,23 +35,24 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
 
   const poin = [0, 1, 2].map((i) => e.cerita.salam?.poin?.[i] || '');
   function teks() {
-    const l = [el('div', { class: 'saklar2' }, saklar('teks', pw && !laga ? 'Teks di layar' : 'Teks mengikuti suara'), pw || jual ? null : saklar('judul', 'Judul di awal'))];
+    const tutup = [], l = [el('div', { class: 'saklar2' }, saklar('teks', pw && !laga ? 'Teks di layar' : 'Teks mengikuti suara'), pw || jual ? null : saklar('judul', 'Judul di awal'))];
     if (jual) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } }, lihat = () => keAdegan.akhir();
-      l.push(isian('salam', 'Nama di kartu penutup', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu penutup.'), isian('salam2', 'Slogan', s.kecil, 80, (v) => set('kecil', v)), isian('salam3', 'Ajakan', s.ajakan || '', 40, (v) => set('ajakan', v), 'Misalnya nomor WhatsApp atau nama toko.'), segmen('hias', 'Hiasan penutup', HIAS_IKLAN, s.hias, (v) => { set('hias', v); lihat(); }), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
+      tutup.push('Kartu penutup', isian('salam', 'Nama di kartu penutup', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu penutup.'), isian('salam2', 'Slogan', s.kecil, 80, (v) => set('kecil', v)), isian('salam3', 'Ajakan', s.ajakan || '', 40, (v) => set('ajakan', v), 'Misalnya nomor WhatsApp atau nama toko.'), segmen('hias', 'Hiasan penutup', HIAS_IKLAN, s.hias, (v) => { set('hias', v); lihat(); }), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
     } else if (e.edu) {
       const s = e.cerita.salam, set = (f) => { f(); catat(); tampil(); hasil(); }, lihat = () => keAdegan.akhir();
-      l[0].append(el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film.papan !== false, onchange: (x) => ubah('papan', x.target.checked) }), el('span', {}, 'Tulisan penting')));
-      l.push(isian('judulfilm', 'Judul di awal video', e.cerita.judul, 60, (v) => set(() => { e.cerita.judul = v.trim() || e.edu.topik.slice(0, 60); })), isian('salam', 'Kesimpulan di kartu penutup', s.besar, 60, (v) => set(() => { s.besar = v.trim() || e.edu.topik.slice(0, 60); })), [0, 1, 2].map((i) => isian(`poin${i}`, `Hal yang harus diingat ${i + 1}`, s.poin[i] || '', 70, (v) => set(() => { poin[i] = v.trim(); s.poin = poin.filter(Boolean); }), i === 2 ? `Sumbernya selalu tertulis di bawahnya.${s.sehat ? ' Topik kesehatan juga selalu diberi tanda info umum.' : ''}` : '')), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
+      l[0].append(el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film.papan !== false, onchange: (x) => ubah('papan', x.target.checked) }), el('span', {}), 'Tulisan penting'));
+      tutup.push('Judul dan kartu penutup', isian('judulfilm', 'Judul di awal video', e.cerita.judul, 60, (v) => set(() => { e.cerita.judul = v.trim() || e.edu.topik.slice(0, 60); })), isian('salam', 'Kesimpulan di kartu penutup', s.besar, 60, (v) => set(() => { s.besar = v.trim() || e.edu.topik.slice(0, 60); })), [0, 1, 2].map((i) => isian(`poin${i}`, `Hal yang harus diingat ${i + 1}`, s.poin[i] || '', 70, (v) => set(() => { poin[i] = v.trim(); s.poin = poin.filter(Boolean); }), i === 2 ? `Sumbernya selalu tertulis di bawahnya.${s.sehat ? ' Topik kesehatan juga selalu diberi tanda info umum.' : ''}` : '')), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
     } else if (e.cerita.salam) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } };
-      l.push(isian('salam', 'Ucapan di akhir video', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu ucapan.'), isian('salam2', 'Tulisan kecil di bawahnya', s.kecil, 90, (v) => set('kecil', v)), segmen('hias', 'Hiasan', HIAS.map((x) => [x, NAMA_HIAS[x]]), s.hias, (v) => { set('hias', v); keAdegan.akhir(); }));
+      tutup.push('Kartu ucapan', isian('salam', 'Ucapan di akhir video', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu ucapan.'), isian('salam2', 'Tulisan kecil di bawahnya', s.kecil, 90, (v) => set('kecil', v)), segmen('hias', 'Hiasan', HIAS.map((x) => [x, NAMA_HIAS[x]]), s.hias, (v) => { set('hias', v); keAdegan.akhir(); }));
     }
-    if (pw || !e.film.teks && !e.film.judul) return l; // Prewedding punya gaya tulisannya sendiri
+    const kartu = tutup.length ? lipat(tutup[0], `tutup${e.id}`, tutup.slice(1)) : null;
+    if (pw || !e.film.teks && !e.film.judul) return [...l, kartu]; // Prewedding punya gaya tulisannya sendiri
     const a = e.cerita.adegan.find((x) => x.narasi.trim()), k = (a?.narasi || 'Begini jadinya nanti').split(/\s+/).slice(0, 3).map((x, i) => ({ teks: x, dari: 0.15 + i * 0.62, sampai: 0.7 + i * 0.62 })), daftar = [];
     const kisi = el('div', { class: 'kisiefek', role: 'group', 'aria-label': 'Gaya teks' }, GAYA_TEKS.map(([v, n]) => { const c = el('canvas', { width: LEBAR * 2, height: TINGGI * 2, 'aria-hidden': 'true' }), b = el('button', { type: 'button', 'aria-pressed': String(gayaTeks(e.film) === v), onclick: () => { ubah('gayaTeks', v); for (const x of kisi.children) x.setAttribute('aria-pressed', String(x === b)); } }, c, el('span', {}, n)); daftar.push({ kanvas: c, gaya: v }); return b; }));
     Promise.all([ambilFoto((a || e.cerita.adegan[0]).foto).then((b) => b && bacaGambar(b)), muatTeks()]).then(([g]) => { if (g) putarContoh(kisi, daftar, g, (c, d, t) => { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, LEBAR, TINGGI); lukisPotong(c, { gayaTeks: d.gaya, warnaTeks: e.film.warnaTeks }, k, t, LEBAR / 2, TINGGI * 0.56, 14, LEBAR * 0.86); }, 0.9); }).catch(() => {});
-    return [...l, el('div', { class: 'isianv' }, el('h3', {}, 'Gaya teks'), kisi), warna('warnateks', 'Warna', WARNA_TEKS.some(([v]) => v === e.film.warnaTeks) ? e.film.warnaTeks : 'kuning', (v) => ubah('warnaTeks', v))];
+    return [...l, el('div', { class: 'isianv' }, el('h3', { class: 'sr' }, 'Gaya teks'), kisi), warna('warnateks', 'Warna', WARNA_TEKS.some(([v]) => v === e.film.warnaTeks) ? e.film.warnaTeks : 'kuning', (v) => ubah('warnaTeks', v)), kartu];
   }
 
   function musik() {
@@ -92,19 +93,18 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
   function sampulnya() {
     const s = () => sampul(p, e), kini = s(), [W, H] = ukuranSampul(e), k = el('canvas', { width: W / 2, height: H / 2, role: 'img', 'aria-label': 'Sampul video' }), pesan = el('p', { role: 'status' }), gbr = new Map();
     const ambilG = (i) => { const id = e.cerita.adegan[i].foto; if (!gbr.has(id)) gbr.set(id, ambilFoto(id).then((b) => b && bacaGambar(b)).catch(() => null)); return gbr.get(id); };
+    const bingkai = el('figure', { class: `kotaksampul${W > H ? ' lebar' : ''}` }, k, W > H ? null : el('i', { 'aria-hidden': 'true' }));
     let ke = 0;
     const gambarS = async () => { const n = ++ke, x = s(), [g] = await Promise.all([ambilG(x.adegan), muatTeks()]); if (n !== ke) return; const c = k.getContext('2d', { alpha: false }); if (g) lukisSampul(c, g, x, W / 2, H / 2, sampulAi(p)); };
-    const set = (nama, nilai) => { (e.sampul ||= {})[nama] = nilai; catat(); gambarS(); hasil(); if (s().kilas) tampil(); };
+    const set = (nama, nilai) => { (e.sampul ||= {})[nama] = nilai; catat(); gambarS(); hasil(); if (s().kilas) tampil(); pajang(bingkai); };
     const strip = el('div', { class: 'stripefek', role: 'group', 'aria-label': 'Gambar sampul' }, e.cerita.adegan.map((a, i) => (a.foto ? el('button', { type: 'button', 'aria-pressed': String(i === kini.adegan), 'aria-label': `Adegan ${i + 1}`, onclick: (x) => { set('adegan', i); for (const b of strip.children) b.setAttribute('aria-pressed', String(b === x.currentTarget)); } }, gambarFoto(a.foto), el('b', {}, String(i + 1))) : null)));
     const berkas = async () => { const c = document.createElement('canvas'), x = s(), g = await ambilG(x.adegan); await muatTeks(); if (!g) throw Object.assign(new Error('Gambarnya hilang dari perangkat ini.'), { kind: 'simpan' }); c.width = W; c.height = H; lukisSampul(c.getContext('2d', { alpha: false }), g, x, W, H, sampulAi(p)); return jadiBlob(c, 0.93); };
     const nama = `sampul-${e.cerita.judul.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'video'}.jpg`;
     const kerjakan = (f, jadi) => async () => { pesan.textContent = ''; try { await f(await berkas()); pesan.textContent = jadi; } catch (x) { if (x.name !== 'AbortError') pesan.textContent = x.kind ? x.message : 'Sampulnya gagal disimpan. Coba lagi.'; } };
     const bisaBagi = !diApk && !!navigator.canShare?.({ files: [new File(['x'], 'a.jpg', { type: 'image/jpeg' })] });
-    gambarS();
-    return [el('p', {}, 'Gambar depan untuk TikTok, Instagram, dan YouTube. Judulnya digambar app, jadi tidak ada huruf yang salah.'),
-      el('figure', { class: `kotaksampul${W > H ? ' lebar' : ''}` }, k, W > H ? null : el('i', { 'aria-hidden': 'true' })), W > H ? null : el('p', { class: 'tengahkan' }, 'Di halaman profil, yang terlihat hanya bagian di dalam garis.'),
-      el('div', { class: 'isianv' }, el('h3', {}, 'Gambar'), strip), isian('judulsampul', 'Judul', kini.teks, 60, (v) => set('teks', v), 'Dua sampai lima kata paling enak dibaca.'), isian('kecilsampul', 'Tulisan kecil', kini.kecil, 30, (v) => set('kecil', v)),
-      segmen('gayasampul', 'Gaya', GAYA_SAMPUL, kini.gaya, (v) => set('gaya', v)), segmen('letaksampul', 'Letak judul', LETAK, kini.letak, (v) => set('letak', v)), warna('warnasampul', 'Warna', kini.warna, (v) => set('warna', v)),
+    gambarS(); pajang(bingkai);
+    return [el('div', { class: 'isianv' }, el('h3', {}, 'Gambar'), strip), isian('judulsampul', 'Judul', kini.teks, 60, (v) => set('teks', v), 'Dua sampai lima kata paling enak dibaca.'), isian('kecilsampul', 'Tulisan kecil', kini.kecil, 30, (v) => set('kecil', v)),
+      segmen('gayasampul', 'Gaya', GAYA_SAMPUL, kini.gaya, (v) => set('gaya', v)), segmen('letaksampul', 'Letak judul', LETAK, kini.letak, (v) => set('letak', v)), warna('warnasampul', 'Warna', kini.warna, (v) => set('warna', v)), el('p', { class: 'petunjuk' }, `Judulnya digambar app, jadi tidak ada huruf yang salah.${W > H ? '' : ' Di halaman profil, yang terlihat hanya bagian di dalam garis.'}`),
       el('div', { class: 'geser' }, el('label', { for: 'besarsampul' }, 'Perbesar gambar'), el('span', {}), el('input', { type: 'range', id: 'besarsampul', min: 1, max: 2, step: 0.05, value: kini.besar, oninput: (x) => set('besar', Number(x.target.value)) })),
       el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: kini.kilas, onchange: (x) => { set('kilas', x.target.checked); tampil(); if (x.target.checked) keAdegan.akhir(); } }), el('span', {}), el('span', { class: 'ket' }, 'Tampilkan setengah detik di akhir video, supaya bisa dipilih jadi sampul saat mengunggah ke TikTok')),
       el('div', { class: 'aksi' }, tombol(diApk ? 'Simpan ke galeri' : 'Simpan sampul', kerjakan((b) => unduhBlob(b, nama), diApk ? 'Sampulnya ada di galeri, album Jadiin.' : 'Sampul tersimpan.')), diApk ? tombol('Bagikan', kerjakan(async (b) => bagikan(await simpanKeHp(b, nama), 'image/jpeg'), '')) : bisaBagi ? tombol('Bagikan', kerjakan((b) => navigator.share({ files: [new File([b], nama, { type: 'image/jpeg' })] }), '')) : null), pesan];
@@ -118,7 +118,7 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
   }
 
   const ISI = { adegan: () => [klip], teks, musik, efek: () => [jual || p.gaya === 'nyata' ? [segmen('filter', 'Filter film', FILTER, e.film.filter || 'tanpa', (v) => ubah('filter', v)), el('p', {}, 'Warna, cahaya, dan butiran seperti rekaman kamera sungguhan.')] : null, pilihEfek(p, e, { berubah: suara, keAdegan: keAdegan.lompat })], sampul: sampulnya, layar: layarnya };
-  function gambar() { panel.replaceChildren(...ISI[buka.tab]().flat(Infinity).filter(Boolean)); }
+  function gambar() { pajang(null); panel.replaceChildren(...ISI[buka.tab]().flat(Infinity).filter(Boolean)); }
   const tab = el('div', { class: 'tabvideo', role: 'group', 'aria-label': 'Alat video' }, punya.map(([v, g, n]) => el('button', { type: 'button', 'aria-pressed': String(v === buka.tab), onclick: (x) => { buka.tab = v; for (const b of tab.children) b.setAttribute('aria-pressed', String(b === x.currentTarget)); gambar(); } }, alat(g), n)));
   gambar(); kotak.append(tab, panel);
   return kotak;

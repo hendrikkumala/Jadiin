@@ -5,6 +5,6 @@ const L=async n=>{await p.waitForTimeout(350);const r=await p.evaluate(()=>{cons
 await proyek({prov:'openrouter',id:'fish-audio/s3-pro:free',nama:'Fish',kat:0,harga:'$0'},{karakterOk:false,gambarOk:false});await isi(p);await p.reload();await p.waitForSelector('.suaratokoh');await L('karakter');
 await p.goto(U+'#/p/px/buku');await p.waitForSelector('.buku');await L('buku');await p.goto(U+'#/p/px');await p.waitForSelector('.kebuku');await L('serial');
 await p.goto(U+'#/tim');await p.click('text=Praktis');await p.waitForSelector('.paket em:has-text("per video")');await L('praktis');await p.click('text=Atur sendiri');await p.waitForSelector('.cap');await L('manual');
-await p.goto(U+'#/');await p.waitForSelector('#bicara');await L('depan');
+await p.goto(U+'#/');await p.waitForSelector('#ubah');await L('depan');await p.click('#ubah');await p.waitForSelector('#bicara');await L('panel');
 await p.evaluate(()=>{const l=JSON.parse(localStorage['jadiin.projects']);const e=l[0].episode[0];e.karakterOk=true;e.gambarOk=true;l[0].narator.model='openrouter/fish-audio/s2-pro';l[0].narator.m={...l[0].narator.m,id:'fish-audio/s2-pro',nama:'Fish S2 Pro'};localStorage['jadiin.projects']=JSON.stringify(l)});await p.goto(U+'#/p/px/e1');await p.reload();await p.waitForSelector('text=Buka tahap Karakter');await L('suara');
 console.log(m.errs.join());console.log('GAGAL',bad);await b.close()})().catch(e=>{console.log('ERR',e.message.slice(0,300));process.exit(1)})

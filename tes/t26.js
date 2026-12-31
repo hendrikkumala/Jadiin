@@ -14,7 +14,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const foto = async (i) => { const [f] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.orangpw').nth(i).locator('text=/^Baca/').click()]); await f.setFiles(`${D}/fx-a.jpg`); };
 
   // ---------- Isian ----------
-  await p.goto(U); await p.waitForSelector('#ide'); await p.selectOption('#jenis', 'prewed'); await p.waitForSelector('.prewed'); await cek('isian');
+  await p.goto(U); await p.waitForSelector('#ide'); await p.poster('prewed'); await cek('depan'); await p.click('.kotak .utama'); await p.waitForSelector('section.prewed'); await cek('isian');
   ok('contoh lima kehidupan, tidak bisa lewat enam', await p.locator('.zamanpw li').count() === 5);
   await p.click('text=Tambah kehidupan'); ok('enam: tombol tambah hilang', await p.locator('.zamanpw li').count() === 6 && await p.locator('text=Tambah kehidupan').count() === 0);
   for (let i = 0; i < 3; i++) await p.locator('.zamanpw >> text=Hapus').nth(1).click(); ok('paling sedikit tiga', await p.locator('.zamanpw li').count() === 3 && await p.locator('.zamanpw >> text=Hapus').count() === 0);
@@ -33,20 +33,20 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Naskah ----------
   let kali = 0; m.zaman = (z) => { if (!kali++) z.zaman[0].baju2_en = 'dark blue robe, loose trousers'; return z; };
-  await utama(); await tunggu('Setujui naskah'); ok('alas kaki lupa disebut: Penulis diminta melengkapi', kali === 2 && /alas kaki/.test(m.calls.at(-1).t)); m.zaman = null; await cek('naskah');
+  await utama(); await tunggu('Ceritanya oke'); ok('alas kaki lupa disebut: Penulis diminta melengkapi', kali === 2 && /alas kaki/.test(m.calls.at(-1).t)); m.zaman = null; await cek('naskah');
   ok('isian sampai ke Penulis', /Ketemu di kedai kopi/.test(m.calls.at(-1).t) && /12 Desember 2026/.test(m.calls.at(-1).t) && /ROMANTIS/.test(m.calls.at(-1).t));
   ok('tahapnya tanpa Suara', (await p.locator('.tahap li').allInnerTexts()).map((t) => t.replace(/[^A-Za-z]/g, '')).join() === 'Data,Cerita,Karakter,Gambar,Video');
   let d = await data(), c = d.episode[0].cerita; ok('sepuluh adegan: dua sendiri, satu bertemu, lalu menikah', c.adegan.map((a) => a.babak).join() === 'dia1,dia2,temu,dia1,dia2,temu,dia1,dia2,temu,nikah' && c.zaman.length === 4 && c.adegan.filter((a) => a.vid).length === 3);
   ok('penutup dihitung sendiri', c.penutup.join('|') === `Butuh ${(2026 - 750).toLocaleString('id-ID')} tahun.|Akhirnya bersama.|Sekar & Raka|12 Desember 2026`); ok('tulisan AI tidak jadi HTML', await p.locator('.papan b:text-is("x")').count() === 0);
-  await p.locator('.adegan button').nth(2).click(); ok('baju dan judul zaman tampil', /Jubah hijau 1/.test(await p.innerText('.bajupw')) && /Chang'an/.test(await p.innerText('.periksa h2')));
+  await p.locator('.adegan > button').nth(2).click(); ok('baju dan judul zaman tampil', /Jubah hijau 1/.test(await p.innerText('.bajupw')) && /Chang'an/.test(await p.innerText('.periksa h2')));
   await p.fill('.periksa textarea', ''); await p.fill('.periksa textarea', 'Lampionnya cuma satu.'); await p.locator('.periksa textarea').blur(); await p.fill('[aria-label="Tempat di kartu 1"]', 'Kota Lama'); await p.locator('[aria-label="Tempat di kartu 1"]').blur(); await p.fill('[aria-label="Baris besar"]', 'Akhirnya sah.'); await p.locator('[aria-label="Baris besar"]').blur();
   d = await data(); ok('teks, kartu, dan penutup bisa diubah', d.episode[0].cerita.adegan[2].narasi === 'Lampionnya cuma satu.' && d.episode[0].cerita.zaman[0].nama === 'Kota Lama' && d.episode[0].cerita.penutup[1] === 'Akhirnya sah.');
 
   // ---------- Gambar ----------
-  await utama(); await tunggu('Gambar 2 tokoh'); await cek('wajah belum ada'); await utama(); await tunggu('Setujui karakter'); await cek('wajah'); ok('wajah digambar dari tulisan, bukan dari foto', m.lukis.length === 2 && m.lukis.every((l) => !(l.js.input_references || []).length && /grown adult/.test(l.js.prompt)));
+  await utama(); await tunggu('Gambar 2 tokoh'); await cek('wajah belum ada'); await utama(); await tunggu('Karakternya oke'); await cek('wajah'); ok('wajah digambar dari tulisan, bukan dari foto', m.lukis.length === 2 && m.lukis.every((l) => !(l.js.input_references || []).length && /grown adult/.test(l.js.prompt)));
   await utama(); await tunggu('Gambar semua'); await cek('gambar belum ada'); m.lukis = []; m.lama = 200;
   let tilik = 0; m.tilik = (t) => { if (/lantern 9|sendiri/.test(t)) return {}; return !tilik++ ? { asing: 'Ada mobil di jalan.' } : {}; };
-  await utama(); await tunggu('Setujui gambar'); m.lama = 0; await cek('gambar');
+  await utama(); await tunggu('Gambarnya oke'); m.lama = 0; await cek('gambar');
   const jenis = m.lukis.map((l) => (/another moment of the same film/.test(l.js.prompt) ? 'dia' : /Only one main character/.test(l.js.prompt) ? 'dia-tanpa' : 'temu')); console.log(jenis.join(' '));
   ok('pertemuan digambar dulu, lalu jadi contoh baju', jenis.slice(0, 4).every((j) => j === 'temu') && !jenis.includes('dia-tanpa') && jenis.filter((j) => j === 'dia').length >= 6); ok('dua gambar contoh tiap adegan', m.lukis.every((l) => l.js.input_references.length === 2));
   ok('barang salah zaman: digambar ulang otomatis', m.lukis.some((l) => /already existed in the year/.test(l.js.prompt)) && m.lukis.length >= 11); ok('Pemeriksa Zaman melihat semuanya', new Set(m.cek.filter((y) => y.jenis === 'PEMERIKSA ZAMAN').map((y) => y.t)).size >= 10 && !m.cek.some((y) => y.jenis === 'PENJAGA KESINAMBUNGAN'));
@@ -70,8 +70,8 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Pulihkan dari file')]); await fc.setFiles(`${S}/cek/prewed-${ukuran}.zip`); await p.waitForFunction(() => JSON.parse(localStorage['jadiin.projects'] || '[]').length === 1, null, { timeout: 15000 });
   const balik = await data(), rapi = (d) => JSON.stringify([d.templat, d.pasangan, d.gaya, d.episode[0].pw, d.episode[0].cerita.zaman, d.episode[0].cerita.penutup, d.episode[0].cerita.adegan.map((a) => [a.zaman, a.babak, a.detik, a.narasi, a.vid, a.rencana, a.tilik && { ...a.tilik, sig: 0 }])]); ok('cadangan pulih utuh', rapi(balik) === rapi(asal)); if (rapi(balik) !== rapi(asal)) console.log(rapi(asal).slice(0, 900), '\n', rapi(balik).slice(0, 900));
   const cekLagi = m.cek.length; await p.goto(`${U}#/p/${balik.id}/${balik.episode[0].id}`); await p.waitForSelector('.tahap'); await p.waitForTimeout(500); ok('hasil Pemeriksa ikut pulih', await p.evaluate(async () => { const { sudahDitilik } = await import('/js/prewed.js'), e = JSON.parse(localStorage['jadiin.projects'])[0].episode[0]; return e.cerita.adegan.every((a) => sudahDitilik(e, a)); }) && m.cek.length === cekLagi);
-  await p.goto(U + '#/'); await p.waitForSelector('#ide'); ok('prewedding tidak ikut di pilihan "untuk proyek"', await p.locator('#untuk').count() === 0);
+  await p.goto(U + '#/'); await p.poster('cerita'); await p.waitForSelector('#ide'); ok('prewedding tidak ikut di pilihan "untuk proyek"', await p.locator('#untuk').count() === 0);
   // Versi baru dengan wajah yang sama
-  await p.goto(`${U}#/prewed/${balik.id}`); await p.waitForSelector('.prewed'); ok('versi baru: nama terkunci, tanpa foto', await p.isDisabled('#pn0') && await p.locator('#izin').count() === 0); await cek('versi baru'); m.lukis = []; await utama(); await tunggu('Setujui naskah'); d = await data(); ok('versi kedua di proyek yang sama', d.episode.length === 2); await utama(); await tunggu('Gambar semua'); ok('wajahnya dipakai lagi', m.lukis.length === 0);
+  await p.goto(`${U}#/prewed/${balik.id}`); await p.waitForSelector('.prewed'); ok('versi baru: nama terkunci, tanpa foto', await p.isDisabled('#pn0') && await p.locator('#izin').count() === 0); await cek('versi baru'); m.lukis = []; await utama(); await tunggu('Ceritanya oke'); d = await data(); ok('versi kedua di proyek yang sama', d.episode.length === 2); await utama(); await tunggu('Gambar semua'); ok('wajahnya dipakai lagi', m.lukis.length === 0);
   await selesai();
 })().catch((e) => { console.log('ERR', e.message.slice(0, 600)); process.exit(1); });
