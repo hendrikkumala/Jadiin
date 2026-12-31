@@ -13,6 +13,7 @@ import { tilikGambar, sudahDitilik, temuanZaman } from './prewed.js';
 import { iklan } from './iklan.js';
 import { tilikProduk, sudahDicek, temuanIklan } from './naskahiklan.js';
 import { datar } from './bentuk.js';
+import { kameraAdegan, NAMA_KAMERA } from './kamera.js';
 
 const S = { type: 'string' }, I = { type: 'integer' }, B = { type: 'boolean' }, en = (l) => ({ type: 'string', enum: l });
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false }), arr = (items) => ({ type: 'array', items });
@@ -247,8 +248,9 @@ export async function periksaVideo(p, e, a, o) {
   if (!adaCatatan(c)) terapkanDiam(p, e, await buatCatatan(p, e, o));
   const blob = await ambilFoto(v.id);
   if (!blob) return;
-  const l = await bingkaiKlip(blob, a, 4, datar(p));
-  const out = await bertanya(`Kamu PEMERIKSA VIDEO. Ini ${l.length} potret berurutan dari satu video pendek, dari awal sampai akhir. Jawab apa adanya: yang BENAR-BENAR terlihat. Jangan menebak.
+  const l = await bingkaiKlip(blob, a, 4, datar(p)), kamera = v.kamera ?? kameraAdegan(p, e, a);
+  const out = await bertanya(`Kamu PEMERIKSA VIDEO. Ini ${l.length} potret berurutan dari satu video pendek, dari awal sampai akhir. Jawab apa adanya: yang BENAR-BENAR terlihat. Jangan menebak.${kamera ? `
+Kameranya memang bergerak (${NAMA_KAMERA[kamera].toLowerCase()}). Bagian tempat yang baru terlihat karena kameranya bergerak, dan tokoh yang terlihat dari sudut atau jarak lain, BUKAN kesalahan.` : ''}
 ${benda.length ? `- "benda": untuk tiap benda, "awal" = jumlahnya di potret pertama, "terbanyak" = jumlah terbanyak yang terlihat bersamaan di satu potret.\n${benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}\n` : ''}${t.length ? `- "tokoh": jumlah terbanyak tiap tokoh ini di satu potret.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}- "asing": benda, orang, atau tulisan yang tiba-tiba muncul padahal tidak ada di potret pertama dan tidak disebut kalimatnya. Satu kalimat bahasa Indonesia, kosong kalau tidak ada.
 - "berubah": ${iklan(e) ? 'produk atau orang yang bentuk, label, wajah, atau bajunya jelas berubah di tengah video, contoh hurufnya meleleh atau botolnya melengkung. Label yang hanya buram karena bergerak atau tertutup air BUKAN perubahan.' : 'tokoh yang wajah, warna, atau pakaiannya jelas berubah di tengah video.'} Kosong kalau tidak ada.
 ${prewed(e) || iklan(e) ? '- "janggal": satu kalimat bahasa Indonesia tentang kerusakan gambar yang langsung mengganggu penonton, contoh wajah rusak, tangan atau kaki berlebih, badan menembus benda. Gerakan yang kurang lengkap atau detail kecil yang tidak terlihat BUKAN kerusakan. Kosong kalau tidak ada.' : `- "cocok": apakah kejadiannya cocok dengan kalimat ini: ${kutip(a.narasi)} "alasan": satu kalimat bahasa Indonesia sederhana.`}`,

@@ -11,6 +11,8 @@ import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu, lipat } from './ui.js';
 import { prewed, nyata, aksi } from './zaman.js';
 import { datar } from './bentuk.js';
+import { punyaKamera } from './kamera.js';
+import { pilihKameraKlip, kameraBeda } from './kartukamera.js';
 
 let app = null; // { jalankan, gambarUlang, galat }
 export const pasangKlip = (x) => { app = x; };
@@ -151,7 +153,8 @@ function satu(p, e, a, film) {
       a.video && !bicara ? hasil : null,
       a.video && a.video.foto !== a.foto ? el('p', { class: 'k1' }, 'Gambarnya sudah diganti sejak video ini dibuat.') : null,
       bibirBasi(a) ? el('p', { class: 'k1' }, 'Suaranya sudah diganti, jadi bibirnya tidak pas lagi. Untuk sementara adegan ini memakai gambar bergerak.') : null,
-      ai && !pesanan && (!a.video || bibirBasi(a)) ? pilihCara(p, e, a, i) : null, pesan),
+      a.video && kameraBeda(p, e, i) ? el('p', { class: 'k1' }, `Gerak kameranya sudah diganti jadi "${kameraBeda(p, e, i)}". Buat ulang videonya supaya ikut.`) : null,
+      ai && !pesanan && (!a.video || bibirBasi(a)) ? pilihCara(p, e, a, i) : null, !pesanan && !a.video && punyaKamera(p, e) && caraVideo(a) === 'aksi' ? pilihKameraKlip(p, e, i, app.gambarUlang) : null, pesan),
       el('div', { class: 'aksi' }, pesanan ? tombol('Ambil videonya', () => jadikan(p, e, [a])) : ai && (!a.video || bibirBasi(a)) ? tombolHarga(p, e, [a], 'Jadikan video', 'biasa') : null, ai && !a.video ? null : [a.video ? null : [gambar(), perintah()], a.video && !pesanan ? null : berkas()],
       atur,
       a.video || ai ? lipat('Lainnya', `klip${e.id}${i}`, el('div', { class: 'kecil' }, a.video && !pesanan ? berkas('tautan') : null, a.video ? cekLagi : null, perintah('tautan'), gambar('tautan'), ai && !a.video ? berkas('tautan') : null, ai && a.video && !pesanan && !bibirBasi(a) ? tombolHarga(p, e, [a], 'Buat ulang', 'tautan', `Buat ulang video adegan ${i + 1}? Video yang sekarang diganti.`) : null, a.video ? tombol('Hapus video', () => tanyaDulu(`Hapus video adegan ${i + 1}? Adegannya kembali memakai gambar bergerak.`, 'Hapus', () => { const id = a.video.id; delete a.video; e.videoOk = 0; simpan(p, e); hapusFoto([id]); app.gambarUlang(); }), 'tautan') : null)) : null));

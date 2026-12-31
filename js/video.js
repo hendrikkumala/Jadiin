@@ -11,6 +11,7 @@ import { jadiWav } from './narator.js';
 import { caraVideo, bagianBicara, lamaVideo, perintahVideo, ukurVideo } from './gerak.js';
 import { bisaLihat, TIDAK_LIHAT, cariWajah, periksaVideo } from './pemeriksa.js';
 import { datar, RASIO, bidikWajah } from './bentuk.js';
+import { punyaKamera, kameraAdegan } from './kamera.js';
 export { bidikWajah };
 
 const API = 'https://openrouter.ai/api/v1/videos', HZ = 48000;
@@ -71,7 +72,7 @@ async function pesanan(p, e, a, o) {
   }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik), berkas = await ambilFoto(a.foto);
   if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
-  return { tugas: { cara: 'aksi' }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: RASIO(p), ...(m.bisu && { generate_audio: aksi(e) && !m.bunyiMahal }) } };
+  return { tugas: { cara: 'aksi', ...(punyaKamera(p, e) && { kamera: kameraAdegan(p, e, a) }) }, isi: { model: m.id, prompt: perintahVideo(p, e, a, pilih), frame_images: [{ ...(await gambarUrl(berkas)), frame_type: 'first_frame' }], duration: pilih, ...(m.res && { resolution: m.res }), aspect_ratio: RASIO(p), ...(m.bisu && { generate_audio: aksi(e) && !m.bunyiMahal }) } };
 }
 const sidik = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 16).map((x) => x.toString(16).padStart(2, '0')).join('');
 const jawaban = async (r) => { const t = await r.text(); let d = {}; try { d = JSON.parse(t); } catch {} return { status: r.status, ok: r.ok, d, info: JSON.stringify(d.error || t).slice(0, 2000) }; };
@@ -128,7 +129,7 @@ async function ambilHasil(a, o) {
 export async function buatKlip(p, e, a, o) {
   if (!adaTugas(a)) { delete a.tugas; await kirim(p, e, a, o); }
   const biaya = await tunggu(p, e, a, o), blob = await ambilHasil(a, o), { detik } = await ukurVideo(blob), t = a.tugas, lama = a.video, id = await simpanBerkas(blob);
-  a.video = { id, detik, foto: a.foto, ...(t.cara === 'bicara' && { di: t.di, nada: t.nada }) };
+  a.video = { id, detik, foto: a.foto, ...(t.cara === 'bicara' && { di: t.di, nada: t.nada }), ...(t.kamera !== undefined && { kamera: t.kamera }) };
   delete a.tugas; a.ke = (a.ke || 0) + 1; e.videoOk = 0;
   if (!simpan(p, e)) { a.video = lama; a.tugas = t; hapusFoto([id]); throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi videonya belum tersimpan. Hapus proyek lama, lalu ketuk "Ambil videonya".'); }
   o.tagih(biaya);

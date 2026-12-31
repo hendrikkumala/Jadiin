@@ -7,6 +7,7 @@ import { prewed, nyata, aksi } from './zaman.js';
 import { waktuAksi, hentakan, sapuan, jalanAksi, kameraAksi, warnaAksi, butiran, butirFilm, sapuSemua, judulZaman, teksAksi, penutupAksi, muatHuruf } from './filmaksi.js';
 import { berwajah, TANDA_AI } from './wajah.js';
 import { efekAdegan, kunciBunyi, bunyiEfek, denganGerak, lukisEfek, muatEfek } from './efek.js';
+import { kameraSemua, kameraGambar, denganKamera } from './kamera.js';
 import { waktuZaman, lukisKartu, lukisPenutup, kameraZaman, teksZaman } from './filmzaman.js';
 import { ukuranFilm, datar, pasangGambar, pasangLuas } from './bentuk.js';
 import { takarir, kartuJudul, muatTeks } from './gayateks.js';
@@ -162,6 +163,7 @@ const bunyinya = (f) => kunciBunyi(f.efek) + kunciMusik(f.atur);
 // Efek dan musik dibaca ulang setiap pilihannya berubah. Suaranya hanya dicampur lagi kalau bunyinya ikut berubah.
 export async function pasangEfek(f) {
   f.efek = f.laga ? [] : efekAdegan(f.p, f.e);
+  f.kamera = kameraSemua(f.p, f.e);
   if (f.jual || f.efek.some((x) => x?.id === 'percik')) await muatEfek();
   const kunci = bunyinya(f);
   if (f.kunciBunyi === kunci) return;
@@ -275,7 +277,9 @@ function tenagaAksi(f) {
 
 // ---------- Melukis satu bingkai ----------
 const halus = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+const kepalaGambar = (a) => (a.lihat?.foto === a.foto && a.lihat.kepala || (a.wajah?.foto === a.foto ? [a.wajah.kotak[1], a.wajah.kotak[3]] : null));
 function kamera(f, i, t) {
+  if (f.kamera?.[i]) return kameraGambar(f.kamera[i], f.babak[i], t, kepalaGambar(f.e.cerita.adegan[i]));
   const b = f.babak[i], u = Math.min(1.1, Math.max(0, (t - b.mulai) / b.lama)), g = b.ganti ? halus((t - b.ganti) / 0.5) : 0;
   // Bergantian: mendekat, geser ke samping, menjauh, naik. y positif = gambar bergeser ke atas, supaya wajah tidak tertutup teks.
   const [z, x, y] = [[1.05 + 0.09 * u, 0, 0.3 * u], [1.17, 0.8 - 1.6 * u, 0.3], [1.2 - 0.12 * u, 0, 0.3], [1.17, 0, 0.9 - 0.8 * u]][i % 4];
@@ -287,7 +291,8 @@ function kameraAlbum(f, i, t) { const b = f.babak[i], u = Math.min(1.1, Math.max
 const pasang = (c, f, g, w, h, k) => (f.p.album || datar(f.atur) || datar(f.p) ? pasangLuas(c, g, w, h, k, !!f.p.album) : pasangGambar(c, g, w, h, k));
 function gambarBabak(c, f, i, t, w, h) {
   const v = tampakKlip(f, i, t) && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v);
-  denganGerak(c, f, i, t, w, h, () => pasang(c, f, v || f.gambar[i], w, h, v ? bingkai(f.klip[i].atur) : f.p.album ? kameraAlbum(f, i, t) : f.jual ? kameraIklan(f.babak[i], i, t, i === f.babak.length - 1) : kamera(f, i, t)));
+  const k = v ? bingkai(f.klip[i].atur) : f.p.album ? kameraAlbum(f, i, t) : f.jual ? kameraIklan(f.babak[i], i, t, i === f.babak.length - 1) : kamera(f, i, t);
+  denganGerak(c, f, i, t, w, h, () => denganKamera(c, k, w, h, () => pasang(c, f, v || f.gambar[i], w, h, k)));
 }
 // Video dengan wajah asli selalu ditandai di akhir, termasuk cerita biasa.
 function tandaAi(c, f, t, w, h) {

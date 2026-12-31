@@ -9,12 +9,14 @@ import { GAYA_SAMPUL, LETAK, sampul, ukuranSampul, lukisSampul, sampulAi } from 
 import { HIAS, NAMA_HIAS } from './salam.js';
 import { masukkanLagu, mulaiLagu, laguDipakai } from './lagu.js';
 import { pilihEfek, putarContoh, LEBAR, TINGGI } from './kartuefek.js';
+import { pilihKamera } from './kartukamera.js';
+import { punyaKamera } from './kamera.js';
 import { datar } from './bentuk.js';
 import { prewed, aksi } from './zaman.js';
 import { diApk, bagikan, simpanKeHp } from './perangkat.js';
 import { el, alat, tombol, lipat } from './ui.js';
 
-const TAB = [['adegan', 'rol', 'Adegan'], ['teks', 'huruf', 'Teks'], ['musik', 'piringan', 'Musik'], ['efek', 'tongkat', 'Efek'], ['sampul', 'bingkai', 'Sampul'], ['layar', 'bentuk', 'Layar']];
+const TAB = [['adegan', 'rol', 'Adegan'], ['teks', 'huruf', 'Teks'], ['musik', 'piringan', 'Musik'], ['kamera', 'kamera', 'Kamera'], ['efek', 'tongkat', 'Efek'], ['sampul', 'bingkai', 'Sampul'], ['layar', 'bentuk', 'Layar']];
 let buka = { id: '', tab: '' }, mintaLagu = ''; // tab yang terbuka tetap sama walau layarnya digambar ulang
 // CSP halaman ini menolak style di dalam atribut, jadi warnanya dipasang lewat properti.
 const corak = (e, nama, nilai) => { e.style[nama] = nilai; return e; };
@@ -23,13 +25,14 @@ const segmen = (id, judul, opsi, nilai, f) => el('fieldset', { class: 'pilihgera
 const warna = (id, judul, nilai, f) => el('fieldset', { class: 'pilihgerak' }, el('legend', {}, judul), el('div', { class: 'warnateks' }, WARNA_TEKS.map(([v, n, w]) => el('label', { title: n }, el('input', { type: 'radio', name: id, value: v, checked: v === nilai, 'aria-label': n, onchange: () => f(v) }), corak(el('span'), 'background', w)))));
 const isian = (id, judul, nilai, maks, f, bantu) => el('div', { class: 'isianv' }, el('label', { for: id }, judul), el('input', { type: 'text', id, value: nilai, maxlength: maks, autocomplete: 'off', oninput: (x) => f(x.target.value) }), bantu ? el('p', {}, bantu) : null);
 
-// klip = daftar video per adegan, kosong kalau episodenya tidak memakainya.
+// klip() = daftar video per adegan, kosong kalau episodenya tidak memakainya. Disusun lagi tiap tabnya dibuka, karena gerak kameranya bisa diganti di tab lain.
 // tampil() = gambar ulang pratinjau. hasil() = pilihannya berubah, tombol di bawah ikut berubah. suara() = musik atau bunyinya berubah. susun() = lama videonya berubah.
 export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, pajang, tombolPutar, klip }) {
-  const pw = prewed(e), laga = aksi(e), jual = iklan(e), punya = TAB.filter(([v]) => (v === 'efek' ? !laga : v !== 'adegan' || klip)), panel = el('div', { class: 'panelvideo' }), kotak = el('div', { class: 'alatvideo' });
+  let daftar = klip(); const adaKlip = !!daftar;
+  const pw = prewed(e), laga = aksi(e), jual = iklan(e), punya = TAB.filter(([v]) => (v === 'efek' ? !laga : v === 'kamera' ? punyaKamera(p, e) : v !== 'adegan' || adaKlip)), panel = el('div', { class: 'panelvideo' }), kotak = el('div', { class: 'alatvideo' });
   // Daftar video adegan yang baru muncul langsung dibuka, karena itu yang harus dikerjakan.
-  if (buka.id !== e.id || !punya.some(([v]) => v === buka.tab) || klip && !buka.klip) buka = { id: e.id, tab: punya[0][0] };
-  buka.klip = !!klip;
+  if (buka.id !== e.id || !punya.some(([v]) => v === buka.tab) || adaKlip && !buka.klip) buka = { id: e.id, tab: punya[0][0] };
+  buka.klip = adaKlip;
   const catat = () => simpan(p, e), ubah = (nama, nilai) => { e.film[nama] = nilai; catat(); tampil(); hasil(); };
   const saklar = (nama, teks) => el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film[nama], onchange: (x) => { ubah(nama, x.target.checked); if (nama === 'teks') gambar(); } }), el('span', {}), teks);
 
@@ -117,7 +120,7 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
       el('p', {}, asal && asal !== ini ? `Gambarnya dibuat ${asal === 'tegak' ? 'tegak' : 'mendatar'}, jadi ditaruh di tengah dengan latar kabur. Supaya penuh satu layar, pilih "${asal === 'tegak' ? 'Mendatar' : 'Tegak'}" saat membuat proyek baru.` : 'Bisa diganti kapan saja tanpa biaya. Satu cerita boleh jadi dua video, tegak dan mendatar.')];
   }
 
-  const ISI = { adegan: () => [klip], teks, musik, efek: () => [jual || p.gaya === 'nyata' ? [segmen('filter', 'Filter film', FILTER, e.film.filter || 'tanpa', (v) => ubah('filter', v)), el('p', {}, 'Warna, cahaya, dan butiran seperti rekaman kamera sungguhan.')] : null, pilihEfek(p, e, { berubah: suara, keAdegan: keAdegan.lompat })], sampul: sampulnya, layar: layarnya };
+  const ISI = { adegan: () => { const l = daftar || klip(); daftar = null; return [l]; }, teks, musik, efek: () => [jual || p.gaya === 'nyata' ? [segmen('filter', 'Filter film', FILTER, e.film.filter || 'tanpa', (v) => ubah('filter', v)), el('p', {}, 'Warna, cahaya, dan butiran seperti rekaman kamera sungguhan.')] : null, pilihEfek(p, e, { berubah: suara, keAdegan: keAdegan.lompat })], kamera: () => [pilihKamera(p, e, { berubah: suara, keAdegan })], sampul: sampulnya, layar: layarnya };
   function gambar() { pajang(null); panel.replaceChildren(...ISI[buka.tab]().flat(Infinity).filter(Boolean)); }
   const tab = el('div', { class: 'tabvideo', role: 'group', 'aria-label': 'Alat video' }, punya.map(([v, g, n]) => el('button', { type: 'button', 'aria-pressed': String(v === buka.tab), onclick: (x) => { buka.tab = v; for (const b of tab.children) b.setAttribute('aria-pressed', String(b === x.currentTarget)); gambar(); } }, alat(g), n)));
   gambar(); kotak.append(tab, panel);

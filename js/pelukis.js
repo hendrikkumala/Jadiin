@@ -12,6 +12,7 @@ import { asli, berwajah, fotoAsli } from './wajah.js';
 import { cariTokoh, bajuTokoh, bahanAdegan, kalimatBahan, ciriBahan } from './bahan.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 import { BINGKAI } from './bentuk.js';
+import { kameraAdegan } from './kamera.js';
 
 const mesin = () => tim().pilih.pelukis;
 export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
@@ -58,7 +59,9 @@ export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = ''
   // Gambar untuk video = momen sebelum aksi, dengan ruang kosong supaya ada tempat untuk bergerak.
   const awal = pakaiAwal(p, e, a);
   const isi = awal ? `This is the opening frame of a video, the instant right before the action: ${bersih(a.rencana.awal)}` : `Action: ${bersih(a.aksi_en || a.pose_en)}`, lensa = awal && a.cara === 'bicara' ? 'medium shot at eye level, the speaking character is large and close to the viewer, head turned in three-quarter view toward the viewer, the slightly open mouth clearly visible and not covered by anything (a trunk is lifted up to the side)' : awal ? 'medium wide shot at eye level, whole bodies visible, free space around and above the characters so there is room to move' : kamera(e, a);
-  return `${BINGKAI(p)} full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}. ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
+  // Kamera yang memutar memperlihatkan latarnya lama sekali, dan tulisan di papan nama berubah jadi huruf ngawur.
+  const polos = awal && kameraAdegan(p, e, a) === 'putar' ? ' Walls, buildings and stalls in the background are plain, without signs, billboards, neon letters or posters.' : '';
+  return `${BINGKAI(p)} full-frame illustration of one moment in a story. Place: ${bersih(a.latar_en)}.${polos} ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${gaya(p)}. Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------

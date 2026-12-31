@@ -1,6 +1,7 @@
 // Bagian film untuk template Video edukasi: tulisan penting (angka atau istilah) dan kartu penutup berisi kesimpulan dan sumbernya. Semuanya digambar app, jadi angkanya tidak pernah salah tulis.
 import { HURUF, baris, warnaTeks } from './gayateks.js';
 import { kabur, bidikWajah } from './bentuk.js';
+import { besarMiring } from './kamera.js';
 import { angka, barisSumber, INFO_SEHAT } from './edukasi.js';
 
 export const LAMA_EDU = 5.6;
@@ -28,7 +29,7 @@ function kepalaDiLayar(f, i, waktu, w, h, kamera) {
     const k = kamera(t); let [y0, y1] = isi || [], lw = g.width, lh = g.height;
     if (k.klip && f.klip[i].atur.di !== undefined && muka) { const r = bidikWajah(lw, lh, muka); [y0, y1] = [muka[1], muka[3]].map((y) => (y * lh - r.y) / r.h); lw = r.w; lh = r.h; } // gambar video bicara sudah didekatkan
     if (y0 === undefined) return null;
-    const gh = lh * Math.max(w / lw, h / lh) * k.z; return [y0, y1].map((y) => ((h - gh) / 2 * (1 + k.y) + y * gh) / h);
+    const gh = lh * Math.max(w / lw, h / lh) * k.z; return [y0, y1].map((y) => 0.5 + (((h - gh) / 2 * (1 + k.y) + y * gh) / h - 0.5) * besarMiring(k, w, h));
   }).filter(Boolean);
   return l.length ? [Math.min(...l.map((x) => x[0])), Math.max(...l.map((x) => x[1]))] : null;
 }

@@ -202,8 +202,17 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Bunyi hanya untuk hentakan, kilat, dan hujan. `pasangEfek(f)` mencampur ulang suara hanya kalau bunyinya berubah.
 - Aksi romantis memakai efek laganya sendiri di `js/film.js`, tidak memakai `js/efek.js`.
 
+## Gerak kamera (permintaan pemilik, 31 Desember 2026: "tambahan angle kamera ... bisa berputar saat film action")
+- Enam gerak di `js/kamera.js`: `putar`, `kejar`, `dekat`, `naik`, `goyang`, `pelan`; kosong = Tenang. Satu daftar untuk dua hasil: kalimat perintah di video AI (`kalimatKamera`, lewat `perintahVideo`), dan versi ringannya di gambar bergerak (`kameraGambar`, dipakai `js/film.js`).
+- `e.film.kamera`: 'otomatis' (bawaan episode baru), 'sendiri' (`adegan.kamera`), atau 'tanpa'. **Tidak ada isinya = episode dari sebelum fitur ini, tetap tenang.** Sebelum tahap Video `e.film` belum ada, jadi dianggap otomatis. `video.kamera` = gerak yang dipesan; beda dengan pilihannya sekarang = pengguna diberi tahu untuk membuat ulang.
+- Otomatis = aturan kata seperti efek. Gerak yang ramai (`HEBOH`) tidak pernah di dua adegan berturut-turut. Menambah kata: tambahkan juga contohnya di `tes/t38.js`.
+- **Selalu tenang** (`punyaKamera`, `kameraTerkunci`): iklan, prewedding, album foto, wajah asli, dan adegan bicara. Jangan dilonggarkan tanpa tes asli: wajah, label, dan bibir mudah berubah saat kameranya bergerak.
+- Tes asli Mischief 2 (4 klip 5 detik, 4 gambar, $0,44): memutar, mengejar, mendekat cepat, dan naik berhasil, tokohnya tetap sama. Putarannya sengaja hanya seperempat lingkaran. Temuan: tulisan neon di latar jadi huruf ngawur saat diputari (Pelukis sekarang diminta tidak menggambar papan tulisan di adegan `putar`), dan lantainya sempat berganti bahan saat mengejar (kalimatnya sudah ditambah, belum dites ulang). Goyang dan Mendekat pelan belum dites di video AI.
+- Pemeriksa Video diberi tahu geraknya, supaya latar yang baru terlihat tidak dianggap kesalahan.
+- Tulisan penting di Video edukasi tetap menghindari wajah: `kepalaDiLayar` ikut menghitung gerak dan kemiringannya.
+
 ## Tujuh fitur (permintaan pemilik "masukan semua", 31 Desember 2026)
-- **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Efek, Sampul, Layar. Isian kartu penutup dilipat di tab Teks, dan sampul tampil di tempat videonya. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
+- **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Kamera, Efek, Sampul, Layar. Isian kartu penutup dilipat di tab Teks, dan sampul tampil di tempat videonya. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
 - **Gaya teks** (`js/gayateks.js`): 6 gaya, 6 warna. Kata yang diucapkan menyala dari `b.kata` (perkiraan waktu per kata, meleset sekitar 0,08 detik di tes). Semua gambar film murni dari waktunya: detik yang sama selalu menghasilkan gambar yang sama.
 - **Lagu sendiri** (`js/lagu.js`): disimpan di perangkat, hanya potongan yang dipakai yang dibuka (`pustaka/mediabunny.min.mjs`, cadangannya `decodeAudioData`), karena membuka lagu utuh di HP bisa menghabiskan memori. Filenya dihapus hanya kalau tidak ada episode yang memakainya (`laguDipakai`). Selalu ada kalimat soal izin lagu. **Jangan menyediakan atau mencarikan lagu terkenal.**
 - **Sampul** (`js/sampul.js`): judul digambar app, bukan AI, supaya tidak ada huruf yang salah. `kilas` = sampul tampil 0,5 detik terakhir, untuk dipilih sebagai sampul di TikTok.
@@ -313,6 +322,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/poster.js` | Poster jenis video di halaman depan dan isian awalnya |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
+| `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |

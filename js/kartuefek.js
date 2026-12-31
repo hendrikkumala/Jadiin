@@ -2,6 +2,8 @@
 import { simpan } from './simpan.js';
 import { ambilFoto, bacaGambar, gambarFoto } from './foto.js';
 import { KELOMPOK, KUAT, NAMA_EFEK, efekOtomatis, sahEfek, denganGerak, lukisEfek, muatEfek } from './efek.js';
+import { kameraGambar, denganKamera } from './kamera.js';
+import { pasangGambar } from './bentuk.js';
 import { el, tombol } from './ui.js';
 
 const PILIH = [['otomatis', 'Otomatis'], ['sendiri', 'Atur sendiri'], ['tanpa', 'Tanpa']], LAMA = 3.2;
@@ -18,6 +20,7 @@ export function putarContoh(kotak, daftar, gambar, tambah = null, awal = 1.62) {
   const satu = (d, t) => {
     const c = d.kanvas.getContext('2d', { alpha: false }), f = { efek: [d.efek], babak: [{ mulai: 0, lama: LAMA, ganti: 1.5 }] }, s = Math.max(LEBAR / gambar.width, TINGGI / gambar.height) * 1.04, W = gambar.width * s, H = gambar.height * s;
     c.setTransform(d.kanvas.width / LEBAR, 0, 0, d.kanvas.width / LEBAR, 0, 0); c.imageSmoothingQuality = 'high';
+    if (d.kamera !== undefined) { const k = d.kamera ? kameraGambar(d.kamera, f.babak[0], t) : { z: 1.05 + 0.09 * t / LAMA, x: 0, y: 0 }; denganKamera(c, k, LEBAR, TINGGI, () => pasangGambar(c, gambar, LEBAR, TINGGI, { ...k, y: Math.max(-1, k.y - 0.5) })); return; } // kotaknya lebih pendek dari layar video, jadi bagian atasnya diutamakan
     denganGerak(c, f, 0, t, LEBAR, TINGGI, () => c.drawImage(gambar, (LEBAR - W) / 2, (TINGGI - H) * 0.35, W, H));
     if (tambah) { tambah(c, d, t); return; }
     // Efek yang menyalin gambarnya sendiri memakai ukuran asli kanvas, jadi skalanya dilepas dulu.
