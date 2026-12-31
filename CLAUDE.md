@@ -10,7 +10,11 @@ Pemilik: Hendrik (GitHub `hendrikkumala`). Berbahasa Indonesia, pengalaman codin
 - Kalau pekerjaan butuh model lain (Sonnet / Opus), **kabari dulu** supaya pemilik mengganti model.
 - Jangan pernah minta atau terima API key di chat. Key hanya diisi di dalam app.
 - **Tes AI:** model gratis langsung jalan; model berbayar **kabari perkiraan biaya dulu**, lalu laporkan biaya asli setelahnya.
+- Kalau saldo provider hampir habis atau perlu diisi, kabari pemilik sebelum mulai.
 - Uji dulu sebelum terbit. Repo `gaby` tidak ikut diubah saat mengerjakan Jadiin.
+- **Repo ini publik.** Foto, wajah, merek, dan video milik pemilik atau orang lain tidak boleh masuk ke repo, contoh, atau tutorial. Kirim langsung lewat chat. Untuk contoh, buat tokoh dan produk karangan.
+- Ikon, menu, dan tombol baru dirender dengan `aset/studio.py`. Tampilannya profesional, tidak kekanak-kanakan.
+- Tes AI asli memakai kunci OpenRouter yang tersimpan di environment cloud pemilik (kirim kunci palsu, perantaranya yang mengisi). Jangan meminta kuncinya.
 
 ## Apa ini
 Web app statis (tanpa build, ES modules), GitHub Pages dari `main`: https://hendrikkumala.github.io/Jadiin/

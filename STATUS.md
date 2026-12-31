@@ -30,7 +30,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Template **Iklan produk** (31 Desember 2026): dari foto produk, label dicocokkan, efek air, filter film, kartu penutup | Jadi. Dites asli sampai MP4 (iklan air minum 27 detik), menunggu pendapat pemilik |
 | **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
-| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
+| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #16, 31 Desember 2026). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
 
@@ -70,14 +70,15 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
+1. Perbaiki temuan pemilik setelah mencoba alur baru di HP, dan pendapatnya tentang iklan air minum dan tutorial (31 Desember 2026).
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-3. Template berikutnya: **Edukasi** (fakta dicek ke sumber).
-4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
-5. Perintah lewat chat Produser selain mencatat.
-6. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-7. Versi PC (Windows).
-8. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
+3. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
+4. Template berikutnya: **Edukasi** (fakta dicek ke sumber).
+5. Mode otomatis untuk gambar bergerak, dengan batas biaya.
+6. Perintah lewat chat Produser selain mencatat.
+7. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+8. Versi PC (Windows).
+9. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.
