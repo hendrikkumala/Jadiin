@@ -21,7 +21,10 @@ async function buka() { await sh(`am start -W -n ${PKG}/.MainActivity`); const w
 
   // Login di browser HP, lalu kembali ke aplikasi
   await p.reload(); await p.waitForSelector('#ide'); await p.fill('#ide', 'Kucing takut air'); await p.click('button:text-is("Jadiin")'); await p.waitForSelector('.sambungku .paket'); await foto('2-pilih-tim'); await p.click('text=Login ke OpenRouter, lalu lanjut');
-  await sampai('browser HP terbuka', async () => !(await depan()).includes(PKG)); await foto('3-login'); ok(`login terbuka di luar aplikasi (${(await depan()).split(' ').find((t) => t.includes('/')) || '?'})`, true);
+  await sampai('browser HP terbuka', async () => !(await depan()).includes(PKG));
+  // Chrome berpindah layar beberapa kali saat pertama dibuka. Kalau belum selesai, layarnya muncul lagi di atas Jadiin setelah login.
+  { let lama = '', diam = 0; await sampai('layar browser HP selesai berpindah', async () => { const d = await depan(); diam = d === lama && !d.includes('IntentDispatcher') ? diam + 1 : 0; lama = d; await jeda(1000); return diam >= 4; }, 90000); }
+  await foto('3-login'); ok(`login terbuka di luar aplikasi (${(await depan()).split(' ').find((t) => t.includes('/')) || '?'})`, true);
   await sh(`am start -W -a android.intent.action.VIEW -d 'jadiin://login?code=KODE' ${PKG}`); await p.waitForSelector('.ide article', { timeout: 40000 }); ok('kembali dari login: ide langsung dikerjakan', m.tukar?.code === 'KODE' && (await depan()).includes(PKG)); await foto('4-ide');
 
   // Suara sampai video
