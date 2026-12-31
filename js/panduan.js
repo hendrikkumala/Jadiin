@@ -3,6 +3,7 @@ import { tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, uang, tersambung, akun, daftar } from './provider.js';
 import { beriKabar, bukaTugas, kerjakan, pesan, sambungan, statusProv, pilihPaket, pasangPaket, susunPraktis, intipPaket, pakaiLayar, kembalikanFokus } from './tim.js';
 import { HADIAH } from './gratis.js';
+import { TUTORIAL, layarTutorial, pilihTutorial } from './tutorial.js';
 import { diApk, tempat as wadah, rilisTerbaru, versiIni, APK } from './perangkat.js';
 import { el, alat, tombol } from './ui.js';
 
@@ -116,13 +117,16 @@ function pasangAndroid() {
 }
 let gambar = () => {}, terakhir = '';
 export function layarPanduan(layar, jalur, ulang) {
-  if (!JALUR[jalur]) jalur = tim().paket && tim().paket !== 'gratis' ? 'praktis' : 'gratis';
+  if (Object.hasOwn(TUTORIAL, jalur)) { beriKabar(''); terakhir = jalur; return layarTutorial(layar, jalur); }
+  if (!Object.hasOwn(JALUR, jalur)) jalur = tim().paket && tim().paket !== 'gratis' ? 'praktis' : 'gratis';
   if (jalur !== terakhir) { if (terakhir) beriKabar(''); terakhir = jalur; tempat = 0; }
   pakaiLayar(ulang); gambar = ulang;
   document.title = 'Panduan - Jadiin';
   const buka = [...layar.querySelectorAll('.macet[open] summary')].map((x) => x.textContent), kabar = pesan();
   layar.replaceChildren(el('section', { class: 'tim panduan' },
-    el('header', {}, alat('rambu'), el('div', {}, el('h1', {}, 'Panduan'), el('p', {}, 'Pilih cara yang cocok untukmu. Semuanya bisa diganti kapan saja.'))),
+    el('header', {}, alat('rambu'), el('div', {}, el('h1', {}, 'Panduan'), el('p', {}, 'Mulai dari tutorial bergambar, atau langsung ke cara menyambungkan AI.'))),
+    el('h2', { id: 'judultutorial' }, 'Tutorial langkah demi langkah'), pilihTutorial(),
+    el('h2', { class: 'judulsambung' }, 'Menyambungkan AI'), el('p', {}, 'Pilih cara yang cocok untukmu. Semuanya bisa diganti kapan saja.'),
     el('nav', { class: 'jalur', 'aria-label': 'Cara memakai AI' }, Object.entries(JALUR).map(([id, [nama, ket]]) => el('a', { href: `#/panduan/${id}`, 'aria-current': id === jalur ? 'page' : undefined }, el('b', {}, nama), el('span', {}, ket)))),
     el('div', { class: 'isijalur' }, tempat ? null : kabar, { gratis, praktis, api, model }[jalur]()),
     el('div', { class: 'carapakai' },

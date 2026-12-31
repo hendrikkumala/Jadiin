@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -421,7 +421,67 @@ def lentera(m):
     for i in range(n): f.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
     me = D.meshes.new('b'); me.from_pydata(v, [], f); q = put(me, k, False, (0, 0, 1.52), (0, -20, 0)); z = q.modifiers.new('s', 'SOLIDIFY'); z.thickness = .09; z.offset = 0; o.append(q)
     group(o, (0, 0, -.12), (0, 0, 12)); return (0, -8, 2.1), 3.9
-ICON = dict(putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def halus(prof, k=8):
+    # Melengkungkan garis profil (Catmull-Rom), supaya sisinya tidak bersudut.
+    out = []
+    for i in range(len(prof) - 1):
+        a, b, c, d = prof[max(0, i - 1)], prof[i], prof[i + 1], prof[min(len(prof) - 1, i + 2)]
+        for j in range(k): t = j / k; out.append(tuple(max(0, .5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - w) * t * t + (3 * q - p - 3 * r + w) * t ** 3)) if n == 0 else .5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - w) * t * t + (3 * q - p - 3 * r + w) * t ** 3) for n, (p, q, r, w) in enumerate(zip(a, b, c, d))))
+    return out + [prof[-1]]
+def botol(m):
+    # Botol minum bening: badan beralur, label gading bergaris oranye, tutup oranye bergerigi.
+    kaca = mat('plastik', (.5, .78, .93), .06, glass=.45, coat=1); gading = mat('label', (.9, .87, .8), .5, coat=.2); o = []
+    prof = [(0, -1.75), (.42, -1.75), (.53, -1.66), (.56, -1.5)]
+    for i in range(4): z = -1.36 + i * .17; prof += [(.56, z - .05), (.525, z), (.56, z + .05)]
+    prof += [(.56, -.62), (.54, -.6), (.54, .42), (.56, .44), (.56, .56), (.5, .84), (.36, 1.08), (.235, 1.2), (.22, 1.28), (.22, 1.42), (0, 1.42)]
+    o += [lathe(kaca, prof, n=128, sharp=50), lathe(gading, [(.545, -.56), (.568, -.55), (.568, .37), (.545, .38)], n=128), lathe(m['orange'], [(.57, -.42), (.576, -.41), (.576, -.24), (.57, -.23)], n=128), lathe(m['ink'], [(.57, -.14), (.574, -.135), (.574, -.105), (.57, -.1)], n=128)]
+    o += [cyl(kaca, .275, .06, (0, 0, 1.3), b=.02), cyl(m['orange'], .27, .3, (0, 0, 1.5), b=.04)] + [box(m['orange'], (.03, .035, .24), (.268 * math.cos(a), .268 * math.sin(a), 1.49), (0, 0, math.degrees(a)), .008) for a in [i * math.pi / 16 for i in range(32)]]
+    o.append(cyl(m['orange'], .17, .012, (0, -.575, .13), (90, 0, 0), .004))
+    # Embun di badannya
+    for i in range(46):
+        a = random.uniform(-math.pi, 0); z = random.choice([random.uniform(-1.6, -.66), random.uniform(.48, .8)]); r = .565 if z < .5 else .565 - (z - .5) * .22; u = random.uniform(.016, .04); o.append(ell(kaca, (u, u, u * 1.25), (r * math.cos(a), r * math.sin(a), z)))
+    group(o, (0, 0, .1), (0, 14, 0)); return (0, -8, 1.3), 4.0
+def tetesan(m):
+    # Setetes air besar jatuh ke permukaan air dan memercikkan mahkota kecil.
+    air = mat('air', (.2, .6, .86), .04, glass=.35, coat=1); dalam = mat('dalam', (.1, .42, .68), .12, coat=1)
+    o = [lathe(air, halus([(0, -.74), (.34, -.67), (.62, -.43), (.74, -.1), (.68, .22), (.48, .58), (.26, .94), (.1, 1.26), (0, 1.5)]), (0, 0, .46), n=128, sharp=80)]
+    o += [lathe(dalam, [(0, -1.36), (1.46, -1.36)] + halus([(1.6, -1.3), (1.58, -1.2), (1.44, -1.2), (1.3, -1.27), (1.14, -1.24), (1.0, -1.1), (.86, -1.02), (.74, -1.14), (.55, -1.25), (.3, -1.26), (0, -1.22)]), n=160, sharp=80)]
+    for i in range(9):
+        a = i * 2 * math.pi / 9 + .3; k = 1 + .35 * math.sin(i * 2.3); x, y = math.cos(a), math.sin(a)
+        o.append(lathe(air, halus([(.2, -.2), (.12, -.08), (.06, .12 * k), (.035, .28 * k), (.05, .36 * k), (.03, .43 * k), (0, .45 * k)]), (.87 * x, .87 * y, -.95), (-34 * y, 34 * x, 0), 32, 80)); u = .045 + .03 * (i % 3)
+        o.append(ell(air, (u, u, u * 1.15), ((1.14 + .1 * k) * x, (1.14 + .1 * k) * y, -.42 + .22 * k)))
+    group(o, (0, 0, -.06)); return (0, -8, 2.7), 4.0
+def cangkir(m):
+    # Cangkir kopi berlapis oranye di atas piring kecil, isinya kopi susu dengan gambar hati.
+    putih = mat('porselen', (.9, .88, .83), .16, coat=.8); kopi = mat('kopi', (.23, .09, .03), .22, coat=.6); busa = mat('busa', (.88, .66, .42), .5)
+    luar = [(0, -.86), (.5, -.86), (.54, -.8)] + halus([(.56, -.76), (.78, -.55), (.96, -.22), (1.06, .14), (1.1, .52)])
+    o = [lathe(m['orange'], luar, n=128, sharp=60), lathe(putih, [(1.1, .52), (1.09, .57), (1.04, .57), (1.0, .5), (.95, .1), (0, .05)], n=128, sharp=60), lathe(kopi, [(0, .36), (1.0, .36), (1.0, .3), (0, .3)], n=96)]
+    o.append(pipe(m['orange'], [(1.0 + .5 * math.sin(t), 0, .3 - .36 * (1 - math.cos(t))) for t in [i * math.pi / 24 for i in range(25)]], .1))
+    v = []
+    for i in range(64): t = i * 2 * math.pi / 64; v.append((.036 * 16 * math.sin(t) ** 3, .036 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)), 0))
+    me = D.meshes.new('h'); me.from_pydata([(x, y, z) for z in (.355, .372) for x, y, _ in v], [], [tuple(range(64, 128))] + [(i, (i + 1) % 64, 64 + (i + 1) % 64, 64 + i) for i in range(64)]); o.append(put(me, busa, False, (0, .02, 0), (0, 0, 0)))
+    o += [lathe(putih, [(0, -1.0), (.62, -1.0), (.7, -.94), (1.3, -.86), (1.72, -.7), (1.75, -.65), (1.7, -.64), (1.28, -.79), (.6, -.86), (0, -.86)], n=160, sharp=60)]
+    group(o, (-.04, 0, .16), (0, 0, -32)); return (0, -8, 5.2), 4.1
+def daun(m):
+    # Setangkai daun segar dengan tulang daun dan dua tetes embun.
+    hijau = mat('hijau', (.12, .42, .1), .38, coat=.45, var=.3, scale=3, bump=.06); muda = mat('hijaumuda', (.3, .58, .14), .4, coat=.4, var=.2, scale=3); tulang = mat('tulang', (.62, .78, .34), .5); air = mat('embun', (.75, .92, 1), .03, glass=.6, coat=1)
+    def helai(mm, L, W, loc, rot):
+        v, f, n, k = [], [], 36, 8
+        for i in range(n + 1):
+            t = i / n; w = W * math.sin(math.pi * t ** .8) ** .85 + .002; z = .42 * math.sin(math.pi * t * .9) - .22 * t
+            for j in range(-k, k + 1): u = j / k; v.append((t * L, u * w, z + .3 * w * abs(u) ** 1.3 + .02 * math.sin(t * 40 - abs(u) * 7) * abs(u)))
+        q = 2 * k + 1
+        for i in range(n):
+            for j in range(q - 1): f.append((i * q + j, (i + 1) * q + j, (i + 1) * q + j + 1, i * q + j + 1))
+        me = D.meshes.new('d'); me.from_pydata(v, [], f); a = put(me, mm); s = a.modifiers.new('s', 'SOLIDIFY'); s.thickness = .03
+        g = lambda t, u: (t * L, u * W * math.sin(math.pi * t ** .8) ** .85, .42 * math.sin(math.pi * t * .9) - .22 * t + .3 * W * math.sin(math.pi * t ** .8) ** .85 * abs(u) ** 1.3 + .022)
+        l = [a, pipe(tulang, [g(i / 30, 0) for i in range(30)], .022)]
+        for i in range(1, 7):
+            for s in (1, -1): l.append(pipe(tulang, [g(i * .125 + .16 * c / 8, s * .86 * c / 8) for c in range(9)], .009))
+        return group(l, loc, rot)
+    o = [helai(hijau, 2.5, .72, (-.7, 0, -.75), (58, -52, 8)), helai(muda, 1.75, .52, (-.62, -.1, -.72), (64, -8, -14)), pipe(tulang, [(-.7 - .5 * t, 0, -.75 - .75 * t + .12 * t * t) for t in [i / 12 for i in range(13)]], .055), ell(air, (.13, .13, .1), (.26, -.5, .42)), ell(air, (.08, .08, .07), (.52, -.45, .95))]
+    group(o, (-.02, 0, -.1)); return (0, -8, 1.6), 3.7
+ICON = dict(botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

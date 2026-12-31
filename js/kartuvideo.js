@@ -1,4 +1,6 @@
 // Alat di tahap Video: teks, musik, efek, sampul, dan bentuk layar. Semuanya dikerjakan di perangkat, tanpa biaya, dan langsung terlihat di pratinjau.
+import { iklan } from './iklan.js';
+import { FILTER, HIAS_IKLAN } from './filmiklan.js';
 import { simpan } from './simpan.js';
 import { ambilFoto, bacaGambar, gambarFoto, hapusFoto, jadiBlob, unduhBlob } from './foto.js';
 import { SUASANA } from './musik.js';
@@ -24,7 +26,7 @@ const isian = (id, judul, nilai, maks, f, bantu) => el('div', { class: 'isianv' 
 // klip = daftar video per adegan, kosong kalau episodenya tidak memakainya.
 // tampil() = gambar ulang pratinjau. hasil() = pilihannya berubah, tombol di bawah ikut berubah. suara() = musik atau bunyinya berubah. susun() = lama videonya berubah.
 export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, tombolPutar, klip }) {
-  const pw = prewed(e), laga = aksi(e), punya = TAB.filter(([v]) => (v === 'efek' ? !laga : v !== 'adegan' || klip)), panel = el('div', { class: 'panelvideo' }), kotak = el('div', { class: 'alatvideo' });
+  const pw = prewed(e), laga = aksi(e), jual = iklan(e), punya = TAB.filter(([v]) => (v === 'efek' ? !laga : v !== 'adegan' || klip)), panel = el('div', { class: 'panelvideo' }), kotak = el('div', { class: 'alatvideo' });
   // Daftar video adegan yang baru muncul langsung dibuka, karena itu yang harus dikerjakan.
   if (buka.id !== e.id || !punya.some(([v]) => v === buka.tab) || klip && !buka.klip) buka = { id: e.id, tab: punya[0][0] };
   buka.klip = !!klip;
@@ -32,8 +34,11 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
   const saklar = (nama, teks) => el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film[nama], onchange: (x) => { ubah(nama, x.target.checked); if (nama === 'teks') gambar(); } }), el('span', {}), teks);
 
   function teks() {
-    const l = [el('div', { class: 'saklar2' }, saklar('teks', pw && !laga ? 'Teks di layar' : 'Teks mengikuti suara'), pw ? null : saklar('judul', 'Judul di awal'))];
-    if (e.cerita.salam) {
+    const l = [el('div', { class: 'saklar2' }, saklar('teks', pw && !laga ? 'Teks di layar' : 'Teks mengikuti suara'), pw || jual ? null : saklar('judul', 'Judul di awal'))];
+    if (jual) {
+      const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } }, lihat = () => keAdegan.akhir();
+      l.push(isian('salam', 'Nama di kartu penutup', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu penutup.'), isian('salam2', 'Slogan', s.kecil, 80, (v) => set('kecil', v)), isian('salam3', 'Ajakan', s.ajakan || '', 40, (v) => set('ajakan', v), 'Misalnya nomor WhatsApp atau nama toko.'), segmen('hias', 'Hiasan penutup', HIAS_IKLAN, s.hias, (v) => { set('hias', v); lihat(); }), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
+    } else if (e.cerita.salam) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } };
       l.push(isian('salam', 'Ucapan di akhir video', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu ucapan.'), isian('salam2', 'Tulisan kecil di bawahnya', s.kecil, 90, (v) => set('kecil', v)), segmen('hias', 'Hiasan', HIAS.map((x) => [x, NAMA_HIAS[x]]), s.hias, (v) => { set('hias', v); keAdegan.akhir(); }));
     }
@@ -107,7 +112,7 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
       el('p', {}, asal && asal !== ini ? `Gambarnya dibuat ${asal === 'tegak' ? 'tegak' : 'mendatar'}, jadi ditaruh di tengah dengan latar kabur. Supaya penuh satu layar, pilih "${asal === 'tegak' ? 'Mendatar' : 'Tegak'}" saat membuat proyek baru.` : 'Bisa diganti kapan saja tanpa biaya. Satu cerita boleh jadi dua video, tegak dan mendatar.')];
   }
 
-  const ISI = { adegan: () => [klip], teks, musik, efek: () => [pilihEfek(p, e, { berubah: suara, keAdegan: keAdegan.lompat })], sampul: sampulnya, layar: layarnya };
+  const ISI = { adegan: () => [klip], teks, musik, efek: () => [jual || p.gaya === 'nyata' ? [segmen('filter', 'Filter film', FILTER, e.film.filter || 'tanpa', (v) => ubah('filter', v)), el('p', {}, 'Warna, cahaya, dan butiran seperti rekaman kamera sungguhan.')] : null, pilihEfek(p, e, { berubah: suara, keAdegan: keAdegan.lompat })], sampul: sampulnya, layar: layarnya };
   function gambar() { panel.replaceChildren(...ISI[buka.tab]().flat(Infinity).filter(Boolean)); }
   const tab = el('div', { class: 'tabvideo', role: 'group', 'aria-label': 'Alat video' }, punya.map(([v, g, n]) => el('button', { type: 'button', 'aria-pressed': String(v === buka.tab), onclick: (x) => { buka.tab = v; for (const b of tab.children) b.setAttribute('aria-pressed', String(b === x.currentTarget)); gambar(); } }, alat(g), n)));
   gambar(); kotak.append(tab, panel);

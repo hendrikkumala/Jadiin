@@ -24,9 +24,11 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Prewedding hasil **Aksi romantis** (30 Desember 2026): laga lintas zaman, narator, efek, 3–5 kehidupan | Jadi. Tes asli dari dalam app sampai MP4 (4 kehidupan, gambar bergerak, narator gratis). Versi dengan klip video AI dari dalam app belum dites (±$1,9) |
 | **Menu Jenis**: Prewedding pindah ke sini, ditambah Romantis, Aksi, dan Horor (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | **Bahan sendiri** untuk semua cerita: tokoh (termasuk wajah asli), lokasi, baju, benda, dari foto atau tulisan (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
-| **Efek visual**: 22 efek (romantis, lucu, aksi, horor, suasana), otomatis dari cerita atau diatur per adegan, gratis (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
+| **Efek visual**: 25 efek (romantis, lucu, aksi, horor, suasana, segar), otomatis dari cerita atau diatur per adegan, gratis (30 Desember 2026) | Jadi, menunggu dicoba pemilik |
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
 | **Tujuh fitur** (31 Desember 2026): sampul video, enam gaya teks yang menyala mengikuti suara, lagu sendiri, versi mendatar, template Video momen, contoh hasil di halaman depan, rencana tujuh ide seminggu | Jadi, menunggu dicoba pemilik |
+| Template **Iklan produk** (31 Desember 2026): dari foto produk, label dicocokkan, efek air, filter film, kartu penutup | Jadi. Dites asli sampai MP4 (iklan air minum 27 detik), menunggu pendapat pemilik |
+| **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #5). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -38,9 +40,10 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Prewedding dengan OpenRouter asli: Majapahit 1350, Sydney 1932, Bandung 2026, dari dua foto rekaan sampai MP4 34 detik. Wajah, baju, dan kacamata tetap sama di 10 gambar.
 - Film realistis dengan OpenRouter asli: Chang'an 750, Amsterdam 1637, dan Jakarta 2026 dari klip pengganti rekaman, sampai MP4 40 detik 1080p, 24 MB. Total $0,75 termasuk satu kali mengulang gambar.
 - Bahan sendiri dengan OpenRouter asli: tokoh, lokasi, dan benda dari tiga gambar, dari menu Buat sampai empat adegan bergambar. Ketiganya tetap sama di semua adegan. $0,12 (5 gambar FLUX 3.1 Image).
-- Efek visual di Chromium: ke-22 efek, dan file MP4-nya. Tanpa kartu grafis, video 12 detik jadi dalam 9 detik tanpa efek, 13 sampai 17 detik dengan efek di semua adegan.
+- Efek visual di Chromium: 22 efek pertama, dan file MP4-nya. Tanpa kartu grafis, video 12 detik jadi dalam 9 detik tanpa efek, 13 sampai 17 detik dengan efek di semua adegan.
 - Video momen dengan OpenRouter asli: "Ulang tahun Kirana", dari isian sampai MP4 41 detik, 1080p (3 tokoh, 5 adegan, paket Hemat). $0,14 termasuk beberapa gambar yang diulang; tanpa mengulang sekitar $0,07. Filenya dipakai sebagai contoh di halaman depan.
 - Kalimat album foto dan rencana seminggu dengan Penulis asli: tujuh ide yang nyambung, foto terkirim ke AI: 0. Kurang dari $0,001 per kali.
+- Iklan produk dengan OpenRouter asli, lewat app: air minum kemasan 27 detik (8 gambar GPT Image, 7 klip Mischief 2, narator gratis) dan contoh publik "Kebun Pagi" 17 detik (gambar bergerak). Label kedelapan gambar dan ketujuh klipnya tetap terbaca. Di contoh publik, tulisan kecil di botol yang miring kacau dan dirapikan dengan tangan.
 - Satu gambar mendatar dengan FLUX 3 Klein asli: 1360 x 768, wajahnya tetap sama.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
@@ -50,6 +53,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
 - Lagu sendiri dengan file dari HP asli (MP3, M4A), video mendatar di HP asli, dan sampul yang dipilih di TikTok atau Instagram.
+- Iklan produk selain botol (makanan, kotak, pakaian), suasana Lezat, Mewah, dan Alami, serta layar mendatar, dengan provider asli.
 - Album dengan 12 foto besar langsung dari kamera HP murah.
 - Efek visual di HP murah: kelancaran pratinjau dan lama membuat videonya.
 - Bahan sendiri dengan baju, dan dengan foto orang asli, lewat provider asli.
@@ -68,7 +72,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
 1. Perbaiki temuan pemilik setelah mencoba alur baru di HP.
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-3. Template berikutnya: **Iklan usaha** (bentuk produk tidak boleh berubah, tanpa klaim atau harga karangan), lalu **Edukasi** (fakta dicek ke sumber).
+3. Template berikutnya: **Edukasi** (fakta dicek ke sumber).
 4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
 5. Perintah lewat chat Produser selain mencatat.
 6. Cari ide viral (YouTube Data API), Koleksi Jadiin.

@@ -58,7 +58,9 @@ const ARAH = { anak: 'hangat, lembut, dan ceria untuk anak kecil', lucu: 'jenaka
 // Tokoh yang sudah punya contoh. Contoh saja tidak cukup: di tes kami nada Nenek 178 Hz naik jadi 222-271, dengan perintah ini 193-232.
 const arahanTetap = (n) => `Keep exactly the same voice, pitch and age as the reference speaker${n.arah ? `: ${n.arah.replace(/[.\s]+$/, '')}` : ''}. Natural, expressive storytelling.`;
 const ARAH_AKSI = 'seperti pemeran utama film yang mengenang cintanya, dekat, dalam, dan penuh perasaan';
+const ARAH_IKLAN = { segar: 'muda, segar, penuh semangat, dan tersenyum', lezat: 'hangat, menggoda, dan tersenyum', mewah: 'rendah, tenang, dan percaya diri', alami: 'lembut, jujur, dan tenang' };
 const arahan = (p, n, siapa, rasa) => (siapa ? `${n.arah || 'suara alami'}. Bicara alami dan ekspresif seperti tokoh cerita, pelafalan bahasa Indonesia jelas.`
+  : p.templat === 'iklan' ? `Pengisi suara iklan TV Indonesia, pelafalan bahasa Indonesia baku yang jelas. ${n.arah ? `Suaranya: ${n.arah}. ` : ''}Nadanya ${ARAH_IKLAN[p.episode.findLast((e) => e.iklan)?.iklan.suasana] || ARAH_IKLAN.segar}. Ringkas dan berirama, tekan kata yang penting, seperti iklan sungguhan dan bukan orang membaca.`
   : `Pendongeng Indonesia, pelafalan bahasa Indonesia baku yang jelas. ${n.arah ? `Suaranya: ${n.arah}. ` : ''}Nada bercerita: ${p.episode?.some(aksi) ? ARAH_AKSI : ARAH[p.jenis] || ARAH.anak}. Tempo hidup, tidak datar, tidak terburu-buru.${rasa ? ` Bagian ini dibaca: ${rasa}.` : ''}`);
 // Kalimat contoh yang sama untuk semua tokoh, supaya suaranya mudah dibandingkan dan cukup panjang untuk ditiru.
 export const kalimatContoh = (siapa) => (siapa ? `Halo, namaku ${siapa}. Hari ini aku punya cerita yang seru sekali. Ayo, dengarkan sampai selesai, ya!` : 'Halo! Aku akan bercerita untukmu. Pagi itu langit cerah sekali, dan semua orang sedang bersiap-siap.');

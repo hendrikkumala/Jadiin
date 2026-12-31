@@ -1,4 +1,5 @@
 // Layar tahap Suara dan Video. Suaranya dari js/narator.js, filmnya dari js/film.js.
+import { iklan, suasanaOf } from './iklan.js';
 import { simpan, tim, simpanTim } from './simpan.js';
 import { KATEGORI, SUARA_GRATIS, tersambung, daftar, uang } from './provider.js';
 import { mesinProyek, rekamSendiri, otomatis, hargaCerita, pilihanSuara, suaraProyek, suarakan, mulaiRekam, selesaiRekam } from './narator.js';
@@ -152,12 +153,18 @@ let film = null; // { kunci, janji }
 const klipnya = (p, e) => e.cerita.adegan.map((a) => (jadiVideo(p, e, a) && !bibirBasi(a) && a.video) || null);
 // Episode berikutnya memakai pilihan episode sebelumnya, supaya satu serial terlihat sama.
 function filmAwal(p, e) {
+  if (iklan(e)) return filmIklan(p, e);
   const lalu = p.episode.findLast((x) => x !== e && x.film && !!x.pw?.aksi === !!e.pw?.aksi), f = lalu?.film || {}, ikut = Object.fromEntries(['musik', 'lagu', 'kerasMusik', 'teks', 'judul', 'gayaTeks', 'warnaTeks', 'bentuk'].filter((k) => f[k] !== undefined).map((k) => [k, k === 'lagu' ? { ...f.lagu } : f[k]]));
   if (lalu?.sampul && !e.sampul) { const { gaya, warna, letak, kilas } = lalu.sampul; e.sampul = JSON.parse(JSON.stringify({ gaya, warna, letak, kilas })); }
   return { musik: aksi(e) ? 'romantis' : prewed(e) ? (e.pw.suasana === 'lucu' ? 'ceria' : 'hangat') : e.momen?.musik || suasanaUntuk(p.jenis), teks: true, judul: true, ...(datar(p) && { bentuk: 'datar' }), ...(e.momen && { gayaTeks: 'elegan' }), ...ikut, ...(!aksi(e) && { efek: p.album || nyata(p) && prewed(e) ? 'tanpa' : 'otomatis' }) };
 }
+// Iklan mengikuti suasananya. Versi berikutnya dengan suasana yang sama memakai pilihan versi sebelumnya.
+function filmIklan(p, e) {
+  const [id, , , , musik, gaya, warna] = suasanaOf(e.iklan.suasana), f = p.episode.findLast((x) => x !== e && x.film && x.iklan?.suasana === id)?.film || {};
+  return { musik, teks: true, gayaTeks: gaya, warnaTeks: warna, filter: { segar: 'dingin', lezat: 'hangat' }[id] || 'film', ...(datar(p) && { bentuk: 'datar' }), ...Object.fromEntries(['musik', 'kerasMusik', 'teks', 'gayaTeks', 'warnaTeks', 'filter', 'bentuk'].filter((k) => f[k] !== undefined).map((k) => [k, f[k]])), ...(f.lagu && { lagu: { ...f.lagu } }), judul: false, efek: 'otomatis' };
+}
 const kunciFilm = (p, e) => JSON.stringify([e.id, prewed(e) && [e.cerita.zaman.map((z) => [z.atas, z.nama, z.tahun]), e.cerita.penutup], !!e.sunyi, !!e.cerita.salam?.besar, e.cerita.judul, e.cerita.adegan.map((a) => [a.foto, a.suara?.id, a.narasi]), klipnya(p, e).map((v) => v?.id)]);
-const kunciVideo = (p, e) => kunciFilm(p, e) + kunciMusik(e.film) + JSON.stringify([e.film.teks, e.film.judul, e.film.gayaTeks, e.film.warnaTeks, e.film.bentuk || '', e.cerita.salam]) + kunciSampul(p, e) + (aksi(e) || !e.film.efek ? '' : kunciEfek(efekAdegan(p, e))) + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
+const kunciVideo = (p, e) => kunciFilm(p, e) + kunciMusik(e.film) + JSON.stringify([e.film.teks, e.film.judul, e.film.gayaTeks, e.film.warnaTeks, e.film.bentuk || '', e.film.filter || '', e.cerita.salam]) + kunciSampul(p, e) + (aksi(e) || !e.film.efek ? '' : kunciEfek(efekAdegan(p, e))) + JSON.stringify(klipnya(p, e).map((v) => v && [v.mulai || 0, v.besar || 1, v.potong || 'rata']));
 function ambilFilm(p, e) {
   const kunci = kunciFilm(p, e);
   if (film?.kunci !== kunci) {

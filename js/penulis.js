@@ -25,7 +25,7 @@ export const JENIS = [
   ['horor', 'Horor', 'horor suasana untuk penonton remaja dan dewasa: rasa tidak enak yang pelan-pelan naik dari suara, bayangan, dan hal kecil yang janggal, lalu satu kejutan di akhir; tanpa darah, tanpa mayat, tanpa anak kecil yang disakiti'],
 ];
 // Pilihan di menu Jenis yang punya halaman isiannya sendiri.
-export const TEMPLAT = [['prewed', 'Prewedding lintas zaman', 'Untuk pasangan'], ['momen', 'Video momen dan ucapan', 'Untuk orang tersayang']];
+export const TEMPLAT = [['prewed', 'Prewedding lintas zaman', 'Untuk pasangan'], ['momen', 'Video momen dan ucapan', 'Untuk orang tersayang'], ['iklan', 'Iklan produk', 'Untuk jualan']];
 export const DURASI = { 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
 const KATA_PER_DETIK = 2.2;
 const jenisOf = (id) => JENIS.find((j) => j[0] === id) || JENIS[0];

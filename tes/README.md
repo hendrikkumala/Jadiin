@@ -37,13 +37,18 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t28 | Prewedding hasil Aksi romantis: alur dan kalimat narator dulu lalu gambarnya, pilihan baju pengantin, klip berbunyi, pembuka berkelebat, efek di tiap bingkai, teks saja tanpa narator, cadangan |
 | t29 | Wajah sendiri: izin, foto yang ditolak, gambar pemeran dari foto, wajah dijaga di tiap adegan, tanda AI, cadangan, foto ikut terhapus |
 | t30 | Menu Jenis dan bahan sendiri: isian, gambar yang ditolak, dipakai Penulis dan Pelukis, pilihan per adegan, Buku proyek, cadangan, ikut terhapus |
-| t31 | Efek visual: aturan otomatis, 22 efek tampil dan selalu sama, batas kilatan, pilihan per adegan, bunyi, cadangan, proyek lama |
+| t31 | Efek visual: aturan otomatis, 25 efek tampil dan selalu sama, batas kilatan, pilihan per adegan, bunyi, cadangan, proyek lama |
 | t32 | Video momen dari foto sendiri: fotonya tidak pernah dikirim, kalimat dari AI atau tulisan sendiri, tanpa suara, kartu ucapan, cadangan, foto ikut terhapus |
 | t33 | Contoh hasil, rencana seminggu, proyek mendatar, Video momen yang digambar AI |
 | t34 | Alat di tahap Video: gaya teks, lagu sendiri, sampul, bentuk layar sampai file MP4-nya, cadangan, episode berikutnya |
-| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t35 | Iklan produk: isian wajib, janji berisiko, foto produk dicontoh, label salah diperbaiki sekali, kartu penutup, filter, versi 15 detik, cadangan |
+| t36 | Tutorial bergambar: semua foto dan filmnya ada, tautannya benar, letak teks di gambar produk |
+| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t35.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t37.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
+
+## Foto tutorial
+`node potret.js` membuat ulang semua foto layar di `aset/tutorial/`, `node potret.js iklan` hanya satu tutorial. Sekitar satu menit, gratis.
 
 ## APK
 `node apk.js <alamat uji.apk>` memasang APK rakitan debug di HP yang tersambung lewat adb, lalu mencoba login, membuat video sampai masuk galeri, bagikan, cadangan, tombol kembali, dan membuka ulang aplikasi. GitHub menjalankannya otomatis di HP tiruan tiap kali isi app berubah; catatan dan tangkapan layarnya ada di artifact `hasil-uji`.

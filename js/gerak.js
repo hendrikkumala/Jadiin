@@ -7,6 +7,7 @@ import { bertokoh, tulisan } from './ucap.js';
 import { perintahKlip, aksi } from './zaman.js';
 import { lamaBabak } from './filmaksi.js';
 import { datar } from './bentuk.js';
+import { iklan, adeganIklan, perintahKlipIklan } from './iklan.js';
 
 export const GERAK = [
   ['gambar', 'Gambar bergerak', 'Semua adegan digerakkan app dari gambarnya. Gratis, tanpa langkah tambahan.'],
@@ -26,7 +27,7 @@ export function jadiVideo(p, e, a) {
 }
 export function tandai(p, e, a, ya) { const l = e.cerita.adegan, kini = l.map((x) => jadiVideo(p, e, x)); l.forEach((x, i) => { x.vid = kini[i]; }); a.vid = ya; e.videoOk = 0; }
 export const adeganVideo = (p, e) => (e.cerita?.adegan || []).filter((a) => jadiVideo(p, e, a));
-export const adaRencana = (a) => (a.babak ? !!a.rencana : a.rencana?.teks === a.narasi); // teks prewedding boleh diubah tanpa menyusun gerakan lagi
+export const adaRencana = (a) => (a.babak || adeganIklan(a) ? !!a.rencana : a.rencana?.teks === a.narasi); // teks prewedding dan iklan boleh diubah tanpa menyusun gerakan lagi
 export const perluRencana = (p, e) => modeGerak(p, e) === 'semi' && !sudahDipilih(e) || adeganVideo(p, e).some((a) => !adaRencana(a));
 
 export const kalimat = (t) => t.trim().split(/(?<=[.!?…]["”']?)\s+/).filter(Boolean);
@@ -52,6 +53,7 @@ export const bibirBasi = (a) => a.video?.nada !== undefined && a.video.nada !== 
 const angka = (x) => String(Math.round(x * 2) / 2);
 export function perintahVideo(p, e, a, detik) {
   if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih, aksi(e));
+  if (iklan(e)) return perintahKlipIklan(p, e, a, detik || lamaVideo(a).pilih);
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
   let gerak = r.join(' ') || a.aksi_en || '';
   if (r.length && r.length === k.length && a.suara) {

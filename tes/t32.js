@@ -10,7 +10,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const diam = () => p.waitForSelector('.pita-kerja', { state: 'detached' });
 
   await p.goto(U); await p.evaluate(() => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', pilih: { penulis: { prov: 'openrouter', id: 'nvidia/nemotron:free', nama: 'Nemotron', kat: 0, harga: '$0' }, narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' } } }); }); await p.reload();
-  ok('template ada di menu Jenis, bukan kartu di depan', await p.$$eval('#jenis optgroup', (l) => l.map((g) => g.label).join()) === 'Cerita,Untuk pasangan,Untuk orang tersayang' && !await p.$('#layar a[href^="#/prewed"], #layar a[href^="#/momen"]'));
+  ok('template ada di menu Jenis, bukan kartu di depan', await p.$$eval('#jenis optgroup', (l) => l.map((g) => g.label).join()) === 'Cerita,Untuk pasangan,Untuk orang tersayang,Untuk jualan' && !await p.$('#layar a[href^="#/prewed"], #layar a[href^="#/momen"]'));
   await p.selectOption('#jenis', 'momen'); await p.waitForSelector('.momen');
   ok('dipilih dari menu Jenis, dan bisa kembali', await p.inputValue('#jenis') === 'momen' && new URL(p.url()).hash === '#/momen');
   ok('lima pilihan acara', await p.$$eval('.pilihmomen b', (l) => l.length) === 5);

@@ -145,6 +145,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
 - Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
 - Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
+- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|momen>`. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|momen]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
 - Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
 
 ## Alur & folder proyek (28 Des 2026, keluhan pemilik: "flow nya agak ngebingungin, karena bisa bolak balik")
@@ -178,7 +179,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Urutan gambar contoh saat menggambar adegan: tokoh, lokasi, baju, benda. Kalau modelnya tidak muat, yang belakang cukup ditulis cirinya (`wajib` di `lukis`). **Lokasi tidak pernah dijajarkan di lembar contoh**, karena jadi terlihat seperti benda kecil di samping tokohnya. Baju yang `untuk`-nya terisi dipasang sekali di gambar tokohnya, jadi tidak dikirim lagi di tiap adegan.
 
 ## Efek visual (permintaan pemilik, 30 Desember 2026)
-- 22 efek di `js/efek.js`, digambar di kanvas perangkat: tanpa AI, tanpa biaya. Lima kelompok: romantis, lucu, aksi, horor, suasana. Layarnya `js/kartuefek.js`, di tahap Video.
+- 25 efek di `js/efek.js`, digambar di kanvas perangkat: tanpa AI, tanpa biaya. Enam kelompok: romantis, lucu, aksi, horor, suasana, segar (air). Layarnya `js/kartuefek.js`, di tahap Video.
 - `e.film.efek`: 'otomatis' (bawaan cerita dan prewedding kartun), 'sendiri', atau 'tanpa' (bawaan Film realistis). **Tidak ada isinya = proyek dari sebelum fitur ini, tetap tanpa efek.** Pilihan per adegan: `adegan.efek = { id, kuat: 1|2|3 }`.
 - Otomatis = aturan kata (`efekOtomatis`), dihitung saat dibutuhkan dan tidak disimpan. Efek yang mengejutkan (hentakan, garis kejut, getar, kilat) tidak pernah di dua adegan berturut-turut. Menambah kata: tambahkan juga contohnya di `tes/t31.js`, karena kata yang mirip mudah salah dibaca ("menghujani" bukan hujan).
 - **Semua efek harus murni dari waktu film** (acaknya dari `acak`), supaya pratinjau, geser, dan file jadinya sama persis. Efek yang menggeser gambar selalu memperbesarnya sedikit, jadi tepi hitam tidak pernah terlihat.
@@ -197,6 +198,16 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Contoh hasil** (`js/contoh.js`, `aset/film/contoh*.mp4`): videonya baru diunduh setelah diketuk, dan hanya satu yang berputar. Jangan memakai wajah orang sungguhan di contoh.
 - **Rencana seminggu** (`js/rencana.js`): `p.rencana` = 7 ide; ide yang dipakai mendapat `ep` (id episodenya).
 - **Menu Jenis** (`js/jenis.js`) dipakai bersama halaman depan, Prewedding, dan Video momen. Template tetap hanya ada di menu itu, bukan kartu di halaman depan.
+
+## Template Iklan produk (permintaan pemilik, 31 Desember 2026)
+- Alur: Data → Cerita → Gambar → Suara → Video, tanpa tahap Karakter. Data di `e.iklan`, aturan di `js/iklan.js`.
+- **Bentuk dan label produk tidak boleh berubah.** Foto produk (1–3) dikirim sebagai contoh di tiap adegan yang ada produknya. Pemeriksa (`tilikProduk`) hanya membaca isi gambar; kode yang membandingkan tulisannya dengan label asli. Salah = digambar ulang otomatis satu kali. Label di botol yang miring masih bisa meleset.
+- Pelukis yang paling tepat menyalin label di tes: `openai/gpt-image-2.6-flare` (±$0,04–0,06 per gambar). Ditawarkan di formulir, tidak pernah dipasang diam-diam.
+- **Tanpa janji karangan**: `janji()` menandai "menyembuhkan", "terbaik", dan sejenisnya, di isian dan di naskah.
+- **Supaya seperti foto sungguhan, bukan AI** (permintaan pemilik): perintah gambarnya memakai cahaya dan lensa nyata, dan `js/filmiklan.js` memberi filter film (Film, Dingin segar, Hangat, Tanpa) dengan butiran halus. Filter tidak boleh menggelapkan produk.
+- **Teks tidak boleh menutupi label**: di adegan produk teksnya pindah ke atas (`teksDiAtas`), memakai letak label dari Pemeriksa (`a.tilik.letak`).
+- Contoh kalimat di perintah Penulis disalin mentah-mentah oleh modelnya ("Panas. Haus", lapangan basket untuk jus pagi). Jangan menulis contoh kalimat atau tempat di sana.
+- Biaya asli: iklan 30 detik, 8 gambar, 7 klip Mischief 2 = ±$1,2 di luar gambar yang diulang. Contoh publik memakai produk karangan "Kebun Pagi".
 
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
@@ -273,6 +284,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/zaman.js`, `js/prewed.js`, `js/layarprewed.js`, `js/filmzaman.js` | Template Prewedding: data + perintah gambar, AI (ciri foto, naskah, Pemeriksa Zaman), layar isian, kartu dan benang merah di film |
 | `js/kartuvideo.js`, `js/gayateks.js`, `js/sampul.js`, `js/bentuk.js`, `js/lagu.js` | Tab alat di tahap Video; gaya teks, sampul, bentuk layar, lagu sendiri |
 | `js/momen.js`, `js/naskahmomen.js`, `js/layarmomen.js`, `js/salam.js` | Video momen: data, penulis kalimat, isian, kartu ucapan penutup |
+| `js/iklan.js`, `js/naskahiklan.js`, `js/layariklan.js`, `js/filmiklan.js` | Iklan produk: data + perintah gambar; penulis, pembaca foto, pemeriksa label; isian; irama, filter, kartu penutup |
+| `js/tutorial.js`, `tes/potret.js`, `aset/tutorial/` | Tutorial bergambar, pembuat fotonya, dan fotonya |
 | `js/rencana.js`, `js/contoh.js`, `js/jenis.js` | Rencana seminggu, contoh hasil, menu Jenis bersama |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |

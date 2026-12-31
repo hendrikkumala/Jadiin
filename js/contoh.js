@@ -4,6 +4,7 @@ import { el, alat, tombol } from './ui.js';
 // file = aset/film/<file>.mp4 dan .webp; ke = halaman templatenya; isi = isian di halaman Buat
 export const CONTOH = [
   { file: 'contoh', judul: 'Bersin Gembul', jenis: 'Cerita anak', ket: 'Boneka 3D, tokohnya ikut bicara, bibirnya digerakkan AI.', isi: { jenis: 'anak', gaya: '3d', gerak: 'semi', ide: 'Gajah kecil yang bersinnya terlalu kencang, tapi hari ini bersinnya justru dibutuhkan orang sekampung' } },
+  { file: 'contoh-iklan', judul: 'Kebun Pagi', jenis: 'Iklan produk', ket: 'Dari foto botol jadi iklan dengan air memercik. Satu label yang miring dirapikan sendiri.', ke: '#/iklan' },
   { file: 'contoh-momen', judul: 'Ulang tahun Kirana', jenis: 'Video momen', ket: 'Ucapan dari orang tua, digambar AI, lengkap dengan kartu penutup.', ke: '#/momen' },
   { file: 'contoh-aksi', judul: 'Pita Merah', jenis: 'Aksi romantis', ket: 'Film laga lintas zaman. Kedua pemerannya orang rekaan.', ke: '#/prewed' },
   { file: 'contoh-prewed', judul: 'Nadia dan Bima', jenis: 'Prewedding kartun', ket: 'Bertemu lagi di setiap kehidupan, sampai menikah.', ke: '#/prewed' },

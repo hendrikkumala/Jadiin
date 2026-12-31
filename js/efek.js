@@ -1,19 +1,20 @@
 // Efek visual di atas adegan: kelopak, konfeti, hentakan, kabut, hujan, dan lain-lain. Digambar di perangkat, tanpa biaya dan tanpa AI.
 // Semuanya fungsi dari waktu film, jadi pratinjau dan file akhir selalu sama.
 //   e.film.efek = 'otomatis' | 'sendiri' | 'tanpa' (kosong = proyek lama, tanpa efek). Pilihan sendiri: adegan.efek = { id, kuat: 1 | 2 | 3 } atau null.
-import { acakan, buatDentum } from './musik.js';
+import { acakan, buatDentum, buatPercik } from './musik.js';
 
 export const KELOMPOK = [
   ['romantis', 'Romantis', [['kelopak', 'Kelopak bunga'], ['bokeh', 'Cahaya lembut'], ['kunang', 'Kunang-kunang'], ['hati', 'Hati']]],
   ['lucu', 'Lucu', [['getar', 'Layar bergetar'], ['kejut', 'Garis kejut'], ['konfeti', 'Konfeti']]],
   ['aksi', 'Aksi', [['hentak', 'Hentakan'], ['garis', 'Garis cepat'], ['bara', 'Bara api'], ['debu', 'Debu']]],
+  ['segar', 'Segar', [['percik', 'Cipratan air'], ['tetes', 'Tetes di lensa'], ['embun', 'Embun dingin']]],
   ['horor', 'Horor', [['kabut', 'Kabut'], ['kedip', 'Lampu berkedip'], ['bayang', 'Bayangan'], ['statik', 'Gangguan TV'], ['kilat', 'Kilat']]],
   ['suasana', 'Suasana', [['hujan', 'Hujan'], ['salju', 'Salju'], ['daun', 'Daun gugur'], ['cahaya', 'Sinar matahari'], ['kilau', 'Kilau ajaib'], ['gelembung', 'Gelembung']]],
 ];
 export const NAMA_EFEK = Object.fromEntries(KELOMPOK.flatMap(([, , l]) => l));
 export const KUAT = [[1, 'Ringan'], [2, 'Sedang'], [3, 'Kuat']];
 const KEJUTAN = ['getar', 'kejut', 'hentak', 'kedip', 'bayang', 'statik', 'kilat']; // tidak boleh dua adegan berturut-turut
-const BERBUNYI = ['hentak', 'kilat', 'hujan'];
+const BERBUNYI = ['hentak', 'kilat', 'hujan', 'percik'];
 
 // ---------- Dipilih otomatis ----------
 // Aturan biasa dari kata di naskah, bukan AI. Yang pertama cocok dipakai.
@@ -37,7 +38,18 @@ function pilihSatu(jenis, a, i, n) {
   if (jenis === 'misteri') return MALAM.test(t) ? ['kabut', 1] : null;
   return null;
 }
+// Iklan: sedikit saja, supaya produknya tetap terasa difoto. Cipratan hanya di adegan yang memang berair, dan tidak dua kali berturut-turut.
+const BERAIR = /\b(splash\w*|pour\w*|water|wave|droplets?|spray\w*|ice|wet|rain)\b/i;
+function efekIklan(e) {
+  const l = e.cerita.adegan, s = e.iklan.suasana; let lalu = '';
+  return l.map((a, i) => {
+    const akhir = i === l.length - 1, x = s === 'segar' ? (!BERAIR.test(`${a.latar_en} ${a.aksi_en}`) || akhir ? null : lalu === 'percik' ? ['tetes', 1] : ['percik', 2]) : s === 'alami' ? (i % 3 ? null : ['cahaya', 1]) : null;
+    lalu = x?.[0] || '';
+    return x && { id: x[0], kuat: x[1] };
+  });
+}
 export function efekOtomatis(p, e) {
+  if (e.iklan) return efekIklan(e);
   const l = e.cerita.adegan; let lalu = null;
   return l.map((a, i) => {
     const pw = !!e.pw, x = pw ? (a.babak === 'nikah' ? ['kelopak', 2] : pilihSatu('', a, i, l.length)) : pilihSatu(p.jenis, a, i, l.length);
@@ -83,6 +95,10 @@ function helai(c, g, x, y, r, rot, miring, a) { c.save(); c.translate(x, y); c.r
 function tepiGelap(c, w, h, a, dari = 0.45) {
   const g = sprit(`tepi${dari}`, 90, 160, (k, W, H) => { k.scale(W / 2, H / 2); const x = k.createRadialGradient(1, 1, dari, 1, 1, 1.32); x.addColorStop(0, 'rgba(3,4,8,0)'); x.addColorStop(1, 'rgba(3,4,8,1)'); k.fillStyle = x; k.fillRect(0, 0, 2, 2); });
   c.globalAlpha = jepit(a); c.drawImage(pas(g, `tepi${dari}`, w, h), 0, 0);
+}
+function tepiDingin(c, w, h, a) {
+  const g = sprit('tepidingin', 90, 160, (k, W, H) => { k.scale(W / 2, H / 2); const x = k.createRadialGradient(1, 1, 0.62, 1, 1, 1.4); x.addColorStop(0, 'rgba(226,242,252,0)'); x.addColorStop(1, 'rgba(226,242,252,1)'); k.fillStyle = x; k.fillRect(0, 0, 2, 2); });
+  c.globalAlpha = jepit(a); c.drawImage(pas(g, 'tepidingin', w, h), 0, 0);
 }
 const warnai = (c, w, h, warna, a, cara = 'multiply') => { c.globalCompositeOperation = cara; c.globalAlpha = jepit(a); c.fillStyle = warna; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; };
 
@@ -141,7 +157,83 @@ function awan() { // derau halus yang tepi kiri dan kanannya menyambung
 function berkabut(asli, lebarAsli, tinggiAsli, t, lapis) {
   diKecil(asli, lebarAsli, tinggiAsli, (c, w, h) => { for (const [geser, atas, tinggi, lebar, a] of lapis) { const W = Math.round(w * lebar), x = -Math.round(putar(geser * t, 1) * W); c.globalAlpha = jepit(a); for (let X = x; X < w; X += W) c.drawImage(awan(), X, h * atas, W, h * tinggi); } });
 }
+// Air: bentuknya disusun dari gumpalan yang menyatu, lalu diberi cahaya menurut kemiringan permukaannya, jadi mengilap seperti air sungguhan.
+// isi(taruh) memanggil taruh(x, y, jari-jari) dalam bagian lebar gambar.
+function air(nama, W, H, isi) {
+  return sprit(nama, W, H, (g) => {
+    const t = new Float32Array(W * H), d = g.createImageData(W, H), batas = 0.34;
+    isi((x, y, r) => { const X = x * W, Y = y * W, R = r * W * 1.9, a = Math.max(0, Math.floor(Y - R)), z = Math.min(H - 1, Math.ceil(Y + R)), q = Math.max(0, Math.floor(X - R)), p = Math.min(W - 1, Math.ceil(X + R)); for (let j = a; j <= z; j++) for (let i = q; i <= p; i++) { const u = 1 - ((i - X) ** 2 + (j - Y) ** 2) / (R * R); if (u > 0) t[j * W + i] += u * u * u; } });
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+      const o = j * W + i, v = t[o]; if (v < batas * 0.8) continue;
+      const tebal = Math.min(1, (v - batas) * 1.7), gx = Math.min(1.4, t[o + 1]) - Math.min(1.4, t[o - 1]), gy = Math.min(1.4, t[o + W]) - Math.min(1.4, t[o - W]), n = Math.hypot(gx, gy) * W / 26, cahayaKe = (gx * 0.55 + gy * 0.83) * W / 26;
+      const tepi = jepit(1 - tebal * 1.5), kilap = jepit(cahayaKe * 1.5 - 0.35) ** 2 * 1.5, gelap = jepit(-cahayaKe * 1.1), dalam = 0.13 + 0.1 * jepit(n), A = jepit((v - batas * 0.8) / (batas * 0.35));
+      const terang = 150 + 105 * jepit(kilap + 0.45 * tepi) - 118 * gelap, k = o * 4;
+      d.data[k] = terang * 0.93; d.data[k + 1] = terang * 0.985; d.data[k + 2] = Math.min(255, terang * 1.03); d.data[k + 3] = 255 * A * jepit(dalam + kilap * 0.95 + gelap * 0.5 + tepi * 0.36);
+    }
+    g.putImageData(d, 0, 0);
+  });
+}
+// Cipratan besar: rekaman air di latar hitam, 14 gambar berurutan di satu lembar (7 x 2, masing-masing 360 x 630).
+// Bagian terangnya menambah cahaya, salinan gelapnya memberi tepi supaya tetap terlihat di depan langit yang putih.
+let lembarAir = null, memuatAir = null;
+export const muatEfek = () => (memuatAir ||= (async () => {
+  const g = new Image(); g.src = 'aset/efek/percik.webp'; await g.decode();
+  const k = document.createElement('canvas'); k.width = g.width; k.height = g.height; const q = k.getContext('2d');
+  q.fillStyle = '#fff'; q.fillRect(0, 0, k.width, k.height); q.globalCompositeOperation = 'difference'; q.globalAlpha = 0.42; q.drawImage(g, 0, 0);
+  lembarAir = { terang: g, gelap: k };
+})().catch(() => { memuatAir = null; })); // gagal dimuat = hanya butirannya yang tampil
+const butirAir = (n) => air(`butirair${n}`, 72, 72, (taruh) => { const r = acakan(`butirair${n}`); taruh(0.5, 0.52, 0.2 + 0.02 * n); taruh(0.5 + (r() - 0.5) * 0.24, 0.42 + r() * 0.2, 0.13); taruh(0.5 + (r() - 0.5) * 0.3, 0.6, 0.1); });
+// Tetes yang menempel di kaca lensa: pemandangan di belakangnya terbalik dan mengecil, seperti tetes air sungguhan.
+let kacaKecil = null, satuTetes = null;
+function tetesLensa(c, w, h, daftar) {
+  const W = 180, H = Math.round(180 * h / w), T = 96;
+  if (!kacaKecil) { kacaKecil = document.createElement('canvas'); satuTetes = document.createElement('canvas'); satuTetes.width = satuTetes.height = T; }
+  if (kacaKecil.width !== W || kacaKecil.height !== H) { kacaKecil.width = W; kacaKecil.height = H; }
+  const g = kacaKecil.getContext('2d'), q = satuTetes.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(c.canvas, 0, 0, w, h, 0, 0, W, H);
+  daftar.forEach(({ x, y, r, a, n = 0, panjang = 1 }) => {
+    if (a < 0.02) return;
+    const topeng = sprit(`topeng${n % 3}`, T, T, (k) => { const z = acakan(`topeng${n % 3}`); k.fillStyle = '#fff'; k.beginPath(); for (let i = 0; i <= 40; i++) { const u = i / 40 * TAU, R = 43 + 2.6 * Math.sin(u * 2 + n) + 1.8 * Math.sin(u * 3 + z() * 0.1); k.lineTo(48 + Math.cos(u) * R, 48 + Math.sin(u) * R); } k.fill(); });
+    const L = Math.min(W, W * 0.62), J = Math.min(H, L), sx = Math.min(W - L, Math.max(0, x / w * W - L / 2)), sy = Math.min(H - J, Math.max(0, y / h * H - J / 2));
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.globalAlpha = 1; q.drawImage(topeng, 0, 0);
+    q.globalCompositeOperation = 'source-in'; q.setTransform(-1, 0, 0, -1, T, T); q.drawImage(kacaKecil, sx, sy, L, J, 0, 0, T, T); q.setTransform(1, 0, 0, 1, 0, 0);
+    // Pinggirnya gelap di atas dan terang di bawah, dengan satu kilap kecil.
+    q.globalCompositeOperation = 'source-atop'; q.drawImage(sprit('bayangtetes', T, T, (k) => { const x = k.createRadialGradient(48, 56, 22, 48, 48, 46); x.addColorStop(0, 'rgba(8,16,24,0)'); x.addColorStop(0.72, 'rgba(8,16,24,.12)'); x.addColorStop(1, 'rgba(8,16,24,.62)'); k.fillStyle = x; k.fillRect(0, 0, T, T); const y = k.createRadialGradient(48, 76, 2, 48, 72, 32); y.addColorStop(0, 'rgba(255,255,255,.42)'); y.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = y; k.fillRect(0, 0, T, T); const z = k.createRadialGradient(33, 27, 0, 33, 27, 9); z.addColorStop(0, 'rgba(255,255,255,.95)'); z.addColorStop(0.5, 'rgba(255,255,255,.6)'); z.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = z; k.fillRect(20, 14, 26, 26); }), 0, 0);
+    c.globalAlpha = jepit(a); c.drawImage(satuTetes, x - r, y - r * panjang, r * 2, r * 2 * panjang);
+  });
+  c.globalAlpha = 1;
+}
 const LUKIS = {
+  percik(c, w, h, t, k, u, pd) {
+    if (u < 0 || u > 2.6) return;
+    const benih = Math.round((t - u) * 20), kiri = acak(benih, 1) > 0.5, pinggir = kiri ? 0 : 1, arah = kiri ? 1 : -1;
+    if (lembarAir && u < 0.95) {
+      const n = Math.min(13, Math.floor(u / 0.95 * 14)), z = (0.62 + 0.62 * (1 - (1 - jepit(u / 0.5)) ** 3)) * (0.7 + 0.3 * k), L = Math.max(w, pd) * (w > h ? 0.62 : 1.18) * z, T = L * 630 / 360, sumber = [360 * (n % 7), 630 * Math.floor(n / 7), 360, 630];
+      c.save(); c.translate(pinggir * w, h * 1.02); c.scale(arah, 1); c.imageSmoothingQuality = 'high'; const a = jepit(u / 0.04) * (1 - halus((u - 0.42) / 0.53));
+      c.globalCompositeOperation = 'multiply'; c.globalAlpha = a; c.drawImage(lembarAir.gelap, ...sumber, pd * 0.004, pd * 0.004 - T, L, T);
+      c.globalCompositeOperation = 'screen'; c.globalAlpha = Math.min(1, a * 1.1); c.drawImage(lembarAir.terang, ...sumber, 0, -T, L, T); c.restore();
+    }
+    // Butirannya terlempar lebih jauh lalu jatuh, memanjang mengikuti kecepatannya.
+    for (const [j, d] of banyak(taburan('percik', 150), k, 40).entries()) {
+      const a = 0.25 + 1.15 * d.x, v = (0.75 + 1.9 * d.s) * pd * 1.55, s = u - 0.06 * d.y, vx = arah * Math.cos(a) * v, vy0 = -Math.sin(a) * v, g = pd * 3.1, dekat = d.z > 0.9; if (s <= 0 || s > 1.25) continue;
+      const X = pinggir * w + vx * s * (1 - 0.18 * s), Y = h * (1 - 0.22 * d.y) + vy0 * s + g * s * s / 2, vy = vy0 + g * s; if (Y > h * 1.1 && vy > 0 || X < -pd * 0.1 || X > w + pd * 0.1) continue;
+      const R = pd * (dekat ? 0.03 + 0.02 * d.s : 0.0045 + 0.015 * d.z * d.z), laju = Math.hypot(vx, vy) / pd; c.save(); c.translate(X, Y); c.rotate(Math.atan2(vy, vx)); c.globalAlpha = jepit(s / 0.04) * jepit((1.25 - s) * 3) * (dekat ? 0.62 : 1); c.drawImage(butirAir(j % 3), -R * (1.2 + laju * 0.5), -R * 1.2, R * (2.4 + laju), R * 2.4); c.restore();
+    }
+    // Beberapa menempel di lensa, turun sedikit, lalu hilang.
+    const n = Math.round(9 * k); tetesLensa(c, w, h, Array.from({ length: n }, (_, j) => { const s = u - 0.16 - 0.3 * acak(benih + j, 2), x = pinggir + arah * acak(benih + j, 3) ** 1.4 * 0.95, r = pd * (0.009 + 0.034 * acak(benih + j, 4) ** 2); return { x: x * w, y: h * (0.12 + 0.8 * acak(benih + j, 5)) + (r > pd * 0.022 ? pd * 0.09 * s * s : 0), r: r * (0.7 + 0.3 * jepit(s / 0.08)), a: s <= 0 ? 0 : jepit(s / 0.05) * (1 - halus((s - 1.2) / 0.9)), n: j, panjang: r > pd * 0.022 ? 1.14 : 1 }; }));
+  },
+  tetes(c, w, h, t, k, u, pd) {
+    const l = []; for (const [j, d] of banyak(taburan('tetes', 46), k, 20).entries()) {
+      const s = t * 0.17 * d.p + d.s, m = Math.floor(s), q = (s - m) / (0.17 * d.p), umur = 1 / (0.17 * d.p), r = pd * (0.008 + 0.044 * d.z ** 3), lari = r > pd * 0.024 ? pd * 0.075 * Math.max(0, q - 1.4) ** 1.5 : 0, X = acak(j, m), tepi = Math.abs(X - 0.5) > 0.24 || r < pd * 0.02;
+      l.push({ x: (tepi ? X : X < 0.5 ? X * 0.5 : 1 - (1 - X) * 0.5) * w, y: acak(j, m + 50) * h + lari, r: r * jepit(0.6 + q * 3), a: jepit(q / 0.08) * jepit((umur - q) * 1.6), n: j, panjang: lari > 0 ? 1.2 : 1 });
+    }
+    tetesLensa(c, w, h, l);
+  },
+  embun(c, w, h, t, k, u, pd) {
+    const lebar = w > h, nama = lebar ? 'embundatar' : 'embuntegak', g = sprit(nama, lebar ? 640 : 360, lebar ? 360 : 640, (q, W, H) => { const r = acakan('embun'); for (let i = 0; i < 1500; i++) { const x = r(), y = r(), pinggir = Math.max(Math.abs(x - 0.5), Math.abs(y - 0.5) * 0.98) * 2; if (r() > jepit((pinggir - 0.5) * 2.2)) continue; const R = 1.6 + 6.5 * r() ** 4 * (0.5 + pinggir); q.globalAlpha = 0.55 + 0.45 * r(); q.drawImage(butirAir(i % 3), x * W - R * 1.6, y * H - R * 1.6, R * 3.2, R * 3.4); } });
+    tepiDingin(c, w, h, 0.42 * k); c.globalAlpha = jepit(0.62 + 0.3 * k); c.drawImage(pas(g, nama, w, h), 0, 0);
+    berkabut(c, w, h, t, [[0.016, 0.66, 0.42, 1.9, 0.3 * k], [-0.022, 0.78, 0.32, 1.5, 0.34 * k]]);
+    tetesLensa(c, w, h, banyak(taburan('embunlari', 14), k, 5).map((d, j) => { const s = putar(t * 0.12 * d.p + d.s, 1), X = d.x < 0.5 ? d.x * 0.3 : 1 - (1 - d.x) * 0.3; return { x: (X + 0.004 * Math.sin(s * 40)) * w, y: (0.1 + s * 0.95) * h, r: pd * (0.011 + 0.009 * d.z), a: jepit(s * 8) * jepit((1 - s) * 8), n: j, panjang: 1.35 }; }));
+  },
   kelopak(c, w, h, t, k) {
     const g = [kelopak('kelopak1', '#fff1f4', ['#ffc9d6', '#f59ab4']), kelopak('kelopak2', '#ffe3ea', ['#fbb0c3', '#e97f9f'])];
     berguguran(c, w, h, t, k, taburan('kelopak', 60), g, g.map((x, i) => kabur(`kelopak${i}`, x, 9)), { n: 28, cepat: 1, besar: 0.027 });
@@ -284,7 +376,7 @@ const LUKIS = {
 export function lukisEfek(c, f, i, t, w, h, x = 1) {
   const kini = f.efek?.[i], lalu = i && x < 1 ? f.efek?.[i - 1] : null, satu = (ef, ke, kuat) => {
     if (!ef || !LUKIS[ef.id] || kuat < 0.02) return;
-    c.save(); c.globalAlpha = 1; c.imageSmoothingQuality = 'low'; LUKIS[ef.id](c, w, h, t, kuat, sejak(f.babak[ke], ef.kuat, t), Math.min(w, h)); c.restore();
+    c.save(); c.globalAlpha = 1; c.imageSmoothingQuality = 'low'; LUKIS[ef.id](c, w, h, t, kuat, ef.id === 'percik' ? t - f.babak[ke].mulai : sejak(f.babak[ke], ef.kuat, t), Math.min(w, h)); c.restore();
   };
   if (kini && lalu && kini.id === lalu.id) { satu(kini, i, DASAR[lalu.kuat] * (1 - x) + DASAR[kini.kuat] * x); return; }
   if (lalu) satu(lalu, i - 1, DASAR[lalu.kuat] * (1 - x));
@@ -292,7 +384,7 @@ export function lukisEfek(c, f, i, t, w, h, x = 1) {
 }
 
 // ---------- Bunyinya ----------
-// Hanya hentakan, kilat, dan hujan. Pelan, supaya kalimatnya tetap jelas.
+// Hanya hentakan, kilat, hujan, dan cipratan air. Pelan, supaya kalimatnya tetap jelas.
 export function bunyiEfek(c, f, pasang, HZ) {
   const l = f.efek || [], buat = (d) => { const b = c.createBuffer(1, d.length, HZ); b.getChannelData(0).set(d); return b; };
   if (!l.some((x) => x && BERBUNYI.includes(x.id))) return;
@@ -300,11 +392,13 @@ export function bunyiEfek(c, f, pasang, HZ) {
   for (let i = 0, a = 0, b = 0; i < basah.length; i++) { const v = r() * 2 - 1; a += 0.42 * (v - a); b += 0.03 * (a - b); basah[i] = (a - b) * 0.9; }
   for (let i = 0, n = HZ * 0.05; i < n; i++) { const x = i / n; basah[i] = basah[i] * x + basah[basah.length - n + i | 0] * (1 - x); }
   for (let i = 0, a = 0, b = 0; i < guntur.length; i++) { const s = i / HZ, v = r() * 2 - 1; a += 0.02 * (v - a); b += 0.05 * (a - b); guntur[i] = b * 9 * Math.min(1, s / 0.04) * Math.exp(-s * 1.7) * (1 + 0.5 * Math.sin(s * 19) * Math.sin(s * 7)); }
+  const cipratannya = l.some((x) => x?.id === 'percik') && buat(buatPercik(HZ));
   const airnya = buat(basah.subarray(0, Math.floor(HZ * 2.95))), gemuruh = buat(guntur);
   l.forEach((x, i) => {
     const b = f.babak[i], k = x && DASAR[x.kuat]; if (!x) return;
     if (x.id === 'hujan') { const [s, g] = pasang(airnya, 0), v = 0.05 * k, z = Math.min(f.durasi, b.mulai + b.lama + 0.3); s.loop = true; g.gain.setValueAtTime(0, b.mulai); g.gain.linearRampToValueAtTime(v, b.mulai + 0.4); g.gain.setValueAtTime(v, Math.max(b.mulai + 0.4, z - 0.4)); g.gain.linearRampToValueAtTime(0, z); s.start(b.mulai); s.stop(z); }
     if (x.id === 'hentak') saat(b, x.kuat).forEach((t) => pasang(dentum, 0.3 * k)[0].start(t));
+    if (x.id === 'percik') { const [s] = pasang(cipratannya, 0.34 * k); s.playbackRate.value = [1, 0.9, 1.1][i % 3]; s.start(Math.max(0, b.mulai - 0.04)); }
     if (x.id === 'kilat') saat(b, x.kuat).forEach((t) => pasang(gemuruh, 0.3 * k)[0].start(t + 0.12));
   });
 }

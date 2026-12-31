@@ -1,0 +1,85 @@
+// Membuat semua foto layar di halaman tutorial (aset/tutorial). Gratis, karena providernya tiruan.
+//   node tes/potret.js            semua tutorial
+//   node tes/potret.js iklan      satu tutorial saja
+// Contohnya karangan: tes/data/potret (cadangan proyek yang sudah dikecilkan, foto produk, dan foto album). Jalankan lagi kalau tampilan yang difoto berubah.
+const http = require('http'), fs = require('fs'), path = require('path');
+const AKAR = path.join(__dirname, '..'), D = path.join(__dirname, 'data/potret'), KE = path.join(AKAR, 'aset/tutorial'), PORT = Number(process.env.PORT_TES) || 8131; process.env.PORT_TES = String(PORT);
+const { mulai, U, KATALOG } = require('./mock.js');
+const JENIS = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4', mp3: 'audio/mpeg', json: 'application/json' };
+const server = http.createServer((q, r) => { let f = path.normalize(path.join(AKAR, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(AKAR)) return r.writeHead(403).end(); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); fs.readFile(f, (e, b) => (e ? r.writeHead(404).end() : r.writeHead(200, { 'content-type': JENIS[path.extname(f).slice(1)] || 'application/octet-stream' }).end(b))); });
+const TINGGI = 488; // potongan layar yang difoto, dari layar HP 390 x 844
+
+async function siap(buka) {
+  const x = await mulai({ lipatan: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }), { p, m } = x; m.katalog = KATALOG; m.saldo = { total_credits: 10, total_usage: 2.6 };
+  const kosong = await p.context().newPage(); await kosong.goto('about:blank');
+  let n = 0;
+  // Menerangi satu bagian, lalu memotret sekitarnya.
+  const foto = async (id, sasaran, geser = 0) => {
+    await p.evaluate((s) => { document.querySelector('#sorot')?.remove(); document.activeElement?.blur?.(); if (s) { const e = typeof s === 'string' ? document.querySelector(s) : null; if (e && !e.closest('.bilah')) scrollTo(0, scrollY + e.getBoundingClientRect().top - 150); } }, sasaran || '');
+    await p.waitForTimeout(350);
+    const y = await p.evaluate(({ s, T, geser }) => {
+      const l = s ? [...document.querySelectorAll(s)].filter((e) => e.offsetParent) : []; if (!l.length) return Math.max(0, geser);
+      const r = l.map((e) => e.getBoundingClientRect()), a = Math.min(...r.map((q) => q.top)), b = Math.max(...r.map((q) => q.bottom)), kiri = Math.min(...r.map((q) => q.left)), kanan = Math.max(...r.map((q) => q.right)), d = document.createElement('div'); d.id = 'sorot';
+      Object.assign(d.style, { position: 'fixed', zIndex: 99, left: `${Math.max(4, kiri - 7)}px`, top: `${a - 7}px`, width: `${Math.min(innerWidth - 4, kanan + 7) - Math.max(4, kiri - 7)}px`, height: `${b - a + 14}px`, borderRadius: '16px', border: '3px solid #ff6b2b', boxShadow: '0 0 0 4px rgba(255,107,43,.28), 0 0 0 2000px rgba(8,10,12,.42)', pointerEvents: 'none', boxSizing: 'border-box' }); document.body.append(d);
+      return Math.min(innerHeight - T, Math.max(0, (a + b) / 2 - T / 2 + geser));
+    }, { s: sasaran, T: TINGGI, geser });
+    const png = await p.screenshot({ clip: { x: 0, y, width: 390, height: TINGGI } }); await p.evaluate(() => document.querySelector('#sorot')?.remove());
+    const u = await kosong.evaluate(async (s) => { const g = await createImageBitmap(await (await fetch(s)).blob()), k = document.createElement('canvas'); k.width = 560; k.height = 700; const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(g, 0, 0, 560, 700); return k.toDataURL('image/webp', 0.84); }, `data:image/png;base64,${png.toString('base64')}`);
+    fs.writeFileSync(path.join(KE, `${id}.webp`), Buffer.from(u.split(',')[1], 'base64')); n++; console.log('foto', id);
+  };
+  const bersih = async (kunci = true) => { await p.goto(U); await p.evaluate((kunci) => { for (const k of Object.keys(localStorage)) if (k.startsWith('jadiin.')) localStorage.removeItem(k); if (kunci) localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; }, kunci); if (kunci) await p.evaluate(async () => { const T = await import('/js/tim.js'); await T.pasangPaket('bagus'); }); await p.reload(); };
+  // Memulihkan proyek contoh, lalu mengubah tahapnya.
+  const contoh = async (nama) => { await bersih(); const b = fs.readFileSync(path.join(D, `${nama}.jadiin`)).toString('base64'); await p.evaluate(async (b) => { const C = await import('/js/cadangan.js'), S = await import('/js/simpan.js'); const l = await C.pulihkan(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))])); l.forEach((q) => S.simpan(q)); }, b); };
+  const tahap = async (ubah) => { await p.evaluate((f) => { const l = JSON.parse(localStorage['jadiin.projects']); (0, eval)(`(${f})`)(l[0], l[0].episode[0]); localStorage['jadiin.projects'] = JSON.stringify(l); }, ubah.toString()); const [q] = await p.evaluate(() => JSON.parse(localStorage['jadiin.projects']).map((q) => [q.id, q.episode[0].id])); await p.goto(`${U}#/p/${q[0]}/${q[1]}`); await p.reload(); await p.waitForSelector('.tahap'); await p.waitForTimeout(400); };
+  const diam = () => p.waitForSelector('.pita-kerja', { state: 'detached', timeout: 60000 });
+  const file = async (tombol, l) => { const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click(tombol)]); await f.setFiles(l.map((x) => path.join(D, x))); await p.waitForTimeout(900); };
+  // Menaruh satu bagian tepat di atas potongan foto, untuk tombol yang menempel di bawah layar.
+  const atasi = (s) => p.evaluate(([s, y]) => scrollTo(0, scrollY + document.querySelector(s).getBoundingClientRect().top - y), [s, 844 - TINGGI + 10]);
+  const tab = (nama) => p.locator('.tabvideo button', { hasText: nama }).click();
+  try { await buka({ p, m, foto, bersih, contoh, tahap, diam, file, tab, atasi }); } finally { if (m.errs.length) console.log('GALAT', m.errs.join(' | ')); await p.context().browser().close(); }
+  return n;
+}
+
+const TUTORIAL = {
+  async mulai({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
+    const ide = 'Gajah kecil yang bersinnya terlalu kencang, tapi hari ini bersinnya justru dibutuhkan orang sekampung';
+    await bersih(false); await p.fill('#ide', ide); await foto('mulai-1', '#ide', 40);
+    await p.selectOption('#jenis', 'anak').catch(() => {}); await foto('mulai-2', '.kotak .atur');
+    await p.click('.aksi .utama:has-text("Jadiin")'); await p.waitForFunction(() => location.hash === '#/sambung'); await p.waitForTimeout(500); await foto('mulai-3', '#layar .utama');
+    await contoh('gembul'); await tahap((q, e) => { delete e.cerita; delete e.pilih; delete q.gerak; for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await foto('mulai-4', '.ide > :first-child');
+    await contoh('gembul'); await tahap((q, e) => { for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await foto('mulai-5', '#narasi');
+    await tahap((q, e) => { e.setuju = true; }); await foto('mulai-6', '.sosok');
+    await tahap((q, e) => { e.karakterOk = true; }); await foto('mulai-7', '.papan .adegan > button', -70);
+    await tahap((q, e) => { e.gambarOk = true; }); await p.click('.bilah .utama'); await p.waitForTimeout(300); await diam(); await foto('mulai-8', '.atas .aksi button', 60);
+    await p.click('.bilah .utama'); await p.waitForSelector('.studio'); await p.waitForTimeout(2500); await tab('Musik'); await foto('mulai-9', '.tabvideo', -90);
+    // Dua adegan saja, supaya pembuatan videonya sebentar.
+    await tahap((q, e) => { e.suaraOk = true; e.cerita.adegan.length = 2; e.cerita.adegan.forEach((a) => { a.vid = false; }); }); await p.waitForSelector('.studio'); await p.waitForTimeout(1500); await p.click('.bilah .utama'); await p.waitForSelector('.bilah a:has-text("Simpan video")', { timeout: 70000 }); await atasi('.studio'); await foto('mulai-10', '.bilah .aksi > :first-child');
+  },
+  async iklan({ p, foto, bersih, contoh, tahap, diam, file, tab, atasi }) {
+    await bersih(); await p.goto(`${U}#/iklan`); await p.waitForSelector('.iklan'); await file('#ik-foto', ['jus.jpg', 'jus-label.jpg']);
+    await foto('iklan-1', '.barisfoto figure');
+    await foto('iklan-2', 'label:has(> #jenis)'); await foto('iklan-3', '.pilihmomen');
+    await p.fill('#ik-nama', 'Kebun Pagi'); await p.fill('#ik-apa', 'Jus jeruk botol'); await p.fill('#ik-unggul', 'Rasa jeruknya segar dan dingin. Pas diminum pagi hari.'); await p.fill('#ik-slogan', 'Bikin pagi cerah'); await p.fill('#ik-ajakan', 'Pesan di WhatsApp'); await foto('iklan-4', '#ik-nama, #ik-apa, #ik-unggul');
+    await p.selectOption('#ik-lama', '15'); await foto('iklan-5', '.segmen');
+    await contoh('iklan'); await tahap((q, e) => { q.gerak = 'semi'; delete e.gerak; for (const k of ['setuju', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; e.cerita.adegan.forEach((a, i) => { a.vid = i !== 1; }); }); await foto('iklan-6', '#narasi');
+    await tahap((q, e) => { e.setuju = true; }); await p.locator('.papan .adegan > button').nth(1).click(); await p.waitForTimeout(300); await foto('iklan-7', '.papan figure.layar');
+    await p.evaluate(async (b) => { const F = await import('/js/foto.js'), id = await F.simpanFoto(new Blob([Uint8Array.from(atob(b), (c) => c.charCodeAt(0))], { type: 'image/jpeg' })), l = JSON.parse(localStorage['jadiin.projects']); l[0].episode[0].cerita.adegan[2].foto = id; localStorage['jadiin.projects'] = JSON.stringify(l); }, fs.readFileSync(path.join(D, 'jus-adegan3.jpg')).toString('base64'));
+    await tahap((q, e) => { e.gambarOk = true; }); await p.click('.bilah .utama'); await p.waitForTimeout(300); await diam(); await foto('iklan-8', '.atas .pilihsuara, .atas .aksi', 60);
+    await p.click('.bilah .utama'); await p.waitForSelector('.studio'); await p.waitForTimeout(2500); await p.locator('.tonton input[type=range]').evaluate((r) => { r.value = String(Number(r.max) * 0.27); r.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(500); await atasi('.studio'); await foto('iklan-9', '.bilah .utama');
+    await tab('Efek'); await p.waitForTimeout(400); await foto('iklan-10', '.panelvideo .segmen');
+    await tab('Teks'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('iklan-11', '.tonton canvas');
+  },
+  async momen({ p, m, foto, bersih, diam, file, tab }) {
+    m.album = () => ({ judul: 'Basket sore', narasi: ['Lapangan ini saksi semua capek kita.', 'Selalu ada yang bawa minum dingin.', 'Lari pun jadi lebih ringan kalau bareng.', 'Sampai ketemu Sabtu depan, ya!'], caption: 'Sampai ketemu di lapangan.', tagar: ['basketsore'] });
+    await bersih(); await p.goto(`${U}#/momen`); await p.waitForSelector('.momen'); await foto('momen-1', 'label:has(> #jenis)');
+    await p.click('.pilihmomen label:has-text("Kenang")'); await foto('momen-2', '.pilihmomen');
+    await p.fill('#mo-untuk', 'Tim Basket Sore'); await p.fill('#mo-dari', 'Rani'); await p.fill('#mo-cerita', 'Tiap Sabtu sore kami main bareng. Capek, tapi selalu pulang sambil tertawa.'); await foto('momen-3', '#mo-untuk, #mo-dari, #mo-cerita');
+    await file('#mo-foto', ['basket1.jpg', 'basket2.jpg', 'basket3.jpg', 'basket4.jpg']); await p.fill('#mk0', 'Lapangan setelah hujan'); await foto('momen-4', '.fotomomen li:nth-child(-n+3)');
+    await p.click('.bilah .utama'); await p.waitForSelector('.tahap', { timeout: 20000 }); await diam(); await p.waitForSelector('#narasi'); await p.waitForTimeout(500); await foto('momen-5', '#narasi', -60);
+    await p.click('.bilah .utama'); await p.waitForTimeout(500); await p.click('.bilah button:has-text("Teks saja")'); await p.waitForSelector('.studio', { timeout: 20000 }); await p.waitForTimeout(2500); await tab('Musik'); await foto('momen-6', '.tabvideo', -90);
+  },
+};
+server.listen(PORT, async () => {
+  fs.mkdirSync(KE, { recursive: true }); const mau = process.argv.slice(2), l = Object.keys(TUTORIAL).filter((k) => !mau.length || mau.includes(k));
+  const hasil = await Promise.allSettled(l.map((k) => siap(TUTORIAL[k]))); hasil.forEach((h, i) => console.log(l[i], h.status === 'fulfilled' ? `${h.value} foto` : `GAGAL ${h.reason.stack.slice(0, 600)}`)); server.close(); process.exit(hasil.some((h) => h.status !== 'fulfilled') ? 1 : 0);
+});

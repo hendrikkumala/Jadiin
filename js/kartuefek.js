@@ -1,7 +1,7 @@
 // Pilihan efek visual di tahap Video. Tiap kotaknya memutar efek itu di atas gambar adegannya sendiri. Efeknya ada di js/efek.js.
 import { simpan } from './simpan.js';
 import { ambilFoto, bacaGambar, gambarFoto } from './foto.js';
-import { KELOMPOK, KUAT, NAMA_EFEK, efekOtomatis, sahEfek, denganGerak, lukisEfek } from './efek.js';
+import { KELOMPOK, KUAT, NAMA_EFEK, efekOtomatis, sahEfek, denganGerak, lukisEfek, muatEfek } from './efek.js';
 import { el, tombol } from './ui.js';
 
 const PILIH = [['otomatis', 'Otomatis'], ['sendiri', 'Atur sendiri'], ['tanpa', 'Tanpa']], LAMA = 3.2;
@@ -12,6 +12,7 @@ const nama = (x) => (x ? `${NAMA_EFEK[x.id]}${x.kuat === 2 ? '' : `, ${KUAT[x.ku
 // Semua kotak digambar satu putaran yang sama, 20 kali per detik, dan hanya yang terlihat.
 // tambah(c, d, t) = yang digambar di atas gambarnya, kalau contohnya bukan efek. awal = saat yang tampil sebelum bergerak.
 export function putarContoh(kotak, daftar, gambar, tambah = null, awal = 1.62) {
+  if (daftar.some((d) => d.efek?.id === 'percik')) muatEfek();
   const diam = matchMedia('(prefers-reduced-motion: reduce)').matches, mulai = performance.now();
   let lalu = -1;
   const satu = (d, t) => {

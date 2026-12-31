@@ -67,6 +67,11 @@ export async function kiraPrewed(n, gerak, wajah = 2, rekam = false, laga = fals
   const gambar = jumlahGambar(n, rekam, laga), klip = gerak === 'video' ? gambar : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(laga ? [['narator', p.narator.biaya]] : []), ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
+// Iklan produk: n adegan, tanpa gambar tokoh.
+export async function kiraIklan(n, gerak) {
+  const klip = gerak === 'video' ? n : gerak === 'semi' ? (n >= 6 ? 3 : 2) : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * n], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
+  return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
+}
 // Video momen dari foto sendiri: hanya Penulis dan Narator yang bekerja.
 export async function kiraAlbum() {
   const p = tim().pilih, l = ['penulis', 'narator'];

@@ -1,6 +1,8 @@
 // Bentuk tulisan yang mengikuti suara, dan judul di awal video.
 //   e.film.gayaTeks = salah satu GAYA_TEKS (kosong = tebal), e.film.warnaTeks = salah satu WARNA_TEKS (kosong = kuning).
 // Dipakai pratinjau, file akhir, dan contoh di kotak pilihannya, jadi yang terlihat selalu sama.
+import { teksDiAtas } from './iklan.js';
+
 export const GAYA_TEKS = [['tebal', 'Tebal'], ['kotak', 'Kotak'], ['sorot', 'Stabilo'], ['karaoke', 'Karaoke'], ['satu', 'Satu kata'], ['elegan', 'Elegan']];
 export const WARNA_TEKS = [['kuning', 'Kuning', '#ffd23f'], ['oranye', 'Oranye', '#ff8242'], ['hijau', 'Hijau', '#5fe08d'], ['biru', 'Biru', '#62c9ff'], ['merah', 'Merah muda', '#ff83a4'], ['putih', 'Putih', '#ffffff']];
 export const gayaTeks = (a) => (GAYA_TEKS.some(([v]) => v === a?.gayaTeks) ? a.gayaTeks : 'tebal');
@@ -96,7 +98,8 @@ export function takarir(c, f, t, w, h) {
   if (!b) return;
   const n = b.potong.findLastIndex((x) => t >= x[0].dari - 0.06), p = b.potong[n];
   if (!p || t > p.at(-1).sampai + 0.35 && !(b.potong[n + 1] && b.potong[n + 1][0].dari - p.at(-1).sampai < 0.5)) return;
-  if (w > h) lukisPotong(c, f.atur, p, t, w / 2, h * 0.87, h * 0.074, w * 0.72); else lukisPotong(c, f.atur, p, t, w / 2, h * 0.76, w * 0.078, w * 0.8);
+  const atas = teksDiAtas(f.e?.cerita?.adegan[i]);
+  if (w > h) lukisPotong(c, f.atur, p, t, w / 2, h * (atas ? 0.16 : 0.87), h * 0.074, w * 0.72); else lukisPotong(c, f.atur, p, t, w / 2, h * (atas ? 0.155 : 0.76), w * 0.078, w * 0.8);
 }
 export function kartuJudul(c, f, t, w, h) {
   const mulai = 0.12, akhir = Math.min(2, f.babak[0].lama - 0.2); // cepat hilang: detik pertama biasanya berisi aksi

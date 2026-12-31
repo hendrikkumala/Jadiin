@@ -13,15 +13,15 @@ export function barisFoto(ids, { id, nama = '', sibuk = false, mati = false, mak
   return el('div', { class: 'barisfoto' }, ids.map((id, i) => el('figure', {}, gambarFoto(id, `Foto ${nama || 'orang ini'} ${i + 1}`), mati ? null : tombol('Hapus', () => buang(i), 'tautan', { 'aria-label': `Hapus foto ${i + 1}`, disabled: sibuk }))),
     ids.length < maks && !mati ? el('button', { type: 'button', id, class: 'tambahfoto', onclick: tambah, disabled: sibuk }, el('img', { src: 'aset/alat/kamera.webp', alt: '' }), sibuk ? 'Memeriksa' : ids.length ? 'Tambah' : 'Pilih foto') : null);
 }
-// Model gambarnya bukan yang paling mirip untuk wajah asli: ditawari, dengan harganya. Tidak pernah pindah sendiri.
-export function saranMesin(ulang) {
+// Model gambarnya bukan yang paling mirip untuk wajah asli atau produk asli: ditawari, dengan harganya. Tidak pernah pindah sendiri.
+export function saranMesin(ulang, { mesin = MESIN_WAJAH, apa = 'wajah asli paling mirip', cadangan = 'FLUX 3.1', risiko = 'hasilnya bisa kurang mirip' } = {}) {
   const pendek = (n) => n.replace(/^[^:]+: /, ''), kini = tim().pilih.pelukis, kotak = el('div', { class: 'tawar', hidden: true });
-  if (kini.prov === 'openrouter' && kini.id === MESIN_WAJAH) return null;
-  if (!tersambung('openrouter')) { kotak.append(el('p', {}, 'Di tes kami, wajah asli paling mirip memakai FLUX 3.1 dari OpenRouter. Dengan Pelukis lain hasilnya bisa kurang mirip.')); kotak.hidden = false; return kotak; }
+  if (kini.prov === 'openrouter' && kini.id === mesin) return null;
+  if (!tersambung('openrouter')) { kotak.append(el('p', {}, `Di tes kami, ${apa} memakai ${cadangan} dari OpenRouter. Dengan Pelukis lain ${risiko}.`)); kotak.hidden = false; return kotak; }
   daftar('openrouter', 'pelukis').then((l) => {
-    const m = l.find((x) => x.id === MESIN_WAJAH);
+    const m = l.find((x) => x.id === mesin);
     if (!m) return;
-    kotak.append(el('p', {}, `Di tes kami, wajah asli paling mirip memakai ${pendek(m.nama)}, ±${uang(m.biaya)} per gambar. Pelukismu sekarang ${pendek(kini.nama)}.`), tombol(`Pakai ${pendek(m.nama)}`, () => { pakai('pelukis', 'openrouter', m); ulang(); }));
+    kotak.append(el('p', {}, `Di tes kami, ${apa} memakai ${pendek(m.nama)}, ±${uang(m.biaya)} per gambar. Pelukismu sekarang ${pendek(kini.nama)}.`), tombol(`Pakai ${pendek(m.nama)}`, () => { pakai('pelukis', 'openrouter', m); ulang(); }));
     kotak.hidden = false;
   }).catch(() => {});
   return kotak;

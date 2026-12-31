@@ -16,9 +16,10 @@ import { bukaTugas } from './tim.js';
 import { el, alat, tombol } from './ui.js';
 import { prewed, nyata, bisu, aksi, urutanGambar, gambarTemu } from './zaman.js';
 import { momen, album, tanpaIde } from './momen.js';
+import { iklan, fotoProduk, gambarOrang } from './iklan.js';
 
 export const NAMA = ['Ide', 'Cerita', 'Karakter', 'Gambar', 'Suara', 'Video'];
-export const tahapnya = (e) => NAMA.map((n, i) => [i, i ? n : album(e) ? 'Foto' : tanpaIde(e) ? 'Data' : n]).filter(([i]) => (i === 4 ? !bisu(e) : !album(e) || i < 2 || i > 3)); // kartun dan film realistis tanpa narator; album tidak digambar
+export const tahapnya = (e) => NAMA.map((n, i) => [i, i ? n : album(e) ? 'Foto' : tanpaIde(e) ? 'Data' : n]).filter(([i]) => (i === 4 ? !bisu(e) : i === 2 ? !album(e) && !iklan(e) : !album(e) || i < 2 || i > 3)); // kartun dan film realistis tanpa narator; album tidak digambar; iklan tanpa tahap Karakter
 let app = null; // { setujui, mintaIde, tombolGambar, pilihFile, ke, buka, segarkan, catatan }
 export const pasangLangkah = (x) => { app = x; };
 
@@ -59,7 +60,7 @@ function isi(p, e, { lihat, kini, g }) {
     return e.ideas.length ? null : { teks: 'Idenya belum sempat dibuat.', tombol: [tombol('Buat ide', () => app.mintaIde(p, e), 'utama')] };
   }
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
-  if (lihat === 1) return { teks: album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
+  if (lihat === 1) return { teks: album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : iklan(e) ? 'Baca kalimat dan kejadian tiap adegannya. Pastikan semua yang ditulis tentang produkmu benar.' : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
   if (lihat === 2) {
     const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
     if (tanya) return tanya;
@@ -74,12 +75,12 @@ function isi(p, e, { lihat, kini, g }) {
   if (lihat === 3) {
     const belum = belumI((a) => a.foto || a.rekam), rekam = c.adegan.filter((a) => a.rekam), kosong = rekam.filter((a) => !a.video), m = n - rekam.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
     if (tanya) return tanya;
-    if (belum.length && lukisSendiri()) return { teks: `${belum.length === m ? 'Satu gambar untuk tiap adegan. Pemeriksa langsung mengeceknya.' : `${m - belum.length} dari ${m} adegan sudah bergambar.`}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length === m ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, e, belum.map((i) => `a${i}`), 'utama')] };
+    if (belum.length && lukisSendiri()) return { teks: `${belum.length === m ? iklan(e) ? 'Satu foto untuk tiap adegan. Pemeriksa langsung mencocokkan labelnya dengan foto aslimu.' : 'Satu gambar untuk tiap adegan. Pemeriksa langsung mengeceknya.' : `${m - belum.length} dari ${m} adegan sudah bergambar.`}${sisaGratis(belum.length)}`, tombol: [app.tombolGambar(belum.length === m ? 'Gambar semua' : `Gambar ${belum.length} sisanya`, p, e, belum.map((i) => `a${i}`), 'utama')] };
     if (belum.length && nyata(p)) return butuhPelukis();
     if (!lukisSendiri() && perluRencana(p, e)) return { teks: 'Penulis menyusun dulu gerakan tiap adegan yang akan jadi video.', tombol: [tombol('Susun gerakan', () => susun(p, e), 'utama')] };
     if (belum.length) {
       const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : prewed(e) ? urutanGambar(c, belum)[0] : belum[0], a = c.adegan[i], temu = gambarTemu(c, a);
-      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, [...a.siapa.filter((s) => fotoTokoh(p, s)), ...bergambar(p, a).map((b) => b.nama), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
+      return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `Gambar ${n - belum.length + 1} dari ${n}.`, [...(a.produk && fotoProduk(e).length ? ['foto produkmu'] : []), ...(iklan(e) && gambarOrang(c, a)?.foto ? [`adegan ${c.adegan.indexOf(gambarOrang(c, a)) + 1}`] : []), ...a.siapa.filter((s) => fotoTokoh(p, s)), ...bergambar(p, a).map((b) => b.nama), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
     }
     if (kosong.length) {
       const a = kosong.includes(c.adegan[app.buka.get(e.id)]) ? c.adegan[app.buka.get(e.id)] : kosong[0], i = c.adegan.indexOf(a);
@@ -88,11 +89,11 @@ function isi(p, e, { lihat, kini, g }) {
     const berat = perluDilihat(p, e) ? 0 : new Set(semuaTemuan(p, e).filter((x) => x.berat).map((x) => x.i)).size;
     const ulang = berat && lukisSendiri() ? perluUlang(p, e) : [], ok = ya('gambar', () => { e.gambarOk = true; });
     if (ulang.length) { ok.className = 'biasa'; return { teks: `Pemeriksa menandai ${berat} adegan. Perbaiki, atau setujui kalau menurutmu sudah pas.`, tombol: [app.tombolGambar(`Perbaiki ${ulang.length === 1 ? `adegan ${ulang[0] + 1}` : `${ulang.length} adegan`}`, p, e, ulang.map((i) => `a${i}`), 'utama'), ok] }; }
-    return { teks: berat ? `Pemeriksa menandai ${berat} adegan. Lihat dulu sebelum setuju.` : 'Lihat gambarnya satu per satu. Kalau ada yang aneh, gambar ulang adegan itu saja.', tombol: [ok] };
+    return { teks: berat ? `Pemeriksa menandai ${berat} adegan. Lihat dulu sebelum setuju.` : iklan(e) ? 'Baca label di tiap gambar. Kalau ada huruf yang salah atau yang aneh, gambar ulang adegan itu saja.' : 'Lihat gambarnya satu per satu. Kalau ada yang aneh, gambar ulang adegan itu saja.', tombol: [ok] };
   }
   if (lihat === 4) {
     if (!suaraDisetujui(p, e)) return { teks: 'Suara tokohnya belum disetujui. Dengarkan contohnya dulu.', tombol: [tombol('Buka tahap Karakter', () => app.ke(e, 2), 'utama')] };
-    const belum = belumI(bersuara), teksSaja = aksi(e) || album(e) ? tombol('Teks saja, tanpa narator', () => { e.sunyi = e.suaraOk = true; simpan(p, e); app.ke(e, null); }) : null, kata = c.adegan.filter((a) => a.narasi.trim()).length;
+    const belum = belumI(bersuara), teksSaja = aksi(e) || album(e) || iklan(e) ? tombol('Teks saja, tanpa narator', () => { e.sunyi = e.suaraOk = true; simpan(p, e); app.ke(e, null); }) : null, kata = c.adegan.filter((a) => a.narasi.trim()).length;
     if (belum.length && bacaSendiri(p)) return { teks: belum.length === kata ? (aksi(e) ? `Narator membacakan ${kata} adegan dengan perasaan. Lama tiap adegan mengikuti suaranya.` : 'Narator membacakan semua adegan.') : `${kata - belum.length} dari ${kata} adegan sudah bersuara.`, tombol: [tombolBacakan(p, e, belum), teksSaja].filter(Boolean) };
     if (belum.length) return { teks: `Rekam atau masukkan suara tiap adegan. ${kata - belum.length} dari ${kata} sudah.`, tombol: [tombol(`Buka adegan ${belum[0] + 1}`, () => { app.buka.set(e.id, belum[0]); app.ke(e, 4); document.querySelector('.periksa')?.scrollIntoView({ block: 'start' }); }, 'utama'), teksSaja].filter(Boolean) };
     return { teks: aksi(e) ? 'Dengarkan dulu. Lama tiap adegan mengikuti suara ini.' : 'Dengarkan dulu. Kalau suaranya diganti nanti, video tokoh yang bicara harus dibuat ulang.', tombol: [ya('suara', () => { e.suaraOk = true; })] };

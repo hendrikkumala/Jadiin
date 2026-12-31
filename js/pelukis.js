@@ -1,7 +1,8 @@
 // Pelukis: menyusun perintah gambar dan mengirimnya ke provider pilihan pengguna.
 import { kunci, tim } from './simpan.js';
 import { SENDIRI, gayaDari } from './gaya.js';
-import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung, MESIN_WAJAH } from './provider.js';
+import { iklan, perintahIklan, gambarOrang, fotoProduk } from './iklan.js';
+import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung, MESIN_WAJAH, MESIN_PRODUK } from './provider.js';
 import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
@@ -48,6 +49,7 @@ export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a
 // kirim = berapa gambar contoh yang dikirim satu per satu; kosong = semuanya.
 export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '', kirim = Infinity) {
   if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e) });
+  if (iklan(e)) return perintahIklan(p, e, a, { koreksi, catatan: catat(catatan), n: satu ? 1 : Math.min(kirim, (a.produk ? fotoProduk(e).length : 0) + (gambarOrang(e.cerita, a)?.foto ? 1 : 0)) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
     : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
@@ -94,7 +96,7 @@ async function sifat(m) {
 async function minta(m, prompt, acuan, rasio, s) {
   const key = kepala(m.prov), J = { ...key, 'Content-Type': 'application/json' }, json = (url, b) => [url, { headers: J, body: JSON.stringify(b) }];
   if (m.prov === 'openrouter') {
-    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: rasio, ...(s.r1k && { resolution: '1K' }), ...(m.id === MESIN_WAJAH && { quality: 'high' }),
+    return json('https://openrouter.ai/api/v1/images', { model: m.id, prompt, n: 1, aspect_ratio: rasio, ...(s.r1k && { resolution: '1K' }), ...(m.id === MESIN_WAJAH && { quality: 'high' }), ...(m.id === MESIN_PRODUK && { quality: 'medium' }),
       ...(acuan.length && { input_references: await Promise.all(acuan.map(async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } }))) }) });
   }
   if (m.prov === 'google') {
@@ -131,7 +133,7 @@ export async function lukis(buat, acuan, { signal, rasio = '9:16', cukupSatu = f
     const s = await sifat(m), maks = s.maks || 1;
     let satu = false, kirim = acuan;
     if (acuan.length > maks) {
-      if (cukupSatu) { satu = true; kirim = [acuan[0]]; } else if (wajib && maks > wajib) kirim = acuan.slice(0, maks); else if (lembar.length <= maks) kirim = lembar; else { satu = true; kirim = [await lembarAcuan(lembar)]; }
+      if (wajib && maks > wajib) kirim = acuan.slice(0, maks); else if (cukupSatu) { satu = true; kirim = [acuan[0]]; } else if (lembar.length <= maks) kirim = lembar; else { satu = true; kirim = [await lembarAcuan(lembar)]; }
     }
     const [url, isi] = await minta(m, buat(satu, kirim.length), kirim, rasio, s);
     for (let i = 0; ; i++) {

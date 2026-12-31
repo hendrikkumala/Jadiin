@@ -7,6 +7,7 @@
 // Video AI (js/video.js): adegan.cara, .tugas = pesanan yang sedang dibuat { id, cara, foto, waktu, di, nada }, .wajah = { foto, siapa, kotak }, .ke = nomor pesanan. Data baru wajib ditambahkan juga di js/cadangan.js.
 // Template Prewedding: p.templat, p.pasangan, e.pw, cerita.zaman, cerita.penutup, dan adegan.zaman/.babak/.detik/.tilik dijelaskan di js/zaman.js.
 // Bentuk layar p.bentuk (js/bentuk.js), sampul e.sampul (js/sampul.js), kartu ucapan cerita.salam (js/salam.js), lagu sendiri e.film.lagu (js/lagu.js), gaya teks e.film.gayaTeks & .warnaTeks (js/gayateks.js).
+// Template Iklan: p.templat = 'iklan', e.iklan, cerita.produk, adegan.produk/.orang/.tilik, dan film.filter dijelaskan di js/iklan.js.
 // Template Momen: p.templat = 'momen', p.album, dan e.momen dijelaskan di js/momen.js. Rencana konten p.rencana di js/rencana.js.
 // Wajah sendiri: p.wajah dan p.izin dijelaskan di js/wajah.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
