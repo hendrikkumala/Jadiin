@@ -22,6 +22,11 @@ export function pasangGambar(c, g, w, h, k) {
   const lw = g.videoWidth || g.width, lh = g.videoHeight || g.height, s = Math.max(w / lw, h / lh) * k.z, gw = lw * s, gh = lh * s;
   c.drawImage(g, (w - gw) / 2 * (1 + k.x), (h - gh) / 2 * (1 + k.y), gw, gh);
 }
+// Didekatkan ke wajah tokoh yang bicara, supaya mulutnya terlihat dan tokoh lain tidak ikut bicara. kotak = letak kepala, 0–1.
+export function bidikWajah(w, h, [x0, y0, x1, y1], mendatar = false) {
+  const R = mendatar ? 16 / 9 : 9 / 16, L = Math.min(w, h * R), W = Math.min(L, Math.max((x1 - x0) * w * (mendatar ? 3.4 : 1.18), L * 0.42)), H = W / R, jepit = (v, n) => Math.min(Math.max(0, v), n);
+  return { x: jepit((x0 + x1) / 2 * w - W / 2, w - W), y: jepit((y0 + y1) / 2 * h - H * 0.36, h - H), w: W, h: H };
+}
 const jepit = (x, a, z) => Math.min(z, Math.max(a, x)), latar = new WeakMap(), sketsa = {};
 const kanvas = (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; return k; };
 // Salinan kabur dan gelap dari gambarnya. Dikecilkan sekali lalu dibesarkan dua kali, karena Safari belum punya filter kabur di kanvas.

@@ -4,6 +4,7 @@
 // Foto album tampil apa adanya dan TIDAK PERNAH dikirim ke AI: Penulis hanya menerima keterangan yang ditulis pengguna.
 import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
+import { edukasi } from './edukasi.js';
 
 // [id, nama, icon, jenis cerita, musik, hiasan kartu, ajakan]
 export const MOMEN = [
@@ -18,7 +19,7 @@ export const ACARA = ['Wisuda', 'Kelahiran', 'Pernikahan', 'Pindah rumah', 'Hari
 export const BATAS_FOTO = [3, 12];
 export const momenOf = (id) => MOMEN.find(([m]) => m === id) || MOMEN[0];
 export const momen = (e) => !!e?.momen, album = (e) => e?.momen?.album === true;
-export const tanpaIde = (e) => prewed(e) || momen(e) || iklan(e); // isinya dari formulir, jadi tidak lewat tahap Ide
+export const tanpaIde = (e) => prewed(e) || momen(e) || iklan(e) || edukasi(e); // isinya dari formulir, jadi tidak lewat tahap Ide
 export const fotoAlbum = (e) => (album(e) ? e.momen.foto.map((f) => f.id) : []);
 
 const besar = (t) => t.charAt(0).toUpperCase() + t.slice(1), gabung = (...l) => l.filter(Boolean).join(', ');

@@ -8,6 +8,7 @@
 // Template Prewedding: p.templat, p.pasangan, e.pw, cerita.zaman, cerita.penutup, dan adegan.zaman/.babak/.detik/.tilik dijelaskan di js/zaman.js.
 // Bentuk layar p.bentuk (js/bentuk.js), sampul e.sampul (js/sampul.js), kartu ucapan cerita.salam (js/salam.js), lagu sendiri e.film.lagu (js/lagu.js), gaya teks e.film.gayaTeks & .warnaTeks (js/gayateks.js).
 // Template Iklan: p.templat = 'iklan', e.iklan, cerita.produk, adegan.produk/.orang/.tilik, dan film.filter dijelaskan di js/iklan.js.
+// Template Edukasi: p.templat = 'edukasi', e.edu, adegan.papan, adegan.fakta, dan kartu penutupnya dijelaskan di js/edukasi.js.
 // Template Momen: p.templat = 'momen', p.album, dan e.momen dijelaskan di js/momen.js. Rencana konten p.rencana di js/rencana.js.
 // Wajah sendiri: p.wajah dan p.izin dijelaskan di js/wajah.js.
 // Adegan: cerita.adegan[i].foto = id gambar, .suara = { id, detik, kata, teks }; berkasnya di js/foto.js. Suara narator proyek: p.narator = { model, suara, acuan }.
@@ -62,7 +63,7 @@ export function tim() {
   let t = {};
   try { t = JSON.parse(get(TIM)) || {}; } catch {}
   if (t.pilih?.pelukis?.id === 'koleksi') delete t.pilih.pelukis; // koleksi belum ada; dulu sempat bisa dipilih
-  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, ...(t.sendiriGambar && { sendiriGambar: true }), ...(t.izinBayar && { izinBayar: true }), ...(t.paket && { paket: t.paket, versi: t.versi, total: t.total }), pilih: { ...BAWAAN, ...t.pilih } };
+  return { cara: t.cara === 'praktis' ? 'praktis' : 'sendiri', perbaiki: t.perbaiki !== false, ...(t.sendiriGambar && { sendiriGambar: true }), ...(t.izinBayar && { izinBayar: true }), ...(t.bibirRingan && { bibirRingan: true }), ...(t.paket && { paket: t.paket, versi: t.versi, total: t.total }), pilih: { ...BAWAAN, ...t.pilih } };
 }
 export const simpanTim = (t) => set(TIM, JSON.stringify(t));
 

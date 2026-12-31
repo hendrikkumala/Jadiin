@@ -12,6 +12,7 @@ import { ukuranFilm, datar, pasangGambar, pasangLuas } from './bentuk.js';
 import { takarir, kartuJudul, muatTeks } from './gayateks.js';
 import { ambilLagu } from './lagu.js';
 import { LAMA_SALAM, lukisSalam } from './salam.js';
+import { LAMA_EDU, lukisPapan, lukisTutupEdu } from './filmedukasi.js';
 import { sampul, lukisSampul, KILAS } from './sampul.js';
 import { iklan } from './iklan.js';
 import { LAMA_TUTUP, PUDAR_IKLAN, keKetukan, kameraIklan, berfilter, lukisFilter, lukisPenutupIklan } from './filmiklan.js';
@@ -125,8 +126,8 @@ export async function siapkan(p, e, atur, video = []) {
     const tengah = kata.slice(0, -1).map((k, j) => [Math.abs((kata[j + 1].dari - ucap) / bicara - 0.52) + (/[.!?…,]["”']?$/.test(k.teks) ? 0 : 0.3), kata[j + 1].dari]).sort((q, z) => q[0] - z[0])[0];
     return { mulai, lama, ucap, bicara, u, kata, potong: potongTeks(kata), ganti: !jual && bicara > 3.4 && tengah ? tengah[1] - 0.12 : null };
   });
-  const salam = !pw && e.cerita.salam?.besar ? { mulai: t, lama: jual ? LAMA_TUTUP : LAMA_SALAM } : null;
-  const f = { p, e, atur, babak, gambar, salam, durasi: pw ? pw.durasi : t + (salam?.lama || 0), judul: e.cerita.judul, penutup: pw?.penutup, nyata: zaman && nyata(p), laga, jual, pudar };
+  const salam = !pw && e.cerita.salam?.besar ? { mulai: t, lama: jual ? LAMA_TUTUP : e.cerita.salam.edu ? LAMA_EDU : LAMA_SALAM } : null;
+  const f = { p, e, atur, babak, gambar, salam, durasi: pw ? pw.durasi : t + (salam?.lama || 0), get judul() { return e.cerita.judul; }, penutup: pw?.penutup, nyata: zaman && nyata(p), laga, jual, pudar };
   if (laga) { f.kilat = pw.kilat; f.hentak = hentakan(f); f.sapuan = sapuan(f); }
   const sedikit = !laga && klip.filter(Boolean).length <= 6; // lebih dari itu, HP tidak sanggup membuka semuanya sekaligus: dibuka saat hampir tampil
   // Aksi romantis: tiap kelebatan di pembuka punya elemen videonya sendiri, ditaruh sesudah semua adegan. i = nomor adegannya.
@@ -301,7 +302,7 @@ export function lukis(c, f, t, w, h) {
   if (f.laga) { lukisAksi(c, f, i, t, w, h); return; }
   if (f.penutup) { lukisZaman(c, f, i, t, w, h); return; }
   if (f.jual && f.salam && t >= f.salam.mulai) { c.globalAlpha = 1; c.imageSmoothingQuality = 'high'; gambarBabak(c, f, i, t, w, h); lukisFilter(c, f, t, w, h); lukisPenutupIklan(c, f, t, w, h); return; }
-  if (f.salam && t >= f.salam.mulai) { if (t < f.salam.mulai + 0.5) { c.globalAlpha = 1; gambarBabak(c, f, i, t, w, h); } lukisSalam(c, f, t, w, h); if (berwajah(f.p)) tandaAi(c, f, t, w, h); return; }
+  if (f.salam && t >= f.salam.mulai) { if (t < f.salam.mulai + 0.5) { c.globalAlpha = 1; gambarBabak(c, f, i, t, w, h); } (f.e.cerita.salam.edu ? lukisTutupEdu : lukisSalam)(c, f, t, w, h); if (berwajah(f.p)) tandaAi(c, f, t, w, h); return; }
   const b = f.babak[i], x = i ? (t - b.mulai) / f.pudar : 1;
   c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (x < 1) { gambarBabak(c, f, i - 1, t, w, h); c.globalAlpha = halus(x); }
@@ -316,6 +317,7 @@ export function lukis(c, f, t, w, h) {
   if (berfilter(f.atur)) lukisFilter(c, f, t, w, h);
   lukisEfek(c, f, i, t, w, h, x < 1 ? halus(x) : 1);
   if (f.atur.teks) takarir(c, f, t, w, h);
+  if (f.e.edu) lukisPapan(c, f, i, t, w, h, (x) => (tampakKlip(f, i, x) ? { ...bingkai(f.klip[i].atur), klip: true } : kamera(f, i, x)));
   if (f.atur.judul) kartuJudul(c, f, t, w, h);
   if (berwajah(f.p)) tandaAi(c, f, t, w, h);
 }

@@ -16,6 +16,7 @@ import { bukaTugas } from './tim.js';
 import { el, alat, tombol } from './ui.js';
 import { prewed, nyata, bisu, aksi, urutanGambar, gambarTemu } from './zaman.js';
 import { momen, album, tanpaIde } from './momen.js';
+import { perluFakta, penutupPerlu } from './edukasi.js';
 import { iklan, fotoProduk, gambarOrang } from './iklan.js';
 
 export const NAMA = ['Ide', 'Cerita', 'Karakter', 'Gambar', 'Suara', 'Video'];
@@ -60,7 +61,7 @@ function isi(p, e, { lihat, kini, g }) {
     return e.ideas.length ? null : { teks: 'Idenya belum sempat dibuat.', tombol: [tombol('Buat ide', () => app.mintaIde(p, e), 'utama')] };
   }
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
-  if (lihat === 1) return { teks: album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : iklan(e) ? 'Baca kalimat dan kejadian tiap adegannya. Pastikan semua yang ditulis tentang produkmu benar.' : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
+  if (lihat === 1) return { teks: album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : iklan(e) ? 'Baca kalimat dan kejadian tiap adegannya. Pastikan semua yang ditulis tentang produkmu benar.' : e.edu ? (perluFakta(e).length || penutupPerlu(e) ? `${[perluFakta(e).length && `${perluFakta(e).length} adegan`, penutupPerlu(e) && 'kartu penutup'].filter(Boolean).join(' dan ')} belum terbukti dari sumbernya. Betulkan dulu yang bertanda.` : 'Baca kalimat dan sumbernya di tiap adegan. Pemeriksa bisa salah, jadi kamu yang memutuskan.') : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju('naskah', () => app.setujui(p, e))] };
   if (lihat === 2) {
     const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
     if (tanya) return tanya;

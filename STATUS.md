@@ -12,7 +12,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Produser (chat status, usul catatan) | Jadi. Belum bisa menjalankan perintah lain |
 | Pemeriksa naskah, gambar, dan video | Jadi |
 | Gambar bergerak, semi video, full video | Jadi |
-| Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik |
+| Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik. Pilihan kedua untuk saldo sekitar $5: HeyGen Video (31 Desember 2026) |
 | Paket Gratis, Hemat, Bagus, dan Atur sendiri | Jadi |
 | Gambar otomatis di paket Gratis, dari saldo gratis (Quest) akun Pollinations | Jadi, belum dicoba dengan login asli |
 | Panduan (gratis, praktis, API sendiri, pilih model) | Jadi |
@@ -28,7 +28,8 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Baju pengantin bisa dipilih (gaun putih, kebaya, merah Tionghoa, ikut tempatnya) dan musik Romantis | Jadi, menunggu dicoba pemilik |
 | **Tujuh fitur** (31 Desember 2026): sampul video, enam gaya teks yang menyala mengikuti suara, lagu sendiri, versi mendatar, template Video momen, contoh hasil di halaman depan, rencana tujuh ide seminggu | Jadi, menunggu dicoba pemilik |
 | Template **Iklan produk** (31 Desember 2026): dari foto produk, label dicocokkan, efek air, filter film, kartu penutup | Jadi. Dites asli sampai MP4 (iklan air minum 27 detik), menunggu pendapat pemilik |
-| **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
+| Template **Video edukasi** (31 Desember 2026): fakta dari Wikipedia atau materi sendiri, dicocokkan per kalimat, tulisan angka, kartu penutup bersumber | Jadi. Dites asli sampai MP4 ("Otakmu Lembur", 60 detik, tokohnya bicara), menunggu pendapat pemilik |
+| **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video edukasi, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #16, 31 Desember 2026). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -44,11 +45,13 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Video momen dengan OpenRouter asli: "Ulang tahun Kirana", dari isian sampai MP4 41 detik, 1080p (3 tokoh, 5 adegan, paket Hemat). $0,14 termasuk beberapa gambar yang diulang; tanpa mengulang sekitar $0,07. Filenya dipakai sebagai contoh di halaman depan.
 - Kalimat album foto dan rencana seminggu dengan Penulis asli: tujuh ide yang nyambung, foto terkirim ke AI: 0. Kurang dari $0,001 per kali.
 - Iklan produk dengan OpenRouter asli, lewat app: air minum kemasan 27 detik (8 gambar GPT Image, 7 klip Mischief 2, narator gratis) dan contoh publik "Kebun Pagi" 17 detik (gambar bergerak). Label kedelapan gambar dan ketujuh klipnya tetap terbaca. Di contoh publik, tulisan kecil di botol yang miring kacau dan dirapikan dengan tangan.
+- Video edukasi dengan OpenRouter asli, lewat app: "Otakmu Lembur" dari topik sampai MP4 60 detik 1080p. 7 gambar, 2 adegan bicara (HeyGen Video), 1 adegan aksi, suara gratis. $0,77 termasuk naskah yang ditulis dua kali dan 4 gambar yang diulang. Sumbernya "Materi sendiri" (CDC dan Kemenkes).
 - Satu gambar mendatar dengan FLUX 3 Klein asli: 1360 x 768, wajahnya tetap sama.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Video edukasi: mencari artikel di Wikipedia asli dari dalam app (dari komputer cloud ditolak karena terlalu banyak permintaan; di tes memakai Wikipedia tiruan), dan bentuk Cara membuat, Sejarah, serta untuk anak-anak dengan provider asli.
 - Tombol "Gambar otomatis" di paket Gratis: login Pollinations dengan akun asli, apakah saldo gratisnya terbaca, dan berapa saldo yang didapat akun baru (sebagian akun dikunci sampai pembelian pertama), dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.
 - APK di HP asli: login sungguhan (OpenRouter → browser → kembali ke aplikasi) dan kecepatan membuat video. Memperbarui APK lama ke yang baru.
@@ -70,15 +73,14 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Perbaiki temuan pemilik setelah mencoba alur baru di HP, dan pendapatnya tentang iklan air minum dan tutorial (31 Desember 2026).
+1. Perbaiki temuan pemilik setelah mencoba alur baru di HP, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (31 Desember 2026).
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 3. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
-4. Template berikutnya: **Edukasi** (fakta dicek ke sumber).
-5. Mode otomatis untuk gambar bergerak, dengan batas biaya.
-6. Perintah lewat chat Produser selain mencatat.
-7. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-8. Versi PC (Windows).
-9. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
+4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
+5. Perintah lewat chat Produser selain mencatat.
+6. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+7. Versi PC (Windows).
+8. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.

@@ -51,23 +51,26 @@ export const caraVideo = (a) => (a.cara === 'bicara' && bagianBicara(a) ? 'bicar
 export const bibirBasi = (a) => a.video?.nada !== undefined && a.video.nada !== a.suara?.detik;
 
 const angka = (x) => String(Math.round(x * 2) / 2);
+// Siapa yang mengucapkan tiap kalimat narasinya ('' = narator). Kosong kalau tidak bisa dipasangkan.
+const pengucap = (a) => { const l = (a.ucap || []).flatMap((u) => kalimat(u.teks).map(() => u.siapa)); return l.length === kalimat(a.narasi).length ? l : []; };
 export function perintahVideo(p, e, a, detik) {
   if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih, aksi(e));
   if (iklan(e)) return perintahKlipIklan(p, e, a, detik || lamaVideo(a).pilih);
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
+  const bicara = !!e.edu && a.ucap?.some((u) => u.siapa) && r.length === k.length && !!a.suara; // Edukasi: tokohnya yang menjelaskan, jadi mulutnya ikut bergerak
   let gerak = r.join(' ') || a.aksi_en || '';
   if (r.length && r.length === k.length && a.suara) {
     // Gerakan dipasang di detik kalimatnya dibacakan. Yang mulainya hampir bersamaan digabung.
-    const w = jadwalKata(a.narasi, a.suara.kata, { dari: 0, sampai: a.suara.detik }), nol = w[0].dari, l = [];
+    const w = jadwalKata(a.narasi, a.suara.kata, { dari: 0, sampai: a.suara.detik }), nol = w[0].dari, l = [], siapa = bicara ? pengucap(a) : [];
     let n = 0;
-    k.forEach((x, i) => { const t = i ? (AWAL + (w[Math.min(n, w.length - 1)].dari - nol)) * skala : 0, y = l.at(-1); n += pecahKata(x).length; if (y && t - y.t < 0.75) y.isi += ` ${r[i]}`; else l.push({ t, isi: r[i] }); });
-    gerak = l.map((x, i) => `From ${angka(x.t)} to ${i < l.length - 1 ? angka(l[i + 1].t) : pilih} seconds: ${x.isi}`).join('\n');
+    k.forEach((x, i) => { const t = i ? (AWAL + (w[Math.min(n, w.length - 1)].dari - nol)) * skala : 0, y = l.at(-1); n += pecahKata(x).length; if (y && t - y.t < 0.75) { y.isi += ` ${r[i]}`; if (siapa[i]) y.siapa.add(siapa[i]); } else l.push({ t, isi: r[i], siapa: new Set(siapa[i] ? [siapa[i]] : []) }); });
+    gerak = l.map((x, i) => `From ${angka(x.t)} to ${i < l.length - 1 ? angka(l[i + 1].t) : pilih} seconds: ${x.isi}${[...x.siapa].map((n) => ` ${n} is talking here, the mouth opens and closes naturally.`).join('')}`).join('\n');
   }
   return `Animate this picture into one continuous ${pilih} second shot, ${datar(p) ? 'horizontal 16:9' : 'vertical 9:16'}. Start exactly from the picture.
 ${gerak}
 The last action keeps going until the end of the clip, do not reset or undo it.
 Keep every character exactly the same as in the picture: face, body shape, size, clothes and colors. ${tinggiKalimat(p, e, a)}
-Keep the same place, light and art style. Slow gentle camera, no cuts. Nobody talks. No text, no captions, no logo.`.replace(/ +\n/g, '\n');
+Keep the same place, light and art style. Slow gentle camera, no cuts. ${bicara ? 'Only the character said to be talking moves the mouth, everyone else keeps it still.' : 'Nobody talks.'} No text, no captions, no logo.`.replace(/ +\n/g, '\n');
 }
 
 // File video dari pengguna: dicek dulu bisa dibuka browser ini.

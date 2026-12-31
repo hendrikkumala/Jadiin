@@ -33,11 +33,16 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
   const catat = () => simpan(p, e), ubah = (nama, nilai) => { e.film[nama] = nilai; catat(); tampil(); hasil(); };
   const saklar = (nama, teks) => el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film[nama], onchange: (x) => { ubah(nama, x.target.checked); if (nama === 'teks') gambar(); } }), el('span', {}), teks);
 
+  const poin = [0, 1, 2].map((i) => e.cerita.salam?.poin?.[i] || '');
   function teks() {
     const l = [el('div', { class: 'saklar2' }, saklar('teks', pw && !laga ? 'Teks di layar' : 'Teks mengikuti suara'), pw || jual ? null : saklar('judul', 'Judul di awal'))];
     if (jual) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } }, lihat = () => keAdegan.akhir();
       l.push(isian('salam', 'Nama di kartu penutup', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu penutup.'), isian('salam2', 'Slogan', s.kecil, 80, (v) => set('kecil', v)), isian('salam3', 'Ajakan', s.ajakan || '', 40, (v) => set('ajakan', v), 'Misalnya nomor WhatsApp atau nama toko.'), segmen('hias', 'Hiasan penutup', HIAS_IKLAN, s.hias, (v) => { set('hias', v); lihat(); }), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
+    } else if (e.edu) {
+      const s = e.cerita.salam, set = (f) => { f(); catat(); tampil(); hasil(); }, lihat = () => keAdegan.akhir();
+      l[0].append(el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film.papan !== false, onchange: (x) => ubah('papan', x.target.checked) }), el('span', {}, 'Tulisan penting')));
+      l.push(isian('judulfilm', 'Judul di awal video', e.cerita.judul, 60, (v) => set(() => { e.cerita.judul = v.trim() || e.edu.topik.slice(0, 60); })), isian('salam', 'Kesimpulan di kartu penutup', s.besar, 60, (v) => set(() => { s.besar = v.trim() || e.edu.topik.slice(0, 60); })), [0, 1, 2].map((i) => isian(`poin${i}`, `Hal yang harus diingat ${i + 1}`, s.poin[i] || '', 70, (v) => set(() => { poin[i] = v.trim(); s.poin = poin.filter(Boolean); }), i === 2 ? `Sumbernya selalu tertulis di bawahnya.${s.sehat ? ' Topik kesehatan juga selalu diberi tanda info umum.' : ''}` : '')), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
     } else if (e.cerita.salam) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } };
       l.push(isian('salam', 'Ucapan di akhir video', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu ucapan.'), isian('salam2', 'Tulisan kecil di bawahnya', s.kecil, 90, (v) => set('kecil', v)), segmen('hias', 'Hiasan', HIAS.map((x) => [x, NAMA_HIAS[x]]), s.hias, (v) => { set('hias', v); keAdegan.akhir(); }));

@@ -39,6 +39,21 @@ export const TUTORIAL = {
       ['Isi kartu penutup, lalu simpan', ['Buka "Teks" dan isi nama, slogan, serta ajakannya, misalnya nomor WhatsApp. Ketuk "Lihat kartu penutup" untuk melihatnya. Setelah pas, ketuk "Buat video" dan simpan.'], 'Mau versi lain? Buka proyeknya, ketuk "Versi baru", lalu ganti suasana atau panjangnya. Fotonya tidak perlu dimasukkan lagi.'],
     ],
   },
+  edukasi: {
+    ikon: 'papan', judul: 'Video edukasi', ket: 'Ilmu yang seru, faktanya ada sumbernya', lama: '±15 menit', biaya: 'mulai $0',
+    buka: 'Kamu cukup punya satu pertanyaan. Tokoh karanganmu yang menjelaskan jawabannya, dan tiap faktanya dicocokkan dengan sumber sebelum jadi video.',
+    ke: ['#/edukasi', 'Buat video edukasi'], film: 'contoh-edukasi', bahan: ['Satu topik atau pertanyaan', 'Materi sendiri kalau ada, misalnya dari buku pelajaran', 'Saldo kalau mau otomatis. Contoh di sini kira-kira $0,7'],
+    langkah: [
+      ['Pilih Video edukasi di menu Jenis', ['Buka menu Buat, ketuk "Jenis", lalu pilih "Video edukasi".']],
+      ['Tulis pertanyaannya', ['Tulis satu topik, lalu pilih bentuknya: fakta unik, sebab akibat, cara membuat, atau sejarah.'], 'Pertanyaan yang sempit lebih seru. "Kenapa kurang tidur bikin susah fokus" lebih bagus daripada "tentang tidur".'],
+      ['Tentukan sumbernya', ['Biarkan di "Wikipedia" dan centang artikel yang cocok, atau pilih "Materi sendiri" lalu tempel bahannya dan tulis asalnya. Penulis hanya boleh memakai fakta dari sana.'], 'Guru paling cocok memakai "Materi sendiri", supaya videonya sama dengan buku di kelas. Tulis juga angka dan contohnya.'],
+      ['Beri tokoh yang lucu', ['Pilih untuk umum atau anak-anak, lalu tulis siapa tokohnya. Boleh dikosongkan, nanti Penulis yang mengarang. Pilih "Narator dan tokoh" supaya tokohnya ikut bicara.'], 'Ubah bagian yang membosankan jadi tokoh. Otak yang disuruh lembur lebih diingat daripada gambar otak.'],
+      ['Baca naskah dan sumbernya', ['Ketuk tiap adegan. Di bagian "Faktanya" tampil kalimat asli dari sumbernya. Bandingkan artinya. Yang bertanda "Perlu dibetulkan" ditulis ulang dulu.'], 'Pemeriksa juga bisa salah. Untuk kesehatan, agama, dan hukum, baca sendiri sumbernya sampai yakin.'],
+      ['Setujui tokoh dan gambarnya', ['Tokoh digambar satu kali dan dicontoh di semua adegan. Pilih juga suaranya di sini, lalu lihat gambar tiap adegan.']],
+      ['Jadikan adegannya video', ['Di tahap Video, ketuk "Jadikan video". Adegan bicara menggerakkan bibir tokohnya mengikuti suara yang sudah kamu setujui. Harganya tertulis di tombol.'], 'Mau hemat? Lewati saja, gambarnya tetap digerakkan oleh app, gratis. Kalau muncul "Saldomu belum habis", ketuk "Pakai HeyGen Video".'],
+      ['Cek angka dan kartu penutup', ['Buka "Teks". Angka penting ditulis oleh app, jadi tidak ada huruf yang salah, dan letaknya menghindari wajah. Kartu penutupnya berisi kesimpulan dan sumber. Setelah pas, ketuk "Buat video".'], 'Sumber juga sudah ada di caption. Jangan dihapus, itu yang membuat penonton percaya.'],
+    ],
+  },
   momen: {
     ikon: 'kado', judul: 'Video dari foto sendiri', ket: 'Ulang tahun, anniversary, wisuda', lama: '±10 menit', biaya: 'hampir $0',
     buka: 'Pilih beberapa foto keluarga atau teman. App menyusunnya jadi video ucapan dengan musik, tulisan, dan kartu penutup. Fotomu tidak dikirim ke AI.',

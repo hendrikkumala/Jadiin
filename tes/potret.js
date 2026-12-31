@@ -69,6 +69,16 @@ const TUTORIAL = {
     await tab('Efek'); await p.waitForTimeout(400); await foto('iklan-10', '.panelvideo .segmen');
     await tab('Teks'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('iklan-11', '.tonton canvas');
   },
+  async edukasi({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
+    await bersih(); await p.goto(`${U}#/edukasi`); await p.waitForSelector('.edukasi'); await foto('edukasi-1', 'label:has(> #jenis)');
+    await p.fill('#ed-topik', 'Bahaya bergadang'); await foto('edukasi-2', '.topikedu, .pilihmomen');
+    await p.click('.bilah .utama'); await p.waitForSelector('.pilihartikel'); await p.locator('.pilihartikel div', { hasText: 'keadaan istirahat' }).locator('input').first().check(); await p.waitForTimeout(400); await foto('edukasi-3', '#ed-sumber .segmen, .pilihartikel');
+    await p.fill('#ed-cerita', 'Oto, otak yang disuruh lembur karena Raka bergadang nonton video'); await foto('edukasi-4', '.pasangan .segmen, #ed-cerita');
+    await contoh('edukasi'); await tahap((q, e) => { for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await p.locator('.papan .adegan > button').nth(3).click(); await p.waitForTimeout(300); await foto('edukasi-5', '.isifakta');
+    await tahap((q, e) => { e.setuju = true; }); await foto('edukasi-6', '.potret article:first-child figure');
+    await contoh('edukasi'); await tahap((q, e) => { delete e.videoOk; const a = e.cerita.adegan[3]; delete a.video; }); await p.waitForSelector('.klipku article'); await p.waitForTimeout(1500); await p.locator('.klipku article', { hasText: 'Jadikan video (' }).evaluate((x) => { x.id = 'belumvideo'; }); await foto('edukasi-7', '#belumvideo');
+    await contoh('edukasi'); await tahap((q, e) => { delete e.videoOk; }); await p.waitForSelector('.studio'); await p.waitForTimeout(2000); await tab('Teks'); await p.click('text=Lihat kartu penutup'); await p.waitForTimeout(700); await foto('edukasi-8', '.tonton canvas');
+  },
   async momen({ p, m, foto, bersih, diam, file, tab }) {
     m.album = () => ({ judul: 'Basket sore', narasi: ['Lapangan ini saksi semua capek kita.', 'Selalu ada yang bawa minum dingin.', 'Lari pun jadi lebih ringan kalau bareng.', 'Sampai ketemu Sabtu depan, ya!'], caption: 'Sampai ketemu di lapangan.', tagar: ['basketsore'] });
     await bersih(); await p.goto(`${U}#/momen`); await p.waitForSelector('.momen'); await foto('momen-1', 'label:has(> #jenis)');

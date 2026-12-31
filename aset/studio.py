@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun papan   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -481,7 +481,23 @@ def daun(m):
         return group(l, loc, rot)
     o = [helai(hijau, 2.5, .72, (-.7, 0, -.75), (58, -52, 8)), helai(muda, 1.75, .52, (-.62, -.1, -.72), (64, -8, -14)), pipe(tulang, [(-.7 - .5 * t, 0, -.75 - .75 * t + .12 * t * t) for t in [i / 12 for i in range(13)]], .055), ell(air, (.13, .13, .1), (.26, -.5, .42)), ell(air, (.08, .08, .07), (.52, -.45, .95))]
     group(o, (-.02, 0, -.1)); return (0, -8, 1.6), 3.7
-ICON = dict(botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def papan(m):
+    # Papan tulis sekolah: bingkai kayu, gambar matahari dan garis penjelas dari kapur, lalu kapur dan penghapus di raknya.
+    hijau = mat('papan', (.018, .06, .045), .82, var=.25, scale=5); kapur = mat('kapur', (.86, .87, .84), .95); kayu = m['wood']; oranye = m['orange']; o = []
+    o.append(box(hijau, (3.0, .08, 2.06), (0, 0, .16), bevel=.01))
+    for z in (1.27, -.95): o.append(box(kayu, (3.32, .2, .19), (0, -.02, z), bevel=.03))
+    for x in (-1.575, 1.575): o.append(box(kayu, (.19, .2, 2.4), (x, -.02, .16), bevel=.03))
+    y = -.06; ring = lambda x, z, r, a=0, b=360: [(x + r * math.cos(math.radians(t)), y, z + r * math.sin(math.radians(t))) for t in range(a, b + 1, 12)]
+    o.append(pipe(oranye, ring(-.72, .32, .34), .038))
+    for k in range(8):
+        a = math.radians(k * 45); o.append(pipe(oranye, [(-.72 + .47 * math.cos(a), y, .32 + .47 * math.sin(a)), (-.72 + .66 * math.cos(a), y, .32 + .66 * math.sin(a))], .036))
+    for z, w in ((.78, .98), (.44, .74), (.1, .9)): o.append(pipe(kapur, [(.26, y, z), (.26 + w * .5, y, z + .012), (.26 + w, y, z)], .036))
+    o.append(pipe(kapur, [(.26, y, -.42), (1.12, y, -.42)], .036)); o.append(pipe(kapur, [(.92, y, -.24), (1.15, y, -.42), (.92, y, -.6)], .036))
+    o.append(box(kayu, (3.32, .5, .1), (0, -.3, -1.08), bevel=.025))
+    o.append(cyl(kapur, .065, .46, (-.95, -.36, -.965), (0, 90, 8), .015)); o.append(cyl(oranye, .065, .4, (-.38, -.4, -.965), (0, 90, -14), .015))
+    o.append(box(m['wood'], (.66, .26, .12), (.86, -.36, -.93), (0, 0, 6), .03)); o.append(box(m['black'], (.64, .25, .1), (.86, -.36, -1.0), (0, 0, 6), .02))
+    group(o, (0, 0, 0), (0, 0, -16)); return (0, -8, 2.2), 4.0
+ICON = dict(papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

@@ -164,9 +164,17 @@ function perDetik(h = {}) {
   const hd = l.filter(([k]) => /7(20|68)p/.test(k)), pilih = (hd.length ? hd : l).map(([, v]) => v);
   return pilih.length ? { biaya: Math.min(...pilih), ...(l.some(([k]) => /without_audio/.test(k)) && { bunyiMahal: true }), harga: `${uang(Math.min(...pilih))} / detik` } : { harga: CEK };
 }
+const BIBIR_RINGAN = 'heygen/heygen-video-1';
 // Model yang menggerakkan bibir mengikuti suara kita. Ia tidak menerima perintah durasi, jadi tidak ada di daftar pilihan Video.
-export async function mesinBibir() {
-  const l = await sumber('openrouter', '/videos'), m = SARAN.bibir.map((id) => l.find((x) => x.id === id)).find(Boolean), biaya = Number(m?.pricing_skus?.duration_seconds_1080p);
+// ringan: HeyGen Video. Avatar 6 Turbo tidak menerima batas durasi, jadi OpenRouter menahan saldo sebesar biaya terpanjangnya, dan akun bersaldo sekitar $5 ditolak
+// walaupun videonya cuma $0,2. HeyGen Video punya durasi pasti, jadi yang ditahan kecil. Harganya per detik dengan suara contoh; gambarnya tidak ditagih (tes 31 Des 2026).
+export async function mesinBibir(ringan = false) {
+  const l = await sumber('openrouter', '/videos');
+  if (ringan) {
+    const m = l.find((x) => x.id === BIBIR_RINGAN), h = m?.pricing_skus || {}, biaya = Number(h.reference_duration_seconds_768p);
+    return biaya > 0 && m.supported_durations?.length ? { id: m.id, nama: 'HeyGen Video', biaya, detik: [...m.supported_durations].sort((a, b) => a - b), res: '768p', harga: `±${uang(biaya)} / detik` } : null;
+  }
+  const m = SARAN.bibir.map((id) => l.find((x) => x.id === id)).find(Boolean), biaya = Number(m?.pricing_skus?.duration_seconds_1080p);
   return m && biaya > 0 ? { id: m.id, nama: m.name, biaya } : null;
 }
 const perGambar = (n) => ({ biaya: n, harga: `±${uang(n)} / gambar` });

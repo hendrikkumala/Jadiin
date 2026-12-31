@@ -1,5 +1,5 @@
 // Tampilan pilihan gerakan dan video per adegan. Aturannya di js/gerak.js, pembuatnya di js/video.js.
-import { simpan, tim } from './simpan.js';
+import { simpan, tim, simpanTim } from './simpan.js';
 import { GERAK, modeGerak, aturGerak, jadiVideo, tandai, adeganVideo, perluRencana, adaRencana, lamaVideo, perintahVideo, ukurVideo, caraVideo, bagianBicara, bibirBasi, potret } from './gerak.js';
 import { buatKlip, tontonKlip, hargaKlip, adaTugas } from './video.js';
 import { tersambung, uang } from './provider.js';
@@ -175,5 +175,7 @@ export function daftarVideo(p, e, k, film) {
   const cara = !belum.length ? null : ai ? el('p', {}, 'Dibuat AI dari gambar yang sudah kamu setujui, memakai saldo OpenRouter. Biarkan halaman ini terbuka.')
     : [tawaranAi(), el('ol', {}, el('li', {}, 'Simpan gambarnya dan salin perintahnya.'), el('li', {}, 'Buka ', el('a', { href: 'https://labs.google/fx/tools/flow', target: '_blank', rel: 'noopener' }, 'Google Flow'), ', jadikan gambar itu bingkai awal, lalu tempel perintahnya. ', datar(p) ? 'Pilih mendatar (16:9).' : 'Pilih tegak (9:16).'), el('li', {}, 'Unduh hasilnya, lalu masukkan ke sini.')),
       el('p', {}, `${aksi(e) ? 'Bunyi videonya ikut dipakai pelan di bawah narator.' : 'Suara bawaan videonya dimatikan.'} Adegan yang belum ada videonya tetap memakai gambar bergerak.`)];
-  return el('div', { class: 'klipku' }, el('h2', {}, !belum.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`), cara, l.map((a) => satu(p, e, a, film)));
+  return el('div', { class: 'klipku' }, el('h2', {}, !belum.length ? 'Semua video adegan sudah masuk' : `${ada} dari ${l.length} video adegan sudah masuk`), cara,
+    ai && tim().bibirRingan && belum.some((a) => caraVideo(a) === 'bicara') ? el('p', {}, 'Adegan bicara memakai HeyGen Video, karena saldo yang ditahan lebih kecil. ', tombol('Kembali ke Avatar 6 Turbo', () => { const t = tim(); delete t.bibirRingan; simpanTim(t); app.gambarUlang(); }, 'tautan')) : null,
+    l.map((a) => satu(p, e, a, film)));
 }

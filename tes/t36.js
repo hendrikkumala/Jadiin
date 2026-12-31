@@ -5,7 +5,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const x = await mulai({ lipatan: true, viewport: { width, height } }), { p, m, ok, selesai } = x;
   const lebar = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await p.goto(U); await p.click('a[href="#/panduan"]'); await p.waitForSelector('.pilihtutorial'); ok('halaman depan menuju Panduan', new URL(p.url()).hash === '#/panduan');
-  const kartu = await p.$$eval('.pilihtutorial a', (l) => l.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent])); ok('tiga tutorial di atas cara menyambungkan AI', kartu.length === 3 && await p.evaluate(() => document.querySelector('.pilihtutorial').getBoundingClientRect().top < document.querySelector('.jalur').getBoundingClientRect().top), kartu.join(' | '));
+  const kartu = await p.$$eval('.pilihtutorial a', (l) => l.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent])); ok('empat tutorial di atas cara menyambungkan AI', kartu.length === 4 && await p.evaluate(() => document.querySelector('.pilihtutorial').getBoundingClientRect().top < document.querySelector('.jalur').getBoundingClientRect().top), kartu.join(' | '));
   ok('Panduan tidak melebar, cara gratis tetap terbuka', await lebar() <= 0 && await p.$eval('.jalur [aria-current]', (a) => a.getAttribute('href')) === '#/panduan/gratis'); await p.screenshot({ path: `${S}/cek/panduan-${ukuran}.png` });
   for (const [href, judul] of kartu) {
     await p.click(`.pilihtutorial a[href="${href}"]`); await p.waitForSelector('.tutorial');

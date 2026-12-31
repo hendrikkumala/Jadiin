@@ -13,7 +13,7 @@ export function sampul(p, e) {
   const s = e.sampul || {}, l = e.cerita.adegan, n = p.episode.indexOf(e) + 1;
   return {
     adegan: l[s.adegan]?.foto ? s.adegan : iklan(e) ? Math.max(0, l.findLastIndex((a) => a.foto)) : Math.max(0, l.findIndex((a) => a.foto && a.siapa?.length)), teks: s.teks ?? (iklan(e) && e.cerita.salam?.kecil || e.cerita.judul), kecil: s.kecil ?? (p.episode.length > 1 && !p.templat ? `Episode ${n}` : ''),
-    gaya: s.gaya ? salah1(GAYA_SAMPUL, s.gaya) : iklan(e) ? suasanaOf(e.iklan.suasana)[5] : p.templat || p.jenis === 'romantis' || e.cerita.salam ? 'elegan' : 'tebal', warna: salah1(WARNA_TEKS, s.warna), letak: s.letak ? salah1(LETAK, s.letak) : 'bawah', besar: Math.min(2, Math.max(1, Number(s.besar) || 1)), kilas: !!s.kilas,
+    gaya: s.gaya ? salah1(GAYA_SAMPUL, s.gaya) : iklan(e) ? suasanaOf(e.iklan.suasana)[5] : e.edu ? 'tebal' : p.templat || p.jenis === 'romantis' || e.cerita.salam ? 'elegan' : 'tebal', warna: salah1(WARNA_TEKS, s.warna), letak: s.letak ? salah1(LETAK, s.letak) : 'bawah', besar: Math.min(2, Math.max(1, Number(s.besar) || 1)), kilas: !!s.kilas,
   };
 }
 export const kunciSampul = (p, e) => (e.sampul?.kilas ? JSON.stringify(sampul(p, e)) : '');

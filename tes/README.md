@@ -26,7 +26,7 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t12, t13 | Pemeriksa, potongan video, cadangan |
 | t15, t16, t18 | Buku proyek, dialog, suara tetap per tokoh |
 | t17 | Paket Praktis, saran model |
-| t20 | Tombol "Jadikan video": harga, pesanan, gagal, lanjut setelah halaman ditutup |
+| t20 | Tombol "Jadikan video": harga, pesanan, gagal, lanjut setelah halaman ditutup, jaminan saldo dan pindah ke HeyGen Video |
 | t21 | Panduan |
 | t22 | Lipatan "Detail", kembali dari Tim, folder proyek, episode baru di proyek yang ada |
 | t23 | **Alur utuh** pengguna baru dari ide sampai video, hanya mengetuk tombol utama, jalur Hemat, Gratis (gambar buat sendiri), dan Gratis dengan gambar otomatis. Di tiap layar: satu tombol oranye, bilahnya terlihat, tidak melebar |
@@ -43,9 +43,10 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t34 | Alat di tahap Video: gaya teks, lagu sendiri, sampul, bentuk layar sampai file MP4-nya, cadangan, episode berikutnya |
 | t35 | Iklan produk: isian wajib, janji berisiko, foto produk dicontoh, label salah diperbaiki sekali, kartu penutup, filter, versi 15 detik, cadangan |
 | t36 | Tutorial bergambar: semua foto dan filmnya ada, tautannya benar, letak teks di gambar produk |
-| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t37 | Video edukasi: cari sumber, kutipan dan angka yang tidak ada di sumber ditolak, tanda kesehatan, tulisan penting yang menghindari wajah, kartu penutup, materi sendiri, cadangan |
+| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t37.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t38.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
 
 ## Foto tutorial
 `node potret.js` membuat ulang semua foto layar di `aset/tutorial/`, `node potret.js iklan` hanya satu tutorial. Sekitar satu menit, gratis.

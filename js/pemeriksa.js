@@ -138,6 +138,8 @@ const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) =
 export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
+// Letak kepala, 0–1 dari tepi atas. Dipakai supaya tulisan penting di Video edukasi tidak menutupi wajah.
+const kepalaBenar = (k) => { const l = [k?.atas, k?.bawah].map((n) => Math.min(1, Math.max(0, Number(n) / 1000))); return l[1] - l[0] > 0.02 ? { kepala: l } : {}; };
 async function lihatGambar(p, e, a, o) {
   const c = e.cerita, t = orang(e, a), dua = pasangan(p, e, a), sig = sigGambar(p, e, a), blob = await ambilFoto(a.foto);
   if (!blob) return;
@@ -147,14 +149,14 @@ async function lihatGambar(p, e, a, o) {
 - "benda": untuk tiap benda di bawah, "letak" = di mana benda itu di gambar, "jumlah" = berapa yang terlihat (0 kalau tidak ada).
 ${c.benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}
   Pilihan letak: lantai (tergeletak atau berdiri di tanah atau lantai), meja (di atas meja), dipegang (di tangan, belalai, atau mulut tokoh), dipakai (di badan atau kepala tokoh), melayang (di udara), lainnya, tidak ada (tidak terlihat). Kalau ada beberapa, pilih letak kebanyakan.
-${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}${bicaranya(a) ? `- "mulut": apakah bibir atau mulut ${bicaranya(a)} terlihat jelas? false kalau tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.\n` : ''}- "waktu": waktu di gambar.
+${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}${bicaranya(a) ? `- "mulut": apakah bibir atau mulut ${bicaranya(a)} terlihat jelas? false kalau tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.\n` : ''}${e.edu ? `- "kepala": letak semua kepala tokoh yang terlihat, dihitung dari tepi atas gambar dalam permil (0 = tepi atas, 1000 = tepi bawah). "atas" = puncak rambut atau kepala yang paling tinggi, "bawah" = dagu atau batas wajah yang paling rendah. Dua-duanya 0 kalau tidak ada kepala.\n` : ''}- "waktu": waktu di gambar.
 - "tulisan": huruf atau kata yang terbaca di gambar, kosong kalau tidak ada.
 - "janggal": anggota badan yang jelas salah, misalnya tangan tiga. Kosong kalau tidak ada.
 - "cocok": apakah gambar ini cocok dipasang saat kalimat ini dibacakan: ${kutip(a.narasi)} false HANYA kalau gambarnya bertentangan dengan kalimat itu. Yang memang tidak bisa digambar (perasaan, alasan, orang yang diam, hal yang tidak terjadi) bukan alasan untuk false.${a.awal ? ' Gambar ini momen TEPAT SEBELUM aksinya, jadi aksinya memang belum terlihat.' : ''} "alasan": satu kalimat bahasa Indonesia sederhana.`,
-  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), ...(bicaranya(a) && { mulut: B }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
+  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), ...(bicaranya(a) && { mulut: B }), ...(e.edu && { kepala: obj({ atas: I, bawah: I }) }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
   o, [await kecilkanData(blob)]);
   a.lihat = { sig, foto: a.foto, terlihat: teks(out.terlihat), benda: c.benda.map((b, i) => { const x = out.benda?.[`b${i + 1}`] || {}; return { letak: LETAK[x.letak] ? letakBenar(b, x.letak) : 'lainnya', jumlah: Math.max(0, Number(x.jumlah) || 0) }; }),
-    tokoh: t.map((_, i) => (Number.isFinite(out.tokoh?.[`t${i + 1}`]) ? out.tokoh[`t${i + 1}`] : 1)), ...(dua && { dua, tinggi: TINGGI.includes(out.tinggi) ? out.tinggi : 'tidak bisa dibandingkan' }), ...(bicaranya(a) && { mulut: out.mulut !== false }),
+    tokoh: t.map((_, i) => (Number.isFinite(out.tokoh?.[`t${i + 1}`]) ? out.tokoh[`t${i + 1}`] : 1)), ...(dua && { dua, tinggi: TINGGI.includes(out.tinggi) ? out.tinggi : 'tidak bisa dibandingkan' }), ...(bicaranya(a) && { mulut: out.mulut !== false }), ...(e.edu && kepalaBenar(out.kepala)),
     waktu: WAKTU.includes(out.waktu) ? out.waktu : 'tidak jelas', tulisan: kosong(out.tulisan), janggal: kosong(out.janggal), cocok: out.cocok !== false, alasan: kosong(out.alasan) };
 }
 const bersama = async (l, n, f) => { const antre = [...l]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = antre.shift());) await f(x); })); };
@@ -209,10 +211,14 @@ export const semuaTemuan = (p, e) => (e.cerita?.adegan || []).flatMap((_, i) => 
 export const perluUlang = (p, e) => [...new Set(semuaTemuan(p, e).filter((x) => x.berat && !terkunci(e.cerita.adegan[x.i])).map((x) => x.i))];
 
 // ---------- Kalimat untuk Pelukis dan Sutradara gerak ----------
+// Benda yang sedang di tempat lain: dibawa tokoh yang tidak ada di adegan ini, atau di ruangan yang bukan latarnya.
+// Dulu ikut disebut, dan Pelukis menggambar tangan memegang HP tanpa orangnya.
+const RUANG = /\b(?:\w*room|kitchen|office|garden|yard|street|garage|shop|store|school|forest|field|beach|roof|terrace|porch|hallway|car|bus|train)s?\b/g;
+const diTempatLain = (c, a, x) => { const t = kecil(x.rinci_en), latar = kecil(`${a.latar_en} ${a.aksi_en}`); return c.karakter.some((k) => t.includes(kecil(k.nama)) && !a.siapa.includes(k.nama)) || (t.match(RUANG) || []).some((r) => !latar.includes(r)); };
 export function letakKalimat(e, a, awal) {
   const c = e.cerita, i = c.adegan.indexOf(a);
   if (!c.benda || a.catat?.teks !== a.narasi) return '';
-  const l = harapan(c, i, awal), ada = c.benda.map((b, k) => (l[k] && l[k].letak !== 'tidak ada' && (teks(l[k].rinci_en) || LETAK_EN[l[k].letak]) ? `${b.ciri_en}: ${teks(l[k].rinci_en) || LETAK_EN[l[k].letak]}` : '')).filter(Boolean);
+  const l = harapan(c, i, awal), ada = c.benda.map((b, k) => (l[k] && l[k].letak !== 'tidak ada' && !diTempatLain(c, a, l[k]) && (teks(l[k].rinci_en) || LETAK_EN[l[k].letak]) ? `${b.ciri_en}: ${teks(l[k].rinci_en) || LETAK_EN[l[k].letak]}` : '')).filter(Boolean);
   // Benda yang tidak ada sengaja tidak disebut: menyebutnya malah bisa membuat Pelukis menggambarnya.
   return ada.length ? `Objects and where they are, this must match the scenes before and after: ${ada.join('; ')}.` : '';
 }

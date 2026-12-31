@@ -10,7 +10,8 @@ import { bacaSuara, AWAL } from './film.js';
 import { jadiWav } from './narator.js';
 import { caraVideo, bagianBicara, lamaVideo, perintahVideo, ukurVideo } from './gerak.js';
 import { bisaLihat, TIDAK_LIHAT, cariWajah, periksaVideo } from './pemeriksa.js';
-import { datar, RASIO } from './bentuk.js';
+import { datar, RASIO, bidikWajah } from './bentuk.js';
+export { bidikWajah };
 
 const API = 'https://openrouter.ai/api/v1/videos', HZ = 48000;
 const mesinAksi = async () => { const m = (await daftar('openrouter', 'video')).find((x) => x.id === tim().pilih.video.id); if (!m) throw gagal('model', `${tim().pilih.video.nama} sudah tidak ada di OpenRouter. Pilih model lain.`); return m; };
@@ -31,11 +32,6 @@ async function suaraBicara(a, b) {
   for (let i = 0; i < pcm.length; i++) { const j = i + geser; if (j >= a0 && j < z && j >= 0 && j < d.length) pcm[i] = Math.max(-1, Math.min(1, d[j])) * 32767; }
   return jadiWav(new Blob([pcm]), HZ);
 }
-// Didekatkan ke wajah tokoh yang bicara, supaya mulutnya terlihat dan tokoh lain tidak ikut bicara. kotak = letak kepala, 0–1.
-export function bidikWajah(w, h, [x0, y0, x1, y1], mendatar = false) {
-  const R = mendatar ? 16 / 9 : 9 / 16, L = Math.min(w, h * R), W = Math.min(L, Math.max((x1 - x0) * w * (mendatar ? 3.4 : 1.18), L * 0.42)), H = W / R, jepit = (v, n) => Math.min(Math.max(0, v), n);
-  return { x: jepit((x0 + x1) / 2 * w - W / 2, w - W), y: jepit((y0 + y1) / 2 * h - H * 0.36, h - H), w: W, h: H };
-}
 async function gambarDekat(p, e, a, siapa, o) {
   const berkas = await ambilFoto(a.foto);
   if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
@@ -54,8 +50,9 @@ async function gambarDekat(p, e, a, siapa, o) {
 
 // ---------- Biaya ----------
 // { cara, detik, biaya, siapa }. biaya null = harganya tidak diketahui, jadi tombolnya tidak dibuka.
+const lamaBibir = (m, d) => m.detik.find((x) => x >= d - 0.05) || m.detik.at(-1);
 export async function hargaKlip(e, a) {
-  if (caraVideo(a) === 'bicara') { const b = potongBicara(e, a), m = await mesinBibir(); return { cara: 'bicara', siapa: b.siapa, detik: b.detik, biaya: m?.biaya ? m.biaya * b.detik : null }; }
+  if (caraVideo(a) === 'bicara') { const b = potongBicara(e, a), m = await mesinBibir(tim().bibirRingan), detik = m?.detik ? lamaBibir(m, b.detik) : b.detik; return { cara: 'bicara', siapa: b.siapa, detik, biaya: m?.biaya ? m.biaya * detik : null }; }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik);
   return { cara: 'aksi', detik: pilih, biaya: m.biaya ? m.biaya * pilih + (m.sekali || 0) : null };
 }
@@ -64,10 +61,13 @@ export async function hargaKlip(e, a) {
 const gambarUrl = async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } });
 async function pesanan(p, e, a, o) {
   if (caraVideo(a) === 'bicara') {
-    const m = await mesinBibir(), b = potongBicara(e, a), k = e.cerita.karakter.find((x) => x.nama === b.siapa);
+    const ringan = tim().bibirRingan, m = await mesinBibir(ringan), b = potongBicara(e, a), k = e.cerita.karakter.find((x) => x.nama === b.siapa);
     if (!m) throw gagal('rusak', 'Model gerak bibirnya sedang tidak tersedia di OpenRouter. Ganti adegan ini ke Aksi, atau coba lagi nanti.');
     const gambar = await gambarDekat(p, e, a, b.siapa, o), suara = await suaraBicara(a, b);
-    return { tugas: { cara: 'bicara', di: b.mulai, nada: a.suara.detik }, isi: { model: m.id, prompt: `${k?.ciri_en || b.siapa} talks with natural, lively expression. The mouth moves clearly with every word and closes when the voice stops. Gentle nods and small gestures. The camera stays still. Everyone else stays quiet.`, resolution: '1080p', input_references: [await gambarUrl(gambar), { type: 'audio_url', audio_url: { url: await keB64(suara) } }] } };
+    const tugas = { cara: 'bicara', di: b.mulai, nada: a.suara.detik }, prompt = `${k?.ciri_en || b.siapa} talks with natural, lively expression. The mouth moves clearly with every word and closes when the voice stops. Gentle nods and small gestures. The camera stays still. Everyone else stays quiet.`, bunyi = { type: 'audio_url', audio_url: { url: await keB64(suara) } };
+    if (ringan) return { tugas, isi: { model: m.id, prompt: `${prompt} The video opens exactly on the reference image: same framing, character, colors, place and art style, and it stays there in one single shot. The character lip-syncs exactly to the reference audio, starting at the first second. No other voice, no text, no music.`, input_references: [await gambarUrl(gambar), bunyi], // gambarnya tidak boleh dikirim sebagai first_frame kalau ada suara contoh
+      duration: lamaBibir(m, b.detik), resolution: m.res, aspect_ratio: RASIO(p), generate_audio: true } };
+    return { tugas, isi: { model: m.id, prompt, resolution: '1080p', input_references: [await gambarUrl(gambar), bunyi] } };
   }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik), berkas = await ambilFoto(a.foto);
   if (!berkas) throw gagal('simpan', 'Gambar adegan ini hilang dari perangkat ini. Buat lagi di tahap Gambar.');
@@ -89,6 +89,8 @@ async function kirim(p, e, a, o) {
     if (r?.ok && r.d.id) break;
     // Selama video lain dibuat, OpenRouter menahan saldo lebih besar dari harganya, lalu melepasnya lagi. Itu bukan saldo habis.
     if (r?.status === 402 && /in-flight/i.test(r.info) && tahan++ < 10) { i--; o.kabar('Menunggu OpenRouter melepas saldo yang ditahan'); await jeda(12000, o.signal); continue; }
+    // Satu video ini saja jaminannya sudah melebihi yang boleh ditahan dari saldonya. Mengulang tidak menolong.
+    if (r?.status === 402 && /weight_exceeds_budget/.test(r.info) && tugas.cara === 'bicara' && !tim().bibirRingan) throw gagal('jaminan', 'Saldomu belum habis. Untuk video bibir model ini, OpenRouter menahan saldo jauh lebih besar dari harganya selama videonya dibuat, dan sisa saldomu belum cukup untuk ditahan. Pakai HeyGen Video yang ditahannya kecil, atau isi saldo.');
     if (r && r.status < 500 && r.status !== 429 && r.status !== 409 || i >= 2) { const x = r ? masalah('openrouter', r.status, r.info, 'video') : putus(); throw x.kind === 'model' && tugas.cara === 'bicara' ? gagal('rusak', 'Model gerak bibirnya menolak adegan ini. Coba lagi, atau ganti adegannya ke Aksi.') : x; }
     o.kabar('OpenRouter sedang penuh. Mencoba lagi sebentar');
     await jeda([4000, 10000][i], o.signal);

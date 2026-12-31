@@ -144,12 +144,13 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Video lebih pendek dari adegannya boleh diperlambat (`pilihDetik`, ≥ 0,65x), supaya tidak membayar durasi yang lebih panjang.
 - Adu model (adegan bersin yang sama, dan adegan bicara): Mischief 2 $0,10/5 dtk paling hidup dan termurah; HeyGen Video bagus, satu mata sempat putih; Veo 3.1 Lite gerakannya kecil; Grok Imagine Lite bentuk belalai berubah; Wan 3.0 480p baju mengecil. Bibir: hanya Avatar 6 Turbo dan HeyGen Video yang memakai suara kita persis. Tiap model baru dites satu kali per adegan; dua tokoh bicara dalam satu gambar belum dites.
 - Tes asli Gembul episode 2 (7 gambar + 3 video, dari app): $0,48, tiga video jadi dalam 41 detik, biaya persis seperti di tombol.
+- **Jaminan Avatar 6 Turbo lebih besar dari saldo $5** (31 Des 2026): model itu tidak menerima batas durasi, jadi OpenRouter menahan biaya terpanjangnya dan menolak pesanan dengan 402 `weight_exceeds_budget`, padahal harganya cuma ±$0,2. App menjelaskannya dan menawarkan tombol **"Pakai HeyGen Video"** (`tim().bibirRingan`, tidak pernah pindah sendiri, bisa dikembalikan). HeyGen Video 1: durasi pasti mulai 5 detik, 768p, $0,05 per detik dengan suara contoh (gambarnya tidak ditagih), gambar dan suara dikirim bersama lewat `input_references`; `first_frame` bersama suara ditolak 400. Dua tes asli: selisih bibir dan suara 0,03 detik, badannya ikut bergerak.
 
 ## Panduan (28 Des 2026, permintaan pemilik: bukan hanya cara memakai, tapi juga API, model, gratis atau berbayar)
 - `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
 - Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
 - Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
-- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|momen>`. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|momen]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
+- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|edukasi|momen>`. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|edukasi|momen]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
 - Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
 
 ## Alur & folder proyek (28 Des 2026, keluhan pemilik: "flow nya agak ngebingungin, karena bisa bolak balik")
@@ -212,6 +213,15 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Teks tidak boleh menutupi label**: di adegan produk teksnya pindah ke atas (`teksDiAtas`), memakai letak label dari Pemeriksa (`a.tilik.letak`).
 - Contoh kalimat di perintah Penulis disalin mentah-mentah oleh modelnya ("Panas. Haus", lapangan basket untuk jus pagi). Jangan menulis contoh kalimat atau tempat di sana.
 - Biaya asli: iklan 30 detik, 8 gambar, 7 klip Mischief 2 = ±$1,2 di luar gambar yang diulang. Contoh publik memakai produk karangan "Kebun Pagi".
+
+## Template Video edukasi (permintaan pemilik, 31 Desember 2026)
+- Alur: Data → Cerita → Karakter → Gambar → Suara → Video. Data di `e.edu`, aturan di `js/edukasi.js`. `adegan.fakta` = sumber dan kutipannya, `adegan.papan = { besar, kecil, letak }` = tulisan penting di layar.
+- **Faktanya hanya dari sumber**: artikel Wikipedia Indonesia yang dicentang pengguna, atau "Materi sendiri" (asalnya wajib ditulis). Penulis menyalin kutipannya, Pemeriksa membandingkan artinya, dan **kode memastikan** kutipannya memang ada di sumber dan angkanya sama. Yang gagal ditandai "Perlu dibetulkan". Kalimat diubah = dicocokkan lagi.
+- Kartu penutup selalu menulis sumbernya. Topik kesehatan selalu memuat "Info umum, bukan pengganti dokter", dan janji seperti "menyembuhkan" ditandai.
+- **Tokohnya yang mengajar lewat adegan lucu, narator paling banyak 60% kata** (`ucapEdukasi`). Naskah asli pertama kaku karena naratornya membacakan isi gambar.
+- Tulisan penting digambar app, bukan AI, dan dihindarkan dari wajah: Pemeriksa Gambar mencatat letak kepala (`a.lihat.kepala`, hanya di edukasi), lalu `letakPapan` menghitung letaknya di layar selama kameranya bergerak. Pengguna bisa memilih Atas atau Bawah.
+- Benda yang dipegang tokoh yang tidak ada di adegan itu, atau yang ada di ruangan lain, tidak disebut ke Pelukis (`diTempatLain` di `js/pemeriksa.js`, berlaku untuk semua cerita). Dulu muncul tangan memegang HP tanpa orangnya.
+- Contoh publik "Otakmu Lembur" (tokoh karangan Oto dan Raka): 60 detik, 7 gambar, 2 adegan bicara, 1 aksi, suara gratis. Biaya asli $0,77 termasuk naskah dan 4 gambar yang diulang.
 
 ## Template Prewedding lintas zaman (disetujui pemilik, 30 Desember 2026)
 - Proyek dengan `p.templat = 'prewedding'` dan episode dengan `e.pw`; bentuk datanya ditulis di atas `js/zaman.js`. Semua cabangnya lewat `prewed(e)` atau `a.babak`, jadi cerita biasa tidak berubah.
@@ -289,6 +299,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/kartuvideo.js`, `js/gayateks.js`, `js/sampul.js`, `js/bentuk.js`, `js/lagu.js` | Tab alat di tahap Video; gaya teks, sampul, bentuk layar, lagu sendiri |
 | `js/momen.js`, `js/naskahmomen.js`, `js/layarmomen.js`, `js/salam.js` | Video momen: data, penulis kalimat, isian, kartu ucapan penutup |
 | `js/iklan.js`, `js/naskahiklan.js`, `js/layariklan.js`, `js/filmiklan.js` | Iklan produk: data + perintah gambar; penulis, pembaca foto, pemeriksa label; isian; irama, filter, kartu penutup |
+| `js/edukasi.js`, `js/naskahedukasi.js`, `js/layaredukasi.js`, `js/filmedukasi.js` | Video edukasi: data + aturan fakta; pencari sumber, penulis, pencocok fakta; isian; tulisan penting dan kartu penutup |
 | `js/tutorial.js`, `tes/potret.js`, `aset/tutorial/` | Tutorial bergambar, pembuat fotonya, dan fotonya |
 | `js/rencana.js`, `js/contoh.js`, `js/jenis.js` | Rencana seminggu, contoh hasil, menu Jenis bersama |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
