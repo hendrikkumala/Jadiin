@@ -419,7 +419,7 @@ function tombolGambar(teks, p, e, bagian, kelas) {
 }
 // samping = tombol di sebelahnya, lain = isi tambahan di balik "Lainnya".
 function alatGambar(p, e, b, punya, nama, prompt, samping = null, lain = []) {
-  const pesan = el('p', { role: 'status' }), kunciC = e.id + b, catatan = el('textarea', { id: `c-${b}`, rows: 1, maxlength: 300, value: catatanGambar.get(kunciC) || '', 'aria-label': 'Mau diubah apa?', placeholder: `Mau diubah apa? Contoh: ${b[0] === 't' ? (prewed(e) ? 'rambutnya lebih panjang' : 'syalnya warna biru') : 'wajahnya lebih kaget'}`, oninput: () => { catatanGambar.set(kunciC, catatan.value); tumbuh(catatan); } });
+  const pesan = el('p', { role: 'status' }), kunciC = e.id + b, catatan = el('textarea', { id: `c-${b}`, rows: 1, maxlength: 300, value: catatanGambar.get(kunciC) || '', 'aria-label': 'Mau diubah apa?', placeholder: `Mau diubah apa? Contoh: ${b[0] === 't' ? (prewed(e) ? 'rambutnya lebih panjang' : 'syalnya warna biru') : iklan(e) ? 'airnya lebih banyak' : prewed(e) ? 'bajunya lebih terang' : 'wajahnya lebih kaget'}`, oninput: () => { catatanGambar.set(kunciC, catatan.value); tumbuh(catatan); } });
   const salin = async () => { try { await salinTeks(prompt(catatan.value)); pesan.textContent = 'Perintah tersalin. Tempel di ChatGPT atau Gemini.'; } catch { pesan.textContent = 'Belum bisa disalin.'; } };
   // Film realistis: gambar tidak bisa dimasukkan langsung. Wajah orang asli hanya lewat foto yang sudah dicek dan disetujui orangnya (js/wajah.js).
   const oto = otomatis(), masuk = nyata(p) ? null : tombol(punya ? 'Ganti dari perangkat' : 'Masukkan gambar', () => pilihFile(p, e, b));
@@ -549,7 +549,7 @@ function papan(p, ep, mode = '', k = null) {
   const simpanNanti = () => { clearTimeout(t); t = setTimeout(() => simpan(p, ep), 400); };
   const isian = (o, f, attr) => { const e = el('textarea', { ...attr, value: o[f], oninput: () => { o[f] = e.value; tumbuh(e); simpanNanti(); hitung(); }, onchange: () => simpan(p, ep) }); return e; };
   const besar = el('p', {}), teks = el('span', {}), nomor = el('b', {}), kanvas = el('div', { class: 'gb' }), alatnya = el('div', { class: 'alatnya' }), judul = el('h2', {}), gambar = el('p', {}), siapa = el('p', {}), benda = el('p', {}), judulBenda = el('h3', {}, 'Letak benda'), waktu = el('p', { class: 'waktu' }), baju = el('div', { class: 'bajupw' }), lamanya = el('small', {}), ucapan = el('div', { class: 'dialog' }), info = el('small', { class: 'infoep' });
-  const narasi = el('textarea', { id: 'narasi', rows: 2, oninput: () => {
+  const narasi = el('textarea', { id: 'narasi', rows: 2, placeholder: laga || pw ? 'Boleh dikosongkan' : '', oninput: () => {
     const a = adegan[n], dulu = bersuara(a);
     if (pw) a.narasi = narasi.value; else bacaTulisan(a, narasi.value, c.karakter.map((x) => x.nama)); teks.textContent = a.narasi; tumbuh(narasi); simpanNanti(); if (!mode) isiKartu(n); hitung(); if (faktaku) isiFakta(p, ep, a, faktaku.querySelector('.isifakta'));
     if (!modeSuara || k || bersuara(a) === dulu) return;
@@ -560,7 +560,8 @@ function papan(p, ep, mode = '', k = null) {
     baru?.focus({ preventScroll: true }); baru?.setSelectionRange(d, s);
   }, onchange: () => simpan(p, ep) });
   const kalimat = (a) => (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).filter((u) => u.teks.trim()).map((u) => [u.siapa || (bertokoh(a) ? 'Narator' : ''), u.teks]);
-  const kartu = adegan.map((a, i) => (mode ? el('button', { type: 'button', class: k?.sedang?.has((modeSuara ? 's' : 'a') + i) ? 'sibuk' : undefined, onclick: () => buat(i) }, lembar(a, i), modeGambar && jadiVideo(p, ep, a) ? el('i', { class: 'capvideo' }, 'Video') : modeSuara && !bersuara(a) ? el('i', { class: 'capvideo belum' }, 'Belum') : null, el('small', {}))
+  const cek = new Set(modeGambar && !k && !perluDilihat(p, ep) ? semuaTemuan(p, ep).filter((x) => x.berat).map((x) => x.i) : []); // ditandai Pemeriksa
+  const kartu = adegan.map((a, i) => (mode ? el('button', { type: 'button', class: k?.sedang?.has((modeSuara ? 's' : 'a') + i) ? 'sibuk' : undefined, onclick: () => buat(i) }, lembar(a, i), cek.has(i) ? el('i', { class: 'capvideo cek' }, 'Cek lagi') : modeGambar && jadiVideo(p, ep, a) ? el('i', { class: 'capvideo' }, 'Video') : modeSuara && !bersuara(a) ? el('i', { class: 'capvideo belum' }, 'Belum') : null, el('small', {}))
     : el('button', { type: 'button', onclick: () => buat(i) }, a.foto ? gambarFoto(a.foto) : null, el('b', {}, String(i + 1)), el('span', { class: 'kalimat' }), el('small', {}))));
   function isiKartu(i) { const l = kalimat(adegan[i]); kartu[i].querySelector('.kalimat').replaceChildren(...(l.length ? l.map(([s, x]) => el('span', {}, s ? el('i', {}, `${s}: `) : null, x)) : [el('span', { class: 'kosong' }, 'Tanpa kalimat, hanya gambar dan musik')])); }
   if (!mode) adegan.forEach((_, i) => isiKartu(i));
@@ -608,7 +609,7 @@ function papan(p, ep, mode = '', k = null) {
   const salin = async () => { try { await salinTeks(naskahTeks(c)); pesan.textContent = 'Naskah tersalin.'; } catch { pesan.textContent = 'Belum bisa disalin. Blok tulisannya, lalu salin sendiri.'; } };
   const belum = adegan.map((a, i) => (a.foto ? null : `a${i}`)).filter(Boolean), adaGambar = belum.length < adegan.length;
   const yakinkan = (teks, ya, f) => (adaGambar ? tanyaDulu(teks, ya, f) : f());
-  const label = modeGambar ? null : el('label', { for: 'narasi' }, laga ? 'Kalimat narator (boleh kosong)' : pw ? 'Teks di layar (boleh kosong)' : dialog ? 'Narasi dan dialog' : 'Narasi'), tulis = modeGambar ? null : [narasi, dialog ? el('p', { class: 'petunjuk' }, `Awali baris dengan nama tokohnya, misalnya "${c.karakter[0].nama}: Halo!"`) : null, faktaku];
+  const label = modeGambar ? null : el('label', { for: 'narasi' }, laga ? 'Kalimat narator' : pw ? 'Teks di layar' : dialog ? 'Narasi dan dialog' : 'Narasi'), tulis = modeGambar ? null : [narasi, dialog ? el('p', { class: 'petunjuk' }, `Awali baris dengan nama tokohnya, misalnya "${c.karakter[0].nama}: Halo!"`) : null, faktaku];
   // Penulis hanya mengubah adegan yang disebut di kotak perbaikan, jadi nomornya sudah ditulis di sana.
   const ulangi = mode ? null : tombol('Minta tulis ulang', () => { if (!catatan.value.trim()) catatan.value = `Adegan ${n + 1}: `; catatan.focus(); catatan.scrollIntoView({ block: 'center' }); tumbuh(catatan); });
   const panel = el('div', { class: 'periksa' }, el('div', { class: 'kepalaadegan' }, judul, label || lamanya), modeGambar ? ucapan : tulis, mode ? alatnya : el('div', { class: 'aksi' }, ulangi, edu ? lipat('Lainnya', `lain${ep.id}c`, el('div', { class: 'terlihat' }, terlihat)) : null), !mode && !edu ? el('div', { class: 'terlihat' }, terlihat) : null);

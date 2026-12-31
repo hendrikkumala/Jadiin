@@ -88,10 +88,10 @@ function isi(p, e, { lihat, kini, g }) {
       const a = kosong.includes(c.adegan[app.buka.get(e.id)]) ? c.adegan[app.buka.get(e.id)] : kosong[0], i = c.adegan.indexOf(a);
       return { teks: [el('b', {}, `Rekaman ${rekam.length - kosong.length + 1} dari ${rekam.length}.`), ` ${a.gambar}`], tombol: [tombolRekam(p, e, a, 'utama', `Masukkan rekaman adegan ${i + 1}`)] };
     }
-    const berat = perluDilihat(p, e) ? 0 : new Set(semuaTemuan(p, e).filter((x) => x.berat).map((x) => x.i)).size;
+    const cek = perluDilihat(p, e) ? [] : [...new Set(semuaTemuan(p, e).filter((x) => x.berat).map((x) => x.i))], berat = cek.length, yang = berat === 1 ? `adegan ${cek[0] + 1}` : `${berat} adegan`;
     const ulang = berat && lukisSendiri() ? perluUlang(p, e) : [], ok = ya(() => { e.gambarOk = true; });
-    if (ulang.length) { ok.className = 'biasa'; return { teks: `Pemeriksa menandai ${berat} adegan. Perbaiki, atau lanjut kalau menurutmu sudah pas.`, tombol: [app.tombolGambar(`Perbaiki ${ulang.length === 1 ? `adegan ${ulang[0] + 1}` : `${ulang.length} adegan`}`, p, e, ulang.map((i) => `a${i}`), 'utama'), ok] }; }
-    return { teks: berat ? `Pemeriksa menandai ${berat} adegan. Lihat dulu sebelum lanjut.` : iklan(e) ? 'Baca label di tiap gambar. Kalau ada huruf yang salah atau yang aneh, gambar ulang adegan itu saja.' : `Semua adegan sudah ${e.pw?.rekam ? 'terisi' : 'bergambar'}. Kalau ada yang aneh, gambar ulang adegan itu saja.`, tombol: [ok] };
+    if (ulang.length) { ok.className = 'biasa'; return { teks: `Pemeriksa menandai ${yang}. Perbaiki, atau lanjut kalau menurutmu sudah pas.`, tombol: [app.tombolGambar(`Perbaiki ${ulang.length === 1 ? `adegan ${ulang[0] + 1}` : `${ulang.length} adegan`}`, p, e, ulang.map((i) => `a${i}`), 'utama'), ok] }; }
+    return { teks: berat ? `Pemeriksa menandai ${yang}. Lihat dulu sebelum lanjut.` : iklan(e) ? 'Baca label di tiap gambar. Kalau ada huruf yang salah atau yang aneh, gambar ulang adegan itu saja.' : `Semua adegan sudah ${e.pw?.rekam ? 'terisi' : 'bergambar'}. Kalau ada yang aneh, gambar ulang adegan itu saja.`, tombol: [ok] };
   }
   if (lihat === 4) {
     if (!suaraDisetujui(p, e)) return { teks: 'Suara tokohnya belum disetujui. Dengarkan contohnya dulu.', tombol: [tombol('Buka tahap Karakter', () => app.ke(e, 2), 'utama')] };
