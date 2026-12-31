@@ -1,4 +1,4 @@
-// Contoh hasil untuk pengunjung baru: potongan pendek video yang benar-benar dibuat di app ini. Semua tokoh dan pemerannya karangan.
+// Contoh hasil: potongan pendek video yang benar-benar dibuat di app ini. Semua tokoh dan pemerannya karangan.
 import { el, alat, tombol } from './ui.js';
 
 // file = aset/film/<file>.mp4 dan .webp; ke = halaman templatenya; isi = isian di halaman Buat
@@ -23,7 +23,6 @@ function kartu(c, pakai) {
   awal();
   return el('figure', { class: 'contohku' }, kotak, el('figcaption', {}, el('small', {}, c.jenis), el('b', {}, c.judul), el('p', {}, c.ket), tombol('Buat seperti ini', () => { main?.(); main = null; pakai(c); }, 'biasa', { 'aria-label': `Buat seperti ${c.judul}` })));
 }
-export const barisContoh = (pakai) => el('div', { class: 'deretcontoh' }, el('h2', {}, 'Contoh hasilnya'), el('p', {}, 'Semuanya dibuat di Jadiin. Ketuk untuk memutar.'), el('div', { class: 'geserc', tabindex: '0', role: 'group', 'aria-label': 'Daftar contoh' }, CONTOH.map((c) => kartu(c, pakai))));
 export function layarContoh(layar, pakai) {
   document.title = 'Contoh hasil - Jadiin';
   layar.replaceChildren(el('section', { class: 'contohsemua' }, el('header', {}, el('div', {}, el('a', { class: 'balik', href: '#/' }, 'Kembali'), el('h1', {}, 'Contoh hasil'), el('p', {}, 'Semuanya dibuat di Jadiin. Tokoh dan pemerannya karangan.'))), el('div', { class: 'gridcontoh' }, CONTOH.map((c) => kartu(c, pakai)))));

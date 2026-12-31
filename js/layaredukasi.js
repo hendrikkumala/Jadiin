@@ -9,7 +9,6 @@ import { tersambung, uang } from './provider.js';
 import { kiraVideo } from './tim.js';
 import { memakai as saldoGratis } from './gratis.js';
 import { sambungDulu } from './sambung.js';
-import { menuJenis } from './jenis.js';
 import { tokohBicara } from './ucap.js';
 import { sesi } from './perangkat.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
@@ -65,7 +64,16 @@ async function mulai(app, pesan) {
   d = awal(); simpanDraf();
   app.mulai(p, e);
 }
-// app = { mulai(p, e), ulang(), jenis(v) }
+// Isian awal di halaman depan. "Cari sumbernya" di sana langsung mencari begitu halaman ini terbuka.
+let langsungCari = false;
+export function awalEdukasi() {
+  if (d.proyek) { d = awal(); simpanDraf(); }
+  const lanjut = document.createTextNode(''), tulis = () => { lanjut.data = perluCari() ? 'Cari sumbernya' : 'Lanjut isi datanya'; };
+  const topik = el('textarea', { id: 'ed-topik', rows: 1, maxlength: 100, value: d.topik, placeholder: 'Kenapa kalau bergadang jadi susah fokus', 'aria-label': 'Topiknya apa?', enterkeyhint: 'search', oninput: () => { d.topik = topik.value.replace(/\n/g, ' '); simpanDraf(); tulis(); }, onkeydown: (x) => { if (x.key === 'Enter') { x.preventDefault(); topik.closest('.kotak').parentNode.querySelector('.utama').click(); } } });
+  tulis();
+  return { teks: lanjut, isi: [topik], ket: 'Faktanya diambil dari Wikipedia atau materimu sendiri', kurang: () => (rapi(d.topik).length < 3 ? ['Tulis dulu topiknya, misalnya Fungsi vitamin C.', 'ed-topik'] : null), pergi: () => { langsungCari = perluCari(); } };
+}
+// app = { mulai(p, e), ulang() }
 export function layarEdukasi(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'edukasi' ? lama : null, ulang = app.ulang;
   if ((d.proyek || '') !== (p?.id || '')) {
@@ -95,7 +103,6 @@ export function layarEdukasi(layar, id, app) {
     el('p', { class: 'petunjuk' }, 'Buang yang tidak nyambung dengan topikmu. Penulis hanya boleh memakai isi artikel yang dicentang.')]);
   layar.replaceChildren(el('section', { class: 'prewed momen edukasi adabilah' },
     el('header', {}, alat('papan'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Video edukasi'), el('p', {}, 'Ilmu yang seru ditonton. Tiap kalimatnya dicocokkan dengan sumber.'))),
-    p ? null : el('div', { class: 'kotak jenispw' }, menuJenis('edukasi', app.jenis)),
     el('div', { class: 'topikedu' }, el('label', { for: 'ed-topik' }, 'Topiknya apa?'), topik,
       rapi(d.topik) || tunggu ? null : el('div', { class: 'usul' }, el('span', {}, 'Contoh:'), USUL.map((u) => tombol(u, () => { d.topik = u; simpanDraf(); ulang(); }, 'tautan')))),
     el('fieldset', { class: 'pilihmomen' }, el('legend', { class: 'sr' }, 'Bentuknya'), BENTUK.map(([v, n, i, ket]) => el('label', {}, el('input', { type: 'radio', name: 'ed-bentuk', value: v, checked: d.bentuk === v, disabled: tunggu, onchange: () => { d.bentuk = v; simpanDraf(); hitung(); } }), el('span', {}, alat(i), el('b', {}, n), el('small', {}, ket))))),
@@ -113,4 +120,5 @@ export function layarEdukasi(layar, id, app) {
   topik.onkeydown = (x) => { if (x.key === 'Enter' && perluCari()) { x.preventDefault(); mulai(app, pesan); } };
   layar.querySelectorAll('textarea').forEach(tumbuh);
   hitung();
+  if (langsungCari) { langsungCari = false; if (perluCari() && !sibuk) mulai(app, pesan); }
 }

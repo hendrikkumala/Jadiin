@@ -11,7 +11,6 @@ import { tersambung, uang } from './provider.js';
 import { kiraVideo, kiraAlbum } from './tim.js';
 import { memakai as saldoGratis } from './gratis.js';
 import { sambungDulu } from './sambung.js';
-import { menuJenis } from './jenis.js';
 import { sesi } from './perangkat.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
@@ -64,7 +63,15 @@ function daftarFoto(ulang, hitung) {
   d.foto.length < MAKS ? el('button', { type: 'button', id: 'mo-foto', class: d.foto.length ? 'tambahfoto lebar' : 'tambahfoto lebar awal', disabled: sibuk > 0, onclick: () => pilihFoto((l) => tambah(l, ulang), true) }, alat('kamera'), el('span', {}, el('b', {}, sibuk ? `Menyiapkan ${sibuk} foto` : d.foto.length ? 'Tambah foto' : 'Pilih foto'), d.foto.length ? `${d.foto.length} dari paling banyak ${MAKS}` : `${MIN} sampai ${MAKS} foto, bisa dipilih sekaligus`)) : null,
   el('p', { id: 'mo-kabar', role: 'status' }), el('p', { class: 'petunjuk' }, 'Fotonya tidak dikirim ke AI dan tetap di perangkat ini. Penulis hanya membaca keterangan yang kamu tulis.')];
 }
-// app = { mulai(p, e, sendiri), ulang(), jenis(v) }
+// Isian awal di halaman depan.
+export function awalMomen(ulang) {
+  if (d.proyek) { buangTitipan(d.foto.map((f) => f.id)); d = awal(); simpanDraf(); }
+  const untuk = el('input', { id: 'mo-untuk', class: 'isi', maxlength: 40, autocomplete: 'off', value: d.untuk, placeholder: d.jenis === 'anniv' ? 'Rani & Dimas' : d.jenis === 'lebaran' ? 'Keluarga besar Rahmat' : 'Kirana', oninput: () => { d.untuk = untuk.value; simpanDraf(); } });
+  const acara = el('select', { id: 'mo-acaranya', class: 'kotakpilih', onchange: () => { d.jenis = acara.value; simpanDraf(); ulang(); document.getElementById('mo-acaranya')?.focus({ preventScroll: true }); } }, MOMEN.map(([v, n]) => el('option', { value: v }, n)));
+  acara.value = d.jenis;
+  return { teks: 'Lanjut isi ucapannya', isi: [el('div', {}, el('label', { for: 'mo-acaranya' }, 'Acaranya'), acara), el('div', {}, el('label', { for: 'mo-untuk' }, 'Untuk siapa'), untuk)] };
+}
+// app = { mulai(p, e, sendiri), ulang() }
 export function layarMomen(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'momen' ? lama : null, ulang = app.ulang;
   if ((d.proyek || '') !== (p?.id || '')) {
@@ -91,7 +98,6 @@ export function layarMomen(layar, id, app) {
   const kotak = (f, judul, attr) => el('div', {}, el('label', { for: `mo-${f}` }, judul), isi(f, attr)), pasangan = d.jenis === 'anniv';
   layar.replaceChildren(el('section', { class: 'prewed momen adabilah' },
     el('header', {}, alat(momenOf(d.jenis)[2]), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Video momen'), el('p', {}, 'Ucapan yang terasa pribadi, lengkap dengan kartu penutup dan musiknya.'))),
-    p ? null : el('div', { class: 'kotak jenispw' }, menuJenis('momen', app.jenis)),
     el('fieldset', { class: 'pilihmomen' }, el('legend', { class: 'sr' }, 'Acaranya'), MOMEN.map(([v, n, i, , , , ket]) => el('label', {}, el('input', { type: 'radio', name: 'mo-jenis', value: v, checked: d.jenis === v, onchange: () => { d.jenis = v; simpanDraf(); ulang(); document.querySelector('[name=mo-jenis]:checked')?.focus({ preventScroll: true }); } }), el('span', {}, alat(i), el('b', {}, n), el('small', {}, ket))))),
     el('div', { class: 'isipw' },
       el('div', { class: 'ceritapw' }, el('h2', {}, 'Untuk siapa'),

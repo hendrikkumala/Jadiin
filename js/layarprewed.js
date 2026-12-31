@@ -1,7 +1,6 @@
 // Layar isian template Prewedding: data pasangan, kehidupan yang dilewati, dan suasananya.
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
 import { GAYA } from './gaya.js';
-import { menuJenis } from './jenis.js';
 import { GERAK } from './gerak.js';
 import { SUASANA_PW, JUMLAH_REKAM, BATAS_AKSI, BENDA, GAUN, nyata, aksi, BATAS, CONTOH, CONTOH_AKSI, lamaPw, lamaAksi, jumlahGambar, angkaTahun } from './zaman.js';
 import { bacaCiri } from './prewed.js';
@@ -117,6 +116,11 @@ function barisZaman(z, i, ulang, hitung) {
     isi('tempat', `zt${i}`, { maxlength: 60, list: 'tempatpw', placeholder: 'Kota, negara', 'aria-label': `Tempat kehidupan ke-${i + 1}` }), isi('tahun', `zh${i}`, { maxlength: 8, placeholder: 'Tahun', 'aria-label': `Tahun kehidupan ke-${i + 1}` }),
     d.zaman.length > BATAS[0] ? tombol('Hapus', () => { d.zaman.splice(i, 1); simpanDraf(); ulang(); }, 'tautan', { 'aria-label': `Hapus kehidupan ke-${i + 1}` }) : null);
 }
+// Isian awal di halaman depan.
+export function awalPrewed() {
+  if (d.untuk) { d = awal(); setuju = false; setujuWajah = [false, false]; simpanDraf(); }
+  return { teks: 'Lanjut isi data kalian', isi: [0, 1].map((i) => { const o = d.orang[i], t = el('input', { id: `pn${i}`, class: 'isi', maxlength: 24, autocomplete: 'off', value: o.nama, placeholder: i ? 'Raka' : 'Sekar', oninput: () => { o.nama = t.value; simpanDraf(); } }); return el('div', {}, el('label', { for: `pn${i}` }, i ? 'dan' : 'Nama kalian'), t); }) };
+}
 // app = { mulai(p, e), ulang() }
 export function layarPrewed(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'prewedding' ? lama : null, ulang = app.ulang;
@@ -144,7 +148,6 @@ export function layarPrewed(layar, id, app) {
   const tanggal = el('input', { id: 'pw-tanggal', type: 'date', class: 'isi', value: d.tanggal, onchange: () => { d.tanggal = tanggal.value; simpanDraf(); } });
   layar.replaceChildren(el('section', { class: 'prewed adabilah' },
     el('header', {}, alat('cincin'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Prewedding lintas zaman'), el('p', {}, 'Kalian selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Pilih kartun, film yang terlihat sungguhan, atau laga romantis.'))),
-    p ? null : el('div', { class: 'kotak jenispw' }, menuJenis('prewed', app.jenis)),
     el('div', { class: 'isipw' },
       el('div', { class: 'pasangan' }, hasil, kini, direkam() ? izin('Kami berdua sudah dewasa dan setuju tampil di video ini.') : null, el('h2', {}, 'Pasangannya'),
         p || film() ? null : izin('Kami berdua sudah dewasa dan setuju fotonya dibaca AI. Foto dikirim sekali ke provider Pemeriksa, tidak disimpan di Jadiin, dan hanya ciri tertulisnya yang dipakai.'),

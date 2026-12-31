@@ -1,14 +1,13 @@
 // Layar isian Iklan produk: foto produknya, suasana, pemeran, dan ajakannya.
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
 import { SUASANA_IKLAN, LAMA_IKLAN, BATAS_PRODUK, janji } from './iklan.js';
-import { ambilFoto } from './foto.js';
+import { ambilFoto, gambarFoto } from './foto.js';
 import { titipFoto, lunas, buangTitipan, masihTitip, pilihFoto } from './wajah.js';
 import { barisFoto, saranMesin } from './kartuwajah.js';
 import { tersambung, uang, MESIN_PRODUK } from './provider.js';
 import { kiraIklan } from './tim.js';
 import { memakai as saldoGratis } from './gratis.js';
 import { sambungDulu } from './sambung.js';
-import { menuJenis } from './jenis.js';
 import { sesi } from './perangkat.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
@@ -40,7 +39,16 @@ async function tambah(files, ulang) {
   const s = document.getElementById('ik-kabar');
   if (s && salah) { s.className = 'salah'; s.textContent = `Fotonya tidak bisa dibuka. ${salah.kind ? salah.message : ''}`; }
 }
-// app = { mulai(p, e), ulang(), jenis(v) }
+// Isian awal di halaman depan. Sisanya diisi di halaman ini, dengan data yang sama.
+export function awalIklan(ulang) {
+  if (d.proyek) { buangTitipan(d.foto.map((f) => f.id)); d = awal(); simpanDraf(); }
+  const ada = masihTitip(d.foto.map((f) => f.id)), nama = el('input', { id: 'ik-nama', class: 'isi', maxlength: 40, autocomplete: 'off', value: d.nama, placeholder: 'Embun Pagi', oninput: () => { d.nama = nama.value; simpanDraf(); } });
+  d.foto = d.foto.filter((f) => ada.includes(f.id));
+  return { teks: 'Lanjut isi data iklan', siap: () => sibuk === 0, isi: [
+    el('div', { class: 'barisfoto' }, d.foto.map((f, i) => el('figure', {}, gambarFoto(f.id, `Foto produk ${i + 1}`))), d.foto.length < BATAS_PRODUK ? el('button', { type: 'button', id: 'ik-foto', class: 'tambahfoto', disabled: sibuk > 0, onclick: () => pilihFoto((l) => tambah(l, ulang), true) }, alat('kamera'), sibuk ? 'Menyiapkan' : d.foto.length ? 'Tambah' : 'Foto produk') : null),
+    el('div', {}, el('label', { for: 'ik-nama' }, 'Nama produknya'), nama, el('p', { id: 'ik-kabar', role: 'status' }))] };
+}
+// app = { mulai(p, e), ulang() }
 export function layarIklan(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'iklan' ? lama : null, ulang = app.ulang;
   if ((d.proyek || '') !== (p?.id || '')) {
@@ -67,7 +75,6 @@ export function layarIklan(layar, id, app) {
   const unggul = el('textarea', { id: 'ik-unggul', rows: 3, maxlength: 500, value: d.unggul, placeholder: { segar: 'Dingin dan ringan, enak diminum habis olahraga', lezat: 'Dipanggang tiap pagi, renyah di luar dan lembut di dalam', mewah: 'Wanginya kayu dan jeruk, tahan sampai malam', alami: 'Dibuat tangan dari daun sereh, tanpa pewarna' }[d.suasana], oninput: () => { d.unggul = unggul.value; tumbuh(unggul); simpanDraf(); hitung(); } });
   layar.replaceChildren(el('section', { class: 'prewed momen iklan adabilah' },
     el('header', {}, alat('botol'), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Iklan produk'), el('p', {}, 'Cukup foto produknya dengan HP. Timmu menulis, memotret, dan merekam iklannya.'), el('a', { class: 'tautan', href: '#/panduan/iklan' }, 'Lihat caranya'))),
-    p ? null : el('div', { class: 'kotak jenispw' }, menuJenis('iklan', app.jenis)),
     el('fieldset', { class: 'pilihmomen' }, el('legend', { class: 'sr' }, 'Suasana iklannya'), SUASANA_IKLAN.map(([v, n, i, ket]) => el('label', {}, el('input', { type: 'radio', name: 'ik-suasana', value: v, checked: d.suasana === v, onchange: () => { d.suasana = v; simpanDraf(); ulang(); document.querySelector('[name=ik-suasana]:checked')?.focus({ preventScroll: true }); } }), el('span', {}, alat(i), el('b', {}, n), el('small', {}, ket))))),
     el('div', { class: 'isipw' },
       el('div', { class: 'ceritapw' }, el('h2', {}, 'Produknya'),
