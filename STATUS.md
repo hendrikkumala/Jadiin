@@ -60,7 +60,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
-- Komposisi film: versi tegak, versi kartun, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
+- Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
 - Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; dan Peringkat.
 - Naskah 90 detik, durasi Custom, serta iklan 45 dan 60 detik dengan Penulis asli (jatah katanya baru diuji dengan naskah karangan).
 - Video edukasi: mencari artikel di Wikipedia asli dari dalam app (dari komputer cloud ditolak karena terlalu banyak permintaan; di tes memakai Wikipedia tiruan), dan bentuk Cara membuat, Sejarah, serta untuk anak-anak dengan provider asli.
@@ -85,7 +85,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Komposisi film: gambar aslinya sudah dites dari app dan sudah benar (1 Januari 2027, dua putaran, $0,42). 13 klip videonya juga sudah ($1,30). Berikutnya tes gambar tegak dan kartun (±$0,12), lalu terbitkan kalau pemilik suka. Keduanya menunggu izin pemilik.
+1. Komposisi film: gambar aslinya sudah dites dari app dan sudah benar (1 Januari 2027, dua putaran, $0,42). 13 klip videonya juga sudah ($1,30). Gambar tegak dan kartun juga sudah ($0,11). Berikutnya: terbitkan ke web dan APK kalau pemilik mengizinkan.
 2. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
 3. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 4. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.

@@ -66,6 +66,15 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   });
   ok('klip: angin terus bergerak, kameranya sesuai adegan', /Strong steady wind the whole time/.test(v.luas) && /stays small in the frame/.test(v.luas) && /very slowly around them/.test(v.temu) && /live-action/.test(v.temu) && /same art style/.test(v.kartun)); ok('wajah asli: kameranya tetap paling tenang', /Slow gentle camera push in/.test(v.asli) && !/slides slowly/.test(v.asli) && /drifts slowly closer/.test(v.lain)); ok('tanpa Komposisi film perintahnya seperti dulu', !/Strong steady wind/.test(v.lama)); ok('tidak berciuman, dan yang kabur di depan tidak menutupi orangnya', [v.temu, v.nikah].every((y) => /do not kiss/.test(y)) && /never passes in front of the person/.test(v.luas)); ok('wajah dari dekat tetap dekat di videonya', /stays a close-up of the face/.test(v.lain) && !/close-up of the face/.test(v.luas + v.temu + v.asli)); ok('detail tetap gambar, sisanya video', !v.detail && v.yang === 13);
 
+  // Yang berhijab: rambut tidak pernah disebut, dan kainnya tetap menutup.
+  const hj = await p.evaluate(async () => {
+    const { perintahAdegan } = await import('/js/pelukis.js'), { perintahVideo } = await import('/js/gerak.js'), q = JSON.parse(localStorage['jadiin.projects'])[0], e = q.episode[0], k = (x) => (x.nama === 'Sekar' ? { ...x, ciri: 'Berhijab krem', ciri_en: 'a grown adult woman, round face, cream hijab', kunci_en: 'round face, cream hijab' } : x);
+    const p2 = (gaya) => ({ ...q, gaya, tokoh: (q.tokoh || []).map(k), pasangan: q.pasangan.map(k) }), e2 = { ...e, cerita: { ...e.cerita, karakter: e.cerita.karakter.map(k) } }, l = e2.cerita.adegan, milik = l.map((a, i) => (a.siapa.includes('Sekar') ? i : -1)).filter((i) => i >= 0);
+    return ['film', q.gaya].flatMap((g) => milik.map((i) => [l[i].babak, perintahAdegan(p2(g), e2, l[i]), l[i].babak === 'detail' ? '' : perintahVideo(p2(g), e2, l[i], 5)]));
+  }), rambut = /loose hair|strands of hair|long hair|the hair almost|on the hair|rim on hair/;
+  ok('berhijab: rambutnya tidak pernah disebut tertiup angin', hj.length > 15 && !hj.some(([, g, v]) => rambut.test(g) || rambut.test(v)), JSON.stringify(hj.map(([b, g, v]) => [b, rambut.exec(g)?.[0], rambut.exec(v)?.[0]]).find((x) => x[1] || x[2])));
+  ok('berhijab: kainnya tetap menutup di gambar dan videonya', hj.every(([b, g, v]) => b === 'detail' || /fully covers the hair/.test(g) && /always fully covers the hair/.test(v)) && !hj.some(([b, g]) => b === 'detail' && /headscarf stays/.test(g)));
+
   // Pemeran rekaan di tahun 750 tidak berkacamata, kecuali diminta. Wajah asli tidak diubah.
   const kaca = await p.evaluate(async () => {
     const { tulisZaman, tanpaKacamata: k } = await import('/js/prewed.js'), q = JSON.parse(localStorage['jadiin.projects'])[0], asal = window.fetch; let minta = '';

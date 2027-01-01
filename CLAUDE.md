@@ -325,6 +325,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
   - Tiap kehidupan punya satu adegan setengah badan dan satu wajah dari dekat (`SUSUNAN`).
 - **Pemeran rekaan tanpa kacamata** kalau ada kehidupan sebelum 1850 (`lepasKacamata` di `js/prewed.js`), kecuali pengguna menulis "kacamata". Berlaku di semua Film realistis, bukan hanya Komposisi film. Wajah asli tidak diubah. "Southeast Asian facial features" di `ciri_en` perlu; tanpa itu pemeran prianya dua kali tidak terlihat seperti orang Indonesia.
 - **Tes video asli dari app** (13 klip Mischief 2, $1,30, 5 menit, film 48 detik): kain, rambut, dan daun bergerak halus, wajah tetap sama, adegan wajah tetap dekat. Dua temuan, kalimatnya sudah dibetulkan tapi belum dites ulang: benda kabur di depan kamera sempat lewat menutupi orangnya di pemandangan, dan pengantinnya berciuman di akhir klip karena `nikah` belum dilarang. Di film itu keduanya diakali dengan memotong klipnya. Dengan saldo ±$2, OpenRouter menahan jaminan, jadi app menunggu beberapa kali lalu lanjut sendiri.
+- **Tes layar tegak** (film 5 gambar, kartun gaya lukis 2 tokoh dan 5 gambar, $0,11): komposisinya sama benarnya dengan yang mendatar. Kain yang disebut padahal tidak ada di bajunya jadi pita putih melayang, jadi `anginDekat` membaca bajunya dulu.
+- **Berhijab** (`jagaHijab`): rambut tidak pernah disebut tertiup angin, dan kainnya diminta tetap menutup di gambar dan video. Perintahnya dijaga `tes/t46.js`, belum dites dengan gambar asli.
 - Kamera videonya bergerak pelan per adegan (diuji di Hutan Bambu dengan pemeran rekaan). Wajah asli tetap memakai kamera paling tenang.
 
 ## Peta kode
