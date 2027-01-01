@@ -1,5 +1,5 @@
 // Musik latar yang dihitung di perangkat dari nol: gratis dan tidak ada pemilik lain yang bisa mengklaimnya.
-export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah'], ['romantis', 'Romantis'], ['energik', 'Energik']];
+export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah'], ['romantis', 'Romantis'], ['energik', 'Energik'], ['imlek', 'Imlek'], ['natal', 'Natal']];
 export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri', horor: 'misteri', romantis: 'romantis', aksi: 'megah' }[jenis] || 'santai');
 
 // akor = nada dasar + jarak (semitone dari C4). tangga = nada melodi.
@@ -11,6 +11,9 @@ const LAGU = {
   santai: { bpm: 88, akor: [[[5, M7], [4, m7], [2, m7], [0, M7]], [[0, M7], [9, m7], [2, m7], [7, M]]], tangga: [0, 2, 4, 7, 9, 12, 14], ramai: 0.3, petik: 'arpegio', kocok: 0.035 },
   megah: { bpm: 100, akor: [[[9, m], [5, M], [0, M], [7, M]], [[2, m], [10, M], [5, M], [0, M]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16], ramai: 0.42, petik: 'gesek', kocok: 0 },
   romantis: { bpm: 66, akor: [[[0, M7], [7, M], [9, m7], [5, M7]], [[5, M7], [7, M], [4, m7], [9, m]]], tangga: [0, 2, 4, 7, 9, 11, 12, 14, 16], ramai: 0.3, petik: 'piano', kocok: 0 },
+  // Lima nada khas Tionghoa, dipetik seperti guzheng dengan seruling dan gong kecil. Nadanya dikarang, bukan lagu yang sudah ada.
+  imlek: { bpm: 104, akor: [[[0, [0, 7, 12]], [9, [0, 7, 12]], [7, [0, 5, 12]], [0, [0, 7, 12]]], [[0, [0, 7, 12]], [2, [0, 7, 12]], [7, [0, 5, 12]], [9, [0, 7, 12]]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16, 19], ramai: 0.52, petik: 'guzheng', kocok: 0 },
+  natal: { bpm: 84, akor: [[[0, M], [9, m], [5, M], [7, M]], [[0, M], [5, M], [0, M], [7, M]]], tangga: [0, 2, 4, 5, 7, 9, 12, 14, 16], ramai: 0.36, petik: 'lonceng', kocok: 0 },
   energik: { bpm: 126, akor: [[[9, m], [5, M], [0, M], [7, M]], [[5, M], [7, M], [9, m], [0, M]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16], ramai: 0.4, petik: 'dansa', kocok: 0 },
 };
 export const KETUK_ENERGIK = 60 / LAGU.energik.bpm; // iklan memotong adegannya tepat di ketukan ini
@@ -66,6 +69,10 @@ function alatMusik(sr, r) {
     desis() { const n = Math.floor(sr * 0.13), o = new Float32Array(n); let l = 0, q = 0; for (let i = 0; i < n; i++) { const x = r() * 2 - 1, y = x - l; o[i] = (y - q) * 0.4 * Math.exp(-i / sr * 32) * Math.min(1, i / 40); l = x; q = y; } return o; },
     basdansa(f) { const n = Math.floor(sr * 0.22), o = new Float32Array(n), w = 2 * Math.PI * f / sr; for (let i = 0; i < n; i++) { const t = i / sr; let x = 0; for (let k = 1; k <= 7; k++) x += Math.sin(w * k * i) / k * Math.exp(-t * k * 3.2); o[i] = Math.tanh(x * 1.1) * 0.55 * Math.min(1, t * 260) * Math.min(1, (0.22 - t) * 26); } return o; },
     synth(f) { const n = Math.floor(sr * 0.42), o = new Float32Array(n); for (const g of [0.994, 1, 1.006]) { const w = 2 * Math.PI * f * g / sr; for (let k = 1; k <= 11 && f * k < 9000; k++) for (let i = 0; i < n; i++) { const t = i / sr; o[i] += Math.sin(w * k * i + g * 90) / k * Math.exp(-t * (5.5 + k * 2.6)); } } for (let i = 0; i < n; i++) o[i] *= 0.24 * Math.min(1, i / 60, (n - i) / 900); return o; },
+    // Seruling bambu: napas yang halus dan getaran yang masuk belakangan.
+    seruling(f) { const n = Math.floor(sr * 0.95), o = new Float32Array(n); let w = 0, l = 0; for (let i = 0; i < n; i++) { const t = i / sr; w += 2 * Math.PI * f * (1 + 0.006 * Math.sin(34 * t) * Math.min(1, t * 2.4)) / sr; l += 0.2 * (r() * 2 - 1 - l); o[i] = (Math.sin(w) + 0.22 * Math.sin(2 * w) + 0.07 * Math.sin(3 * w) + 0.1 * l) * 0.5 * Math.min(1, t * 18) * Math.min(1, (n - i) / (sr * 0.35)); } return o; },
+    gong(f) { const n = Math.floor(sr * 2.2), o = new Float32Array(n), w = 2 * Math.PI * f / sr; for (let i = 0; i < n; i++) { const t = i / sr; o[i] = Math.min(1, t * 300) * (Math.sin(w * i * (1 + 0.02 * Math.exp(-t * 7))) * Math.exp(-t * 2.1) + 0.5 * Math.sin(1.52 * w * i) * Math.exp(-t * 3.4) + 0.3 * Math.sin(2.43 * w * i) * Math.exp(-t * 5)) * 0.5 * Math.min(1, (n - i) / (sr * 0.3)); } return o; },
+    gemerincing() { const n = Math.floor(sr * 0.16), o = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / sr; let x = 0; for (const f of [5210, 6130, 7340, 8260]) x += Math.sin(2 * Math.PI * f * t); o[i] = x * 0.14 * Math.exp(-t * 34) * Math.min(1, i / 30); } return o; },
     kocok() { const n = Math.floor(sr * 0.07), o = new Float32Array(n); let l = 0; for (let i = 0; i < n; i++) { const x = r() * 2 - 1; o[i] = (x - l) * Math.exp(-i / sr * 55) * Math.min(1, i / 90); l = x; } return o; },
   };
   return (nama, n = 0) => { const k = nama + n; if (!simpan.has(k)) simpan.set(k, buat[nama](hz(n))); return simpan.get(k); };
@@ -118,9 +125,19 @@ export function buatMusik(suasana, detik, sr, benih, tenaga = null) {
       if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 4 ? -1 : x))).forEach((x, k) => { if (x < 0 || k % 2 && r() < 0.5) return; const y = g.tangga[x] + naik; taruh(nada('piano', y), t + k * ketuk / 2, k % 2 ? 0.34 : 0.5, 0.2); if (b * 2 > total && k % 4 === 0) taruh(nada('biola', y + 12), t + k * ketuk / 2, 0.2 * kuat, 0.35); });
       continue;
     } else if (g.petik === 'arpegio') Array.from({ length: b % 4 === 3 ? 5 : 8 }, (_, k) => taruh(nada('petik', [...akor, akor[0] + 12, akor[1] + 12][[0, 2, 3, 1, 4, 3, 2, 1][k] % (akor.length + 2)]), t + k * ketuk / 2, k % 4 ? 0.2 : 0.27, k % 2 ? 0.3 : -0.3));
-    else [0, 1.5, 3].forEach((k, i) => taruh(nada('petik', akor[(i + b) % 3] + 12), t + k * ketuk, 0.24, i - 1));
+    else if (g.petik === 'guzheng') {
+      // Petikan naik yang cepat di awal bar, lalu ketukan ringan. Gong kecil membuka tiap bait.
+      [0, 1, 2].forEach((i) => taruh(nada('petik', akor[i]), t + i * 0.045, 0.24, -0.3)); [1, 2, 2.5, 3].forEach((x, i) => taruh(nada('petik', akor[[1, 2, 1, 2][i]]), t + x * ketuk, 0.17, 0.25));
+      if (b % 4 === 3) [0, 2, 4, 7, 9, 12].forEach((x, i) => taruh(nada('petik', x + naik + 12), t + 3 * ketuk + i * ketuk / 6, 0.13 + 0.012 * i, 0.3));
+      if (b % 4 === 0) taruh(nada('gong', naik - 12), t, 0.2, 0);
+      if (b > 0) { taruh(nada('genderang', 0), t, 0.26); taruh(nada('genderang', 4), t + 2.5 * ketuk, 0.14, 0.2); }
+    } else if (g.petik === 'lonceng') {
+      // Kotak musik: lonceng kecil berderet, piano pelan di bawahnya, gemerincing tiap ketukan.
+      [0, 2, 1, 2, 0, 2, 1, 2].forEach((x, k) => taruh(nada('lonceng', akor[x] + 24), t + k * ketuk / 2, k % 4 ? 0.07 : 0.11, k % 2 ? 0.4 : -0.4)); [0, 2].forEach((k) => taruh(nada('piano', akor[k ? 2 : 0] - 12), t + k * ketuk, 0.2, -0.15));
+      if (b > 0) for (let k = 0; k < 8; k++) taruh(nada('gemerincing'), t + k * ketuk / 2, k % 2 ? 0.045 : 0.1, 0.35);
+    } else [0, 1.5, 3].forEach((k, i) => taruh(nada('petik', akor[(i + b) % 3] + 12), t + k * ketuk, 0.24, i - 1));
     if (g.kocok && b > 0) for (let k = 0; k < 8; k++) taruh(nada('kocok'), t + k * ketuk / 2, g.kocok * (k % 2 ? 1.5 : 1), 0.35);
-    if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 5 ? -1 : x))).forEach((x, k) => { if (x >= 0) taruh(g.petik === 'gesek' ? nada('biola', g.tangga[x] + naik) : nada('lonceng', g.tangga[x] + naik + 12), t + k * ketuk / 2, 0.17 * (k % 2 ? 0.8 : 1), 0.2); });
+    if (b > 0 && b < total - 1) (b % 4 < 2 ? A : b % 4 === 2 ? B : A.map((x, k) => (k > 5 ? -1 : x))).forEach((x, k) => { if (x >= 0) taruh(g.petik === 'gesek' ? nada('biola', g.tangga[x] + naik) : g.petik === 'guzheng' ? nada('seruling', g.tangga[x] + naik + (g.tangga[x] < 12 ? 12 : 0)) : nada('lonceng', g.tangga[x] + naik + 12), t + k * ketuk / 2, 0.17 * (k % 2 ? 0.8 : 1), 0.2); });
   }
   let puncak = 1e-6;
   for (const c of out) for (let i = 0; i < n; i++) puncak = Math.max(puncak, Math.abs(c[i]));

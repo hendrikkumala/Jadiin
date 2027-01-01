@@ -9,8 +9,8 @@ import { isiBuku, aturanTeks, sifatTokoh } from './buku.js';
 import { NARATOR, tokohBicara, pasangUcap, bertokoh, tulisan } from './ucap.js';
 import { tokohBahan, alatBahan, bahan, bahanTeks, aturanBahan, pasangBahan, terlewat } from './bahan.js';
 import { berwajah } from './wajah.js';
-import { ideMomen, aturanMomen } from './naskahmomen.js';
-import { salamMomen } from './momen.js';
+import { ideMomen, aturanMomen, kartuMomen, pasangKartuMomen, kurangMomen } from './naskahmomen.js';
+import { aturanMau, masihAda, mauDari, tanpaLarangan } from './mau.js';
 import { ucapEdukasi, ideEdukasi, aturanEdukasi, pasangEdukasi, penutupEdukasi, kurangEdukasi, kalimatnya } from './edukasi.js';
 export { hitungKata };
 
@@ -25,7 +25,7 @@ export const JENIS = [
   ['aksi', 'Aksi', 'aksi seru yang tegang dari awal: kejar-kejaran, penyelamatan, atau adu cerdik, dengan tujuan yang jelas dan taruhan yang terasa; tanpa darah, tanpa luka yang diperlihatkan, tanpa menunjukkan cara membuat senjata'],
   ['horor', 'Horor', 'horor suasana untuk penonton remaja dan dewasa: rasa tidak enak yang pelan-pelan naik dari suara, bayangan, dan hal kecil yang janggal, lalu satu kejutan di akhir; tanpa darah, tanpa mayat, tanpa anak kecil yang disakiti'],
 ];
-export const DURASI = { 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
+export const DURASI = { 15: { adegan: 3, kata: 33 }, 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
 const KATA_PER_DETIK = 2.2;
 const jenisOf = (id) => JENIS.find((j) => j[0] === id) || JENIS[0];
 export { jenisOf as jenisCerita };
@@ -35,11 +35,11 @@ const obj = (properties) => ({ type: 'object', properties, required: Object.keys
 const arr = (items) => ({ type: 'array', items });
 const IDE = obj({ ide: arr(obj({ judul: S, cerita: S, kejutan: S })) });
 // dialog: tokohnya ikut bicara, jadi narasi diganti daftar ucapan.
-const skemaCerita = (dialog, adaBahan, edu) => obj({
+const skemaCerita = (dialog, adaBahan, edu, kartu) => obj({
   judul: S,
   karakter: arr(obj({ nama: S, ciri: S, ciri_en: S, kunci_en: S, tinggi: { type: 'integer' }, sifat: S, cara: S, suara: S })),
   adegan: arr(obj({ ...(dialog ? { ucap: arr(obj({ siapa: S, teks: S })) } : { narasi: S }), gambar: S, latar_en: S, aksi_en: S, siapa: arr(S), ...(adaBahan && { bahan: arr(S) }), ...(edu && { sumber: { type: 'integer' }, kutip: S, papan_besar: S, papan_kecil: S }) })),
-  caption: S, tagar: arr(S), cek: arr(S), ...(edu && { kesimpulan: S, poin: arr(S) }),
+  caption: S, tagar: arr(S), cek: arr(S), ...(edu && { kesimpulan: S, poin: arr(S) }), ...kartu,
 });
 
 export const DASAR = `Aturan tetap:
@@ -98,17 +98,18 @@ function rapikan(out, tetap = [], p = {}, e = {}) {
   karakter = karakter.map((k) => { const l = lama.get(k.nama.toLowerCase()); return l ? { ...l, ciri: l.ciri || k.ciri, ciri_en: l.ciri_en || k.ciri_en, kunci_en: l.kunci_en || k.kunci_en, tinggi: l.tinggi || k.tinggi, sifat: l.sifat || k.sifat, cara: l.cara || k.cara, suara: l.suara || k.suara } : k; });
   tetap.forEach((k) => { if (muncul.has(k.nama.toLowerCase()) && !karakter.some((x) => x.nama === k.nama)) karakter.push(k); });
   const nama = new Map(karakter.map((k) => [k.nama.toLowerCase(), k.nama]));
+  const mau = mauDari(e), pel = (t) => tanpaLarangan(teks(t), mau);
   return {
     judul: teks(out.judul), karakter,
     adegan: (out.adegan || []).map((a) => ucapkan(a, nama, (e.edu ? (x) => pasangEdukasi(e, x, a) : (x) => x)({
-      narasi: teks(a.narasi), gambar: teks(a.gambar), latar_en: teks(a.latar_en), aksi_en: teks(a.aksi_en || a.pose_en),
+      narasi: teks(a.narasi), gambar: teks(a.gambar), latar_en: pel(a.latar_en), aksi_en: pel(a.aksi_en || a.pose_en),
       siapa: [...new Set((a.siapa || []).map((s) => nama.get(teks(s).toLowerCase())).filter(Boolean))],
       ...(alatBahan(p).length && { bahan: pasangBahan(p, a.bahan) }),
     }))).filter((a) => a.narasi),
     caption: teks(out.caption),
     tagar: [...(out.tagar || []), ...(berwajah(p) ? ['dibuatdenganAI'] : [])].map((t) => `#${teks(t).replace(/[^\p{L}\p{N}_]/gu, '')}`).filter((t, i, l) => t.length > 1 && l.indexOf(t) === i).slice(berwajah(p) ? -6 : 0).slice(0, 6),
     cek: e.edu ? [] : (out.cek || []).map(teks).filter(Boolean).slice(0, 6),
-    ...(e.edu && { salam: penutupEdukasi(e, out) }),
+    ...(e.edu && { salam: penutupEdukasi(e, out) }), ...(e.momen && { salam: pasangKartuMomen(e, out) }),
   };
 }
 
@@ -133,6 +134,8 @@ export function kurang(c, p, e) {
   if (kata > d.kata * 1.2) out.push(`narasi terlalu panjang: ${kata} kata, maksimal ${Math.round(d.kata * 1.1)}`);
   if (kata < d.kata * 0.7) out.push(`narasi terlalu pendek: ${kata} kata, minimal ${Math.round(d.kata * 0.85)}`);
   if (e.edu) out.push(...kurangEdukasi(c, e));
+  if (e.momen) out.push(...kurangMomen(c, e));
+  out.push(...masihAda(c, mauDari(e)));
   return out;
 }
 
@@ -140,18 +143,18 @@ export function kurang(c, p, e) {
 const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
 // lama: naskah yang diperbaiki kalau ada catatan.
 export async function tulisCerita(p, e, opt, catatan = '', lama = e.cerita) {
-  const d = DURASI[p.durasi], [, label, arah] = jenisOf(p.jenis), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu);
+  const d = DURASI[p.durasi], [, label, arah] = jenisOf(p.jenis), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
   const dasar = `Kamu PENULIS naskah video cerita bergambar vertikal. Tulis naskah dari ide ini:
 Judul: ${kutip(ide.judul)}
 Cerita: ${kutip(ide.cerita)}
 Kejutan: ${kutip(ide.kejutan)}
 Jenis: ${label} (${arah}). Gaya gambar: ${kutip(labelGaya(p.gaya, p.gayaTeks))}.
-${serial(p, e)}${e.momen ? `\n${aturanMomen(e)}` : e.edu ? `\n${aturanEdukasi(e)}` : ''}
+${serial(p, e)}${mau ? `\n${mau}` : ''}${e.momen ? `\n${aturanMomen(e)}` : e.edu ? `\n${aturanEdukasi(e)}` : ''}
 
 Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan ${p.durasi} detik).
 - Adegan 1 = pengait: kalimat pertama langsung menunjukkan hal yang aneh, genting, atau lucu. Tanpa salam atau perkenalan.
 - Setiap adegan mengubah keadaan. Adegan terakhir berisi kejutannya.
-${dialog && e.edu ? ucapEdukasi(NARATOR) : dialog ? `- "ucap": yang terdengar di adegan itu, berurutan, 1 sampai 3 bagian. "siapa" = "${NARATOR}" atau nama tokoh persis seperti di "karakter". Narator menceritakan kejadiannya. Tokoh bicara dengan suaranya sendiri: satu kalimat pendek, maksimal 12 kata, sesuai sifat dan cara bicaranya. Jangan menulis "kata Gembul" atau tanda kutip, karena suaranya sudah berbeda. Dari semua adegan ada 4 sampai 7 ucapan tokoh; adegan yang seru gerakannya boleh narator saja. Semua teks ucap dihitung sebagai narasi.` : '- "narasi": yang dibacakan narator, tanpa petunjuk panggung.'}
+${dialog && e.edu ? ucapEdukasi(NARATOR) : dialog ? `- "ucap": yang terdengar di adegan itu, berurutan, 1 sampai 3 bagian. "siapa" = "${NARATOR}" atau nama tokoh persis seperti di "karakter". Narator menceritakan kejadiannya. Tokoh bicara dengan suaranya sendiri: satu kalimat pendek, maksimal 12 kata, sesuai sifat dan cara bicaranya. Jangan menulis "kata Gembul" atau tanda kutip, karena suaranya sudah berbeda. Dari semua adegan ada ${d.adegan < 5 ? '2 atau 3' : '4 sampai 7'} ucapan tokoh; adegan yang seru gerakannya boleh narator saja. Semua teks ucap dihitung sebagai narasi.` : '- "narasi": yang dibacakan narator, tanpa petunjuk panggung.'}
 - "gambar": 1 kalimat bahasa Indonesia, apa yang terlihat.
 - "latar_en": bahasa Inggris, HANYA tempat, waktu, dan cahaya, tanpa tokoh sama sekali. Waktunya selalu disebut di tiap adegan (morning, daytime, sunset, atau night). Waktu dan tempatnya sama antar-adegan kecuali ceritanya memang berpindah.
 - "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.
@@ -175,7 +178,6 @@ ${DASAR}`;
   }
   if (!c.adegan.length) throw Object.assign(new Error('Naskahnya kosong. Coba lagi.'), { kind: 'rusak' });
   if (berulang(c)) throw Object.assign(new Error('Penulis mengulang adegan yang sama, jadi naskahnya kutolak. Coba lagi, atau pilih model lain.'), { kind: 'model' });
-  if (e.momen) c.salam = e.cerita?.salam || salamMomen(e.momen);
   if (e.edu) c.adegan.forEach((a) => { a.fakta.teks = kalimatnya(a); });
   return c;
 }

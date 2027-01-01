@@ -10,10 +10,10 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const diam = () => p.waitForSelector('.pita-kerja', { state: 'detached' });
 
   await p.goto(U); await p.evaluate(() => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', pilih: { penulis: { prov: 'openrouter', id: 'nvidia/nemotron:free', nama: 'Nemotron', kat: 0, harga: '$0' }, narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' } } }); }); await p.reload();
-  ok('template dipilih lewat poster di depan', await p.$$eval('.poster b', (l) => l.map((g) => g.textContent).join()) === 'Cerita,Edukasi,Iklan produk,Video momen,Prewedding');
+  ok('template dipilih lewat poster di depan', await p.$$eval('.poster b', (l) => l.map((g) => g.textContent).join()) === 'Cerita,Ucapan & momen,Review & banding,Edukasi & sejarah,Iklan produk,Prewedding');
   await p.poster('momen'); await p.click('.kotak .utama'); await p.waitForSelector('section.momen');
   ok('dibuka dari posternya', new URL(p.url()).hash === '#/momen');
-  ok('lima pilihan acara', await p.$$eval('.pilihmomen b', (l) => l.length) === 5);
+  ok('tujuh acara dan Custom', await p.$$eval('.pilihmomen b', (l) => l.length) === 8);
   await foto('formulir kosong');
 
   // ---------- Foto sendiri ----------
@@ -32,7 +32,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('proyek momen dibuat', d.nama === 'Ulang tahun Kirana' && d.templat === 'momen' && d.album === true && e.momen.foto.length === 3 && await berkas() === 3);
   ok('Penulis hanya menerima keterangan', m.calls.length === 1 && /Pertama naik sepeda/.test(t) && /\(tidak ditulis\)/.test(t) && !JSON.stringify(m.calls[0].body).includes('base64') && !(m.cek || []).length && !(m.lukis || []).length);
   ok('satu kalimat per foto, urutannya sama', e.cerita.adegan.length === 3 && e.cerita.adegan.every((a, i) => a.foto === e.momen.foto[i].id && a.narasi.includes(`nomor ${i + 1}`)) && !e.cerita.karakter.length);
-  ok('kartu ucapannya terisi', e.cerita.salam.besar === 'Selamat ulang tahun, Kirana' && e.cerita.salam.kecil === 'Yang ke-7, dari Ayah dan Ibu' && e.cerita.salam.hias === 'konfeti');
+  ok('kartu ucapannya ditulis mengikuti ceritanya', e.cerita.salam.besar === 'Kartu dari Penulis' && e.cerita.salam.kecil === 'Baris kecil dari Penulis' && e.cerita.salam.hias === 'konfeti');
   ok('empat langkah saja', await p.$$eval('.tahap li', (l) => l.map((y) => y.textContent.replace(/\d+/g, '').trim()).join()) === 'Foto,Cerita,Suara,Video', await p.$$eval('.tahap li', (l) => l.map((y) => y.textContent).join()));
   await foto('tahap cerita');
   // Memperbaiki naskah tidak menghapus fotonya.

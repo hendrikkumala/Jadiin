@@ -1,9 +1,11 @@
-// Kartu ucapan di akhir video, dipakai template Video momen. e.cerita.salam = { besar, kecil, hias }
+// Kartu ucapan di akhir video, dipakai template Ucapan & momen. hias '' = tanpa hiasan. e.cerita.salam = { besar, kecil, hias }
 import { kabur } from './bentuk.js';
 import { baris, HURUF, SERIF } from './gayateks.js';
 import { lukisEfek } from './efek.js';
+import { HIAS } from './momen.js';
 
-export const LAMA_SALAM = 3.6, HIAS = ['konfeti', 'kelopak', 'kilau', 'bokeh'], NAMA_HIAS = { konfeti: 'Konfeti', kelopak: 'Kelopak', kilau: 'Kilau', bokeh: 'Lampu' };
+export { HIAS };
+export const LAMA_SALAM = 3.6, NAMA_HIAS = { konfeti: 'Konfeti', kelopak: 'Kelopak', kilau: 'Kilau', bokeh: 'Lampu', lampion: 'Lampion', kembangapi: 'Kembang api', salju: 'Salju' };
 const halus = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 export function lukisSalam(c, f, t, w, h) {
   const { besar, kecil, hias } = f.e.cerita.salam, u = t - f.salam.mulai, datar = w > h, S = Math.min(w, h), g = f.gambar.at(-1);

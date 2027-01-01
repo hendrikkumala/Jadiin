@@ -37,7 +37,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('foto tidak diminta, gaya orang asli tidak ditawarkan', !await p.$('#mo-foto') && !(await p.$$eval('#mo-gaya option', (l) => l.map((y) => y.value))).includes('nyata'));
   await p.fill('#mo-untuk', 'Rani & Dimas'); await p.fill('#mo-angka', '25'); await p.fill('#mo-ciri', 'Rani berhijab'); await p.selectOption('#mo-layar', 'datar'); await foto('digambar AI');
   await p.click('.bilah .utama'); await p.waitForSelector('.papan'); await diam(); let d = (await data()).find((q) => q.nama === 'Anniversary Rani & Dimas'), t = m.calls.findLast((y) => /VIDEO UCAPAN/.test(y.t))?.t || '';
-  ok('memakai penulis cerita dengan aturan ucapan', /Rani berhijab/.test(t) && /25 tahun bersama/.test(t) && d.bentuk === 'datar' && !d.album && d.episode[0].cerita.salam.kecil === '25 tahun bersama' && d.episode[0].cerita.karakter.length === 1);
+  ok('memakai penulis cerita dengan aturan ucapan', /Rani berhijab/.test(t) && /25 tahun bersama/.test(t) && d.bentuk === 'datar' && !d.album && d.episode[0].cerita.salam.kecil === 'Baris kecil dari Penulis' && d.episode[0].cerita.karakter.length === 1);
   await foto('naskah digambar AI');
   m.lukis = []; await p.click('.bilah .utama'); await p.waitForTimeout(500);
   const pr = await p.evaluate(async () => { const P = await import('/js/pelukis.js'), M = await import('/js/simpan.js'), q = M.semua().find((y) => y.bentuk === 'datar'), e = q.episode[0]; return [P.perintahAdegan(q, e, e.cerita.adegan[0])].flat(9).map((y) => (typeof y === 'string' ? y : JSON.stringify(y))).join(' '); }).catch(String);

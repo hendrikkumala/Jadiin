@@ -2,6 +2,7 @@
 // Semuanya fungsi dari waktu film, jadi pratinjau dan file akhir selalu sama.
 //   e.film.efek = 'otomatis' | 'sendiri' | 'tanpa' (kosong = proyek lama, tanpa efek). Pilihan sendiri: adegan.efek = { id, kuat: 1 | 2 | 3 } atau null.
 import { acakan, buatDentum, buatPercik } from './musik.js';
+import { larangan, mauDari } from './mau.js';
 
 export const KELOMPOK = [
   ['romantis', 'Romantis', [['kelopak', 'Kelopak bunga'], ['bokeh', 'Cahaya lembut'], ['kunang', 'Kunang-kunang'], ['hati', 'Hati']]],
@@ -10,6 +11,7 @@ export const KELOMPOK = [
   ['segar', 'Segar', [['percik', 'Cipratan air'], ['tetes', 'Tetes di lensa'], ['embun', 'Embun dingin']]],
   ['horor', 'Horor', [['kabut', 'Kabut'], ['kedip', 'Lampu berkedip'], ['bayang', 'Bayangan'], ['statik', 'Gangguan TV'], ['kilat', 'Kilat']]],
   ['suasana', 'Suasana', [['hujan', 'Hujan'], ['salju', 'Salju'], ['daun', 'Daun gugur'], ['cahaya', 'Sinar matahari'], ['kilau', 'Kilau ajaib'], ['gelembung', 'Gelembung']]],
+  ['perayaan', 'Perayaan', [['kembangapi', 'Kembang api'], ['lampion', 'Lampion']]],
 ];
 export const NAMA_EFEK = Object.fromEntries(KELOMPOK.flatMap(([, , l]) => l));
 export const KUAT = [[1, 'Ringan'], [2, 'Sedang'], [3, 'Kuat']];
@@ -50,11 +52,12 @@ function efekIklan(e) {
 }
 export function efekOtomatis(p, e) {
   if (e.iklan) return efekIklan(e);
-  const l = e.cerita.adegan; let lalu = null;
+  const l = e.cerita.adegan, larang = larangan(mauDari(e)).hias; let lalu = null;
   return l.map((a, i) => {
     const pw = !!e.pw, x = pw ? (a.babak === 'nikah' ? ['kelopak', 2] : pilihSatu('', a, i, l.length)) : pilihSatu(p.jenis, a, i, l.length);
     // Efek yang mengagetkan diselingi adegan tenang, supaya tetap terasa.
     const y = x && KEJUTAN.includes(x[0]) && KEJUTAN.includes(lalu) ? (p.jenis === 'horor' ? ['kabut', 1] : p.jenis === 'aksi' ? ['debu', 1] : null) : x;
+    if (y && larang.includes(y[0])) { lalu = ''; return null; } // pengguna menulis tidak mau yang ini
     lalu = y?.[0];
     return y && { id: y[0], kuat: y[1] };
   });
@@ -360,6 +363,40 @@ const LUKIS = {
     const g = [0, 1].map((n) => sprit(`sinar${n}`, 135, 240, (q, W, H) => { const r = acakan(`sinar${n}`); q.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const a = 0.62 + (i + r() * 0.8) * 0.14, b = 0.02 + r() * 0.05, X = -24, Y = -30, J = 330; for (let s = 0; s < 8; s++) { const L = b * (1 - s / 9), x = q.createRadialGradient(X, Y, 20, X, Y, J); x.addColorStop(0, 'rgba(255,190,96,.13)'); x.addColorStop(0.45, 'rgba(255,170,74,.05)'); x.addColorStop(0.95, 'rgba(255,160,60,0)'); q.fillStyle = x; q.beginPath(); q.moveTo(X, Y); q.lineTo(X + Math.cos(a - L) * J, Y + Math.sin(a - L) * J); q.lineTo(X + Math.cos(a + L) * J, Y + Math.sin(a + L) * J); q.fill(); } } })), d0 = cahaya('butir', [[0, 'rgba(255,246,220,1)'], [0.3, 'rgba(255,236,190,.5)'], [1, 'rgba(255,226,170,0)']]);
     warnai(c, w, h, '#ffbe6a', 0.2 * k, 'soft-light'); c.globalCompositeOperation = 'screen'; c.globalAlpha = jepit(k * (0.62 + 0.2 * Math.sin(t * 0.7))); c.drawImage(pas(g[0], 'sinar0', w, h), 0, 0); c.globalAlpha = jepit(k * (0.5 - 0.22 * Math.sin(t * 0.53 + 1))); c.drawImage(pas(g[1], 'sinar1', w * 1.08, h), Math.round(-w * 0.04), 0);
     for (const d of banyak(taburan('butir', 70), k, 34)) { const X = putar(d.x + 0.015 * t + 0.03 * Math.sin(t * 0.4 * d.p + d.f), 1), Y = putar(d.y - 0.012 * d.p * t + 0.02 * Math.sin(t * 0.6 + d.f), 1); c.globalAlpha = jepit((0.35 + 0.5 * Math.sin(t * 1.1 * d.p + d.f)) * (1.25 - 0.8 * Y)); tempel(c, d0, X * w, Y * h, pd * (0.012 + 0.036 * d.z * d.z)); }
+  },
+  // Kembang api: lima titik yang bergantian. Tanpa menerangi seluruh layar, supaya tidak pernah terasa seperti kilatan.
+  kembangapi(c, w, h, t, k, u, pd) {
+    const W = ['255,206,120', '255,120,84', '126,214,232', '255,150,190', '236,240,255'], api = W.map((x, i) => cahaya(`api${i}`, [[0, 'rgba(255,255,255,1)'], [0.18, `rgba(${x},.95)`], [0.5, `rgba(${x},.28)`], [1, `rgba(${x},0)`]]));
+    const mendatar = w > h, n = Math.round(3 + 2 * Math.min(1, k)); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (let j = 0; j < n; j++) {
+      const P = 2.9, s = t / P + j / n + 0.28, ke = Math.floor(s), x = (s - ke) * P, acakj = (m) => acak(j * 7 + ke * 13, m), X = (0.14 + 0.72 * ((j / n + 0.37 * acakj(1)) % 1)) * w, Y = ((mendatar ? 0.14 : 0.1) + (mendatar ? 0.28 : 0.27) * acakj(2)) * h, g = Math.floor(acakj(3) * W.length), R = pd * (0.24 + 0.16 * acakj(4)) * (0.8 + 0.2 * k);
+      if (x < 0.62) { // naik dulu, meninggalkan jejak
+        const v = halus(x / 0.62), y = h * 0.72 + (Y - h * 0.72) * v; c.globalAlpha = 0.75 * (1 - v * 0.55); c.strokeStyle = `rgb(${W[0]})`; c.lineWidth = pd * 0.004; c.beginPath(); c.moveTo(X, y + pd * 0.09 * (1 - v)); c.lineTo(X, y); c.stroke(); tempel(c, api[0], X, y, pd * 0.03); continue;
+      }
+      const a = x - 0.62, hidup = jepit(1 - a / 2.1), sebar = 1 - Math.exp(-a * 3.1), sebar0 = 1 - Math.exp(-Math.max(0, a - 0.2) * 3.1), jatuh = pd * 0.05 * a * a, N = 64;
+      c.globalAlpha = 0.32 * hidup * hidup; tempel(c, api[g], X, Y, R * 2.3);
+      c.lineWidth = pd * 0.0068 * (0.45 + 0.55 * hidup);
+      for (let q = 0; q < N; q++) {
+        const sudut = q * 2.39996, r = R * (q % 3 ? 1 : 0.6) * (0.9 + 0.2 * acak(q, j + ke)), co = Math.cos(sudut), si = Math.sin(sudut), x1 = X + co * r * sebar, y1 = Y + si * r * sebar + jatuh, kerlip = hidup > 0.45 ? 1 : 0.35 + 0.65 * Math.abs(Math.sin(a * 17 + q * 1.9));
+        c.globalAlpha = Math.min(1, hidup * 1.5) * kerlip; c.strokeStyle = `rgb(${W[q % 3 ? g : (g + 1) % W.length]})`; c.beginPath(); c.moveTo(X + co * r * sebar0, Y + si * r * sebar0 + jatuh * 0.8); c.lineTo(x1, y1); c.stroke();
+        if (q % 2) tempel(c, api[q % 3 ? g : (g + 1) % W.length], x1, y1, pd * 0.046 * (0.5 + 0.5 * hidup));
+      }
+    }
+  },
+  // Lampion kertas yang terangkat pelan, menyala dari dalam.
+  lampion(c, w, h, t, k, u, pd) {
+    const buat = (nama, a, b) => sprit(nama, 160, 220, (g) => {
+      const nyala = g.createRadialGradient(80, 92, 20, 80, 92, 80); nyala.addColorStop(0, 'rgba(255,120,50,.5)'); nyala.addColorStop(1, 'rgba(255,90,30,0)'); g.fillStyle = nyala; g.fillRect(0, 12, 160, 160);
+      g.save(); g.beginPath(); g.ellipse(80, 92, 52, 42, 0, 0, TAU); g.clip(); const isi = g.createRadialGradient(80, 104, 4, 80, 92, 56); isi.addColorStop(0, '#ffd28a'); isi.addColorStop(0.35, a); isi.addColorStop(1, b); g.fillStyle = isi; g.fillRect(20, 40, 120, 110);
+      g.strokeStyle = 'rgba(120,10,0,.34)'; g.lineWidth = 1.6; for (const x of [12, 26, 39, 49]) { g.beginPath(); g.ellipse(80, 92, x, 44, 0, 0, TAU); g.stroke(); } g.restore();
+      const emas = g.createLinearGradient(56, 0, 104, 0); emas.addColorStop(0, '#a8701c'); emas.addColorStop(0.45, '#ffe09a'); emas.addColorStop(1, '#a8701c'); g.fillStyle = emas; g.fillRect(58, 45, 44, 9); g.fillRect(58, 130, 44, 9);
+      g.strokeStyle = '#d9a248'; g.lineWidth = 2; g.beginPath(); g.moveTo(80, 45); g.lineTo(80, 22); g.stroke(); g.strokeStyle = '#ff9a3c'; g.lineWidth = 1.7; for (let i = -4; i < 5; i++) { g.beginPath(); g.moveTo(80 + i * 1.6, 139); g.lineTo(80 + i * 2.6, 186 + (i % 2) * 4); g.stroke(); }
+    });
+    const g = [buat('lampion1', '#ff5a2a', '#b3140a'), buat('lampion2', '#ff7a30', '#c42a0c')], buram = g.map((x, i) => kabur(`lampion${i + 1}`, x, 9));
+    for (const [j, d] of banyak(taburan('lampion', 34), k, 15).entries()) {
+      const dekat = d.z > 0.9, S = pd * (dekat ? 0.34 : 0.075 + 0.13 * d.z), Y = (1.16 - putar(((j * 0.5698 + 0.1 * d.y) % 1) * 1.32 + (0.028 + 0.04 * d.z) * t, 1.32)) * h, X = (((j * 0.7549 + 0.11) % 1) * 0.94 + 0.03 + 0.03 * (d.x - 0.5) + 0.018 * Math.sin(t * 0.6 * d.p + d.f)) * w; // disebar rata supaya tidak menggerombol
+      c.save(); c.translate(X, Y); c.rotate(0.07 * Math.sin(t * 0.8 * d.p + d.f)); c.globalAlpha = dekat ? 0.55 : 0.62 + 0.38 * d.z; c.drawImage((dekat ? buram : g)[j % 2], -S / 2, -S * 0.42, S, S * 1.375); c.restore();
+    }
   },
   kilau(c, w, h, t, k, u, pd) {
     const g = sprit('kilau', 96, 96, (q) => { q.globalCompositeOperation = 'lighter'; const x = q.createRadialGradient(48, 48, 0, 48, 48, 46); x.addColorStop(0, 'rgba(255,240,190,.8)'); x.addColorStop(0.2, 'rgba(255,214,120,.25)'); x.addColorStop(1, 'rgba(255,200,90,0)'); q.fillStyle = x; q.fillRect(0, 0, 96, 96); q.fillStyle = 'rgba(255,252,235,1)'; q.beginPath(); for (let i = 0; i < 8; i++) { const R = i % 2 ? 5 : 46, a = i * Math.PI / 4; q.lineTo(48 + Math.cos(a) * R, 48 + Math.sin(a) * R); } q.fill(); });

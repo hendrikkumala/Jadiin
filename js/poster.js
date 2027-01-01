@@ -8,9 +8,9 @@ import { el } from './ui.js';
 // [id, nama, gambar di aset/film, isian awal]. Template yang punya isian awal melanjutkannya di halamannya sendiri (#/<id>).
 export const POSTER = [
   ['', 'Cerita', 'contoh', null],
-  ['edukasi', 'Edukasi', 'contoh-edukasi', awalEdukasi],
+  ['edukasi', 'Edukasi & sejarah', 'contoh-edukasi', awalEdukasi],
   ['iklan', 'Iklan produk', 'contoh-iklan', awalIklan],
-  ['momen', 'Video momen', 'contoh-momen', awalMomen],
+  ['momen', 'Ucapan & momen', 'contoh-momen', awalMomen],
   ['prewed', 'Prewedding', 'contoh-prewed', awalPrewed],
 ];
 export const posterOf = (id) => POSTER.find(([v]) => v === id) || POSTER[0];

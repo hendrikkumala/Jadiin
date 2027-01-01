@@ -14,7 +14,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
       semua: E.KELOMPOK.flatMap(([, , l]) => l).length, sah: [E.sahEfek({ id: 'ngawur' }), E.sahEfek({ id: 'hujan', kuat: 9 }).kuat] };
   });
   ok('hujan di cerita jadi hujan di layar', r.hujan.join() === 'hujan,'); ok('lucu: bergetar saat menabrak, tidak dua kali berturut-turut', r.lucu.join() === 'getar,,'); ok('horor: kabut, lampu, lalu bayangan', r.horor[0] === 'kabut' && r.horor[1] === 'kedip' && r.horor[2] === 'kabut' && r.horor[3] === 'bayang');
-  ok('aksi: garis cepat, hentakan, debu', r.aksi.join() === 'garis,hentak,debu'); ok('romantis: cahaya di awal, kelopak di akhir', r.romantis[0] === 'bokeh' && r.romantis[2] === 'kelopak'); ok('kata yang mirip tidak salah dibaca', r.kata.join() === ','); ok('prewedding: ikut cuacanya, kelopak saat menikah', r.pw.join() === 'salju,kelopak'); ok('pilihan ngawur dibuang', r.semua === 25 && r.sah[0] === null && r.sah[1] === 2);
+  ok('aksi: garis cepat, hentakan, debu', r.aksi.join() === 'garis,hentak,debu'); ok('romantis: cahaya di awal, kelopak di akhir', r.romantis[0] === 'bokeh' && r.romantis[2] === 'kelopak'); ok('kata yang mirip tidak salah dibaca', r.kata.join() === ','); ok('prewedding: ikut cuacanya, kelopak saat menikah', r.pw.join() === 'salju,kelopak'); ok('pilihan ngawur dibuang', r.semua === 27 && r.sah[0] === null && r.sah[1] === 2);
 
   // ---------- Tiap efek benar-benar tampil, selalu sama, dan tidak merusak kanvas ----------
   const g = await p.evaluate(async () => {
@@ -30,7 +30,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
     return { out, kedip };
   });
   const cek = (nama, f) => { const l = Object.entries(g.out).filter(([, v]) => !f(v)).map(([k, v]) => `${k} ${JSON.stringify(v)}`); ok(`${nama} ${l.join(' ')}`, !l.length); };
-  cek('25 efek tampak', (v) => v.tampak > 0.25); cek('makin kuat makin terlihat', (v) => v.kuat); cek('efeknya bergerak', (v) => v.gerak > 0.05); cek('bingkai yang sama selalu sama', (v) => v.sama === 0); cek('tepi gambar tidak pernah kosong', (v) => !v.hitam); cek('kanvas dikembalikan rapi', (v) => v.rapi);
+  cek('27 efek tampak', (v) => v.tampak > 0.25); cek('makin kuat makin terlihat', (v) => v.kuat); cek('efeknya bergerak', (v) => v.gerak > 0.05); cek('bingkai yang sama selalu sama', (v) => v.sama === 0); cek('tepi gambar tidak pernah kosong', (v) => !v.hitam); cek('kanvas dikembalikan rapi', (v) => v.rapi);
   ok(`tidak lebih dari tiga kilatan per detik (${JSON.stringify(g.kedip)})`, g.kedip.kilat <= 3 && g.kedip.kedip <= 3);
 
   // ---------- Layar Video ----------
