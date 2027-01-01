@@ -6,6 +6,12 @@ import { teksDiAtas } from './iklan.js';
 
 export const GAYA_TEKS = [['tebal', 'Tebal'], ['kotak', 'Kotak'], ['sorot', 'Stabilo'], ['karaoke', 'Karaoke'], ['satu', 'Satu kata'], ['elegan', 'Elegan']];
 export const WARNA_TEKS = [['kuning', 'Kuning', '#ffd23f'], ['oranye', 'Oranye', '#ff8242'], ['hijau', 'Hijau', '#5fe08d'], ['biru', 'Biru', '#62c9ff'], ['merah', 'Merah muda', '#ff83a4'], ['putih', 'Putih', '#ffffff']];
+// Ukuran dan letak teks yang diucapkan (f.besarTeks, f.letakTeks). Tanpa pilihan = Sedang, dan letaknya diatur app: di bawah, kecuali kalau harus menghindari label produk atau wajah.
+// Letak = tinggi titik tengahnya di layar, 0 paling atas. Angka = digeser sendiri oleh pengguna.
+export const UKURAN_TEKS = [['kecil', 'Kecil', 0.8], ['', 'Sedang', 1], ['besar', 'Besar', 1.28]], LETAK_TEKS = [['bawah', 'Bawah'], ['naik', 'Agak naik'], ['tengah', 'Hampir tengah']], LETAK_MIN = 0.14, LETAK_MAKS = 0.9;
+const TITIK = { bawah: [0.76, 0.87], naik: [0.68, 0.75], tengah: [0.6, 0.62] };
+export const besarTeks = (a) => (UKURAN_TEKS.find(([v]) => v && v === a?.besarTeks) || UKURAN_TEKS[1])[2];
+export const letakTeks = (a, tegak = true) => (typeof a?.letakTeks === 'number' ? Math.min(LETAK_MAKS, Math.max(LETAK_MIN, a.letakTeks)) : Object.hasOwn(TITIK, a?.letakTeks || '') ? TITIK[a.letakTeks][tegak ? 0 : 1] : null);
 export const gayaTeks = (a) => (GAYA_TEKS.some(([v]) => v === a?.gayaTeks) ? a.gayaTeks : 'tebal');
 export const warnaTeks = (a) => (WARNA_TEKS.find(([v]) => v === a?.warnaTeks) || WARNA_TEKS[0])[2];
 // Huruf tipis butuh warna yang lebih muda supaya tetap terbaca di atas gambar.
@@ -99,8 +105,13 @@ export function takarir(c, f, t, w, h) {
   if (!b) return;
   const n = b.potong.findLastIndex((x) => t >= x[0].dari - 0.06), p = b.potong[n];
   if (!p || t > p.at(-1).sampai + 0.35 && !(b.potong[n + 1] && b.potong[n + 1][0].dari - p.at(-1).sampai < 0.5)) return;
-  const atas = teksDiAtas(f.e?.cerita?.adegan[i]);
-  if (w > h) lukisPotong(c, f.atur, p, t, w / 2, h * (atas ? 0.16 : 0.87), h * 0.074, w * 0.72); else lukisPotong(c, f.atur, p, t, w / 2, h * (atas ? 0.155 : teksRendah(f.e?.cerita?.adegan[i]) ? 0.81 : 0.76), w * 0.078, w * 0.8);
+  const a = f.e?.cerita?.adegan[i], tegak = w <= h, atas = teksDiAtas(a), m = besarTeks(f.atur), pilih = letakTeks(f.atur, tegak), maks = w * (tegak ? 0.8 : 0.72) * (m > 1 ? 1.1 : 1);
+  let y = h * (pilih ?? (tegak ? (atas ? 0.155 : teksRendah(a) ? 0.81 : 0.76) : atas ? 0.16 : 0.87)), px = (tegak ? w * 0.078 : h * 0.074) * m;
+  if (m !== 1 || pilih !== null) { // kata terpanjang tetap muat, dan semua barisnya tetap di dalam layar
+    const kata = p.map((k) => k.teks); c.font = HURUF(px); px *= Math.min(1, maks / Math.max(...kata.map((k) => c.measureText(k).width))); c.font = HURUF(px);
+    const H = Math.max(2, baris(c, kata, maks).length * 1.34) * px / 2 + h * 0.02; y = Math.min(h - H, Math.max(H, y));
+  }
+  lukisPotong(c, f.atur, p, t, w / 2, y, px, maks);
 }
 export function kartuJudul(c, f, t, w, h) {
   const mulai = 0.12, akhir = Math.min(2, f.babak[0].lama - 0.2); // cepat hilang: detik pertama biasanya berisi aksi

@@ -1,5 +1,5 @@
 // Bagian film untuk template Video edukasi: tulisan penting (angka atau istilah) dan kartu penutup berisi kesimpulan dan sumbernya. Semuanya digambar app, jadi angkanya tidak pernah salah tulis.
-import { HURUF, baris, warnaTeks } from './gayateks.js';
+import { HURUF, baris, warnaTeks, letakTeks } from './gayateks.js';
 import { kabur, bidikWajah } from './bentuk.js';
 import { besarMiring } from './kamera.js';
 import { angka, barisSumber, papanTahun, INFO_SEHAT } from './edukasi.js';
@@ -35,6 +35,8 @@ function kepalaDiLayar(f, i, waktu, w, h, kamera) {
 }
 function letakPapan(f, i, waktu, w, h, H, kamera) {
   const { letak } = f.e.cerita.adegan[i].papan; if (letak) return letak;
+  // Teks yang diucapkan digeser sendiri oleh pengguna: tulisan penting mengalah supaya tidak bertumpuk.
+  const geser = f.atur.teks ? letakTeks(f.atur, w <= h) : null; if (geser !== null && geser < 0.74) return geser < 0.38 ? 'bawah' : 'atas';
   const k = w > h ? null : kepalaDiLayar(f, i, waktu, w, h, kamera); if (!k) return 'atas';
   const tutup = (a, z) => Math.max(0, Math.min(z, k[1]) - Math.max(a, k[0])), T = H / h, atas = tutup(ATAS, ATAS + T);
   return atas > 0.025 && tutup(BAWAH - T, BAWAH) < atas ? 'bawah' : 'atas';

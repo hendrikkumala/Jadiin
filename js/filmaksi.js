@@ -1,5 +1,6 @@
 // Film "Aksi romantis": pembuka berkelebat, kain yang menyapu layar di tiap pergantian kehidupan, hentakan, bara, kelopak, dan teks narator.
 // Semuanya digambar di kanvas, jadi pratinjau dan file akhirnya sama. Tidak memakai c.filter karena Safari tidak mendukungnya.
+import { besarTeks } from './gayateks.js';
 import { LAMA_AKSI, bendaDari } from './zaman.js';
 import { acakan } from './musik.js';
 import { berwajah, TANDA_AI } from './wajah.js';
@@ -166,14 +167,14 @@ export function teksAksi(c, f, t, w, h) {
   const tekan = (f.e.cerita.adegan[n].aksi?.tekan || '').split(/\s+/).map(polos).filter(Boolean), kata = l.map((x) => x.teks), dari = tekan.length ? kata.findIndex((_, i) => tekan.every((x, j) => polos(kata[i + j] || '') === x)) : -1;
   skala(c, w, h, 545, (luas, datar) => {
     const maks = 888 * Math.min(1.5, luas);
-    gelap(c, 1160, datar ? 1625 : 1920, 0.74, alfa); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 18 * Math.min(w, h) / 1080; c.font = TEKS(62); c.textAlign = 'left';
+    const m = besarTeks(f.atur); gelap(c, 1160, datar ? 1625 : 1920, 0.74, alfa); c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 18 * Math.min(w, h) / 1080; c.font = TEKS(62 * m); c.textAlign = 'left';
     const lebar = (a, z) => c.measureText(kata.slice(a, z).join(' ')).width, spasi = c.measureText(' ').width, baris = [];
     // Baris sesedikit mungkin, lalu dirapatkan selama jumlahnya tetap, supaya panjangnya seimbang dan tidak ada kata yang sendirian.
-    const susun = (batas) => { const l = []; for (let a = 0; a < kata.length;) { let z = a + 1; while (z < kata.length && lebar(a, z + 1) <= batas) z++; l.push([a, z]); a = z; } return l; }, simpan = f.alat.baris ||= new Map(), kunci = maks + kata.join(' ');
+    const susun = (batas) => { const l = []; for (let a = 0; a < kata.length;) { let z = a + 1; while (z < kata.length && lebar(a, z + 1) <= batas) z++; l.push([a, z]); a = z; } return l; }, simpan = f.alat.baris ||= new Map(), kunci = `${m}|${maks}${kata.join(' ')}`;
     if (!simpan.has(kunci)) { let l = susun(maks); for (let m = maks - 28; m > 200; m -= 28) { const x = susun(m); if (x.length > l.length || x.some(([a, z]) => lebar(a, z) > maks)) break; l = x; } simpan.set(kunci, l); }
     baris.push(...simpan.get(kunci));
     baris.forEach(([a, z], j) => {
-      let x = 540 - lebar(a, z) / 2; const y = 1500 - (baris.length - 1 - j) * 77 + (baris.length > 2 ? 77 : 0);
+      let x = 540 - lebar(a, z) / 2; const y = 1500 - (baris.length - 1 - j) * 77 * m + (baris.length > 2 ? 77 : 0);
       for (let i = a; i < z; i++) { c.globalAlpha = jepit(alfa); c.fillStyle = dari >= 0 && i >= dari && i < dari + tekan.length ? EMAS : TERANG; c.fillText(kata[i], x, y); x += c.measureText(kata[i]).width + spasi; }
     });
   });

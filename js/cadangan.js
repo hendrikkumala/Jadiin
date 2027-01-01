@@ -11,7 +11,7 @@ import { sahEfek } from './efek.js';
 import { sahKamera } from './kamera.js';
 import { sahCahaya } from './cahaya.js';
 import { MOMEN, NADA, BATAS_FOTO } from './momen.js';
-import { GAYA_TEKS, WARNA_TEKS } from './gayateks.js';
+import { GAYA_TEKS, WARNA_TEKS, UKURAN_TEKS, LETAK_TEKS, LETAK_MIN, LETAK_MAKS } from './gayateks.js';
 import { GAYA_SAMPUL, LETAK } from './sampul.js';
 import { HIAS } from './salam.js';
 import { BAGIAN } from './lagu.js';
@@ -152,7 +152,7 @@ function eduS(m) {
 }
 const salamE = (s) => ({ edu: true, besar: T(s.besar, 60), poin: L(s.poin, 3).map((x) => T(x, 70)).filter(Boolean), sehat: s.sehat === true, hias: '', ...(s.cek && { cek: { teks: T(O(s.cek).teks, 600), ok: O(s.cek).ok !== false, alasan: T(O(s.cek).alasan, 300) } }) });
 function laguS(l) { return ID(l.id) && l.detik >= 3 ? { id: l.id, nama: T(l.nama, 60) || 'Lagu', detik: N(l.detik, 3, 36000), mulai: N(l.mulai, 0, 36000), bentuk: new RegExp(`^\\d{${BAGIAN}}$`).test(l.bentuk) ? l.bentuk : '5'.repeat(BAGIAN) } : null; }
-const filmS = (f) => ({ musik: T(f.musik, 20), teks: !!f.teks, judul: !!f.judul, ...(['otomatis', 'sendiri', 'tanpa'].includes(f.efek) && { efek: f.efek }), ...(['otomatis', 'sendiri', 'tanpa'].includes(f.kamera) && { kamera: f.kamera }), ...(PILIH(GAYA_TEKS, f.gayaTeks) && { gayaTeks: f.gayaTeks }), ...(PILIH(WARNA_TEKS, f.warnaTeks) && { warnaTeks: f.warnaTeks }), ...(f.bentuk === 'datar' && { bentuk: 'datar' }), ...(PILIH(FILTER, f.filter) && { filter: f.filter }), ...(f.papan === false && { papan: false }), ...(f.kerasMusik > 0 && { kerasMusik: N(f.kerasMusik, 0.1, 3) }), ...(laguS(O(f.lagu)) && { lagu: laguS(O(f.lagu)) }) });
+const filmS = (f) => ({ musik: T(f.musik, 20), teks: !!f.teks, judul: !!f.judul, ...(['otomatis', 'sendiri', 'tanpa'].includes(f.efek) && { efek: f.efek }), ...(['otomatis', 'sendiri', 'tanpa'].includes(f.kamera) && { kamera: f.kamera }), ...(PILIH(GAYA_TEKS, f.gayaTeks) && { gayaTeks: f.gayaTeks }), ...(PILIH(WARNA_TEKS, f.warnaTeks) && { warnaTeks: f.warnaTeks }), ...(f.besarTeks && PILIH(UKURAN_TEKS, f.besarTeks) && { besarTeks: f.besarTeks }), ...(typeof f.letakTeks === 'number' && Number.isFinite(f.letakTeks) ? { letakTeks: N(f.letakTeks, LETAK_MIN, LETAK_MAKS) } : PILIH(LETAK_TEKS, f.letakTeks) ? { letakTeks: f.letakTeks } : {}), ...(f.bentuk === 'datar' && { bentuk: 'datar' }), ...(PILIH(FILTER, f.filter) && { filter: f.filter }), ...(f.papan === false && { papan: false }), ...(f.kerasMusik > 0 && { kerasMusik: N(f.kerasMusik, 0.1, 3) }), ...(laguS(O(f.lagu)) && { lagu: laguS(O(f.lagu)) }) });
 const sampulS = (s) => ({ ...(Number.isInteger(s.adegan) && { adegan: N(s.adegan, 0, 40) }), ...(typeof s.teks === 'string' && { teks: T(s.teks, 80) }), ...(typeof s.kecil === 'string' && { kecil: T(s.kecil, 60) }), ...(PILIH(GAYA_SAMPUL, s.gaya) && { gaya: s.gaya }), ...(PILIH(WARNA_TEKS, s.warna) && { warna: s.warna }), ...(PILIH(LETAK, s.letak) && { letak: s.letak }), ...(s.besar >= 1 && { besar: N(s.besar, 1, 2) }), ...(s.kilas === true && { kilas: true }) });
 const salamS = (s) => (s.ulas === true ? { ulas: true, besar: T(s.besar, 60), kecil: T(s.kecil, 110) } : s.edu === true ? salamE(s) : s.iklan === true ? { besar: T(s.besar, 60), kecil: T(s.kecil, 80), ajakan: T(s.ajakan, 40), hias: PILIH(HIAS_IKLAN, s.hias) ? s.hias : '', iklan: true } : { besar: T(s.besar, 60), kecil: T(s.kecil, 80), hias: HIAS.includes(s.hias) ? s.hias : '' });
 function episode(e) {
