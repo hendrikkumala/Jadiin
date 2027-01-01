@@ -33,9 +33,9 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Terbit di web dan APK #18 (1 Januari 2027) |
 | **Gerak kamera** (31 Desember 2026): enam gerak, otomatis dari cerita atau dipilih per adegan, untuk video AI dan gambar bergerak | Terbit di web dan APK #18. 4 gerak dites asli ($0,44), Goyang dan Mendekat pelan belum dites di video AI |
 | **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Terbit di web dan APK #18. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum |
-| **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web (1 Januari 2027). APK #19 sudah dirakit, masih diuji di HP Android tiruan |
+| **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | Cadangan dan pulihkan | Jadi |
-| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #18, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
+| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #19, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
 
