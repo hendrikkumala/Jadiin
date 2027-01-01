@@ -1,11 +1,13 @@
 // Contoh hasil: potongan pendek video yang benar-benar dibuat di app ini. Semua tokoh dan pemerannya karangan.
 import { el, alat, tombol } from './ui.js';
 
-// file = aset/film/<file>.mp4 dan .webp; ke = halaman templatenya; isi = isian di halaman Buat
+// file = aset/film/<file>.mp4 dan .webp; ke = halaman templatenya; isi = isian di halaman Buat; datar = filmnya mendatar
 export const CONTOH = [
+  { file: 'contoh-film', datar: true, judul: 'Sekar dan Raka', jenis: 'Prewedding film', ket: 'Film realistis dengan Komposisi film. Hampir semua adegannya video AI, dan kedua pemerannya orang rekaan.', ke: '#/prewed' },
   { file: 'contoh', judul: 'Bersin Gembul', jenis: 'Cerita anak', ket: 'Boneka 3D, tokohnya ikut bicara, bibirnya digerakkan AI.', isi: { jenis: 'anak', gaya: '3d', gerak: 'semi', ide: 'Gajah kecil yang bersinnya terlalu kencang, tapi hari ini bersinnya justru dibutuhkan orang sekampung' } },
   { file: 'contoh-edukasi', judul: 'Otakmu Lembur', jenis: 'Edukasi & sejarah', ket: 'Bahaya bergadang, diceritakan otaknya sendiri. Faktanya dicocokkan dengan sumber.', ke: '#/edukasi' },
   { file: 'contoh-iklan', judul: 'Kebun Pagi', jenis: 'Iklan produk', ket: 'Dari foto botol jadi iklan dengan air memercik. Satu label yang miring dirapikan sendiri.', ke: '#/iklan' },
+  { file: 'contoh-banding', judul: 'Kereta lawan bus malam', jenis: 'Review & banding', ket: 'Layar terbagi dua, poin, dan kartu skor. Gambarnya ilustrasi AI.', ke: '#/ulas' },
   { file: 'contoh-momen', judul: 'Ulang tahun Kirana', jenis: 'Ucapan & momen', ket: 'Ucapan dari orang tua, digambar AI, lengkap dengan kartu penutup.', ke: '#/momen' },
   { file: 'contoh-aksi', judul: 'Pita Merah', jenis: 'Aksi romantis', ket: 'Film laga lintas zaman. Kedua pemerannya orang rekaan.', ke: '#/prewed' },
   { file: 'contoh-prewed', judul: 'Nadia dan Bima', jenis: 'Prewedding kartun', ket: 'Bertemu lagi di setiap kehidupan, sampai menikah.', ke: '#/prewed' },
@@ -21,7 +23,7 @@ function kartu(c, pakai) {
     main = tutup; kotak.replaceChildren(v); v.play().catch(() => {});
   }
   awal();
-  return el('figure', { class: 'contohku' }, kotak, el('figcaption', {}, el('small', {}, c.jenis), el('b', {}, c.judul), el('p', {}, c.ket), tombol('Buat seperti ini', () => { main?.(); main = null; pakai(c); }, 'biasa', { 'aria-label': `Buat seperti ${c.judul}` })));
+  return el('figure', { class: c.datar ? 'contohku datar' : 'contohku' }, kotak, el('figcaption', {}, el('small', {}, c.jenis), el('b', {}, c.judul), el('p', {}, c.ket), tombol('Buat seperti ini', () => { main?.(); main = null; pakai(c); }, 'biasa', { 'aria-label': `Buat seperti ${c.judul}` })));
 }
 export function layarContoh(layar, pakai) {
   document.title = 'Contoh hasil - Jadiin';

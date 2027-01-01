@@ -136,7 +136,7 @@ export function layarMomen(layar, id, app) {
   segarkanKartu();
   const kotak = (f, judul, attr) => el('div', {}, el('label', { for: `mo-${f}` }, judul), isi(f, attr)), pasangan = d.jenis === 'anniv';
   layar.replaceChildren(el('section', { class: 'prewed momen adabilah' },
-    el('header', {}, alat(momenOf(d.jenis)[2]), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Ucapan & momen'), el('p', {}, 'Pilih acaranya, lalu tulis maumu. Cerita, kartu penutup, hiasan, dan musiknya mengikuti.'))),
+    el('header', {}, alat(momenOf(d.jenis)[2]), el('div', {}, el('a', { class: 'balik', href: p ? `#/p/${p.id}` : '#/' }, p ? 'Kembali ke proyek' : 'Kembali'), el('h1', {}, 'Ucapan & momen'), el('p', {}, 'Pilih acaranya, lalu tulis maumu. Cerita, kartu penutup, hiasan, dan musiknya mengikuti.'), el('a', { class: 'tautan', href: '#/panduan/momen' }, 'Lihat caranya'))),
     el('fieldset', { class: 'pilihmomen' }, el('legend', { class: 'sr' }, 'Acaranya'), PILIHAN_MOMEN.map(([v, n, i, , , , ket]) => el('label', {}, el('input', { type: 'radio', name: 'mo-jenis', value: v, checked: d.jenis === v, onchange: () => { buangUsul(); d.jenis = v; simpanDraf(); ulang(); document.querySelector('[name=mo-jenis]:checked')?.focus({ preventScroll: true }); } }), el('span', {}, alat(i), el('b', {}, n), el('small', {}, ket))))),
     el('div', { class: 'isipw' },
       el('div', { class: 'ceritapw' }, el('h2', {}, 'Untuk siapa'),

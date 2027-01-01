@@ -2,7 +2,7 @@
 // Kalau tampilan yang difoto berubah, jalankan lagi: node tes/potret.js
 import { el, alat } from './ui.js';
 
-// langkah = [judul, tulisan (boleh beberapa), foto (true = ada), tips]
+// langkah = [judul, tulisan (boleh beberapa), tips]. datar: filmnya mendatar. Judulnya sama dengan nama poster di halaman depan.
 export const TUTORIAL = {
   mulai: {
     ikon: 'klaper', judul: 'Video pertamamu', ket: 'Dari satu kalimat sampai video jadi', lama: '±15 menit', biaya: 'mulai $0',
@@ -55,16 +55,50 @@ export const TUTORIAL = {
     ],
   },
   momen: {
-    ikon: 'kado', judul: 'Video dari foto sendiri', ket: 'Ulang tahun, anniversary, wisuda', lama: '±10 menit', biaya: 'hampir $0',
-    buka: 'Pilih beberapa foto keluarga atau teman. App menyusunnya jadi video ucapan dengan musik, tulisan, dan kartu penutup. Fotomu tidak dikirim ke AI.',
-    ke: ['#/momen', 'Buat video ucapan'], film: 'contoh-momen', bahan: ['3 sampai 12 foto dari galeri', 'Nama yang diberi ucapan', 'Paket Gratis sudah cukup'],
+    ikon: 'kado', judul: 'Ucapan & momen', ket: 'Ulang tahun, Lebaran, Imlek, Natal', lama: '±10 menit', biaya: 'mulai $0',
+    buka: 'Dari foto sendiri atau digambar AI. App menyusunnya jadi video ucapan dengan musik, tulisan, dan kartu penutup. Foto keluargamu tidak dikirim ke AI.',
+    ke: ['#/momen', 'Buat video ucapan'], film: 'contoh-momen', bahan: ['Nama yang diberi ucapan', '3 sampai 12 foto dari galeri, kalau mau memakai foto sendiri', 'Paket Gratis cukup untuk video dari foto'],
     langkah: [
       ['Pilih poster Ucapan & momen', ['Buka menu Buat, lalu ketuk poster "Ucapan & momen".']],
       ['Pilih momennya', ['Ada ulang tahun, anniversary, Lebaran, Imlek, Tahun Baru, Natal, dan kenang-kenangan. Untuk wisuda, kelahiran, atau yang lain, pilih "Custom". Musik dan hiasannya langsung terisi, dan semuanya bisa kamu ubah.']],
       ['Isi nama dan ceritanya', ['Tulis untuk siapa dan dari siapa. Di "Maunya seperti apa?" tambahkan satu atau dua kenangan supaya ucapannya terasa pribadi, dan yang jangan ada, misalnya "tanpa kembang api". Penulis hanya membaca tulisan ini.'], 'Sebut hal yang hanya kalian tahu, misalnya "selalu pulang sambil tertawa".'],
       ['Masukkan fotonya', ['Biarkan "Gambarnya" di "Foto sendiri", lalu pilih fotonya sekaligus dari galeri. Ketuk "Naik" atau "Turun" untuk mengurutkan. Fotonya tetap di perangkatmu.'], 'Enam sampai delapan foto paling pas untuk video 30 detik.'],
+      ['Tanpa foto? Biar AI yang menggambar', ['Pilih "Digambar AI", lalu pilih gaya gambarnya. Penulis membuat ceritanya, dan tiap adegan digambar untukmu. Cocok untuk Imlek, Tahun Baru, Natal, atau ucapan dari toko. Ada dua tahap tambahan: menyetujui tokohnya dan memeriksa gambarnya.'], 'Yang jangan ada tulis di "Maunya seperti apa?", misalnya "tanpa kembang api". App yang menjaganya.'],
       ['Baca kalimatnya', ['Ketuk "Jadiin". Penulis menyiapkan satu kalimat untuk tiap foto. Ubah yang kurang cocok, lalu setujui. Setelah itu pilih suara narator, atau "Teks saja, tanpa narator".'], 'Mau menulis semuanya sendiri? Pilih "Pakai kalimatku sendiri".'],
       ['Rapikan, lalu simpan', ['Di tahap Video, pilih musik atau masukkan lagumu sendiri, atur tulisannya, lalu ketuk "Buat video".'], 'Kalau memakai lagu orang lain, unggahannya bisa dibisukan oleh TikTok atau Instagram. Musik bawaan app aman.'],
+    ],
+  },
+  prewed: {
+    ikon: 'cincin', judul: 'Prewedding', ket: 'Bertemu lagi di setiap kehidupan', lama: '±20 menit', biaya: 'mulai ±$0,12',
+    buka: 'Kamu cukup punya dua nama. Timmu menulis kisah kalian di beberapa zaman, menggambar adegannya, lalu menyusunnya jadi video dengan musik dan kartu penutup.',
+    ke: ['#/prewed', 'Buat prewedding kalian'], film: 'contoh-film', datar: true, bahan: ['Nama panggilan kalian berdua', 'Ciri kalian, misalnya rambut, kacamata, atau berhijab. Mau wajah sendiri di film? Siapkan foto yang jelas', 'Saldo OpenRouter. Kartun cukup $0,2. Film yang semuanya video AI butuh $2 atau lebih'],
+    langkah: [
+      ['Pilih poster Prewedding', ['Buka menu Buat, lalu ketuk poster "Prewedding". Nama kalian bisa langsung ditulis di sana.']],
+      ['Pilih jalan ceritanya', ['"Beberapa kehidupan" menceritakan kalian yang selalu bertemu lagi di tiap zaman. "Aksi romantis" film laga dengan narator. "Kisah kalian bertemu" memakai cerita asli kalian. "Custom" bebas.'], 'Tutorial ini memakai "Beberapa kehidupan". Langkah yang lain hampir sama.'],
+      ['Pilih hasil dan komposisinya', ['"Kartun" paling murah. "Film realistis" seperti film sungguhan, dan adegannya dijadikan video AI. Di "Komposisi gambarnya", pilih "Komposisi film" kalau mau pemandangan luas, tokoh di tepi layar, dan kain yang tertiup angin.'], 'Komposisi film paling bagus di layar mendatar. Ketuk "Pakai layar mendatar" di bawahnya.'],
+      ['Kenalkan kalian berdua', ['Tulis nama panggilan kalian. Di Kartun, tulis juga ciri wajahnya. Di Film realistis, pilih "Orang rekaan", atau "Dari foto" kalau mau memakai wajah sendiri.'], 'Foto hanya boleh milik orang dewasa yang setuju. Jangan memakai foto artis atau orang lain.'],
+      ['Pilih tempat dan tahunnya', ['Tulis 3 sampai 6 kehidupan. Tempat dan tahunnya bebas. Yang terakhir zaman sekarang, lalu ditutup dengan pernikahan.'], 'Mulai dari tiga kehidupan. Videonya 35 sampai 50 detik, dan biayanya paling ringan.'],
+      ['Tulis maunya, lalu cek biayanya', ['Di "Maunya seperti apa?" tulis suasana atau kejadian yang harus ada, atau ketuk "Carikan ide". Panjang video dan perkiraan biayanya selalu tertulis di bawah layar. Kalau sudah pas, ketuk "Jadiin".']],
+      ['Baca kisahnya', ['Ketuk tiap adegan. Baca kejadiannya, bajunya, dan teks yang tampil di layar. Ubah langsung, atau minta Penulis memperbaiki.'], 'Selesaikan di sini dulu. Memperbaiki tulisan jauh lebih murah daripada memperbaiki gambar.'],
+      ['Setujui tokohnya', ['Kalian digambar satu kali, lalu dicontoh di semua zaman supaya wajahnya tidak berubah. Kalau belum cocok, tulis yang perlu diubah, lalu gambar ulang.']],
+      ['Periksa gambar tiap zaman', ['Pemeriksa menandai baju yang salah zaman, orang yang hilang, atau benda yang belum ada di tahun itu. Ketuk adegannya untuk menggambar ulang satu itu saja.'], 'Satu gambar ulang hanya sekitar $0,01. Satu video ulang sekitar $0,10. Jadi bereskan gambarnya dulu.'],
+      ['Jadikan adegannya video', ['Ketuk "Jadikan video". Harganya tertulis di tombol, dan biasanya selesai dalam 3 sampai 8 menit. Mau hemat? Ketuk "Lewati, buat video". Gambarnya tetap digerakkan oleh app, gratis.'], 'Buat versi gratisnya dulu untuk melihat urutannya. Kalau sudah suka, baru jadikan video AI.'],
+      ['Atur teks dan musik, lalu simpan', ['Buka "Teks" dan matikan "Teks di layar" kalau mau filmnya tanpa tulisan. Di "Musik", pilih Romantis atau masukkan lagu kalian. Setelah pas, ketuk "Buat video" dan simpan.'], 'Lagu orang lain bisa membuat unggahanmu dibisukan. Musik bawaan app aman.'],
+    ],
+  },
+  ulas: {
+    ikon: 'timbangan', judul: 'Review & banding', ket: 'Barang, makanan, tempat, apa saja', lama: '±10 menit', biaya: 'mulai $0',
+    buka: 'Kamu yang menilai, timmu yang membuat videonya. Tulis catatan jujurmu, lalu app menyusun naskah, layar terbagi dua, dan kartu skornya.',
+    ke: ['#/ulas', 'Buat review'], film: 'contoh-banding', bahan: ['Satu hal yang mau dinilai, atau dua untuk dibandingkan', 'Catatan jujurmu: yang kamu suka dan yang kurang', 'Foto yang kamu ambil sendiri, kalau ada'],
+    langkah: [
+      ['Pilih poster Review & banding', ['Buka menu Buat, lalu ketuk poster "Review & banding".']],
+      ['Pilih bentuknya', ['"Review" untuk satu hal. "A lawan B" untuk dua hal dengan layar terbagi dua. "Peringkat" untuk 3 atau 5 terbaik. "Custom" untuk bentukmu sendiri.']],
+      ['Tulis catatanmu', ['Tulis nama yang dibahas, lalu catatan jujurmu tentang masing-masing. Di "Maunya seperti apa?" tulis gayanya, misalnya santai untuk anak kos.'], 'Harga, angka, dan pengalaman memakai hanya diambil dari tulisanmu. Makin jelas catatanmu, makin meyakinkan videonya.'],
+      ['Foto sendiri atau digambar AI', ['"Foto sendiri" paling jujur untuk review, dan fotomu tidak dikirim ke AI. "Digambar AI" untuk hal yang tidak punya foto. Di kartu penutupnya tertulis bahwa gambarnya ilustrasi AI.'], 'Pakai foto yang kamu ambil sendiri, bukan dari internet.'],
+      ['Cek isi dan pemenangnya', ['Ketuk "Jadiin", lalu ketuk tiap adegan. Kamu bisa mengubah poin, tulisan di layar, dan siapa yang unggul. Yang bertanda "Cek lagi" berarti tidak ada di catatanmu. Hapus kalau tidak benar.']],
+      ['Lihat gambarnya', ['Untuk A lawan B, satu gambar terbelah dua: yang pertama di atas, lawannya di bawah. Nama dan poinnya ditulis oleh app, jadi tidak ada huruf yang salah.'], 'Kalau dua sisinya tertukar atau kurang jelas, gambar ulang adegan itu saja.'],
+      ['Pilih pengisi suaranya', ['Pilih suara, lalu dengarkan. Merekam suaramu sendiri paling cocok untuk review, dan gratis.']],
+      ['Cek kartu skor, lalu simpan', ['Di tahap Video, buka "Teks", lalu "Kartu penutup" untuk melihat skor dan kesimpulannya. Setelah pas, ketuk "Buat video" dan simpan.'], 'Dibayar atau diberi barang gratis? Tulis itu di caption. Penonton lebih percaya, dan banyak platform mewajibkannya.'],
     ],
   },
 };
@@ -78,7 +112,7 @@ export function layarTutorial(layar, id) {
   const film = el('video', { src: `aset/film/${t.film}.mp4`, poster: `aset/film/${t.film}.webp`, controls: true, playsinline: true, preload: 'none', 'aria-label': `Contoh hasil: ${t.judul}` });
   layar.replaceChildren(el('section', { class: 'tutorial' },
     el('header', {}, alat(t.ikon), el('div', {}, el('a', { class: 'balik', href: '#/panduan' }, 'Semua panduan'), el('h1', {}, t.judul), p(t.buka))),
-    el('div', { class: 'ringkastutorial' },
+    el('div', { class: t.datar ? 'ringkastutorial datar' : 'ringkastutorial' },
       el('figure', {}, film, el('figcaption', {}, 'Contoh hasilnya. Ketuk untuk memutar.')),
       el('div', {}, el('dl', {}, el('dt', {}, 'Waktu'), el('dd', {}, t.lama), el('dt', {}, 'Biaya'), el('dd', {}, t.biaya)), el('h2', {}, 'Yang perlu disiapkan'), el('ul', {}, t.bahan.map((x) => el('li', {}, x))), el('div', { class: 'aksi' }, el('a', { class: 'utama', href: t.ke[0] }, t.ke[1])))),
     el('ol', { class: 'langkahfoto' }, t.langkah.map(([judul, isi, tips], i) => el('li', {}, el('div', {}, el('b', { class: 'no', 'aria-hidden': 'true' }, String(i + 1)), el('h2', {}, judul), isi.map((x) => p(x)), tips ? el('p', { class: 'tips' }, el('b', {}, 'Tips. '), tips) : null),
