@@ -311,7 +311,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Kelebatan pembuka punya elemen video sendiri di ujung `f.klip`, jadi satu klip bisa tampil di dua waktu. Waktu membuat MP4, dekoder klip yang sudah lewat langsung dilepas.
 
 ### "Komposisi film" (permintaan pemilik, 1 Januari 2027: "karakter yang agak memenuhi layar ... di contoh ini pemandangan, komposisi karakter, background lokasi, selendang agak melayang")
-- Pilihan "Komposisi gambarnya" di template Beberapa kehidupan, untuk Kartun dan Film realistis: `e.pw.komposisi = true` (`komposisi(e)`). Tidak ada isinya = "Dekat ke tokoh", perintah lama persis. Aksi romantis tidak ikut. Bawaannya masih "Dekat ke tokoh" sampai hasil aslinya dilihat pemilik.
+- Pilihan "Komposisi gambarnya" di template Beberapa kehidupan, untuk Kartun dan Film realistis: `e.pw.komposisi = true` (`komposisi(e)`). Tidak ada isinya = "Dekat ke tokoh", perintah lama persis. Aksi romantis tidak ikut. Bawaannya tetap "Dekat ke tokoh", karena lebih murah.
 - Tiap kehidupan: `luas` (pemandangan, tokoh kecil sekali), `dia1`, `dia2`, `detail` (tangan, kaki, atau ujung kain, tanpa wajah), `temu`. Jadi `5n + 1` gambar. Kehidupan yang direkam sendiri tetap memakai susunan lama. Lamanya `LAMA_KOMPOSISI`, enam kehidupan tetap di bawah 90 detik.
 - **Pemandangan dan detail digambar tanpa contoh wajah** (`tanpaWajah`). Di tes Hutan Bambu, contoh wajah apa pun membuat tokohnya memenuhi 60 sampai 85% layar. Pemeriksa mengecek orangnya tidak terlalu besar dan wajahnya tidak ikut di gambar detail.
 - Kainnya harus sudah melayang di gambarnya (`ANGIN`): kain yang diam di gambar juga kaku di videonya. Klipnya diminta berangin terus, dan gerakan terakhir diteruskan sampai akhir.
