@@ -12,7 +12,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   await p.goto(U); await p.evaluate(() => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; const o = (id, nama) => ({ prov: 'openrouter', id, nama, kat: 2, harga: '$', biaya: 0.01 }); localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', perbaiki: true, pilih: { penulis: o('nvidia/nemotron:free', 'Nemotron'), pemeriksa: { ...o('openai/gpt-6-luna', 'GPT-6 Luna'), lihat: true }, pelukis: o('black-forest-labs/flux-3-image-klein', 'FLUX 3 Klein'), video: { ...o('tbc/mischief-2', 'Mischief 2'), biaya: 0.02, detik: [5, 10, 15] }, narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' } } }); }); await p.reload();
   await p.poster('iklan'); await p.click('.kotak .utama'); await p.waitForSelector('section.iklan');
-  ok('dibuka dari posternya', new URL(p.url()).hash === '#/iklan' && await p.$$eval('.pilihmomen b', (l) => l.map((b) => b.textContent).join()) === 'Segar,Lezat,Mewah,Alami');
+  ok('dibuka dari posternya', new URL(p.url()).hash === '#/iklan' && await p.$$eval('.pilihmomen b', (l) => l.map((b) => b.textContent).join()) === 'Segar,Lezat,Mewah,Alami,Custom');
   await foto('formulir kosong');
   await p.click('.bilah .utama'); ok('foto produk wajib', /foto produknya/.test(await p.textContent('.bilah .salah')) && await p.evaluate(() => document.activeElement.id) === 'ik-foto');
   await muat(F); ok('dua foto masuk', await p.$$eval('.barisfoto figure', (l) => l.length) === 2 && await berkas() === 2);

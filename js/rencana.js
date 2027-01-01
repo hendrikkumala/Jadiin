@@ -2,7 +2,8 @@
 //   p.rencana = [{ id, judul, cerita, kejutan, ep }], ep = id episode yang dibuat dari ide itu.
 import { tanya } from './otak.js';
 import { simpan, ambil, buatId, episodeBaru, tim } from './simpan.js';
-import { jenisCerita, serial, tokohTetap, DASAR, kutip } from './penulis.js';
+import { serial, tokohTetap, DASAR, kutip } from './penulis.js';
+import { jenisCerita } from './jeniscerita.js';
 import { tersambung } from './provider.js';
 import { sambungDulu } from './sambung.js';
 import { status, nomor, judulEp } from './status.js';
@@ -13,7 +14,7 @@ const S = { type: 'string' }, SKEMA = { type: 'object', properties: { serial: S,
 const teks = (v) => String(v ?? '').trim(), sama = (a, b) => a.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() === b.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 export async function tulisRencana(p, n, topik, opt) {
-  const [, label, arah] = jenisCerita(p.jenis), e = episodeBaru(), tetap = tokohTetap(p, {}), seri = serial({ ...p, episode: [...p.episode, e] }, e), lama = [...p.episode.map((x) => judulEp(p, x)), ...(p.rencana || []).filter((r) => !p.episode.some((x) => x.id === r.ep)).map((r) => r.judul)];
+  const [, label, arah] = jenisCerita(p), e = episodeBaru(), tetap = tokohTetap(p, {}), seri = serial({ ...p, episode: [...p.episode, e] }, e), lama = [...p.episode.map((x) => judulEp(p, x)), ...(p.rencana || []).filter((r) => !p.episode.some((x) => x.id === r.ep)).map((r) => r.judul)];
   const out = await tanya(`Kamu PERENCANA KONTEN untuk serial video pendek (TikTok, Reels, Shorts). Susun TEPAT ${n} ide episode baru${n === JUMLAH ? ' untuk satu minggu, satu episode per hari' : ''}.
 ${topik ? `Topik atau idenya dari pengguna: ${kutip(topik)}` : p.episode.length ? 'Topiknya melanjutkan serial ini.' : 'Pengguna belum punya topik. Pilih satu dunia cerita yang segar.'}
 Jenis: ${label} (${arah}). Lama tiap video: ${p.durasi} detik, jadi satu kejadian saja per episode.

@@ -12,23 +12,11 @@ import { berwajah } from './wajah.js';
 import { ideMomen, aturanMomen, kartuMomen, pasangKartuMomen, kurangMomen } from './naskahmomen.js';
 import { aturanMau, masihAda, mauDari, tanpaLarangan } from './mau.js';
 import { ucapEdukasi, ideEdukasi, aturanEdukasi, pasangEdukasi, penutupEdukasi, kurangEdukasi, kalimatnya } from './edukasi.js';
+import { jenisCerita } from './jeniscerita.js';
 export { hitungKata };
 
-export const JENIS = [
-  ['anak', 'Cerita anak', 'cerita anak usia 4–9 tahun: hangat, aman, kalimat pendek, satu pesan baik tanpa menggurui, tidak ada yang menakutkan'],
-  ['lucu', 'Lucu', 'komedi ringan: situasi sehari-hari yang makin konyol, punchline di akhir, tidak menghina siapa pun'],
-  ['inspiratif', 'Inspiratif', 'kisah inspiratif tentang tokoh karangan: masalah nyata, usaha, perubahan; jangan cengeng'],
-  ['fakta', 'Fakta unik', 'fakta unik yang benar dan bisa dicek, dijelaskan lewat cerita; jangan mengarang angka'],
-  ['misteri', 'Misteri', 'misteri yang bikin penasaran, tanpa adegan sadis, dengan jawaban atau twist di akhir'],
-  ['olahraga', 'Olahraga lucu', 'komedi olahraga dengan atlet karangan: aksi berlebihan ala kartun, tidak ada yang terluka parah'],
-  ['romantis', 'Romantis', 'kisah cinta yang manis dan sopan antara tokoh yang jelas sudah dewasa, 20 tahun ke atas: ada pertemuan, halangan, dan satu momen yang bikin hati hangat; paling jauh berpegangan tangan atau berpelukan. Tokoh anak-anak hanya boleh jadi teman atau keluarga'],
-  ['aksi', 'Aksi', 'aksi seru yang tegang dari awal: kejar-kejaran, penyelamatan, atau adu cerdik, dengan tujuan yang jelas dan taruhan yang terasa; tanpa darah, tanpa luka yang diperlihatkan, tanpa menunjukkan cara membuat senjata'],
-  ['horor', 'Horor', 'horor suasana untuk penonton remaja dan dewasa: rasa tidak enak yang pelan-pelan naik dari suara, bayangan, dan hal kecil yang janggal, lalu satu kejutan di akhir; tanpa darah, tanpa mayat, tanpa anak kecil yang disakiti'],
-];
 export const DURASI = { 15: { adegan: 3, kata: 33 }, 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
 const KATA_PER_DETIK = 2.2;
-const jenisOf = (id) => JENIS.find((j) => j[0] === id) || JENIS[0];
-export { jenisOf as jenisCerita };
 
 const S = { type: 'string' };
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -72,7 +60,7 @@ ${lalu.length ? `Naskah episode sebelumnya, jangan diulang: ${kutip(lalu.map(([i
 }
 
 export async function cariIde(p, e, opt) {
-  const [, label, arah] = jenisOf(p.jenis), seri = serial(p, e);
+  const [, label, arah] = jenisCerita(p), seri = serial(p, e);
   const out = await tanya(`Kamu PENCARI IDE di studio video pendek vertikal (TikTok, Reels, Shorts).
 ${e.ide ? `Kembangkan ide pengguna ini menjadi 3 versi yang benar-benar berbeda (${tokohTetap(p, e).length ? 'masalah' : 'tokoh'}, sudut pandang, atau akhir ceritanya), tapi inti idenya tetap terasa: ${kutip(e.ide)}` : 'Pengguna belum punya ide. Buat 3 ide segar yang saling berbeda jauh.'}
 Jenis: ${label} (${arah}). Lama video: ${p.durasi} detik, jadi satu kejadian saja per ide.
@@ -143,7 +131,7 @@ export function kurang(c, p, e) {
 const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
 // lama: naskah yang diperbaiki kalau ada catatan.
 export async function tulisCerita(p, e, opt, catatan = '', lama = e.cerita) {
-  const d = DURASI[p.durasi], [, label, arah] = jenisOf(p.jenis), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
+  const d = DURASI[p.durasi], [, label, arah] = jenisCerita(p), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
   const dasar = `Kamu PENULIS naskah video cerita bergambar vertikal. Tulis naskah dari ide ini:
 Judul: ${kutip(ide.judul)}
 Cerita: ${kutip(ide.cerita)}

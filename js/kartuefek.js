@@ -5,6 +5,7 @@ import { KELOMPOK, KUAT, NAMA_EFEK, efekOtomatis, sahEfek, denganGerak, lukisEfe
 import { kameraGambar, denganKamera } from './kamera.js';
 import { pasangGambar } from './bentuk.js';
 import { el, tombol } from './ui.js';
+import { rasaJenis } from './jeniscerita.js';
 
 const PILIH = [['otomatis', 'Otomatis'], ['sendiri', 'Atur sendiri'], ['tanpa', 'Tanpa']], LAMA = 3.2;
 export const LEBAR = 108, TINGGI = 144;
@@ -53,7 +54,7 @@ export function pilihEfek(p, e, { berubah, keAdegan }) {
     return x.length ? el('ul', { class: 'daftarefek' }, x.map(([i, y]) => el('li', {}, el('button', { type: 'button', onclick: () => keAdegan(i) }, el('b', {}, `Adegan ${i + 1}`), ' ', nama(y))))) : el('p', {}, 'Tidak ada adegan yang butuh efek. Pilih "Atur sendiri" kalau tetap mau menambahkan.');
   }
   function atur() {
-    const i = ingat.i, a = l[i], x = sahEfek(a.efek), kel = ingat.kelompok || KELOMPOK.find(([, , y]) => y.some(([id]) => id === x?.id))?.[0] || KELOMPOK.find(([id]) => id === p.jenis)?.[0] || 'romantis', isiKel = KELOMPOK.find(([id]) => id === kel)[2];
+    const i = ingat.i, a = l[i], x = sahEfek(a.efek), kel = ingat.kelompok || KELOMPOK.find(([, , y]) => y.some(([id]) => id === x?.id))?.[0] || KELOMPOK.find(([id]) => id === rasaJenis(p))?.[0] || 'romantis', isiKel = KELOMPOK.find(([id]) => id === kel)[2];
     const daftar = [], contoh = (id, teks, efek) => { const k = el('canvas', { width: LEBAR * 2, height: TINGGI * 2, 'aria-hidden': 'true' }), b = el('button', { type: 'button', 'aria-pressed': String((x?.id || '') === id), onclick: () => { setel(i, efek); kotak.querySelector(`[data-e="${id}"]`)?.focus({ preventScroll: true }); } }, k, el('span', {}, teks)); b.dataset.e = id; daftar.push({ kanvas: k, efek }); return b; };
     const kisi = el('div', { class: 'kisiefek' }, contoh('', 'Tanpa efek', null), isiKel.map(([id, n]) => contoh(id, n, { id, kuat: x?.kuat || 2 })));
     ambilFoto(a.foto).then((b) => b && bacaGambar(b)).then((g) => { if (g) putarContoh(kisi, daftar, g); }).catch(() => {});

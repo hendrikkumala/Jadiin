@@ -290,3 +290,7 @@ section{padding:28px 32px 40px}h1{font-size:42px}.aksi>*{flex:0 1 auto}
 /* Review & banding */
 .satupilih label{display:grid;gap:8px;justify-items:start}.satupilih select{width:100%;max-width:340px}.ulasan #ul-kabar:empty{display:none}.ulasan .petunjuk.awas{color:var(--ink);border-left:3px solid var(--aksen);padding-left:12px}.bendaulas{display:grid;gap:10px;padding:14px 0 4px;border-top:1px solid var(--garis)}.bendaulas:first-of-type{border-top:0;padding-top:0}.ulasan .ceritapw>.pilihgerak{margin:0}
 .isiulas{display:grid;gap:4px;font-size:14.5px;font-weight:600;color:var(--redup)}.isiulas .isi,.isiulas select{font-weight:400;color:var(--ink)}.faktaku .petunjuk.awas{color:var(--ink);border-left:3px solid var(--kuning);padding-left:12px}.ringkasfakta ul:not(.daftarperlu){margin:0;padding-left:20px}
+/* Custom: kotak jenis cerita di panel, dan kartu kelima di Edukasi dan Iklan */
+.pil>.gaya{flex:1 1 100%;margin-top:4px}.pil>.gaya input{position:static;opacity:1;width:100%;height:48px}.pil>.gaya .petunjuk{font-size:14px}
+@media(min-width:360px) and (max-width:899px){:is(.edukasi,.iklan) .pilihmomen label:nth-child(n):last-child{grid-column:1/-1}}
+@media(min-width:900px){:is(.edukasi,.iklan) .pilihmomen{grid-template-columns:repeat(5,minmax(0,1fr))}}

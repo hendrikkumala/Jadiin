@@ -6,6 +6,7 @@ import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
 import { ulasan } from './ulas.js';
 import { berwajah } from './wajah.js';
+import { rasaJenis } from './jeniscerita.js';
 
 export const KAMERA = [['', 'Tenang'], ['putar', 'Memutari tokoh'], ['kejar', 'Mengejar'], ['dekat', 'Mendekat cepat'], ['naik', 'Naik ke atas'], ['goyang', 'Goyang tegang'], ['pelan', 'Mendekat pelan']];
 export const NAMA_KAMERA = Object.fromEntries(KAMERA);
@@ -35,7 +36,7 @@ const bicara = (p, e, a) => a.cara === 'bicara' && (e.gerak || p.gerak || 'gamba
 export function kameraOtomatis(p, e) {
   const l = e.cerita.adegan; let lalu = '';
   return l.map((a, i) => {
-    const x = bicara(p, e, a) ? '' : pilihSatu(p.jenis, a, i, l.length), boleh = !(BUTUH_TOKOH.includes(x) && !a.siapa?.length) && !(HEBOH.includes(x) && HEBOH.includes(lalu));
+    const x = bicara(p, e, a) ? '' : pilihSatu(rasaJenis(p), a, i, l.length), boleh = !(BUTUH_TOKOH.includes(x) && !a.siapa?.length) && !(HEBOH.includes(x) && HEBOH.includes(lalu));
     return lalu = boleh ? x : '';
   });
 }

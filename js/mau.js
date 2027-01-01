@@ -36,7 +36,7 @@ export function larangan(mau) {
     isi.push(t.slice(TOLAK.lastIndex).split(/[.,;:!?\n]|\b(?:tapi|tetapi|namun|cukup|melainkan|gantinya|ganti|supaya|biar|karena|yang penting)\b/)[0].trim());
   }
   const kena = BENDA.filter(([, id]) => isi.some((x) => id.test(x)));
-  return { kata: kena.map(([n]) => n), ganti: Object.fromEntries(kena.map(([n, , r, , g]) => [n, g || `There must be no ${r.source.match(/[a-z]+(?: [a-z]+)?/)[0]} anywhere in this picture.`])), hias: kena.flatMap(([, , , h]) => h), musik: isi.some((x) => /^(?:musik|lagu)\b/.test(x)), ada: isi.some(Boolean),
+  return { isi: isi.join('. '), kata: kena.map(([n]) => n), ganti: Object.fromEntries(kena.map(([n, , r, , g]) => [n, g || `There must be no ${r.source.match(/[a-z]+(?: [a-z]+)?/)[0]} anywhere in this picture.`])), hias: kena.flatMap(([, , , h]) => h), musik: isi.some((x) => /^(?:musik|lagu)\b/.test(x)), ada: isi.some(Boolean),
     id: kena.length ? new RegExp(`(?<![\\p{L}])(?:${kena.map(([, r]) => r.source).join('|')})(?![\\p{L}])`, 'iu') : null, en: kena.length ? new RegExp(`\\b(?:${kena.map(([, , r]) => r.source).join('|')})\\b`, 'i') : null };
 }
 export const mauDari = (e) => teks(e?.momen?.cerita ?? e?.ulas?.mau ?? e?.iklan?.mau ?? e?.edu?.cerita ?? e?.pw?.cerita ?? e?.ide);

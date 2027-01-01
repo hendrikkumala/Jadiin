@@ -1,6 +1,6 @@
 import { semua, ambil, simpan, buatId, episodeBaru, tim, simpanTim } from './simpan.js';
 import { GAYA, SENDIRI, labelGaya } from './gaya.js';
-import { JENIS, DURASI, cariIde, tulisCerita, susunGerak, tokohTetap, lama, hitungKata, naskahTeks } from './penulis.js';
+import { DURASI, cariIde, tulisCerita, susunGerak, tokohTetap, lama, hitungKata, naskahTeks } from './penulis.js';
 import { pasangStudio, tombolPutar, hentikan, batalRekam, atasSuara, alatSuara, siapaNarator, layarVideo } from './studio.js';
 import { status, nomor, jenisOf, namaProyek, sebutan, pending, rincian, tokohLengkap, sudahGambar, bersuara } from './status.js';
 import { otomatis, fotoTokoh, perintahTokoh, potretSendiri, perintahAdegan, pakaiAwal, bergambar, hargaSatu, kiraKira, lukis } from './pelukis.js';
@@ -56,6 +56,7 @@ import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, s
 import { layarPanduan } from './panduan.js';
 import { el, alat, tombol, tanyaDulu, tumbuh, lipat } from './ui.js';
 import { datar, RASIO } from './bentuk.js';
+import { JENIS, JENIS_SENDIRI } from './jeniscerita.js';
 
 const layar = document.getElementById('layar');
 const IKON = ['lampu', 'naskah', 'manekin', 'kamera', 'mik', 'klaper']; // sejajar dengan NAMA di js/langkah.js
@@ -67,7 +68,7 @@ const catatanGambar = new Map(); // id episode + bagian -> catatan untuk Pelukis
 const bekerja = (id) => kerja.has(id);
 
 // Isian layar depan disimpan sementara, supaya tidak hilang saat pindah halaman untuk login.
-const DRAF = 'jadiin.draf', draf = { poster: '', untuk: '', ide: '', jenis: 'anak', durasi: '45', gaya: 'kartun', gayaTeks: '', gerak: 'gambar', bicara: '', layar: '', bahan: [] };
+const DRAF = 'jadiin.draf', draf = { poster: '', untuk: '', ide: '', jenis: 'anak', jenisTeks: '', durasi: '45', gaya: 'kartun', gayaTeks: '', gerak: 'gambar', bicara: '', layar: '', bahan: [] };
 try { Object.assign(draf, JSON.parse(sesi.getItem(DRAF))); } catch {}
 const simpanDraf = () => { try { sesi.setItem(DRAF, JSON.stringify(draf)); } catch {} };
 
@@ -114,7 +115,8 @@ function panelAtur(p, daftar) {
   const d = el('dialog', { id: 'atur', 'aria-labelledby': 'atur-judul', onclose: () => { if (!d.isConnected) return; aturBuka = false; aturBerubah(); document.getElementById('ubah')?.focus({ preventScroll: true }); }, onclick: (x) => { if (x.target === d) d.close(); } },
     el('div', { class: 'isiatur' }, el('h2', { id: 'atur-judul' }, 'Atur videonya'),
       p ? el('p', { class: 'ikut' }, `Mengikuti proyeknya: ${rincian(p)}. Wajah dan suara tokohnya tetap sama.`)
-        : el('fieldset', { class: 'pil' }, el('legend', {}, 'Jenis cerita'), JENIS.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'jenis', value: v, checked: draf.jenis === v, onchange: () => { draf.jenis = v; simpanDraf(); aturBerubah(); } }), el('span', {}, n)))),
+        : el('fieldset', { class: 'pil' }, el('legend', {}, 'Jenis cerita'), JENIS.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'jenis', value: v, checked: draf.jenis === v, onchange: () => { draf.jenis = v; simpanDraf(); aturBerubah(); const s = document.getElementById('jenis-sendiri'); s.hidden = v !== JENIS_SENDIRI; if (!s.hidden) document.getElementById('jt').focus(); } }), el('span', {}, n))),
+          el('div', { id: 'jenis-sendiri', class: 'gaya', hidden: draf.jenis !== JENIS_SENDIRI }, el('label', { for: 'jt' }, 'Jenis ceritamu'), el('input', { id: 'jt', class: 'isi', maxlength: 120, autocomplete: 'off', value: draf.jenisTeks, placeholder: 'Komedi detektif di pasar malam', oninput: (e) => { draf.jenisTeks = e.target.value; simpanDraf(); aturBerubah(); } }), el('p', { class: 'petunjuk' }, 'Boleh kosong, nanti mengikuti idemu. Musik dan suaranya ikut menyesuaikan.'))),
       el('div', { class: 'atur' }, p ? null : [pilihan('gaya', 'Gaya gambar', [...GAYA, [SENDIRI, 'Tulis sendiri']]), pilihan('durasi', 'Durasi', Object.keys(DURASI).map((d) => [d, `${d} detik`]))], pilihan('gerak', 'Gerakan', GERAK), el('label', {}, 'Suara', suara), p ? null : pilihan('layar', 'Layar', [['', 'Tegak'], ['datar', 'Mendatar']]), daftar.length ? el('label', {}, 'Untuk', untuk) : null),
       el('div', { id: 'gaya-sendiri', class: 'gaya', hidden: !!p || draf.gaya !== SENDIRI }, el('label', { for: 'gt' }, 'Gaya gambarmu'), el('input', { id: 'gt', maxlength: 150, value: draf.gayaTeks, placeholder: 'boneka kain flanel', oninput: (e) => { draf.gayaTeks = e.target.value; simpanDraf(); aturBerubah(); } })),
       panelBahan(p ? { p } : { l: draf.bahan, simpan: (l) => { draf.bahan = l; simpanDraf(); aturBerubah(); } })),
@@ -132,7 +134,7 @@ function pilihTujuan(p) {
   simpanDraf();
 }
 const keEpisodeBaru = (p) => { if (p?.templat) { location.hash = `#/${{ momen: 'momen', iklan: 'iklan', edukasi: 'edukasi', ulasan: 'ulas' }[p.templat] || 'prewed'}/${p.id}`; return; } pilihTujuan(p); location.hash = '#/'; };
-const proyekBaru = () => ({ id: buatId(), dibuat: Date.now(), nama: '', jenis: draf.jenis, durasi: draf.durasi, gaya: draf.gaya, gayaTeks: draf.gayaTeks.trim(), gerak: draf.gerak, ucap: bicaraDraf() === 'tokoh', ...(draf.layar && { bentuk: draf.layar }), tokoh: [], foto: {}, episode: [] });
+const proyekBaru = () => ({ id: buatId(), dibuat: Date.now(), nama: '', jenis: draf.jenis, ...(draf.jenis === JENIS_SENDIRI && draf.jenisTeks.trim() && { jenisTeks: draf.jenisTeks.trim() }), durasi: draf.durasi, gaya: draf.gaya, gayaTeks: draf.gayaTeks.trim(), gerak: draf.gerak, ucap: bicaraDraf() === 'tokoh', ...(draf.layar && { bentuk: draf.layar }), tokoh: [], foto: {}, episode: [] });
 // Mengerjakan ide di layar depan. Mengembalikan pesan kalau belum bisa.
 function mulaiIde(pakaiIde) {
   const lama = tujuan();
@@ -650,7 +652,7 @@ function isiFakta(p, e, a, kotak) {
 function panelFakta(p, e, a, ubah) {
   const kotak = el('div'), papan = { besar: a.papan?.besar || '', kecil: a.papan?.kecil || '', letak: a.papan?.letak || '' }, pasang = () => { const x = papanBersih(papan.besar, papan.kecil, papan.letak); if (x) a.papan = x; else delete a.papan; }, isi = (f, label, maks, contoh) => { const t = el('input', { type: 'text', class: 'isi', maxlength: maks, value: papan[f], placeholder: contoh, 'aria-label': label, autocomplete: 'off', oninput: () => { papan[f] = t.value; pasang(); ubah(); isiFakta(p, e, a, kotak); }, onchange: () => simpan(p, e) }); return t; };
   isiFakta(p, e, a, kotak);
-  return [el('h3', {}, 'Tulisan di layar'), el('div', { class: 'duaisi' }, isi('besar', 'Tulisan besar di layar', 28, '7 jam'), isi('kecil', 'Penjelasan kecilnya', 48, 'tidur setiap malam')), el('h3', {}, 'Faktanya'), kotak, lipat('Letak tulisannya', `letak${e.id}`, el('p', { class: 'petunjuk' }, 'Ditulis oleh app, bukan AI. Boleh kosong.'),
+  return [el('h3', {}, 'Tulisan di layar'), el('div', { class: 'duaisi' }, isi('besar', e.edu.bentuk === 'sejarah' ? 'Tahun besar di layar' : 'Tulisan besar di layar', 28, e.edu.bentuk === 'sejarah' ? '1936' : '7 jam'), isi('kecil', 'Penjelasan kecilnya', 48, e.edu.bentuk === 'sejarah' ? 'Becak mulai ramai' : 'tidur setiap malam')), el('h3', {}, 'Faktanya'), kotak, lipat('Letak tulisannya', `letak${e.id}`, el('p', { class: 'petunjuk' }, 'Ditulis oleh app, bukan AI. Boleh kosong.'),
     el('fieldset', { class: 'pilihgerak' }, el('legend', {}, 'Letaknya di layar'), el('div', { class: 'segmen' }, LETAK_PAPAN.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'letakpapan', value: v, checked: papan.letak === v, onchange: () => { papan.letak = v; pasang(); simpan(p, e); } }), el('span', {}, n)))), el('p', {}, 'Otomatis = dihindarkan dari wajah tokohnya.')))];
 }
 function ringkasFakta(p, e, buka1) {

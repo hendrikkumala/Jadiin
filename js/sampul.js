@@ -4,6 +4,7 @@ import { iklan, suasanaOf } from './iklan.js';
 import { datar, pasangGambar, kabur } from './bentuk.js';
 import { HURUF, SERIF, WARNA_TEKS } from './gayateks.js';
 import { berwajah } from './wajah.js';
+import { rasaJenis } from './jeniscerita.js';
 
 export const GAYA_SAMPUL = [['tebal', 'Tebal'], ['poster', 'Poster'], ['label', 'Label'], ['elegan', 'Elegan']], LETAK = [['atas', 'Atas'], ['tengah', 'Tengah'], ['bawah', 'Bawah']];
 export const KILAS = 0.5; // lama sampul tampil di akhir video, kalau diminta
@@ -13,7 +14,7 @@ export function sampul(p, e) {
   const s = e.sampul || {}, l = e.cerita.adegan, n = p.episode.indexOf(e) + 1;
   return {
     adegan: l[s.adegan]?.foto ? s.adegan : iklan(e) ? Math.max(0, l.findLastIndex((a) => a.foto)) : Math.max(0, l.findIndex((a) => a.foto && a.siapa?.length)), teks: s.teks ?? (iklan(e) && e.cerita.salam?.kecil || e.cerita.judul), kecil: s.kecil ?? (p.episode.length > 1 && !p.templat ? `Episode ${n}` : ''),
-    gaya: s.gaya ? salah1(GAYA_SAMPUL, s.gaya) : iklan(e) ? suasanaOf(e.iklan.suasana)[5] : e.edu || e.ulas ? 'tebal' : p.templat || p.jenis === 'romantis' || e.cerita.salam ? 'elegan' : 'tebal', warna: salah1(WARNA_TEKS, s.warna), letak: s.letak ? salah1(LETAK, s.letak) : 'bawah', besar: Math.min(2, Math.max(1, Number(s.besar) || 1)), kilas: !!s.kilas,
+    gaya: s.gaya ? salah1(GAYA_SAMPUL, s.gaya) : iklan(e) ? suasanaOf(e.iklan.suasana)[5] : e.edu || e.ulas ? 'tebal' : p.templat || rasaJenis(p) === 'romantis' || e.cerita.salam ? 'elegan' : 'tebal', warna: salah1(WARNA_TEKS, s.warna), letak: s.letak ? salah1(LETAK, s.letak) : 'bawah', besar: Math.min(2, Math.max(1, Number(s.besar) || 1)), kilas: !!s.kilas,
   };
 }
 export const kunciSampul = (p, e) => (e.sampul?.kilas ? JSON.stringify(sampul(p, e)) : '');

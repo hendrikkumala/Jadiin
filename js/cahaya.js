@@ -5,6 +5,7 @@
 import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
 import { ulasan } from './ulas.js';
+import { rasaJenis } from './jeniscerita.js';
 
 export const CAHAYA = [['kota', 'Kota malam'], ['kamar', 'Kamar malam'], ['alam', 'Malam di alam'], ['senja', 'Senja atau pagi'], ['siang', 'Siang'], ['tegang', 'Tegang'], ['biasa', 'Biasa']];
 export const NAMA_CAHAYA = Object.fromEntries(CAHAYA);
@@ -38,7 +39,7 @@ export function cahayaOtomatis(p, e) {
     const w = jam(latar) || lalu.w || jam(terlihat(a)), t = tempat(latar) || (w === lalu.w ? lalu.t : '');
     lalu = { w, t };
     if (w !== 'malam') return w;
-    return p.jenis === 'horor' || p.jenis !== 'anak' && SERAM.test(latar) ? 'tegang' : t || 'alam';
+    return rasaJenis(p) === 'horor' || rasaJenis(p) !== 'anak' && SERAM.test(latar) ? 'tegang' : t || 'alam';
   });
 }
 // Yang sedang berlaku, kosong = cahaya biasa. Pilihan pengguna hanya mengubah adegannya sendiri.
@@ -62,7 +63,7 @@ export const sebutGambar = (p, e, a) => (cahayaAdegan(p, e, a) && gayaDatar(p)) 
 export function kalimatCahaya(p, e, a) {
   const id = cahayaAdegan(p, e, a);
   if (!id) return '';
-  const datar = !!gayaDatar(p), ada = !!a.siapa?.length, ramai = a.siapa?.length > 1, latar = String(a.latar_en || ''), isi = `${latar} ${terlihat(a)}`, anak = p.jenis === 'anak', gelap = anak ? 'soft deep blue' : 'darkness', bayang = anak ? 'soft blue shadows' : 'deep dark shadows';
+  const datar = !!gayaDatar(p), ada = !!a.siapa?.length, ramai = a.siapa?.length > 1, latar = String(a.latar_en || ''), isi = `${latar} ${terlihat(a)}`, anak = rasaJenis(p) === 'anak', gelap = anak ? 'soft deep blue' : 'darkness', bayang = anak ? 'soft blue shadows' : 'deep dark shadows';
   const malam = (x) => (anak ? `a cozy, friendly ${x} at night, deep blue and never scary or pitch black` : `a dark ${x} at night`), layar = ada && LAYAR.test(terlihat(a)) && !LAYAR_MATI.test(terlihat(a)), dalam = tempat(latar) === 'kamar', hujan = HUJAN.test(latar), padam = PADAM.test(isi);
   const t = {
     kota: () => `${malam('place outdoors')}. Cool blue moonlight from above on the edges of the roofs${ada ? ', hair and shoulders' : ''}. Small warm pools of light from street lamps, lit windows and little bulbs, ${datar ? 'a few simple glowing stripes of their light on the ground' : 'long glowing reflections of them on the damp ground'}, ${bayang} between them, ${datar ? 'a simple round glow' : 'thin haze'} around the lamps`,
@@ -80,7 +81,7 @@ export function kalimatCahaya(p, e, a) {
 export function rasaCahaya(p, e, a) {
   const id = cahayaAdegan(p, e, a);
   if (!id) return '';
-  const kuat = `${p.jenis === 'anak' || id === 'siang' ? 'gentle but clear' : 'strong'} contrast between light and dark`, datar = gayaDatar(p);
+  const kuat = `${rasaJenis(p) === 'anak' || id === 'siang' ? 'gentle but clear' : 'strong'} contrast between light and dark`, datar = gayaDatar(p);
   return `${datar ? ` Everything in the picture is one single ${datar}: the background, the buildings, the vehicles, the plants and the ground are drawn with the same simple shapes, the same outlines and the same few colors as the characters. Light and shadow are simple shapes of color with ${kuat}.` : ` Lit like ${p.gaya === 'nyata' ? 'a real feature film' : 'an animated feature film'}, with ${kuat}${['3d', 'nyata'].includes(p.gaya) ? '' : ', drawn in exactly this art style'}.`} One clear main light with a direction, never flat front light and never even fill light.${a.siapa?.length ? ` ${a.siapa.length > 1 ? 'Every face' : 'The face'} is always readable: one light source of this place falls on it, the far side of the face falls into soft shadow, and a thin rim of light separates the hair and shoulders from the background.${a.cara === 'bicara' ? ' The mouth is clearly lit too.' : ''}` : ''}`;
 }
 // Sebagian gaya meminta cahaya rata. Itu dibuang kalau adegannya punya cahaya sendiri.

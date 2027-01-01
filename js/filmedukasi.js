@@ -2,7 +2,7 @@
 import { HURUF, baris, warnaTeks } from './gayateks.js';
 import { kabur, bidikWajah } from './bentuk.js';
 import { besarMiring } from './kamera.js';
-import { angka, barisSumber, INFO_SEHAT } from './edukasi.js';
+import { angka, barisSumber, papanTahun, INFO_SEHAT } from './edukasi.js';
 
 export const LAMA_EDU = 5.6;
 const jepit = (x) => Math.min(1, Math.max(0, x)), halus = (x) => { const t = jepit(x); return t * t * (3 - 2 * t); }, lompat = (x) => { const t = jepit(x) - 1; return 1 + t * t * (2.4 * t + 1.4); };
@@ -41,6 +41,7 @@ function letakPapan(f, i, waktu, w, h, H, kamera) {
 }
 export function lukisPapan(c, f, i, t, w, h, kamera) {
   const a = f.e.cerita.adegan[i]; if (f.atur.papan === false || !a?.papan?.besar) return;
+  if (papanTahun(f.e, a)) { lukisTahun(c, f, i, t, w, h, kamera); return; }
   const b = f.babak[i], dari = waktuPapan(f, i), sampai = b.mulai + b.lama, u = t - dari; if (u <= 0 || t >= sampai) return;
   const lebar = w > h, S = Math.min(w, h), maks = lebar ? w * 0.27 : w * 0.74, { besar, kecil } = a.papan, keluar = halus((t - sampai + 0.2) / 0.2), m = lompat(u / 0.34);
   let px = S * (lebar ? 0.125 : 0.142); c.save(); c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
@@ -57,6 +58,32 @@ export function lukisPapan(c, f, i, t, w, h, kamera) {
   const tampil = hitungNaik(besar, u / 0.55); let Y = -H / 2 + S * 0.031 + px * 0.82; c.font = HURUF(px, 900); c.fillStyle = warnaTeks(f.atur); c.textAlign = 'center';
   if (l.length === 1) c.fillText(tampil, 0, Y); else l.forEach((r, j) => c.fillText(r.map((q) => q.k).join(' '), 0, Y + j * T));
   Y += (l.length - 1) * T + pk * 1.3 + px * 0.12; c.font = HURUF(pk, 650); c.fillStyle = '#fff'; k.forEach((r, j) => c.fillText(r.map((q) => q.k).join(' '), 0, Y + j * Tk));
+  c.restore();
+}
+
+// Sejarah: tahunnya besar di layar selama adegannya, bergulir dari tahun sebelumnya, dengan garis waktu kecil di bawahnya.
+const PISAH = /^(\D*)(\d{3,4})(\D*)$/;
+function lukisTahun(c, f, i, t, w, h, kamera) {
+  const l = f.e.cerita.adegan, { besar, kecil } = l[i].papan, daftar = l.map((_, j) => j).filter((j) => papanTahun(f.e, l[j])), k = daftar.indexOf(i), lalu = k ? l[daftar[k - 1]].papan.besar : '', nyambung = k > 0 && daftar[k - 1] === i - 1;
+  const b = f.babak[i], dari = b.mulai + (i === 0 && f.atur.judul ? Math.min(2, b.lama - 0.2) + 0.12 : 0), sampai = b.mulai + b.lama, u = t - dari; if (u < 0 || t >= sampai) return;
+  const lebar = w > h, S = Math.min(w, h), maks = lebar ? w * 0.4 : w * 0.84, gulir = halus((u - 0.12) / 0.8), putus = daftar[k + 1] !== i + 1, alfa = (nyambung ? 1 : halus(u / 0.3)) * (putus ? 1 - halus((t - sampai + 0.2) / 0.2) : 1);
+  const x1 = PISAH.exec(besar), x0 = PISAH.exec(lalu), angkanya = x1 && x0; // keduanya berangka: angkanya bergulir. Selain itu tulisannya naik dari bawah.
+  let px = S * (lebar ? 0.19 : 0.25); c.save(); c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+  for (c.font = HURUF(px, 900); px > S * 0.07 && c.measureText(besar).width > maks; px *= 0.94) c.font = HURUF(px * 0.94, 900);
+  const pk = S * (lebar ? 0.044 : 0.052); c.font = HURUF(pk, 700); const baris2 = kecil ? baris(c, kecil.split(/\s+/), maks) : [], W = Math.min(maks, S * 0.62), H = px * 0.86 + S * 0.05 + baris2.length * pk * 1.24;
+  const bawah = letakPapan(f, i, [dari, (dari + sampai) / 2, sampai], w, h, H, kamera) === 'bawah', y = bawah ? h * BAWAH - H : h * (lebar ? 0.07 : ATAS - 0.02), x = lebar ? w * 0.045 : w / 2, kiri = lebar ? x : x - W / 2;
+  c.globalAlpha = alfa;
+  // Dasar gelap yang memudar, supaya angkanya terbaca di gambar apa pun tanpa kotak.
+  const y0 = bawah ? y - S * 0.14 : 0, y1 = y + H + S * (bawah ? 0.1 : 0.16), g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, bawah ? 'rgba(10,9,11,0)' : 'rgba(10,9,11,.66)'); g.addColorStop(bawah ? 0.35 : 0.6, 'rgba(10,9,11,.58)'); g.addColorStop(1, 'rgba(10,9,11,0)'); c.fillStyle = g; c.fillRect(0, y0, w, y1 - y0);
+  const tulis = (s, Y, ukur, warna, a = 1) => { c.font = HURUF(ukur, ukur === px ? 900 : 700); c.textAlign = lebar ? 'left' : 'center'; c.globalAlpha = alfa * a; c.lineWidth = ukur * 0.07; c.strokeStyle = 'rgba(0,0,0,.5)'; c.strokeText(s, x, Y); c.fillStyle = warna; c.fillText(s, x, Y); };
+  const dasar = y + px * 0.78;
+  if (angkanya) tulis(x1[1] + Math.round(Number(x0[2]) + (Number(x1[2]) - Number(x0[2])) * gulir) + x1[3], dasar, px, '#fff');
+  else { const m = halus(u / 0.45); if (nyambung && m < 1) tulis(lalu, dasar - m * px * 0.35, px, '#fff', 1 - m); tulis(besar, dasar + (1 - m) * px * 0.35, px, '#fff', k || u < 0.45 ? m : 1); }
+  // Garis waktu: satu titik untuk tiap tahun di video ini.
+  const warna = warnaTeks(f.atur), Y = dasar + S * 0.045, letak = (j) => (daftar.length > 1 ? j / (daftar.length - 1) : 0.5), maju = k ? letak(k - 1) + (letak(k) - letak(k - 1)) * gulir : letak(k), r = S * 0.0085;
+  c.globalAlpha = alfa; c.fillStyle = 'rgba(255,255,255,.42)'; c.fillRect(kiri, Y - S * 0.002, W, S * 0.004); c.fillStyle = warna; c.fillRect(kiri, Y - S * 0.003, W * maju, S * 0.006);
+  daftar.forEach((_, j) => { c.fillStyle = letak(j) <= maju + 0.001 ? warna : '#bdb8b4'; c.beginPath(); c.arc(kiri + W * letak(j), Y, r * (j === k ? 1 + 0.9 * halus((gulir - 0.7) / 0.3) : 1), 0, 6.2832); c.fill(); });
+  baris2.forEach((q, j) => tulis(q.map((z) => z.k).join(' '), Y + S * 0.03 + pk * (0.84 + j * 1.24), pk, '#fff', nyambung ? halus((u - 0.35) / 0.3) : halus((u - 0.25) / 0.3)));
   c.restore();
 }
 

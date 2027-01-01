@@ -16,6 +16,7 @@ import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 import { BINGKAI } from './bentuk.js';
 import { kameraAdegan } from './kamera.js';
 import { cahayaAdegan, kalimatCahaya, rasaCahaya, tanpaRata, sebutGambar } from './cahaya.js';
+import { rasaJenis } from './jeniscerita.js';
 
 const mesin = () => tim().pilih.pelukis;
 export const otomatis = () => mesin().prov !== 'jadiin' && tersambung(mesin().prov);
@@ -32,7 +33,7 @@ export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { 
   if (p.pasangan && !cariTokoh(p, k.nama)) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
   const b = bajuTokoh(p, k.nama), pakaian = b ? ` Wearing ${baju ? `exactly the outfit in reference image ${baju}: ` : ''}${ciriBahan(b)}.` : '';
   if (asli(p, k.nama)) return `Character reference picture of the real grown adult in the reference ${foto > 1 ? `images. The first ${foto} images show the same person` : 'image'}, who agreed to appear in this video. ${p.gaya === 'nyata' ? '' : 'Drawn in the style below, but instantly recognizable as this person. '}${JAGA}${pakaian || ' Simple everyday clothes.'} Shown from the head to the hips, slight three-quarter view toward the viewer, calm friendly expression, plain solid white background, exactly one person, no text. Style: ${gaya(p, k)}.${catat(catatan)}`;
-  return `${dariBahan ? 'The first reference image shows the character made by the user. Redraw this same character with the same design, colors, markings and proportions, in the style below. ' : adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''}${pakaian} Standing in a neutral pose facing the viewer, ${p.jenis === 'horor' ? 'calm' : 'friendly'} face. Style: ${gaya(p, k)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
+  return `${dariBahan ? 'The first reference image shows the character made by the user. Redraw this same character with the same design, colors, markings and proportions, in the style below. ' : adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''}${pakaian} Standing in a neutral pose facing the viewer, ${rasaJenis(p) === 'horor' ? 'calm' : 'friendly'} face. Style: ${gaya(p, k)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
 }
 // Contoh untuk gambar tokoh kalau dibuat sendiri di ChatGPT atau Gemini: perintahnya, dan gambar apa saja yang dilampirkan.
 export function potretSendiri(p, k, catatan = '') {

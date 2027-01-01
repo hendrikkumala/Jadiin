@@ -1,5 +1,6 @@
 // Status proyek dihitung dari data, bukan ditebak AI. Dipakai layar Proyek dan Produser.
-import { JENIS, DURASI } from './penulis.js';
+import { DURASI } from './penulis.js';
+import { namaJenis } from './jeniscerita.js';
 import { labelGaya } from './gaya.js';
 import { adeganVideo } from './gerak.js';
 import { tulisan } from './ucap.js';
@@ -11,7 +12,7 @@ import { edukasi, bentukOf, untukOf } from './edukasi.js';
 import { iklan, suasanaOf } from './iklan.js';
 import { ulasan, bentukUlas } from './ulas.js';
 
-export const jenisOf = (p) => (JENIS.find((j) => j[0] === p.jenis) || JENIS[0])[1];
+export const jenisOf = namaJenis;
 export const nomor = (p, e) => p.episode.indexOf(e) + 1;
 export const judulEp = (p, e) => e.cerita?.judul || (e.pilih !== null && e.ideas[e.pilih]?.judul) || e.ide.slice(0, 60) || `Episode ${nomor(p, e)}`;
 // Proyek yang belum diberi nama memakai nama tokoh utamanya, supaya tidak tertukar dengan judul episodenya.

@@ -3,6 +3,7 @@
 //   e.film.efek = 'otomatis' | 'sendiri' | 'tanpa' (kosong = proyek lama, tanpa efek). Pilihan sendiri: adegan.efek = { id, kuat: 1 | 2 | 3 } atau null.
 import { acakan, buatDentum, buatPercik } from './musik.js';
 import { larangan, mauDari } from './mau.js';
+import { rasaJenis } from './jeniscerita.js';
 
 export const KELOMPOK = [
   ['romantis', 'Romantis', [['kelopak', 'Kelopak bunga'], ['bokeh', 'Cahaya lembut'], ['kunang', 'Kunang-kunang'], ['hati', 'Hati']]],
@@ -43,20 +44,20 @@ function pilihSatu(jenis, a, i, n) {
 // Iklan: sedikit saja, supaya produknya tetap terasa difoto. Cipratan hanya di adegan yang memang berair, dan tidak dua kali berturut-turut.
 const BERAIR = /\b(splash\w*|pour\w*|water|wave|droplets?|spray\w*|ice|wet|rain)\b/i;
 function efekIklan(e) {
-  const l = e.cerita.adegan, s = e.iklan.suasana; let lalu = '';
+  const l = e.cerita.adegan, s = e.iklan.suasana, larang = larangan(e.iklan.mau), kering = /\bair\b|cipratan|basah/i.test(larang.isi); let lalu = '';
   return l.map((a, i) => {
-    const akhir = i === l.length - 1, x = s === 'segar' ? (!BERAIR.test(`${a.latar_en} ${a.aksi_en}`) || akhir ? null : lalu === 'percik' ? ['tetes', 1] : ['percik', 2]) : s === 'alami' ? (i % 3 ? null : ['cahaya', 1]) : null;
+    const akhir = i === l.length - 1, x = s === 'segar' || s === 'bebas' ? (kering || !BERAIR.test(`${a.latar_en} ${a.aksi_en}`) || akhir ? null : lalu === 'percik' ? ['tetes', 1] : ['percik', 2]) : s === 'alami' ? (i % 3 ? null : ['cahaya', 1]) : null;
     lalu = x?.[0] || '';
     return x && { id: x[0], kuat: x[1] };
   });
 }
 export function efekOtomatis(p, e) {
   if (e.iklan) return efekIklan(e);
-  const l = e.cerita.adegan, larang = larangan(mauDari(e)).hias; let lalu = null;
+  const l = e.cerita.adegan, larang = larangan(mauDari(e)).hias, jenis = rasaJenis(p); let lalu = null;
   return l.map((a, i) => {
-    const pw = !!e.pw, x = pw ? (a.babak === 'nikah' ? ['kelopak', 2] : pilihSatu('', a, i, l.length)) : pilihSatu(p.jenis, a, i, l.length);
+    const pw = !!e.pw, x = pw ? (a.babak === 'nikah' ? ['kelopak', 2] : pilihSatu('', a, i, l.length)) : pilihSatu(jenis, a, i, l.length);
     // Efek yang mengagetkan diselingi adegan tenang, supaya tetap terasa.
-    const y = x && KEJUTAN.includes(x[0]) && KEJUTAN.includes(lalu) ? (p.jenis === 'horor' ? ['kabut', 1] : p.jenis === 'aksi' ? ['debu', 1] : null) : x;
+    const y = x && KEJUTAN.includes(x[0]) && KEJUTAN.includes(lalu) ? (jenis === 'horor' ? ['kabut', 1] : jenis === 'aksi' ? ['debu', 1] : null) : x;
     if (y && larang.includes(y[0])) { lalu = ''; return null; } // pengguna menulis tidak mau yang ini
     lalu = y?.[0];
     return y && { id: y[0], kuat: y[1] };

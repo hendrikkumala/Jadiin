@@ -1,8 +1,9 @@
 // Template Iklan produk. Penulis dan pemeriksanya di js/naskahiklan.js, layarnya di js/layariklan.js.
 // Proyek: p.templat = 'iklan', p.gaya = 'nyata'. Tidak ada tahap Ide dan Karakter.
-// Episode: e.iklan = { nama, apa, unggul, slogan, ajakan, suasana, orang, lama, foto: [id], ciri_en, label }. foto = foto asli produknya, dikirim ke Pelukis sebagai contoh di tiap adegan.
-// Naskah: cerita.produk = { orang, orang_en } (pemerannya, selalu orang rekaan), adegan.produk dan .orang = terlihat atau tidak, adegan.tilik = hasil Pemeriksa, cerita.salam = kartu penutup (js/salam.js).
+// Episode: e.iklan = { nama, apa, unggul, slogan, ajakan, mau (keinginan bebas), suasana ('bebas' = ditentukan keinginannya), orang, lama, foto: [id], ciri_en, label }. foto = foto asli produknya, dikirim ke Pelukis sebagai contoh di tiap adegan.
+// Naskah: cerita.produk = { orang, orang_en, rasa_en (suasana gambarnya kalau ada keinginan), musik (hanya suasana bebas) } (pemerannya, selalu orang rekaan), adegan.produk dan .orang = terlihat atau tidak, adegan.tilik = hasil Pemeriksa, cerita.salam = kartu penutup (js/salam.js).
 import { BINGKAI, datar } from './bentuk.js';
+import { larangan } from './mau.js';
 
 // [id, nama, icon, keterangan, musik, gaya teks, warna teks, hiasan penutup]
 export const SUASANA_IKLAN = [
@@ -10,6 +11,7 @@ export const SUASANA_IKLAN = [
   ['lezat', 'Lezat', 'cangkir', 'Makanan, kopi, kue', 'ceria', 'tebal', 'kuning', 'bokeh'],
   ['mewah', 'Mewah', 'cincin', 'Parfum, jam, perhiasan', 'megah', 'elegan', 'putih', 'bokeh'],
   ['alami', 'Alami', 'daun', 'Perawatan, herbal, kerajinan', 'santai', 'elegan', 'hijau', 'cahaya'],
+  ['bebas', 'Custom', 'pensil', 'Konsep dan suasananya bebas', 'santai', 'tebal', 'putih', 'bokeh'],
 ];
 export const LAMA_IKLAN = { 15: { adegan: 4, kata: 24 }, 30: { adegan: 8, kata: 48 } };
 export const BATAS_PRODUK = 3;
@@ -20,8 +22,11 @@ export const adeganIklan = (a) => typeof a.produk === 'boolean';
 export const suasanaOf = (id) => SUASANA_IKLAN.find(([s]) => s === id) || SUASANA_IKLAN[0];
 export const ukuranIklan = (e) => LAMA_IKLAN[e.iklan.lama] || LAMA_IKLAN[30];
 export const fotoProduk = (e) => (iklan(e) ? e.iklan.foto : []);
+const hiasIklan = (m) => { const h = suasanaOf(m.suasana)[7]; return h === 'percik' && /\bair\b|cipratan|basah/i.test(larangan(m.mau).isi) || h === 'cahaya' && /cahaya|sinar/i.test(larangan(m.mau).isi) ? '' : h; };
 // Tulisan di kartu penutup. Pengguna bisa mengubahnya di tahap Video.
-export const salamIklan = (m, slogan = '') => ({ besar: m.nama.slice(0, 60), kecil: (m.slogan || slogan).slice(0, 80), ajakan: m.ajakan.slice(0, 40), hias: suasanaOf(m.suasana)[7], iklan: true });
+// Iklan tanpa keinginan tertulis memakai perintah yang sudah dites, tidak berubah sedikit pun.
+export const adaMau = (m) => !!String(m.mau || '').trim();
+export const salamIklan = (m, slogan = '') => ({ besar: m.nama.slice(0, 60), kecil: (m.slogan || slogan).slice(0, 80), ajakan: m.ajakan.slice(0, 40), hias: hiasIklan(m), iklan: true });
 
 // Pemerannya harus orang yang sama di semua adegan: gambar pertama yang ada orangnya dicontoh oleh yang lain. Kalau yang pertama itu digambar ulang, ia mencontoh yang sudah jadi.
 export function gambarOrang(c, a) {
@@ -40,6 +45,9 @@ const RASA = {
   mewah: 'Dark refined set, one large soft light from the side and a narrow strip light along the edge, deep but readable shadows, real materials such as stone, wood and fabric.',
   alami: 'Soft natural window or morning light, real leaves, wood, linen and stone with natural wear, calm uncluttered set.',
 };
+const RASA_BEBAS = 'One consistent world for the whole commercial: the same palette, light and materials in every picture, all of it physically believable.';
+// Suasana yang ditulis pengguna ditaruh terakhir, karena yang terakhir yang paling dituruti pelukis.
+const rasaIklan = (m, c) => { const r = adaMau(m) && bersih(c.produk?.rasa_en); return [RASA[m.suasana] || (m.suasana === 'bebas' ? RASA_BEBAS : RASA.segar), r && `The look asked for by the client, which wins over everything above about mood: ${r}`].filter(Boolean).join(' '); };
 const ORANG = 'The person is a fictional, clearly grown adult, candid and in the middle of the action: natural skin with pores, real hair, a real facial expression that clearly fits this exact moment: visibly tired, hot or thirsty before the product is enjoyed, a genuine open smile only when the scene says the person is happy, no beauty retouching, correct hands with five fingers, plain clean well-fitting clothes without logos.';
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 // n = banyaknya gambar contoh yang benar-benar dikirim. Urutannya: foto produk dulu, lalu gambar pemerannya.
@@ -47,7 +55,7 @@ export function perintahIklan(p, e, a, { koreksi = '', catatan = '', n = Infinit
   const c = e.cerita, m = e.iklan, akhir = a === c.adegan.at(-1), nFoto = a.produk ? Math.min(m.foto.length, n) : 0, temu = gambarOrang(c, a), orangnya = temu && n > nFoto, lebar = datar(p);
   const contoh = [nFoto && `${nFoto > 1 ? `Reference images 1 to ${nFoto} are` : 'Reference image 1 is a'} real phone photo${nFoto > 1 ? 's' : ''} of the product${bersih(m.ciri_en) ? ` (${bersih(m.ciri_en)})` : ''}. ${JAGA}`,
     orangnya && `Reference image ${nFoto + 1} shows the actor of this commercial: keep the same face, hair, body and clothes, in a new pose and place.`].filter(Boolean).join(' ');
-  return `${BINGKAI(p)} photograph for a product commercial. ${contoh} ${FOTO} ${RASA[m.suasana] || RASA.segar}
+  return `${BINGKAI(p)} photograph for a product commercial. ${contoh} ${FOTO} ${rasaIklan(m, c)}
 Scene: ${bersih(a.latar_en)}. ${bersih(a.aksi_en)}
 ${a.orang ? `Actor: ${bersih(c.produk.orang_en)}. ${ORANG}` : 'No people and no hands in this picture.'}
 ${a.produk ? (akhir ? `This is the closing hero shot: exactly one product, upright, sharp and fully visible, label facing the camera, centered in the ${lebar ? 'middle third' : 'middle of the frame, about half of the frame height'}, with calm empty space above and below it for text that will be added later.` : 'Exactly one product, its label facing the camera, unobstructed and sharp enough to read, in a believable real size.') : 'The product, bottles, packages and labels are NOT in this picture.'}${koreksi}

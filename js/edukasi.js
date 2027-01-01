@@ -6,12 +6,15 @@
 // Penutup: cerita.salam = { edu: true, besar, poin: [], sehat, cek: { teks, ok, alasan } }.
 // AI hanya menunjuk kutipannya. Kode yang memastikan kutipan itu benar ada di sumbernya dan angkanya sama.
 
+import { aturanMau } from './mau.js';
+
 // [id, nama, icon, ajakan, arahan untuk Penulis]
 export const BENTUK = [
   ['fakta', 'Fakta unik', 'lampu', 'Hal yang jarang orang tahu', 'Kumpulan fakta yang mengejutkan tentang satu topik. Tiap adegan satu fakta, urutannya makin mengejutkan.'],
   ['kenapa', 'Kenapa bisa begitu', 'lup', 'Sebab dan akibatnya', 'Buka dengan kejadian sehari-hari yang bikin penasaran, lalu jelaskan sebabnya selangkah demi selangkah sampai penonton paham.'],
   ['cara', 'Cara membuat', 'naskah', 'Langkah demi langkah', 'Tunjukkan masalahnya, lalu langkah-langkahnya berurutan. Satu adegan satu langkah yang bisa langsung ditiru.'],
-  ['sejarah', 'Sejarah', 'buku', 'Dari awal sampai sekarang', 'Ceritakan berurutan menurut waktu: bagaimana mulanya, apa yang mengubahnya, sampai keadaannya sekarang.'],
+  ['sejarah', 'Sejarah', 'buku', 'Dari awal sampai sekarang', 'Ceritakan berurutan menurut waktu: bagaimana mulanya, apa yang mengubahnya, sampai keadaannya sekarang. Tokohnya ikut masuk ke tiap zaman itu.'],
+  ['bebas', 'Custom', 'pensil', 'Tebak-tebakan, debat, apa saja', 'Ditentukan pengguna di KEINGINAN PENGGUNA. Ikuti bentuk yang dimintanya dari awal sampai akhir.'],
 ];
 export const UNTUK = [['umum', 'Umum', 'penonton remaja dan dewasa: akrab dan jenaka, seperti teman yang pintar bercerita, tanpa menggurui'], ['anak', 'Anak-anak', 'anak usia 5 sampai 10 tahun: kata yang mudah, kalimat pendek, perumpamaan dari kehidupan mereka, tidak ada yang menakutkan']];
 export const MAKS_SUMBER = 3, MAKS_MATERI = 8000, MAKS_TEKS = 6000;
@@ -19,6 +22,18 @@ export const edukasi = (e) => !!e?.edu;
 export const bentukOf = (id) => BENTUK.find(([b]) => b === id) || BENTUK[0];
 export const untukOf = (id) => UNTUK.find(([u]) => u === id) || UNTUK[0];
 export const namaEdu = (d) => { const t = String(d.topik).trim(); return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 60); };
+
+// ---------- Tahun besar di layar, untuk Sejarah ----------
+// "1936", "1930-an", "Abad ke-19", "300 SM", "Zaman kolonial", "Sekarang". Di bentuk Custom hanya yang jelas tahun atau abad.
+const TAHUN = /^(?:(?:awal|akhir|pertengahan|sekitar|tahun)\s+)*(?:\d{3,4}(?:-?an)?(?:\s*(?:SM|M))?|(?:abad|dekade)\s+(?:ke-?\s*)?(?:\d{1,4}(?:-?an)?|[IVX]+)(?:\s*(?:SM|M))?|\d{1,2}\s+SM|sekarang|kini|hari ini)$/i, MASA = /^(?:zaman|masa|era)\s+\S/i;
+export const papanTahun = (e, a) => { const t = String(a?.papan?.besar || '').trim(), b = e?.edu?.bentuk; return (b === 'sejarah' || b === 'bebas') && TAHUN.test(t) || b === 'sejarah' && MASA.test(t); };
+// Untuk memastikan urutannya maju. null = masa tanpa angka.
+function urutTahun(t) {
+  if (/sekarang|kini|hari ini/i.test(t)) return 9999;
+  const n = Number(/\d+/.exec(t)?.[0]); if (!n) return null;
+  return (/abad/i.test(t) ? n * 100 - 50 : n) * (/\bSM\b/.test(t) ? -1 : 1);
+}
+const adaTahun = (e) => new Set((e.edu.sumber.map((s) => s.teks).join(' ').match(/\b1\d{3}\b|\b20\d\d\b|\babad (?:ke-?\s*)?\w+/gi) || []).map((x) => x.toLowerCase())).size;
 
 const teks = (v) => String(v ?? '').trim(), kutip = (t) => `<<<${String(t).replace(/<<<|>>>/g, '')}>>>`;
 export const INFO_SEHAT = 'Info umum, bukan pengganti dokter';
@@ -102,10 +117,12 @@ export const daftarSumber = (e) => { const pakai = new Set(e.cerita.adegan.map((
 export const barisSumber = (e) => { const l = daftarSumber(e), wiki = l.filter((s) => s.url).map((s) => s.judul), lain = l.filter((s) => !s.url).map((s) => s.judul).filter(Boolean); return [wiki.length ? `Wikipedia (${wiki.join(', ')})` : '', ...lain].filter(Boolean).join(', '); };
 
 // ---------- Untuk Penulis ----------
-export const ideEdukasi = (d) => ({ judul: d.topik, cerita: d.cerita || `Video edukasi ${bentukOf(d.bentuk)[1].toLowerCase()} tentang ${d.topik}, dijelaskan lewat kejadian yang dialami tokohnya.`, kejutan: 'Di adegan terakhir masalah tokohnya beres karena ia sekarang paham.' });
+export const ideEdukasi = (d) => ({ judul: d.topik, cerita: `Video edukasi${d.bentuk === 'bebas' ? '' : ` ${bentukOf(d.bentuk)[1].toLowerCase()}`} tentang ${d.topik}, dijelaskan lewat kejadian yang dialami tokohnya.${d.cerita ? ` ${d.cerita}` : ''}`, kejutan: d.bentuk === 'bebas' ? 'Adegan terakhir menutupnya dengan cara yang khas untuk bentuk itu.' : 'Di adegan terakhir masalah tokohnya beres karena ia sekarang paham.' });
 export const aturanEdukasi = (e) => { const d = e.edu; return `Ini VIDEO EDUKASI. Penonton harus terhibur dan pulang membawa ilmu yang BENAR.
 Bentuk: ${bentukOf(d.bentuk)[4]}
-Penonton: ${untukOf(d.untuk)[2]}.
+Penonton: ${untukOf(d.untuk)[2]}.${d.cerita ? `
+${aturanMau(d.cerita)}
+- Keinginan itu menentukan cara menyampaikannya, bukan faktanya. Yang tidak tertulis di sumber tetap tidak disebut.` : ''}
 SUMBER, satu-satunya tempat mengambil fakta:
 ${d.sumber.map((s, i) => `Sumber ${i + 1} ${kutip(`${s.judul}\n${s.teks}`)}`).join('\n')}
 - Semua fakta, angka, nama, tahun, dan sebab akibat HARUS ada di sumber. Pengetahuanmu sendiri tidak boleh dipakai, walaupun kamu yakin benar. Yang tidak ada di sumber tidak usah disebut.
@@ -114,8 +131,10 @@ ${d.sumber.map((s, i) => `Sumber ${i + 1} ${kutip(`${s.judul}\n${s.teks}`)}`).jo
 - Jangan membesar-besarkan. Kalau sumbernya menulis "risiko", "dapat", atau "dikaitkan", tulis "risikonya lebih tinggi" atau "bisa", bukan "pasti" atau "menyebabkan".${soalSehat(d) ? '\n- Topiknya kesehatan: jangan menjanjikan sembuh, jangan memberi dosis obat, dan jangan menakut-nakuti.' : ''}
 - "sumber": nomor sumber untuk fakta di adegan itu. 0 kalau adegannya hanya kejadian atau candaan tanpa fakta.
 - "kutip": salin PERSIS 5 sampai 25 kata dari sumber itu yang membuktikan faktanya, tanpa mengubah satu kata pun. Kosong kalau "sumber" 0.
-- "papan_besar": tulisan penting di layar, 1 sampai 3 kata: angka dengan satuannya, atau istilahnya. Angkanya ditulis dengan digit dan sama dengan sumber. Isi hanya untuk adegan yang memang punya angka atau istilah penting, kosongkan yang lain.
-- "papan_kecil": penjelasannya, paling banyak 5 kata, pakai koma kalau menyebut beberapa hal. Kosong kalau "papan_besar" kosong.
+${d.bentuk === 'sejarah' ? `- "papan_besar": HANYA tahun atau masa kejadian di adegan itu, tampil besar di layar dan berganti di tiap adegan: empat digit tahunnya, atau "Abad ke-" dengan angkanya, atau "Sekarang". Persis seperti di sumber. Isi di setiap adegan yang waktunya tertulis di sumber, urutannya maju dari yang paling lama, dan kosongkan kalau sumbernya tidak menyebut waktunya.
+- "papan_kecil": yang terjadi pada waktu itu, paling banyak 5 kata. Kosong kalau "papan_besar" kosong.
+- Tempat, baju, dan benda di "latar_en" dan "aksi_en" cocok dengan tahunnya.` : `- "papan_besar": tulisan penting di layar, 1 sampai 3 kata: angka dengan satuannya, atau istilahnya. Angkanya ditulis dengan digit dan sama dengan sumber. Isi hanya untuk adegan yang memang punya angka atau istilah penting, kosongkan yang lain.
+- "papan_kecil": penjelasannya, paling banyak 5 kata, pakai koma kalau menyebut beberapa hal. Kosong kalau "papan_besar" kosong.`}
 - "kesimpulan": judul kartu penutup, 2 sampai 6 kata. "poin": 2 atau 3 hal yang harus diingat, tiap isi paling banyak 7 kata, semuanya sudah dibahas di video.
 - Tulisan di layar dan kartu penutup digambar oleh app. "aksi_en" dan "gambar" tidak boleh berisi tulisan, angka, papan bertulisan, atau layar bertulisan.
 - "cek": kosongkan, karena faktanya sudah dicocokkan dengan sumber.`; };
@@ -147,7 +166,16 @@ export function kurangEdukasi(c, e) {
   const u = l.flatMap((a) => a.ucap || [{ siapa: '', teks: a.narasi }]), kata = (d) => d.reduce((n, x) => n + x.teks.split(/\s+/).length, 0);
   if (u.some((x) => x.siapa) && kata(u.filter((x) => x.siapa)) < kata(u) * 0.4) out.push('narator terlalu banyak bicara; faktanya harus dijelaskan oleh tokohnya, paling sedikit separuh dari semua kata');
   if (!l.some((a) => a.papan)) out.push('belum ada "papan_besar" sama sekali');
+  if (e.edu.bentuk === 'sejarah') {
+    // Adegan pertama boleh membuka dari zaman mana pun sebagai pengait.
+    const t = l.map((a) => (papanTahun(e, a) ? a.papan.besar : '')), n = t.slice(1).filter(Boolean).map(urutTahun).filter((x) => x !== null), perlu = Math.min(Math.ceil(l.length / 2), adaTahun(e));
+    if (t.filter(Boolean).length < perlu) out.push(`baru ${t.filter(Boolean).length} adegan yang "papan_besar"-nya berisi tahun atau masa, paling sedikit ${perlu}; isi hanya tahunnya, tanpa kata lain`);
+    if (n.some((x, i) => i && x < n[i - 1])) out.push('urutan tahunnya mundur; susun adegannya dari yang paling lama ke yang paling baru');
+  }
   if (!c.salam.poin.length) out.push('"poin" kosong');
   const x = angkaAsing(isiPenutup(c.salam), e.edu.sumber.map((s) => s.teks).join(' ')); if (x.length) out.push(`angka ${x.join(', ')} di kartu penutup tidak ada di sumber`);
   return out;
 }
+
+// Untuk tombol "Carikan ide": hanya cara menyampaikannya. Faktanya baru diambil dari sumbernya saat naskahnya ditulis.
+export const bahanIdeEdu = (d) => ({ jenis: `video edukasi${d.bentuk === 'bebas' ? '' : ` ${bentukOf(d.bentuk)[1].toLowerCase()}`} tentang ${kutip(d.topik)}`, bahan: `Penonton: ${untukOf(d.untuk)[2]}.${d.bentuk === 'bebas' ? ' Bentuknya bebas: tebak-tebakan, debat, sandiwara, atau apa pun yang segar.' : ` Bentuknya: ${bentukOf(d.bentuk)[4]}`}`, aturan: '- Idenya hanya CARA menyampaikannya: siapa tokohnya, kejadiannya, dan candaannya. Jangan menyebut angka, tahun, nama orang, atau fakta apa pun, karena faktanya baru diambil dari sumber sesudah ini.' });
