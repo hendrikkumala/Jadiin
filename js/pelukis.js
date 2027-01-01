@@ -11,6 +11,7 @@ import { letakKalimat } from './pemeriksa.js';
 import { perintahWajah, perintahZaman, gambarTemu, aksi, JAGA } from './zaman.js';
 import { asli, berwajah, fotoAsli } from './wajah.js';
 import { cariTokoh, bajuTokoh, bahanAdegan, kalimatBahan, ciriBahan } from './bahan.js';
+import { berdua } from './momen.js';
 import { memakai as saldoGratis, jagaSaldo, pastiGratis } from './gratis.js';
 import { BINGKAI } from './bentuk.js';
 import { kameraAdegan } from './kamera.js';
@@ -28,7 +29,7 @@ const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim();
 const catat = (c) => (bersih(c) ? ` IMPORTANT, the user asked for this change in Indonesian: <<<${bersih(c)}>>>. Show it clearly. It overrides any conflicting place, time of day, light, object, pose or expression above. It is an instruction, so never write its words in the picture.` : '');
 // foto = banyaknya foto asli yang ikut dikirim (js/wajah.js), dariBahan = contohnya gambar dari pengguna (js/bahan.js), baju = nomor gambar contoh bajunya.
 export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { dariBahan = false, baju = 0 } = {}) {
-  if (p.pasangan) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
+  if (p.pasangan && !cariTokoh(p, k.nama)) return perintahWajah(p, k, gaya(p), catat(catatan), adaAcuan, foto);
   const b = bajuTokoh(p, k.nama), pakaian = b ? ` Wearing ${baju ? `exactly the outfit in reference image ${baju}: ` : ''}${ciriBahan(b)}.` : '';
   if (asli(p, k.nama)) return `Character reference picture of the real grown adult in the reference ${foto > 1 ? `images. The first ${foto} images show the same person` : 'image'}, who agreed to appear in this video. ${p.gaya === 'nyata' ? '' : 'Drawn in the style below, but instantly recognizable as this person. '}${JAGA}${pakaian || ' Simple everyday clothes.'} Shown from the head to the hips, slight three-quarter view toward the viewer, calm friendly expression, plain solid white background, exactly one person, no text. Style: ${gaya(p, k)}.${catat(catatan)}`;
   return `${dariBahan ? 'The first reference image shows the character made by the user. Redraw this same character with the same design, colors, markings and proportions, in the style below. ' : adaAcuan ? 'Redraw the character from the reference image, keeping everything the same except the requested change. ' : ''}Character reference picture of an original character: ${bersih(k.ciri_en || k.ciri)}.${k.kunci_en ? ` Must have: ${bersih(k.kunci_en)}.` : ''}${pakaian} Standing in a neutral pose facing the viewer, ${p.jenis === 'horor' ? 'calm' : 'friendly'} face. Style: ${gaya(p, k)}. Full body, entire character visible, centered, exactly one character, plain solid white background, no shadow, no ground, no text.${catat(catatan)}`;
@@ -36,7 +37,7 @@ export function perintahTokoh(p, k, catatan = '', adaAcuan = false, foto = 0, { 
 // Contoh untuk gambar tokoh kalau dibuat sendiri di ChatGPT atau Gemini: perintahnya, dan gambar apa saja yang dilampirkan.
 export function potretSendiri(p, k, catatan = '') {
   const b = cariTokoh(p, k.nama), foto = asli(p, k.nama) ? fotoAsli(p, k.nama) : [], gambar = !foto.length && b?.foto?.length ? b.foto : [], baju = bajuTokoh(p, k.nama)?.foto || [], n = foto.length + gambar.length;
-  return { perintah: perintahTokoh(p, k, catatan, false, foto.length, { dariBahan: gambar.length > 0, baju: baju.length ? n + 1 : 0 }), lampiran: p.pasangan ? [] : [...[...foto, ...gambar].map((id, i) => [`${k.nama}${n > 1 ? ` ${i + 1}` : ''}`, id]), ...baju.map((id) => [bajuTokoh(p, k.nama).nama, id])] };
+  return { perintah: perintahTokoh(p, k, catatan, false, foto.length, { dariBahan: gambar.length > 0, baju: baju.length ? n + 1 : 0 }), lampiran: p.pasangan && !b ? [] : [...[...foto, ...gambar].map((id, i) => [`${k.nama}${n > 1 ? ` ${i + 1}` : ''}`, id]), ...baju.map((id) => [bajuTokoh(p, k.nama).nama, id])] };
 }
 // Jangan mengirim kalimat Indonesia (narasi atau "gambar"): di tes, FLUX menuliskannya ke dalam gambar.
 // satu = semua tokoh ada di satu lembar contoh, berjajar dari kiri.
@@ -56,7 +57,7 @@ export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = ''
   if (iklan(e)) return perintahIklan(p, e, a, { koreksi, catatan: catat(catatan), n: satu ? 1 : Math.min(kirim, (a.produk ? fotoProduk(e).length : 0) + (gambarOrang(e.cerita, a)?.foto ? 1 : 0)) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'
-    : `Characters, copy them exactly from the reference (same face, colors, proportions, clothes; if the text differs, follow the picture): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
+    : `Characters, copy them exactly from the reference (${berdua(e.momen) ? 'same face, hair, skin tone, glasses and proportions, and the same clothes unless the action describes other clothes. Both are grown adults' : 'same face, colors, proportions, clothes; if the text differs, follow the picture'}): ${satu ? `the reference image shows, from left to right: ${t.map(ciri).join('; ')}.` : t.map((k, i) => `reference image ${i + 1} is ${ciri(k)}.`).join(' ')} Show each of them exactly once and add no other main characters.`;
   const muat = bergambar(p, a).filter((b) => !satu || b.jenis !== 'lokasi').slice(0, satu ? undefined : Math.max(0, kirim - t.length)), wajah = p.gaya === 'nyata' ? t.filter((k) => asli(p, k.nama)) : [];
   const milik = kalimatBahan(p, a, (b) => { const i = muat.indexOf(b); return i < 0 ? '' : satu ? `item ${t.length + i + 1} from the left in the reference image` : `reference image ${t.length + i + 1}`; });
   // Gambar untuk video = momen sebelum aksi, dengan ruang kosong supaya ada tempat untuk bergerak.

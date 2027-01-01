@@ -2,6 +2,8 @@
 // Proyek: p.templat = 'prewedding', p.pasangan = [{ nama, jk: 'p' | 'l', ciri }, x2], p.gaya = 'film' untuk Film realistis (pemerannya orang rekaan, atau wajah sendiri dari foto: js/wajah.js).
 // Episode: e.pw = { zaman: [{ tempat, tahun }], suasana: 'romantis' | 'lucu', tanggal: 'YYYY-MM-DD' | '', cerita, rekam }.
 //   gaun = baju pengantin di adegan pernikahan (GAUN). Tidak ada = Penulis yang memilih.
+//   suasana, gaun, benda bisa 'sendiri' = ditulis pengguna di suasanaTeks, gaunTeks, bendaTeks. cerita = "Maunya seperti apa?" (js/mau.js).
+// Kisah kalian bertemu dan Custom tidak memakai e.pw, melainkan e.momen (jenis 'temu' dan 'kisah', js/momen.js) dengan pasangannya sebagai tokoh di p.bahan.
 //   rekam = true (hanya Film realistis): kehidupan terakhir dan penutupnya diisi rekaman pasangan sendiri. Rekamannya tidak pernah dikirim ke AI.
 // Cerita: c.zaman = [{ atas, nama, tahun, baju: [en, en] }] (yang terakhir = pernikahan, tanpa kartu), c.penutup = [baris x4].
 // Aksi romantis: e.pw.aksi = true dan e.pw.benda = benda pengikatnya (BENDA). Pemerannya sama dengan Film realistis (p.gaya = 'film'). Tiap kehidupan punya satu adegan lagi, babak 'dekat', dan ada narator.
@@ -9,12 +11,13 @@
 //   Aksi romantis: .narasi = kalimat narator (boleh kosong), .aksi = { tekan: kata yang diberi warna emas, rasa: cara membacanya, bunyi: bunyi klipnya, kuat: ada benturan }. c.zaman[i].efek = EFEK.
 import { asli } from './wajah.js';
 import { datar, BINGKAI } from './bentuk.js';
+import { larangan } from './mau.js';
 
 export const prewed = (e) => !!e?.pw;
 export const nyata = (p) => !!p?.templat && p.gaya === 'film';
 export const aksi = (e) => !!e?.pw?.aksi;
 export const bisu = (e) => prewed(e) && !aksi(e); // tanpa narator
-export const SUASANA_PW = [['romantis', 'Romantis'], ['lucu', 'Lucu']];
+export const SUASANA_PW = [['romantis', 'Romantis'], ['lucu', 'Lucu'], ['sendiri', 'Tulis sendiri']];
 export const BATAS = [3, 6];
 // Lama tiap bagian, diambil dari video contoh yang sudah disetujui.
 export const LAMA = { kartu: 1.25, dia: 1.6, temu: 4.2, temuAkhir: 3, nikah: 5.2, penutup: 3.6 };
@@ -25,19 +28,31 @@ export const lamaAksi = (n) => { const l = LAMA_AKSI, satu = l.dia1 + l.dia2 + l
 export const BATAS_AKSI = 5; // lebih dari ini videonya lewat dari 90 detik
 export const EFEK = ['bara', 'kelopak', 'tanpa'];
 // Satu benda yang dibawa dari kehidupan ke kehidupan. Warnanya juga dipakai kain yang menyapu layar.
-export const BENDA = [['pita', 'Pita merah', 'a long red silk ribbon', [200, 22, 30]], ['syal', 'Syal merah', 'a long red knitted wool scarf', [196, 24, 34]], ['selendang', 'Selendang emas', 'a long golden silk shawl', [206, 148, 40]], ['kain', 'Kain biru', 'a long deep blue silk sash', [34, 74, 168]]];
+export const BENDA = [['pita', 'Pita merah', 'a long red silk ribbon', [200, 22, 30]], ['syal', 'Syal merah', 'a long red knitted wool scarf', [196, 24, 34]], ['selendang', 'Selendang emas', 'a long golden silk shawl', [206, 148, 40]], ['kain', 'Kain biru', 'a long deep blue silk sash', [34, 74, 168]], ['sendiri', 'Tulis sendiri', '', [206, 148, 40]]];
+// Kain yang menyapu layar mengikuti warna yang disebut di bendanya.
+const WARNA_BENDA = [[/pink|merah muda|mawar/i, [214, 96, 130]], [/merah|ruby|delima/i, [200, 22, 30]], [/biru|safir/i, [34, 74, 168]], [/hijau|giok|zamrud/i, [28, 122, 84]], [/perak|putih|kristal/i, [188, 194, 204]], [/ungu/i, [112, 58, 150]], [/hitam/i, [46, 46, 54]], [/cokelat|coklat|kayu/i, [128, 84, 48]]];
 // Baju pengantin di adegan pernikahan: { p: perempuan, l: laki-laki }. Yang terakhir membiarkan Penulis mengikuti tempat kehidupan terakhir.
 export const GAUN = [
   ['putih', 'Gaun putih, jas', { p: 'a modest ivory white wedding gown with long lace sleeves, a high neckline, a full satin skirt, a long soft veil and closed white satin shoes', l: 'a classic black tuxedo with a white shirt, a black bow tie, a white flower on the lapel and black leather shoes' }],
   ['kebaya', 'Kebaya, beskap', { p: 'a modest fully lined ivory kebaya with long sleeves, a long batik wrap skirt, jasmine hair ornaments and closed gold slippers', l: 'a black embroidered beskap jacket, a long batik wrap cloth, a blangkon headdress and black closed slippers' }],
   ['tionghoa', 'Merah Tionghoa', { p: 'a modest red Chinese wedding jacket and long skirt with gold phoenix embroidery, a gold hairpin and red embroidered shoes', l: 'a dark red Chinese wedding tunic with gold dragon embroidery, black trousers and black cloth shoes' }],
   ['bebas', 'Ikut tempatnya', null],
+  ['sendiri', 'Tulis sendiri', null],
 ];
 export function bajuNikah(p, e) {
   const g = !e.pw.rekam && GAUN.find((x) => x[0] === e.pw.gaun)?.[2];
+  if (!e.pw.rekam && e.pw.gaun === 'sendiri' && e.pw.gaunTeks) return `BAJU PENGANTIN sudah ditentukan pengguna, wajib dipakai di "nikah" dan jangan diganti: <<<${bersih(e.pw.gaunTeks)}>>>. Lengkapi yang belum disebut supaya serasi dan sopan, termasuk alas kakinya, untuk kedua orang. Kalau cirinya berhijab, rambutnya tertutup kerudung yang senada.\n`;
   return g ? `BAJU PENGANTIN sudah dipilih pengguna, wajib dipakai di "nikah" dan jangan diganti baju adat lain: ${p.pasangan.map((o, i) => `orang ${i + 1} = ${g[o.jk]}`).join('; ')}. Kalau cirinya berhijab, rambutnya tertutup kerudung yang senada.\n` : '';
 }
-export const bendaDari = (id) => BENDA.find((b) => b[0] === id) || BENDA[0];
+export const bendaDari = ({ benda, bendaTeks }) => (benda === 'sendiri' && bendaTeks ? ['sendiri', bendaTeks, 'translate it to English and keep its color and shape', (WARNA_BENDA.find(([r]) => r.test(bendaTeks)) || [0, [206, 148, 40]])[1]] : BENDA.find((b) => b[0] === benda) || BENDA[0]);
+// Kotak "Maunya seperti apa?" untuk lintas zaman dan Aksi romantis: bisa berisi kisah asli mereka, keinginan, atau dua-duanya.
+export function catatanPasangan(cerita) {
+  if (!cerita) return '';
+  const { kata } = larangan(cerita);
+  return `CATATAN DARI PASANGANNYA, yang paling penting di tugas ini: <<<${bersih(cerita)}>>>
+- Kalau isinya kisah nyata mereka, pakai di kehidupan terakhir dan pernikahannya. Keinginan lainnya (kejadian, suasana, benda, yang harus ada) berlaku di semua kehidupan dan MENGALAHKAN kebiasaan umum di perintah ini. Tempat dan tahunnya tetap seperti di daftar KEHIDUPAN.${kata.length ? `\n- Yang TIDAK dimaui (${kata.join(', ')}) jangan muncul di kolom mana pun, jangan pula ditulis untuk dibantah, karena pelukis menggambar semua yang disebut.` : ''}
+`;
+}
 export const batasTeks = 8; // kata di layar saat mereka bertemu
 export const jumlahGambar = (n, rekam = false, laga = false) => (laga ? n * 4 : n * 3 + 1) - (rekam ? JUMLAH_REKAM : 0);
 export const JUMLAH_REKAM = 4;
@@ -51,7 +66,7 @@ export function selisihTahun(zaman) { const l = zaman.map((z) => angkaTahun(z.ta
 export const tanggalTeks = (t) => (/^\d{4}-\d\d-\d\d$/.test(t) ? new Date(`${t}T12:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 export function penutupBawaan(p, e) {
   const n = selisihTahun(e.pw.zaman);
-  if (aksi(e)) return [`${['Tiga', 'Empat', 'Lima', 'Enam'][e.pw.zaman.length - 3]} kehidupan. Satu janji.`, bendaDari(e.pw.benda)[1], p.pasangan.map((x) => x.nama).join(' & '), tanggalTeks(e.pw.tanggal)];
+  if (aksi(e)) return [`${['Tiga', 'Empat', 'Lima', 'Enam'][e.pw.zaman.length - 3]} kehidupan. Satu janji.`, bendaDari(e.pw)[1].replace(/^./, (x) => x.toUpperCase()).slice(0, 40), p.pasangan.map((x) => x.nama).join(' & '), tanggalTeks(e.pw.tanggal)];
   return [n > 1 ? `Butuh ${n.toLocaleString('id-ID')} tahun.` : 'Dari kehidupan ke kehidupan.', e.pw.suasana === 'lucu' ? 'Akhirnya jadi.' : 'Akhirnya bersama.', p.pasangan.map((x) => x.nama).join(' & '), tanggalTeks(e.pw.tanggal)];
 }
 

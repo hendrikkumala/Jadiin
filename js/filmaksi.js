@@ -122,7 +122,7 @@ export function butiran(c, f, efek, t, w, h, kuat = 1) {
 }
 // Kain sutra yang menyapu layar dari kiri. u = 0 sampai 1. Dihitung kecil lalu dibesarkan.
 export function sapu(c, f, u, ke, w, h) {
-  const W = 162, H = 288, k = kecil(f, 'sutra', W, H), d = f.alat.gambar ||= k.createImageData(W, H), p = d.data, [mr, mg, mb] = bendaDari(f.e.pw.benda)[3], depan = -0.12 + u * 2.5, ekor = depan - 1.38, fase = ke * 2.1;
+  const W = 162, H = 288, k = kecil(f, 'sutra', W, H), d = f.alat.gambar ||= k.createImageData(W, H), p = d.data, [mr, mg, mb] = bendaDari(f.e.pw)[3], depan = -0.12 + u * 2.5, ekor = depan - 1.38, fase = ke * 2.1;
   for (let j = 0, n = 0; j < H; j++) {
     const y = j / H, tepi = 0.035 * Math.sin(y * 7 + fase), lipat = 1.7 * Math.sin(y * 5 + fase + u * 5);
     for (let i = 0; i < W; i++, n += 4) {

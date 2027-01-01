@@ -1,6 +1,6 @@
 // Naskah "Aksi romantis" di template Prewedding: film laga lintas zaman yang diceritakan salah satu dari mereka. Alur tanya dan perbaikannya di js/prewed.js.
 import { obj, arr, teks, kutip, kata, orangnya, wajahnya, baju, KAKI, JK, S, B, pilihan } from './prewed.js';
-import { KE, LAMA_AKSI, EFEK, bendaDari, penutupBawaan, tanggalTeks, selisihTahun, bajuNikah, lensaAksi } from './zaman.js';
+import { KE, LAMA_AKSI, EFEK, bendaDari, catatanPasangan, penutupBawaan, tanggalTeks, selisihTahun, bajuNikah, lensaAksi } from './zaman.js';
 import { kalimat } from './gerak.js';
 import { tanya } from './otak.js';
 import { datar } from './bentuk.js';
@@ -34,7 +34,7 @@ export function susunAksi(p, e, x, tetap) {
   const w = x.nikah || {}, akhir = e.pw.zaman[n - 1];
   isi(n, 'nikah', w, [a.nama, b.nama]);
   return {
-    judul: `${bendaDari(e.pw.benda)[1]}: ${a.nama} & ${b.nama}`,
+    judul: `${bendaDari(e.pw)[1]}: ${a.nama} & ${b.nama}`,
     karakter: p.pasangan.map((o, i) => tetap.find((k) => k.nama === o.nama) || orangnya(p, o, x.orang?.[i])),
     zaman: [...l.map((z, i) => ({ atas: `Kehidupan ${KE[i]}`, nama: e.pw.zaman[i].tempat.split(',')[0].trim(), tahun: e.pw.zaman[i].tahun, efek: EFEK.includes(z.efek) ? z.efek : 'tanpa', ...baju(z) })), { atas: '', nama: '', tahun: tanggalTeks(e.pw.tanggal) ? e.pw.tanggal.slice(0, 4) : akhir.tahun, efek: 'kelopak', ...baju(w) }],
     penutup: penutupBawaan(p, e), adegan, caption: teks(x.caption), tagar: x.tagar || [], cek: x.cek || [],
@@ -70,8 +70,8 @@ function dasarAlur(p, e) {
   return `Kamu PENULIS ALUR untuk film laga romantis pendek: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Tulis alur dan suara naratornya dulu. Gambar rincinya dikerjakan nanti.
 PASANGAN: ${kutip(JSON.stringify(p.pasangan.map((o, i) => ({ orang: i + 1, nama: o.nama, jenis: JK[o.jk] }))))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
-BENDA PENGIKAT: ${bendaDari(e.pw.benda)[1]}. JARAK WAKTU: sekitar ${jarak} tahun.
-${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${cerita ? `CERITA ASLI MEREKA, pakai di kehidupan terakhir dan pernikahannya: ${kutip(cerita)}\n` : ''}
+BENDA PENGIKAT: ${bendaDari(e.pw)[1]}. JARAK WAKTU: sekitar ${jarak} tahun.
+${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${catatanPasangan(cerita)}
 ALUR
 - "zaman": TEPAT ${n} isian, satu untuk tiap kehidupan.
 - "peran1", "peran2": peran yang paling gagah dan paling khas untuk tempat dan tahun itu, dan membuat mereka berhadapan. Contoh: pendekar pedang dari dua aliran yang bermusuhan, samurai dan shinobi, kesatria berkuda dan putri penjaga kastel. Bukan petani, pedagang, atau penjaga biasa. Di kehidupan terakhir mereka orang biasa zaman itu.
@@ -116,17 +116,17 @@ const alurTeks = (x, n) => [...Array.from({ length: n }, (_, i) => { const l = x
 
 // ---------- Langkah 2: gambar tiap adegan ----------
 export function dasarAksi(p, e, alur) {
-  const { zaman, cerita, tanggal, rekam } = e.pw, n = zaman.length, [, benda, bendaEn] = bendaDari(e.pw.benda), aku = p.pasangan[0].nama, dia = p.pasangan[1].nama;
+  const { zaman, cerita, tanggal, rekam } = e.pw, n = zaman.length, [, benda, bendaEn] = bendaDari(e.pw), aku = p.pasangan[0].nama, dia = p.pasangan[1].nama;
   return `Kamu PENULIS PREWEDDING untuk film laga romantis ${datar(p) ? 'mendatar' : 'tegak'} yang terlihat seperti film bioskop: satu pasangan yang selalu bertemu lagi di setiap kehidupan, sampai akhirnya menikah. Aksinya seru, tapi intinya cinta mereka.
 PASANGAN: ${kutip(JSON.stringify(p.pasangan.map((o, i) => ({ orang: i + 1, nama: o.nama, jenis: JK[o.jk], ...(o.ciri && { ciri: o.ciri }) }))))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
 BENDA PENGIKAT: ${benda} (${bendaEn}).
-${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${cerita ? `CERITA ASLI MEREKA, pakai di kehidupan terakhir dan pernikahannya: ${kutip(cerita)}\n` : ''}
+${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${catatanPasangan(cerita)}
 ALURNYA sudah jadi. Ikuti kejadian, peran, dan letak ${benda} di alur ini, lalu rincikan gambarnya:
 ${kutip(alurTeks(alur, n))}
 
 Isi:
-- "orang": dua isian, urutannya sama dengan PASANGAN. Ini PEMERAN REKAAN, bukan pasangan aslinya. Karang dua orang dewasa berumur 25 sampai 32 tahun berwajah Indonesia yang wajar dan tidak menyerupai orang terkenal atau orang nyata mana pun. Jangan mengambil ciri fisik dari CERITA ASLI. Keduanya harus gampang dibedakan, misalnya dari bentuk rambut atau janggut tipis. Hanya ciri tetap: jangan menyebut senyum, ekspresi, pose, atau baju. Jangan memakai tahi lalat, bekas luka, atau kacamata. "ciri" = 1 kalimat pendek bahasa Indonesia tentang wajah dan rambutnya. "ciri_en" = isi yang sama, lebih lengkap, dalam bahasa Inggris, tanpa pakaian, contoh "a grown adult Indonesian woman aged 28, tan skin, ...". "kunci_en" = 3 sampai 5 ciri terpenting, frasa pendek, warna kulit selalu ikut.${wajahnya(p)}
+- "orang": dua isian, urutannya sama dengan PASANGAN. Ini PEMERAN REKAAN, bukan pasangan aslinya. Karang dua orang dewasa berumur 25 sampai 32 tahun berwajah Indonesia yang wajar dan tidak menyerupai orang terkenal atau orang nyata mana pun. Jangan mengambil ciri fisik dari CATATAN PASANGANNYA. Keduanya harus gampang dibedakan, misalnya dari bentuk rambut atau janggut tipis. Hanya ciri tetap: jangan menyebut senyum, ekspresi, pose, atau baju. Jangan memakai tahi lalat, bekas luka, atau kacamata. "ciri" = 1 kalimat pendek bahasa Indonesia tentang wajah dan rambutnya. "ciri_en" = isi yang sama, lebih lengkap, dalam bahasa Inggris, tanpa pakaian, contoh "a grown adult Indonesian woman aged 28, tan skin, ...". "kunci_en" = 3 sampai 5 ciri terpenting, frasa pendek, warna kulit selalu ikut.${wajahnya(p)}
 - "zaman": TEPAT ${n} isian, satu untuk tiap kehidupan. Tiap isian punya empat adegan: "satu" (${aku} sendirian, memperkenalkan dunianya dengan gambar yang megah), "dua" (${dia} sendirian, sedang melakukan aksi yang cepat dan hebat), "temu" (keduanya berhadapan atau bertarung, lalu tatapan mereka berubah), "dekat" (keduanya bersama: berpisah dengan janji, melawan musuh berdampingan, atau bertemu lagi). Di kehidupan terakhir, "dekat" tidak dipakai: isi semua kolomnya dengan teks kosong.
 - "nikah": ${rekam ? 'momen penutup berdua yang bahagia di zaman kehidupan terakhir, bukan pesta' : 'pernikahan mereka, di tempat dan zaman kehidupan terakhir, benda pengikatnya melilit tangan mereka'}.
 ${bajuNikah(p, e)}${rekam ? `PENTING: kehidupan terakhir dan "nikah" DIREKAM SENDIRI oleh pasangannya dengan HP. "isi"-nya jadi petunjuk untuk mereka: kejadian sehari-hari yang gampang ditiru, tanpa alat, efek, orang lain, atau baju khusus. ${benda} boleh dipakai karena gampang dibeli.\n` : ''}- "baju1_en", "baju2_en": pakaian lengkap orang 1 dan orang 2 dalam bahasa Inggris: atasan, bawahan, ALAS KAKI (wajib disebut), rambut, dan warnanya. Ini kostum film bioskop yang mahal, bukan baju kerja: jubah berlapis dengan lengan panjang yang berkibar, zirah berpernis bertali merah tua, gaun beludru, jubah bulu, sulaman, sesuai peran, tempat, dan tahunnya. Warna mereka berlawanan supaya gampang dibedakan (contoh hitam arang dan hijau giok pucat), berganti di tiap kehidupan, dan tidak sama dengan warna ${benda} supaya benda itu tetap menonjol. Bahannya sutra, brokat, beludru, kulit, atau logam berukir, bukan goni atau kain kasar. Kepalanya tanpa helm, topi, atau kain yang menutupi rambut, supaya wajahnya selalu terlihat; laki-laki tanpa jepit atau tusuk rambut. Kainnya tebal, dilapis penuh, sopan, dan menutup badan. Kalau cirinya berhijab, di SEMUA kehidupan rambutnya tertutup kain yang cocok dengan zamannya. "baju1", "baju2" = isi yang sama dalam bahasa Indonesia singkat.

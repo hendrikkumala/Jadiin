@@ -1,16 +1,17 @@
 // Penulis untuk Ucapan & momen. Yang digambar AI memakai penulis cerita biasa dengan arahan tambahan; yang memakai foto sendiri hanya butuh satu kalimat per foto.
 import { tanya } from './otak.js';
-import { momenOf, NADA, HIAS, namaMomen, salamMomen, album, bertahun, shio, salahTahun } from './momen.js';
+import { momenOf, berdua, NADA, HIAS, namaMomen, salamMomen, album, bertahun, shio, salahTahun } from './momen.js';
 import { NAMA_HIAS } from './salam.js';
 import { SUASANA } from './musik.js';
 import { aturanMau, larangan, masihAda } from './mau.js';
 import { hitungKata } from './kata.js';
+import { tanggalTeks } from './zaman.js';
 
 const S = { type: 'string' }, teks = (v) => String(v ?? '').trim(), kutip = (t) => `<<<${String(t).replace(/<<<|>>>/g, '')}>>>`;
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false }), arr = (items) => ({ type: 'array', items });
 const nadaOf = (m) => (NADA.find(([n]) => n === m.nada) || NADA[0])[2];
 const acaranya = (m) => m.acara || 'ucapan pribadi';
-const kata = { ultah: (m) => `ulang tahun${m.angka ? ` ke-${m.angka}` : ''}`, anniv: (m) => `hari jadi pasangan${m.angka ? `, sudah ${m.angka} tahun bersama` : ''}`, lebaran: () => 'Idul Fitri', imlek: (m) => `Tahun Baru Imlek ${m.tahun || ''}`.trim(), tahunbaru: (m) => `Tahun Baru ${m.tahun || ''}`.trim(), natal: () => 'Natal', kenangan: () => 'kenang-kenangan', bebas: acaranya, ucapan: acaranya };
+const kata = { ultah: (m) => `ulang tahun${m.angka ? ` ke-${m.angka}` : ''}`, anniv: (m) => `hari jadi pasangan${m.angka ? `, sudah ${m.angka} tahun bersama` : ''}`, lebaran: () => 'Idul Fitri', imlek: (m) => `Tahun Baru Imlek ${m.tahun || ''}`.trim(), tahunbaru: (m) => `Tahun Baru ${m.tahun || ''}`.trim(), natal: () => 'Natal', kenangan: () => 'kenang-kenangan', temu: () => 'prewedding', kisah: () => 'prewedding', bebas: acaranya, ucapan: acaranya };
 // Hitungan yang sering salah ditulis AI, jadi diberi tahu dan dicek lagi oleh kode.
 const sebut = (m) => (m.jenis === 'anniv' ? '\n- Ucapannya "selamat hari jadi" atau "selamat ulang tahun pernikahan" kalau mereka memang menikah. JANGAN menulis "selamat ulang tahun" saja.'
   : bertahun(m.jenis) && m.tahun ? `\n- ${m.jenis === 'imlek' ? `Tahun ${m.tahun} adalah tahun ${shio(m.tahun)}, menggantikan tahun ${shio(m.tahun - 1)} (${m.tahun - 1}). Kalau menyebut shio, hanya dua itu. ` : ''}Tahun yang dirayakan ${m.tahun}, yang baru berlalu ${m.tahun - 1}. Jangan menyebut tahun lain.` : '');
@@ -21,8 +22,8 @@ const sapaan = `- Sapaannya mengikuti "Untuk": satu orang = "kamu" atau panggila
 // ---------- Kartu penutup: tulisannya ikut cerita ----------
 // Yang sudah diisi pengguna tidak diminta ke AI. Hiasan dan musik hanya dipilihkan kalau pengguna membiarkannya ikut cerita.
 const hiasBoleh = (m) => ['tanpa', ...HIAS.filter((h) => !larangan(m.cerita).hias.includes(h))];
-export const kartuMomen = (e) => { const m = e.momen; return { ...(!m.besar && { kartu_besar: S }), ...(!m.kecil && { kartu_kecil: S }), ...(m.ikut?.hias && { kartu_hias: { type: 'string', enum: hiasBoleh(m) } }), ...(m.ikut?.musik && { musik: { type: 'string', enum: SUASANA.map(([v]) => v) } }) }; };
-const aturanKartu = (m) => [!m.besar && `- "kartu_besar": ucapan di kartu penutup, khas untuk cerita ini dan jelas acaranya, paling banyak 6 kata dan 45 huruf. Bukan sekadar "Selamat ..." yang umum kalau ceritanya punya gagasan sendiri.`, !m.kecil && `- "kartu_kecil": satu baris di bawahnya, paling banyak 9 kata${m.dari ? `, ditutup dengan "dari ${kutip(m.dari)}"` : ''}. Tidak mengulang kartu_besar.`,
+export const kartuMomen = (e) => { const m = e.momen; return { ...(!m.besar && { kartu_besar: S }), ...(!m.kecil && !berdua(m) && { kartu_kecil: S }), ...(m.ikut?.hias && { kartu_hias: { type: 'string', enum: hiasBoleh(m) } }), ...(m.ikut?.musik && { musik: { type: 'string', enum: SUASANA.map(([v]) => v) } }) }; };
+const aturanKartu = (m) => [!m.besar && berdua(m) && `- "kartu_besar": kalimat penutup di kartu terakhir, khas untuk kisah ini, paling banyak 6 kata dan 45 huruf, tanpa nama dan tanpa tanggal, karena keduanya ditulis app di bawahnya.`, !m.besar && !berdua(m) && `- "kartu_besar": ucapan di kartu penutup, khas untuk cerita ini dan jelas acaranya, paling banyak 6 kata dan 45 huruf. Bukan sekadar "Selamat ..." yang umum kalau ceritanya punya gagasan sendiri.`, !m.kecil && !berdua(m) && `- "kartu_kecil": satu baris di bawahnya, paling banyak 9 kata${m.dari ? `, ditutup dengan "dari ${kutip(m.dari)}"` : ''}. Tidak mengulang kartu_besar.`,
   m.besar && `- Kartu penutupnya sudah ditulis pengguna: ${kutip(m.besar)}. Cerita dan kalimat terakhirnya cocok dengan itu.`,
   m.ikut?.hias && `- "kartu_hias": hiasan kartu yang cocok dengan ceritanya: ${hiasBoleh(m).map((h) => `"${h}" (${NAMA_HIAS[h] || 'tanpa hiasan'})`).join(', ')}.`, m.ikut?.musik && `- "musik": ${SUASANA.map(([v, n]) => `"${v}" (${n})`).join(', ')}.`].filter(Boolean).join('\n');
 // Dipanggil sekali tiap naskah jadi. Kartu yang sudah ada (mungkin sudah diubah pengguna) tetap dipakai.
@@ -38,10 +39,20 @@ export function kurangMomen(c, e) {
 
 // Untuk tombol "Carikan ide" di formulirnya.
 export const bahanIde = (m) => ({ jenis: `video ucapan ${kata[m.jenis](m)} yang dikirim ke orangnya`, bahan: `Acaranya: ${kutip(kata[m.jenis](m))}. Nada: ${nadaOf(m)}.${m.untuk ? ` Untuk: ${kutip(m.untuk)}.` : ''}${m.dari ? ` Dari: ${kutip(m.dari)}.` : ''}${m.album ? ' Gambarnya foto milik pengguna yang tidak kamu lihat, jadi idenya tentang benang merah kalimat dan nadanya, bukan adegan baru.' : ''}`, aturan: `${sebut(m).trim()}\n${ARAH_IDE}`.trim(), kartu: { hias: [...HIAS, 'tanpa'].map((h) => [h, NAMA_HIAS[h] || 'tanpa hiasan']), musik: SUASANA } });
+// "Carikan ide" di formulir Prewedding. x = { templat, nama, tanggal, zaman, benda }
+export const bahanIdePasangan = (x) => {
+  const zaman = x.zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('; '), siapa = `Pasangannya: ${kutip(x.nama || 'belum ditulis')}, keduanya orang dewasa.`, sopan = '- Sopan: paling jauh berpegangan tangan atau berpelukan.';
+  if (x.templat === 'temu') return { jenis: 'cara menceritakan kisah nyata satu pasangan di video prewedding', bahan: siapa, aturan: `- Kisahnya nyata, jadi yang berbeda hanya CARA menceritakannya: dari sudut pandang siapa, dimulai dari mana, atau benda kecil apa yang mengikatnya. Kejadian yang ditulis pengguna tetap ada. Kalau belum ada kejadiannya, tulis kerangka dengan bagian kosong yang jelas, contoh bentuknya "[tempat pertama bertemu]".
+${sopan}` };
+  if (x.templat === 'kisah') return { jenis: 'video prewedding bebas dengan satu pasangan sebagai pemeran utamanya', bahan: siapa, aturan: `- Dunianya boleh apa saja, sehari-hari atau khayalan, asal ketiganya jauh berbeda dan punya awal, halangan kecil, dan akhir berdua.
+${sopan}` };
+  return { jenis: x.templat === 'aksi' ? 'film laga romantis tentang satu pasangan yang selalu bertemu lagi di setiap kehidupan' : 'video prewedding tentang satu pasangan yang selalu bertemu lagi di setiap kehidupan', bahan: `${siapa}\nKehidupannya, tidak boleh diganti: ${kutip(zaman)}.${x.benda ? ` Benda pengikatnya: ${kutip(x.benda)}.` : ''}`, aturan: `- Idenya tentang benang merah dan kejadian yang menghubungkan semua kehidupan itu, tanpa mengganti tempat atau tahunnya.
+${sopan} Tanpa darah dan kematian di layar.` };
+};
 const ARAH_IDE = '- Hormat pada agama dan budayanya, tanpa olok-olok.';
 
 // Bahan untuk tulisCerita(): isian formulir menggantikan ide yang dipilih pengguna.
-export const ideMomen = (m) => ({ judul: namaMomen(m), cerita: `Video ucapan ${kata[m.jenis](m)} untuk ${m.untuk}${m.dari ? `, dari ${m.dari}` : ''}. ${m.cerita || ''}`.trim(), kejutan: 'Adegan terakhir menyampaikan ucapannya dengan cara yang khas untuk cerita ini.' });
+export const ideMomen = (m) => (berdua(m) ? { judul: namaMomen(m), cerita: `Video prewedding ${m.untuk}. ${m.cerita}`, kejutan: 'Adegan terakhir menutup kisahnya dengan cara yang khas, lalu mengarah ke pernikahan mereka.' } : { judul: namaMomen(m), cerita: `Video ucapan ${kata[m.jenis](m)} untuk ${m.untuk}${m.dari ? `, dari ${m.dari}` : ''}. ${m.cerita || ''}`.trim(), kejutan: 'Adegan terakhir menyampaikan ucapannya dengan cara yang khas untuk cerita ini.' });
 const ARAH = {
   ultah: 'Tokoh utamanya orang yang berulang tahun. Ceritakan satu kejadian kecil yang seru di hari itu, lalu semua merayakannya bersama.',
   anniv: 'Tokohnya pasangan itu, jelas orang dewasa. Ceritakan perjalanan mereka dari pertama bertemu sampai hari ini lewat kejadian-kejadian kecil. Sopan, paling jauh berpegangan tangan atau berpelukan.',
@@ -53,7 +64,21 @@ const ARAH = {
   bebas: 'Bentuk ceritanya bebas, mengikuti keinginan pengguna.',
   ucapan: 'Ceritakan satu kejadian yang cocok dengan acaranya, dengan tokoh utama orang yang diberi ucapan.',
 };
-export const aturanMomen = (e) => { const m = e.momen; return `Ini VIDEO UCAPAN pribadi, dikirim ke orangnya langsung.
+// Kisah kalian bertemu dan Custom di Prewedding. Pasangannya tokoh dari pengguna (p.bahan), jadi nama dan cirinya sudah dikunci.
+const ARAH_PASANGAN = {
+  temu: 'Ini KISAH NYATA mereka: pertemuan pertama, yang membuat mereka dekat, sampai sepakat menikah. Kejadian, tempat, pekerjaan, keluarga, kota, dan waktunya hanya dari yang ditulis pengguna. Boleh menambah gerakan, cuaca, dan perasaan kecil supaya hidup, tapi jangan menambah kejadian besar atau orang baru. Yang tidak diketahui jangan disebut.',
+  kisah: 'Ini cerita REKAAN dengan mereka berdua sebagai pemeran utama. Dunia, peran, dan kejadiannya mengikuti keinginan pengguna, sebebas apa pun, dan tidak perlu realistis. Satu garis cerita yang jelas: ada yang mereka inginkan, ada halangannya, dan mereka melewatinya berdua.',
+};
+const aturanPasangan = (m) => `Ini VIDEO PREWEDDING pasangan ${kutip(m.untuk)}, diputar di pestanya atau diunggah sebagai kabar bahagia.${tanggalTeks(m.tanggal) ? ` Mereka menikah ${tanggalTeks(m.tanggal)}.` : ''}
+${aturanMau(m.cerita)}
+- ${ARAH_PASANGAN[m.jenis]}
+- Tokohnya TEPAT dua orang dewasa itu, dan keduanya sering terlihat bersama. Orang lain hanya lewat di latar, tanpa nama, dan tidak masuk "karakter".
+- Sopan: paling jauh berpegangan tangan atau berpelukan. Baju selalu menutup badan. Kalau bajunya berganti di suatu adegan (seragam, kostum, atau baju pengantin), tulis lengkap di "aksi_en" siapa memakai apa.
+- Nada: ${nadaOf(m)}.
+- Narator menceritakan mereka dengan namanya atau "mereka", bukan berbicara kepada mereka dan bukan mengucapkan selamat.
+- Jangan menulis tanggal atau tahun pernikahannya di narasi, karena sudah ada di kartu penutup.
+${aturanKartu(m)}`;
+export const aturanMomen = (e) => { const m = e.momen; return berdua(m) ? aturanPasangan(m) : `Ini VIDEO UCAPAN pribadi, dikirim ke orangnya langsung.
 ${isian(m)}${m.ciri ? `\nCiri orangnya, dipakai untuk "ciri" tokoh utama: ${kutip(m.ciri)}` : ''}
 - ${m.cerita ? 'Arahan umum, dipakai hanya kalau tidak bertentangan dengan keinginan pengguna: ' : ''}${ARAH[m.jenis]}
 - Nada: ${nadaOf(m)}.

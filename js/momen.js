@@ -2,9 +2,10 @@
 // Proyek: p.templat = 'momen', p.album = true kalau gambarnya foto milik pengguna.
 // Episode: e.momen = { jenis, untuk, dari, angka, tahun, acara, cerita, ciri, nada, musik, hias, besar, kecil, album, foto: [{ id, ket }] }. Tidak ada tahap Ide; album juga tanpa tahap Karakter dan Gambar.
 //   cerita = "Maunya seperti apa?" (js/mau.js), mengalahkan arahan acaranya. musik, hias = pilihan pengguna atau bawaan acara; hias '' = tanpa hiasan.
+//   jenis 'temu' dan 'kisah' = Prewedding "Kisah kalian bertemu" dan Custom (p.templat = 'prewedding', js/layarprewed.js): untuk = nama keduanya, tanggal = tanggal menikah.
 //   ikut = { hias, musik } yang true berarti dipilihkan Penulis mengikuti ceritanya. besar, kecil = tulisan kartu dari pengguna, kosong = ditulis Penulis.
 // Foto album tampil apa adanya dan TIDAK PERNAH dikirim ke AI: Penulis hanya menerima keterangan yang ditulis pengguna.
-import { prewed } from './zaman.js';
+import { prewed, tanggalTeks } from './zaman.js';
 import { iklan } from './iklan.js';
 import { edukasi } from './edukasi.js';
 import { ulasan } from './ulas.js';
@@ -20,10 +21,12 @@ export const MOMEN = [
   ['natal', 'Natal', 'pohon', 'inspiratif', 'natal', 'salju', 'Damai dan hangat sekeluarga'],
   ['kenangan', 'Kenang-kenangan', 'bingkai', 'inspiratif', 'hangat', 'bokeh', 'Keluarga, liburan, perpisahan'],
   ['bebas', 'Custom', 'pensil', 'inspiratif', 'hangat', '', 'Acara dan isinya kamu yang tentukan'],
+  ['temu', 'Kisah kalian bertemu', 'cincin', 'romantis', 'hangat', 'kelopak', ''], ['kisah', 'Kisah bebas', 'pensil', 'romantis', 'romantis', 'kilau', ''], // dipilih di formulir Prewedding
   ['ucapan', 'Ucapan lain', 'percik', 'inspiratif', 'ceria', 'konfeti', ''], // dari sebelum ada Custom, proyeknya tetap bisa dibuka
 ];
-const LAMA = ['ucapan'];
-export const PILIHAN_MOMEN = MOMEN.filter(([id]) => !LAMA.includes(id));
+const LAMA = ['ucapan'], PASANGAN = ['temu', 'kisah'];
+export const berdua = (m) => PASANGAN.includes(m?.jenis);
+export const PILIHAN_MOMEN = MOMEN.filter(([id]) => ![...LAMA, ...PASANGAN].includes(id));
 export const NADA = [['haru', 'Hangat', 'hangat dan tulus, menyentuh tanpa cengeng'], ['lucu', 'Lucu', 'lucu dan akrab, seperti bercanda dengan orang tersayang, tanpa menyindir'], ['puitis', 'Puitis', 'puitis tapi sederhana, kalimatnya pendek dan indah']];
 export const ACARA = ['Wisuda', 'Kelahiran', 'Pernikahan', 'Pindah rumah', 'Hari Ibu', 'Hari Ayah', 'Hari Guru', 'Buka toko', 'Nyepi', 'Waisak', 'Diwali', 'Pensiun', 'Lekas sembuh', 'Terima kasih pelanggan'];
 export const BATAS_FOTO = [3, 12];
@@ -57,7 +60,7 @@ export function salahTahun(m, t) {
 
 const besar = (t) => t.charAt(0).toUpperCase() + t.slice(1), gabung = (...l) => l.filter(Boolean).join(', ');
 export function namaMomen(m) {
-  const nama = { ultah: 'Ulang tahun', anniv: 'Anniversary', lebaran: 'Lebaran', kenangan: 'Kenangan', imlek: `Imlek ${m.tahun || ''}`.trim(), tahunbaru: `Tahun Baru ${m.tahun || ''}`.trim(), natal: 'Natal', bebas: besar(m.acara || 'Ucapan'), ucapan: besar(m.acara || 'Ucapan') }[m.jenis];
+  const nama = { ultah: 'Ulang tahun', anniv: 'Anniversary', lebaran: 'Lebaran', kenangan: 'Kenangan', imlek: `Imlek ${m.tahun || ''}`.trim(), tahunbaru: `Tahun Baru ${m.tahun || ''}`.trim(), natal: 'Natal', temu: 'Kisah', kisah: 'Prewedding', bebas: besar(m.acara || 'Ucapan'), ucapan: besar(m.acara || 'Ucapan') }[m.jenis];
   return `${nama} ${bertahun(m.jenis) ? 'untuk ' : ''}${m.untuk}`.trim().slice(0, 60);
 }
 // Tulisan di kartu ucapan: dari pengguna, dari Penulis (usul), atau bawaan acaranya. Pengguna bisa mengubahnya lagi di tahap Video.
@@ -71,9 +74,12 @@ export function salamMomen(m, usul = {}) {
     tahunbaru: [`Selamat Tahun Baru ${m.tahun || ''}`.trim(), gabung(`untuk ${m.untuk}`, dari)],
     natal: ['Selamat Natal', gabung(`untuk ${m.untuk}`, dari)],
     kenangan: [`Untuk ${m.untuk}`, gabung('terima kasih untuk semua kenangannya', dari)],
+    temu: [m.untuk, tanggalTeks(m.tanggal) || 'kami akan menikah'], kisah: [m.untuk, tanggalTeks(m.tanggal) || 'kami akan menikah'],
     bebas: [umum, dari], ucapan: [umum, dari],
   }[m.jenis];
   const pas = (t, maks) => { const x = String(t || '').trim().replace(/\s+/g, ' '); return x.length <= maks && !salahTahun(m, x) && !larangan(m.cerita).id?.test(x) ? x : ''; }; // kepanjangan atau salah tahun = bawaannya yang dipakai
+  // Nama dan tanggal pasangannya ditulis app, bukan AI. Kalau Penulis membuat kalimat penutup, namanya pindah ke baris kecil.
+  if (berdua(m)) { const b = m.besar || pas(usul.besar, 60); return { besar: b || atas.slice(0, 60), kecil: m.kecil || (b && !b.includes(m.untuk) ? gabung(m.untuk, tanggalTeks(m.tanggal)).slice(0, 80) : besar(bawah)), hias: hiasanMomen(m, usul.hias) }; }
   return { besar: m.besar || pas(usul.besar, 60) || atas.slice(0, 60), kecil: m.kecil || pas(usul.kecil, 80) || besar(bawah).slice(0, 80), hias: hiasanMomen(m, usul.hias) };
 }
 export const HIAS = ['konfeti', 'kelopak', 'kilau', 'bokeh', 'lampion', 'kembangapi', 'salju'];

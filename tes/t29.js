@@ -16,7 +16,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const pesan = (i, t) => p.waitForFunction(([i, t]) => new RegExp(t).test(document.querySelector(`#ps${i}`)?.textContent || ''), [i, t]);
 
   // ---------- Isian dan izin ----------
-  await p.goto(U + '#/prewed'); await p.waitForSelector('.prewed'); await p.click('[name=hasilpw][value=aksi] + span');
+  await p.goto(U + '#/prewed'); await p.waitForSelector('.prewed'); await p.click('[name=templatpw][value=aksi] + span');
   while (await p.locator('.zamanpw >> text=Hapus').count()) await p.locator('.zamanpw >> text=Hapus').nth(1).click();
   await p.fill('#pn0', 'Sekar'); await p.fill('#pn1', 'Raka');
   ok('awalnya orang rekaan, tanpa minta foto', await p.isChecked('[name=wajah0][value=rekaan]') && await p.isChecked('[name=wajah1][value=rekaan]') && await p.locator('.barisfoto').count() === 0);
@@ -35,7 +35,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('foto yang ditolak tidak disimpan', (await isiFoto()).length === 0);
   m.ciri = { jelas: true, media: false }; await pilihBerkas(() => p.click('#pf1'), `${D}/fx-t.jpg`); await pesan(1, 'Fotonya bagus'); await pilihBerkas(() => p.click('#pf1'), `${D}/fx-a.jpg`); await p.waitForFunction(() => document.querySelectorAll('.barisfoto figure').length === 2);
   await p.waitForSelector('.pasangan .tawar button'); ok('model yang paling mirip ditawarkan dengan harganya', /FLUX 3.1/.test(await p.innerText('.pasangan .tawar')) && /\$0[.,]02/.test(await p.innerText('.pasangan .tawar'))); await cek('isian dengan foto');
-  await p.click('[name=hasilpw][value=kartun] + span'); ok('kartun: fotonya tidak dipakai', await p.locator('.barisfoto').count() === 0); await p.click('[name=hasilpw][value=aksi] + span'); ok('kembali: fotonya masih ada, izinnya ditanya lagi', await p.locator('.barisfoto figure').count() === 2 && !await p.isChecked('#pi1')); await p.check('#pi1');
+  await p.click('[name=templatpw][value=zaman] + span'); ok('kartun: fotonya tidak dipakai', await p.locator('.barisfoto').count() === 0); await p.click('[name=templatpw][value=aksi] + span'); ok('kembali: fotonya masih ada, izinnya ditanya lagi', await p.locator('.barisfoto figure').count() === 2 && !await p.isChecked('#pi1')); await p.check('#pi1');
   await p.click('.pasangan .tawar button'); await p.waitForFunction(() => !document.querySelector('.pasangan .tawar button')); ok('modelnya pindah setelah ditekan', await p.evaluate(() => JSON.parse(localStorage['jadiin.tim']).pilih.pelukis.id) === 'black-forest-labs/flux-3-1-image');
   while (await p.locator('.zamanpw >> text=Hapus').count()) await p.locator('.zamanpw >> text=Hapus').nth(1).click();
 

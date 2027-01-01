@@ -563,7 +563,21 @@ def bintang(m):
         return [put(me, bahan, False, (x, y, z), (-5, putar, 0)), cyl(hitam, .045, z + 1.2 - r * .5, (x, y + .02, (z - 1.2 - r * .5) / 2 + .02), b=.008)]
     o += satu(1.12, 0, -.05, .42, emas, 0) + satu(.56, -1.16, .12, -.22, emas, -10) + satu(.56, 1.16, .12, -.22, emas, 10)
     group(o, (0, 0, .12), (0, 0, 12)); return (0, -8, 1.9), 4.0
-ICON = dict(bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def pedang(m):
+    # Aksi romantis: pedang baja bergagang kuningan dengan pita merah terikat di gagangnya.
+    baja = mat('bajap', (.78, .8, .84), .16, 1, coat=.2); kulit = mat('kulitp', (.1, .05, .03), .6, bump=.3, scale=40); pita = mat('pitap', (.62, .03, .05), .45, coat=.15); k = m['brass']
+    l, t = .17, .05; z = [(-.1, 1), (2.05, .86), (2.5, 0)]; v = []
+    for q, s in z[:2]: v += [(-l * s, 0, q), (0, -t, q), (l * s, 0, q), (0, t, q)]
+    v.append((0, 0, z[2][0])); me = D.meshes.new('bilah'); me.from_pydata(v, [], [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)] + [(3, 2, 1, 0)])
+    o = [put(me, baja, False), pipe(k, [(-.62 + 1.24 * i / 24, 0, -.16 + .16 * (abs(i - 12) / 12) ** 2) for i in range(25)], .075), ell(k, (.1, .1, .1), (-.63, 0, .01)), ell(k, (.1, .1, .1), (.63, 0, .01)), ell(k, (.16, .12, .14), (0, 0, -.15)), cyl(kulit, .095, .82, (0, 0, -.68), b=.02), ell(k, (.17, .17, .17), (0, 0, -1.18))]
+    for i in range(6): o.append(cyl(k, .101, .022, (0, 0, -.38 - i * .12), (12, 0, 0), .006))
+    def kain(pts, w):
+        v = [p for x, y, q, a in pts for p in ((x - w * math.cos(a), y - .04 * math.sin(a * 2), q - w * math.sin(a)), (x + w * math.cos(a), y + .04 * math.sin(a * 2), q + w * math.sin(a)))]
+        me = D.meshes.new('kain'); me.from_pydata(v, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(pts) - 1)]); ob = put(me, pita); mo = ob.modifiers.new('s', 'SOLIDIFY'); mo.thickness = .03; return ob
+    for arah, pj in ((1, 1.75), (.55, 1.35)): o.append(kain([(.06 + u * pj * .86, -.14 - .12 * math.sin(u * 7), -.98 + .2 * math.sin(u * 6.5 + arah) * u + u * pj * (.62 * arah - .2), 1.75 + .25 * math.sin(u * 6)) for u in [i / 40 for i in range(41)]], .13))
+    o += [cyl(pita, .14, .16, (0, 0, -.98), b=.03), ell(pita, (.13, .1, .12), (.06, -.12, -.98))]
+    group(o, (-.5, 0, -.36), (0, 42, 0)); return (0, -8, 1.6), 3.9
+ICON = dict(pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4
