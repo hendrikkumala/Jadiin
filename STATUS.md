@@ -32,7 +32,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video edukasi, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
 | **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Selesai di cabang `tampilan-baru`, semua tes lulus. **Belum terbit**, menunggu pemilik melihat fotonya |
 | **Gerak kamera** (31 Desember 2026): enam gerak, otomatis dari cerita atau dipilih per adegan, untuk video AI dan gambar bergerak | Selesai di cabang `tampilan-baru`. 4 gerak dites asli ($0,44), Goyang dan Mendekat pelan belum dites di video AI. **Belum terbit** |
-| **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Selesai di cabang `tampilan-baru`. 4 suasana dites asli ($0,17), gaya selain Boneka 3D belum. **Belum terbit** |
+| **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Selesai di cabang `tampilan-baru`. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum. **Belum terbit** |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #17, 31 Desember 2026). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 

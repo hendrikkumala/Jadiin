@@ -54,19 +54,23 @@ const LAYAR = /\b(phone|smartphone|tablet|laptop|computer|monitor|television|tv|
 const PADAM = /\b(lamps?|lights?) (is |are |turned |switched )?off\b|\b(blackout|power outage|unlit)\b/i, HUJAN = /\b(rain\w*|storm\w*|cloudy|overcast|fog\w*|mist\w*|snow\w*|hujan|badai|mendung|kabut)\b/i;
 const API = /\b(campfire|bonfire|fireplace|fire(?! ?(truck|engine|station|fighter))|torch(es)?|api unggun|obor)\b/i, LENTERA = /\b(lanterns?|candles?|flashlights?|lentera|lilin|senter)\b/i;
 const AIR = /\b(lake|river\w*|sea|ocean|beach|pond|water\w*|shore|stream)\b/i, RIMBUN = /\b(forest|jungle|woods|garden|meadow|pond|rice fields?)\b/i;
+// Gaya gambar datar. Tes asli: jalan malam di gaya Kartun latarnya setengah seperti foto, dengan atau tanpa kalimat cahaya. Jadi gayanya disebut sejak awal, dan cahayanya diminta berupa bidang warna.
+const DATAR = { kartun: 'flat 2D cartoon illustration', komik: '2D comic book illustration', pixel: 'pixel art picture', dongeng: 'storybook watercolor illustration' };
+const gayaDatar = (p) => (Object.hasOwn(DATAR, p.gaya) ? DATAR[p.gaya] : '');
+export const sebutGambar = (p, e, a) => (cahayaAdegan(p, e, a) && gayaDatar(p)) || 'illustration';
 export function kalimatCahaya(p, e, a) {
   const id = cahayaAdegan(p, e, a);
   if (!id) return '';
-  const ada = !!a.siapa?.length, ramai = a.siapa?.length > 1, latar = String(a.latar_en || ''), isi = `${latar} ${terlihat(a)}`, anak = p.jenis === 'anak', gelap = anak ? 'soft deep blue' : 'darkness', bayang = anak ? 'soft blue shadows' : 'deep dark shadows';
+  const datar = !!gayaDatar(p), ada = !!a.siapa?.length, ramai = a.siapa?.length > 1, latar = String(a.latar_en || ''), isi = `${latar} ${terlihat(a)}`, anak = p.jenis === 'anak', gelap = anak ? 'soft deep blue' : 'darkness', bayang = anak ? 'soft blue shadows' : 'deep dark shadows';
   const malam = (x) => (anak ? `a cozy, friendly ${x} at night, deep blue and never scary or pitch black` : `a dark ${x} at night`), layar = ada && LAYAR.test(terlihat(a)) && !LAYAR_MATI.test(terlihat(a)), dalam = tempat(latar) === 'kamar', hujan = HUJAN.test(latar), padam = PADAM.test(isi);
   const t = {
-    kota: () => `${malam('place outdoors')}. Cool blue moonlight from above on the edges of the roofs${ada ? ', hair and shoulders' : ''}. Small warm pools of light from street lamps, lit windows and little bulbs, long glowing reflections of them on the damp ground, ${bayang} between them, thin haze around the lamps`,
+    kota: () => `${malam('place outdoors')}. Cool blue moonlight from above on the edges of the roofs${ada ? ', hair and shoulders' : ''}. Small warm pools of light from street lamps, lit windows and little bulbs, ${datar ? 'a few simple glowing stripes of their light on the ground' : 'long glowing reflections of them on the damp ground'}, ${bayang} between them, ${datar ? 'a simple round glow' : 'thin haze'} around the lamps`,
     kamar: () => `${malam('room')}. ${layar ? `The screen is the strongest light on the face of ${ramai ? 'whoever is looking at it, and only there' : 'the character'}: a clear cool blue-white glow on the cheeks, the nose, the eyes and the hands. ` : ''}${padam ? `All lamps are off${layar || !ada ? '' : ', the moonlight from outside falls on the face'}. ` : `One small warm lamp makes one soft pool of light${layar && !ramai ? ' behind the character' : ada ? ` that also reaches ${ramai ? 'the other faces' : 'the face'}` : ''}. `}A faint strip of blue moonlight comes in from outside, the corners of the room fall into ${gelap}`,
     alam: () => `${malam('place in nature')}. ${API.test(isi) ? `The fire is the main light, warm orange and flickering${ada ? ' on the face and hands' : ''}, with a few sparks in the air. Cool blue moonlight` : LENTERA.test(isi) ? `The small light of this place is the main light, warm and soft${ada ? ' on the face and hands' : ''}. Cool blue moonlight` : `Cool blue moonlight is the main light, it comes from one side${ada ? ' and falls on the face' : ''}. It also`} rims the edges of the plants${ada ? ', the hair' : ''} and the rocks${AIR.test(latar) ? ' and glitters on the water' : ''}${RIMBUN.test(latar) ? ', with a few tiny fireflies' : ''}, the distance behind falls into ${gelap}`,
     senja: () => (hujan ? 'low sun behind heavy clouds. Soft light from one side, a thin bright golden strip near the horizon, cool blue shadows'
       : `${PAGI.test(latar) && !MALAM.test(latar) ? 'early morning' : 'golden hour'}. The low sun comes ${dalam ? 'in through the window from the side' : 'from the side and slightly behind'}, a glowing golden rim on ${ada ? 'the hair and shoulders' : 'the edges of things'}, long soft shadows, warm light against cool blue shadows`),
     siang: () => `daytime. ${hujan ? 'Soft grey daylight clearly comes from one side' : dalam ? 'Bright daylight clearly comes from one side, in through a window' : 'Bright sunlight clearly comes from one side'}, visible soft shadows on the ground${ada ? ' and on the far side of the face' : ''}, clear depth between what is near and what is far`,
-    tegang: () => `almost dark. The only small light of this place falls ${ada ? 'on one side of the face' : 'from one side'}, everything around it sinks into ${gelap}, long shadows, thin haze`,
+    tegang: () => `almost dark. The only small light of this place falls ${ada ? 'on one side of the face' : 'from one side'}, everything around it sinks into ${gelap}, long shadows${datar ? '' : ', thin haze'}`,
   }[id]();
   // Pilihan pengguna boleh beda dengan waktu yang ditulis Penulis, misalnya siang dijadikan malam.
   return `Lighting: ${t}.${sahCahaya(a.cahaya) ? ' This lighting decides the time of day, even if the place above says something else.' : ''}`;
@@ -75,8 +79,8 @@ export function kalimatCahaya(p, e, a) {
 export function rasaCahaya(p, e, a) {
   const id = cahayaAdegan(p, e, a);
   if (!id) return '';
-  const lembut = p.jenis === 'anak' || id === 'siang';
-  return ` Lit like ${p.gaya === 'nyata' ? 'a real feature film' : 'an animated feature film'}, with ${lembut ? 'gentle but clear' : 'strong'} contrast between light and dark${['3d', 'nyata'].includes(p.gaya) ? '' : ', drawn in exactly this art style'}. One clear main light with a direction, never flat front light and never even fill light.${a.siapa?.length ? ` ${a.siapa.length > 1 ? 'Every face' : 'The face'} is always readable: one light source of this place falls on it, the far side of the face falls into soft shadow, and a thin rim of light separates the hair and shoulders from the background.${a.cara === 'bicara' ? ' The mouth is clearly lit too.' : ''}` : ''}`;
+  const kuat = `${p.jenis === 'anak' || id === 'siang' ? 'gentle but clear' : 'strong'} contrast between light and dark`, datar = gayaDatar(p);
+  return `${datar ? ` Everything in the picture is one single ${datar}: the background, the buildings, the vehicles, the plants and the ground are drawn with the same simple shapes, the same outlines and the same few colors as the characters. Light and shadow are simple shapes of color with ${kuat}.` : ` Lit like ${p.gaya === 'nyata' ? 'a real feature film' : 'an animated feature film'}, with ${kuat}${['3d', 'nyata'].includes(p.gaya) ? '' : ', drawn in exactly this art style'}.`} One clear main light with a direction, never flat front light and never even fill light.${a.siapa?.length ? ` ${a.siapa.length > 1 ? 'Every face' : 'The face'} is always readable: one light source of this place falls on it, the far side of the face falls into soft shadow, and a thin rim of light separates the hair and shoulders from the background.${a.cara === 'bicara' ? ' The mouth is clearly lit too.' : ''}` : ''}`;
 }
 // Sebagian gaya meminta cahaya rata. Itu dibuang kalau adegannya punya cahaya sendiri.
 export const tanpaRata = (gaya) => gaya.replace(/, (even lighting|soft studio light)\b/g, '');
@@ -86,7 +90,7 @@ export const tanpaRata = (gaya) => gaya.replace(/, (even lighting|soft studio li
 export function cahayaHidup(p, e, a) {
   const id = punyaCahaya(p, e) ? sahCahaya(a.sinar) : '', isi = `${a.latar_en || ''} ${terlihat(a)}`, layar = LAYAR.test(terlihat(a)) && !LAYAR_MATI.test(terlihat(a));
   const t = {
-    kota: 'the night stays dark. The small warm lamps flicker softly, their reflections ripple and glitter on the damp ground, thin haze drifts through the cool blue moonlight, and the warm light slides over the characters as they move.',
+    kota: `the night stays dark. The small warm lamps flicker softly, ${gayaDatar(p) ? 'their light shimmers on the ground' : 'their reflections ripple and glitter on the damp ground, thin haze drifts through the cool blue moonlight'}, and the warm light slides over the characters as they move.`,
     kamar: `the room stays dark. ${layar ? 'The glow of the screen changes softly on the face' : PADAM.test(isi) ? 'The moonlight shifts very slowly' : 'The small warm lamp flickers very softly'}, and a little dust drifts through the light.`,
     alam: API.test(isi) ? 'the night stays dark. The firelight flickers warmly on the faces and a few sparks rise.' : 'the night stays dark. The moonlight shimmers softly on the leaves and the edges of things.',
     senja: 'the low golden sun stays where it is, its warm glow shifts gently on the hair and shoulders, a little dust drifts through the light.',
