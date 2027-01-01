@@ -35,7 +35,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Terbit di web dan APK #18. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum |
 | **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
-| **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Jadi di cabang `tampilan-baru`, **belum terbit**. Naskahnya dites dengan Penulis asli gratis; gambarnya sudah dites asli dan masih perlu diperbaiki, videonya belum dites |
+| **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Jadi di cabang `tampilan-baru`, **belum terbit**. Naskahnya dites dengan Penulis asli gratis; gambarnya sudah dites asli dan komposisinya benar, videonya belum dites |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #20, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -85,7 +85,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Komposisi film: gambar aslinya sudah dites dari app (1 Januari 2027, 18 gambar, $0,166). Perbaiki tiga temuannya (di `CLAUDE.md`), gambar ulang, tes klip, lalu terbitkan kalau pemilik suka. Tiap langkah menunggu izin biaya dari pemilik.
+1. Komposisi film: gambar aslinya sudah dites dari app dan sudah benar (1 Januari 2027, dua putaran, $0,42). Berikutnya 13 klip video dari gambar itu (±$1,30), lalu terbitkan kalau pemilik suka. Keduanya menunggu izin pemilik.
 2. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
 3. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 4. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.

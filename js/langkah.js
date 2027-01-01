@@ -14,7 +14,7 @@ import { jejak } from './buku.js';
 import { salin as salinTeks } from './perangkat.js';
 import { bukaTugas } from './tim.js';
 import { el, alat, tombol } from './ui.js';
-import { prewed, nyata, bisu, aksi, urutanGambar, gambarTemu } from './zaman.js';
+import { prewed, nyata, bisu, aksi, urutanGambar, contohBaju } from './zaman.js';
 import { momen, album, tanpaIde } from './momen.js';
 import { edukasi, perluFakta, penutupPerlu, nilaiFakta } from './edukasi.js';
 import { ulasan, raguUlas } from './ulas.js';
@@ -82,7 +82,7 @@ function isi(p, e, { lihat, kini, g }) {
     if (belum.length && nyata(p)) return butuhPelukis();
     if (!lukisSendiri() && perluRencana(p, e)) return { teks: 'Penulis menyusun dulu gerakan tiap adegan yang akan jadi video.', tombol: [tombol('Susun gerakan', () => susun(p, e), 'utama')] };
     if (belum.length) {
-      const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : prewed(e) ? urutanGambar(c, belum)[0] : belum[0], a = c.adegan[i], temu = gambarTemu(c, a);
+      const i = belum.includes(app.buka.get(e.id) || 0) ? app.buka.get(e.id) || 0 : prewed(e) ? urutanGambar(c, belum)[0] : belum[0], a = c.adegan[i], temu = contohBaju(e, a);
       return pandu(p, e, `a${i}`, `adegan ${i + 1}`, () => perintahAdegan(p, e, a, app.catatan(`${e.id}a${i}`), false, koreksi(p, e, i)), `${n - belum.length} dari ${n} adegan sudah bergambar.`, [...(a.produk && fotoProduk(e).length ? ['foto produkmu'] : []), ...(iklan(e) && gambarOrang(c, a)?.foto ? [`adegan ${c.adegan.indexOf(gambarOrang(c, a)) + 1}`] : []), ...a.siapa.filter((s) => fotoTokoh(p, s)), ...bergambar(p, a).map((b) => b.nama), ...(temu?.foto ? [`adegan ${c.adegan.indexOf(temu) + 1}`] : [])].join(' dan '));
     }
     if (kosong.length) {

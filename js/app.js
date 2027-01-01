@@ -21,7 +21,7 @@ import { pasangKartu, kartuSuara, kartuNarator, suaraSiap, suaraDisetujui, catat
 import { cocokkan, jejak } from './buku.js';
 import { layarBuku, catat, isiUsul } from './layarbuku.js';
 import { layarProduser, lihatDulu } from './produser.js';
-import { prewed, nyata, aksi, komposisi, tanpaWajah, NAMA_BABAK, urutanGambar, gambarTemu, lamaPw } from './zaman.js';
+import { prewed, nyata, aksi, komposisi, tanpaWajah, NAMA_BABAK, urutanGambar, contohBaju, lamaPw } from './zaman.js';
 import { lamaFilm, lamaBabak } from './filmaksi.js';
 import { tulisZaman } from './prewed.js';
 import { layarPrewed } from './layarprewed.js';
@@ -344,7 +344,7 @@ async function satuGambar(p, e, b, o) {
     hasil = await lukis((satu, kirim) => perintahAdegan(p, e, a, catatan, satu, koreksi(p, e, i), kirim), [...milik, ...(gb ? [gb] : [])], { ...o, rasio: RASIO(p), cukupSatu: true, wajib: 1 });
   } else {
     const a = e.cerita.adegan[b.slice(1)], contoh = tanpaWajah(a) ? [] : await Promise.all(a.siapa.map((n) => ambilWajib(fotoTokoh(p, n)?.id, n)));
-    const betul = koreksi(p, e, Number(b.slice(1))), temu = gambarTemu(e.cerita, a)?.foto, baju = temu && await ambilFoto(temu);
+    const betul = koreksi(p, e, Number(b.slice(1))), temu = contohBaju(e, a)?.foto, baju = temu && await ambilFoto(temu);
     if (temu || a.babak) hasil = await lukis((satu) => perintahAdegan(p, e, a, catatan, satu || !!temu && !baju, betul), baju ? [...contoh, baju] : contoh, { ...o, rasio: RASIO(p), cukupSatu: !!temu });
     else {
       const l = bergambar(p, a), g = await Promise.all(l.map((b) => ambilWajib(b.foto[0], b.nama)));
@@ -360,7 +360,7 @@ function gambarkan(p, e, bagian) {
   const sedang = new Set(), urut = (l) => (prewed(e) && l[0]?.[0] === 'a' ? urutanGambar(e.cerita, l.map((b) => Number(b.slice(1)))).map((i) => `a${i}`) : l), antre = urut([...bagian]);
   // Prewedding: gambar sendirinya menunggu gambar pertemuan zaman itu, karena bajunya dicontoh dari sana.
   // Iklan: adegan yang ada orangnya menunggu gambar pertama pemerannya.
-  const menunggu = (b) => { const a = b[0] === 'a' && e.cerita.adegan[b.slice(1)], t = a && (gambarTemu(e.cerita, a) || gambarOrang(e.cerita, a)); return !!t && sedang.has(`a${e.cerita.adegan.indexOf(t)}`); };
+  const menunggu = (b) => { const a = b[0] === 'a' && e.cerita.adegan[b.slice(1)], t = a && (contohBaju(e, a) || gambarOrang(e.cerita, a)); return !!t && sedang.has(`a${e.cerita.adegan.indexOf(t)}`); };
   let semua = bagian.length;
   return jalankan(p, e, 'kamera', semua > 1 ? `Pelukis menggambar 1 dari ${semua}` : 'Pelukis sedang menggambar', async (o) => {
     // Adegan yang akan jadi video butuh rencana gerakan dulu, karena gambarnya adalah momen sebelum aksinya.
@@ -612,7 +612,7 @@ function papan(p, ep, mode = '', k = null) {
     if (a.rekam) return k ? [] : [el('div', { class: 'alatgambar' }, el('p', {}, `Direkam sendiri, ${lamaRekam(a)}. Rekamannya tetap di perangkat ini dan tidak dikirim ke AI.`), el('div', { class: 'aksi' }, tombolRekam(p, ep, a)))];
     if (k) return k.sedang.has(`a${i}`) ? [el('p', {}, 'Adegan ini sedang digambar.')] : [];
     const tokoh = (tanpaWajah(a) ? [] : a.siapa).map((s) => [s, fotoTokoh(p, s)]).filter(([, f]) => f);
-    const contoh = !otomatis() && (tokoh.length || tanpaWajah(a) && gambarTemu(c, a)?.foto || bergambar(p, a).length || jual && (a.produk || gambarOrang(c, a)?.foto)) ? el('div', {}, el('p', {}, 'Lampirkan juga gambar contohnya, urutannya seperti ini:'), el('div', { class: 'kecil' }, jual && a.produk ? fotoProduk(ep).map((f, n) => tombol(`Simpan foto produk ${n + 1}`, () => unduhFoto(f, `produk ${n + 1}`), 'tautan')) : null, jual && gambarOrang(c, a)?.foto ? tombol('Simpan gambar pemerannya', () => unduhFoto(gambarOrang(c, a).foto, 'pemeran'), 'tautan') : null, tokoh.map(([s, f]) => tombol(`Simpan gambar ${s}`, () => unduhFoto(f.id, s), 'tautan')), bergambar(p, a).map((b) => tombol(`Simpan gambar ${b.nama}`, () => unduhFoto(b.foto[0], b.nama), 'tautan')), gambarTemu(c, a)?.foto ? tombol('Simpan gambar pertemuannya', () => unduhFoto(gambarTemu(c, a).foto, `${c.judul} ${adegan.indexOf(gambarTemu(c, a)) + 1}`), 'tautan') : null)) : null;
+    const contoh = !otomatis() && (tokoh.length || bergambar(p, a).length || jual && (a.produk || gambarOrang(c, a)?.foto)) ? el('div', {}, el('p', {}, 'Lampirkan juga gambar contohnya, urutannya seperti ini:'), el('div', { class: 'kecil' }, jual && a.produk ? fotoProduk(ep).map((f, n) => tombol(`Simpan foto produk ${n + 1}`, () => unduhFoto(f, `produk ${n + 1}`), 'tautan')) : null, jual && gambarOrang(c, a)?.foto ? tombol('Simpan gambar pemerannya', () => unduhFoto(gambarOrang(c, a).foto, 'pemeran'), 'tautan') : null, tokoh.map(([s, f]) => tombol(`Simpan gambar ${s}`, () => unduhFoto(f.id, s), 'tautan')), bergambar(p, a).map((b) => tombol(`Simpan gambar ${b.nama}`, () => unduhFoto(b.foto[0], b.nama), 'tautan')), contohBaju(ep, a)?.foto ? tombol('Simpan gambar pertemuannya', () => unduhFoto(contohBaju(ep, a).foto, `${c.judul} ${adegan.indexOf(contohBaju(ep, a)) + 1}`), 'tautan') : null)) : null;
     return [punyaCahaya(p, ep) ? pilihCahaya(p, ep, i) : null, alatGambar(p, ep, `a${i}`, a.foto, `${c.judul} ${i + 1}`, (x) => perintahAdegan(p, ep, a, x, false, koreksi(p, ep, i)), tandaVideo(p, ep, a, k), [pw || jual || ulas ? null : pilihBahan(p, ep, a, () => segarkanBilah(p, ep)), el('div', { class: 'terlihat' }, terlihat)]), contoh].filter(Boolean);
   }
   const terlihat = [el('h3', {}, album(ep) ? (ulas ? 'Foto di adegan ini' : 'Keterangan fotonya') : 'Yang terlihat'), gambar, pw ? [el('h3', {}, 'Bajunya'), baju] : album(ep) || jual || ulas ? null : [el('h3', {}, 'Tokoh di adegan ini'), siapa], judulBenda, benda];
