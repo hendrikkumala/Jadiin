@@ -4,7 +4,7 @@
 import { jadwalKata, pecahKata, AWAL, bingkai, pasangGambar, lamaTampil, CEPAT } from './film.js';
 import { tinggiKalimat } from './tinggi.js';
 import { bertokoh, tulisan } from './ucap.js';
-import { perintahKlip, aksi } from './zaman.js';
+import { perintahKlip, aksi, komposisi } from './zaman.js';
 import { lamaBabak } from './filmaksi.js';
 import { datar } from './bentuk.js';
 import { iklan, adeganIklan, perintahKlipIklan } from './iklan.js';
@@ -25,7 +25,7 @@ export const sudahDipilih = (e) => e.cerita.adegan.some((a) => typeof a.vid === 
 const bawaan = (n) => (n >= 6 ? [0, Math.floor(n / 3), n - 2] : [0, Math.max(1, n - 2)]);
 export function jadiVideo(p, e, a) {
   const m = modeGerak(p, e);
-  return !!a.rekam || m === 'video' || m === 'semi' && (sudahDipilih(e) ? !!a.vid : bawaan(e.cerita.adegan.length).includes(e.cerita.adegan.indexOf(a)));
+  return !!a.rekam || m === 'video' && (a.babak !== 'detail' || !!a.vid) || m === 'semi' && (sudahDipilih(e) ? !!a.vid : bawaan(e.cerita.adegan.length).includes(e.cerita.adegan.indexOf(a)));
 }
 export function tandai(p, e, a, ya) { const l = e.cerita.adegan, kini = l.map((x) => jadiVideo(p, e, x)); l.forEach((x, i) => { x.vid = kini[i]; }); a.vid = ya; e.videoOk = 0; }
 export const adeganVideo = (p, e) => (e.cerita?.adegan || []).filter((a) => jadiVideo(p, e, a));
@@ -56,7 +56,7 @@ const angka = (x) => String(Math.round(x * 2) / 2);
 // Siapa yang mengucapkan tiap kalimat narasinya ('' = narator). Kosong kalau tidak bisa dipasangkan.
 const pengucap = (a) => { const l = (a.ucap || []).flatMap((u) => kalimat(u.teks).map(() => u.siapa)); return l.length === kalimat(a.narasi).length ? l : []; };
 export function perintahVideo(p, e, a, detik) {
-  if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih, aksi(e));
+  if (a.babak) return perintahKlip(p, a, detik || lamaVideo(a).pilih, aksi(e), komposisi(e));
   if (iklan(e)) return perintahKlipIklan(p, e, a, detik || lamaVideo(a).pilih);
   const { pilih: biasa, perlu } = lamaVideo(a), pilih = detik || biasa, skala = Math.min(1, pilih / perlu), k = kalimat(a.narasi), r = adaRencana(a) ? a.rencana.gerak : [];
   const bicara = !!e.edu && a.ucap?.some((u) => u.siapa) && r.length === k.length && !!a.suara; // Edukasi: tokohnya yang menjelaskan, jadi mulutnya ikut bergerak

@@ -11,6 +11,7 @@ import { jejak } from './buku.js';
 import { simpanBerkas, hapusFoto, urlFoto, gambarFoto } from './foto.js';
 import { suasanaUntuk } from './musik.js';
 import { siapkan, pasangEfek, kunciMusik, lukis, buatVideo, bisaBuat, TIDAK_BISA, bacaSuara, ukurSuara, sinkron, buang } from './film.js';
+import { potonganFilm } from './filmzaman.js';
 import { efekAdegan, kunciEfek } from './efek.js';
 import { kameraSemua, punyaKamera } from './kamera.js';
 import { alatVideo } from './kartuvideo.js';
@@ -222,13 +223,13 @@ export function layarVideo(p, e, k) {
   // Garis waktu: potongan gambar selebar lamanya, dan jarumnya adalah geseran di atasnya.
   const potongan = el('div', { class: 'potongan', 'aria-hidden': 'true' });
   let ruas = [], kini = -1;
-  const gambarRuas = () => { const l = [...f.babak.map((b, i) => [i ? b.mulai : 0, e.cerita.adegan[i], i]), ...(f.durasi - f.babak.at(-1).mulai - f.babak.at(-1).lama > 0.6 ? [[f.babak.at(-1).mulai + f.babak.at(-1).lama, null]] : [])]; ruas = l.map(([m]) => m); kini = -1; potongan.replaceChildren(...l.map(([m, a, i], x) => { const d = el('div', {}, a?.foto ? gambarFoto(a.foto) : null, el('b', { class: a ? undefined : 'tutup' }, a ? String(i + 1) : 'Akhir'), a && klipnya(p, e)[i] ? el('i', {}) : null); d.style.width = `${((ruas[x + 1] ?? f.durasi) - m) / f.durasi * 100}%`; return d; })); };
+  const gambarRuas = () => { const l = [...potonganFilm(f).map(([m, i]) => [m, e.cerita.adegan[i], i]), ...(f.durasi - f.babak.at(-1).mulai - f.babak.at(-1).lama > 0.6 ? [[f.babak.at(-1).mulai + f.babak.at(-1).lama, null]] : [])]; ruas = l.map(([m]) => m); kini = -1; potongan.replaceChildren(...l.map(([m, a, i], x) => { const d = el('div', {}, a?.foto ? gambarFoto(a.foto) : null, el('b', { class: a ? undefined : 'tutup' }, a ? String(i + 1) : 'Akhir'), a && klipnya(p, e)[i] ? el('i', {}) : null); d.style.width = `${((ruas[x + 1] ?? f.durasi) - m) / f.durasi * 100}%`; return d; })); };
   let f = null, pos = 0, jalan = false, sampai = Infinity;
   const tampil = () => { if (f && kanvas.isConnected) { sinkron(f, pos, jalan, () => { if (!jalan) tampil(); }); lukis(c, f, Math.min(pos, f.durasi - 0.01), kanvas.width, kanvas.height); geser.value = pos; waktu.textContent = `${jam(pos)} / ${jam(f.durasi)}`; const n = ruas.findLastIndex((m) => pos >= m - 0.01); if (n !== kini) { potongan.children[kini]?.classList.remove('kini'); potongan.children[kini = n]?.classList.add('kini'); } } };
   // Tab Sampul menampilkan sampulnya di tempat video. Begitu videonya diputar atau digeser, videonya yang tampil lagi.
   const pajang = (x) => { if (x === tonton.children[1]) return; while (tonton.children[1]) tonton.lastChild.remove(); if (x) tonton.append(x); figur.hidden = !!x; };
   // Untuk pengaturan potongan video: pratinjau pindah ke adegan itu.
-  const keAdegan = { lompat: (i) => { hentikan(); pajang(null); if (f) { pos = f.babak[i].mulai + (i ? 0.36 : 0.02); tampil(); } }, putar: (i) => { if (!f) return; pos = f.babak[i].mulai; mulai(f.babak[i].mulai + f.babak[i].lama); kanvas.scrollIntoView({ block: 'nearest' }); }, akhir: () => { hentikan(); pajang(null); if (f) { pos = f.durasi - 0.1; tampil(); } }, berubah: () => hasil(), teks: () => { if (f && !jalan) { const b = f.babak.find((x) => pos < x.mulai + x.lama); pajang(null); if (!b?.kata?.length || pos < b.ucap + 0.2 || pos > b.ucap + b.bicara) pos = saatTeks(); tampil(); } } };
+  const keAdegan = { lompat: (i) => { hentikan(); pajang(null); if (f) { pos = f.tukar(f.babak[i].mulai + (i ? 0.36 : 0.02)); tampil(); } }, putar: (i) => { if (!f) return; const s = f.silang.find((x) => x.i === i || x.i + 1 === i); pos = f.tukar(f.babak[i].mulai); mulai(s ? s.mulai + 4 * s.ruas : f.babak[i].mulai + f.babak[i].lama); kanvas.scrollIntoView({ block: 'nearest' }); }, akhir: () => { hentikan(); pajang(null); if (f) { pos = f.durasi - 0.1; tampil(); } }, berubah: () => hasil(), teks: () => { if (f && !jalan) { const b = f.babak.find((x) => pos < x.mulai + x.lama); pajang(null); if (!b?.kata?.length || pos < b.ucap + 0.2 || pos > b.ucap + b.bicara) pos = saatTeks(); tampil(); } } };
   // Adegan yang sedang dilihat, atau yang berikutnya, tepat saat tulisannya ada.
   const saatTeks = () => { const l = f.babak.filter((b) => b.kata?.length), b = l.find((x) => pos < x.mulai + x.lama) || l.at(-1); return b ? b.ucap + Math.min(0.6, b.bicara / 2) : pos; };
   let intipan = null;

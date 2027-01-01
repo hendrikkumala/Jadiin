@@ -21,7 +21,7 @@ import { pasangKartu, kartuSuara, kartuNarator, suaraSiap, suaraDisetujui, catat
 import { cocokkan, jejak } from './buku.js';
 import { layarBuku, catat, isiUsul } from './layarbuku.js';
 import { layarProduser, lihatDulu } from './produser.js';
-import { prewed, nyata, aksi, urutanGambar, gambarTemu, lamaPw } from './zaman.js';
+import { prewed, nyata, aksi, komposisi, tanpaWajah, NAMA_BABAK, urutanGambar, gambarTemu, lamaPw } from './zaman.js';
 import { lamaFilm, lamaBabak } from './filmaksi.js';
 import { tulisZaman } from './prewed.js';
 import { layarPrewed } from './layarprewed.js';
@@ -343,7 +343,7 @@ async function satuGambar(p, e, b, o) {
     if (milik.some((x) => !x)) throw Object.assign(new Error('Foto produkmu tidak ada lagi di perangkat ini. Buat versi baru, lalu masukkan fotonya lagi.'), { kind: 'tokoh' });
     hasil = await lukis((satu, kirim) => perintahAdegan(p, e, a, catatan, satu, koreksi(p, e, i), kirim), [...milik, ...(gb ? [gb] : [])], { ...o, rasio: RASIO(p), cukupSatu: true, wajib: 1 });
   } else {
-    const a = e.cerita.adegan[b.slice(1)], contoh = await Promise.all(a.siapa.map((n) => ambilWajib(fotoTokoh(p, n)?.id, n)));
+    const a = e.cerita.adegan[b.slice(1)], contoh = tanpaWajah(a) ? [] : await Promise.all(a.siapa.map((n) => ambilWajib(fotoTokoh(p, n)?.id, n)));
     const betul = koreksi(p, e, Number(b.slice(1))), temu = gambarTemu(e.cerita, a)?.foto, baju = temu && await ambilFoto(temu);
     if (temu || a.babak) hasil = await lukis((satu) => perintahAdegan(p, e, a, catatan, satu || !!temu && !baju, betul), baju ? [...contoh, baju] : contoh, { ...o, rasio: RASIO(p), cukupSatu: !!temu });
     else {
@@ -582,9 +582,9 @@ function papan(p, ep, mode = '', k = null) {
   function hitung() {
     tanda();
     const total = adegan.reduce((n, a) => n + detik(a), 0), lamaA = (a) => `${detik(a).toLocaleString('id-ID')} detik`;
-    adegan.forEach((a, i) => { kartu[i].lastChild.textContent = faktaku ? TANDA[nilaiFakta(ep, a)[0]] : !mode ? `${pw ? `${a.babak === 'nikah' ? (a.rekam ? 'Penutup' : 'Pernikahan') : c.zaman[a.zaman].nama}, ` : ''}${lamaA(a)}` : modeSuara && !bersuara(a) ? `${i + 1}. Belum bersuara` : `${i + 1}. ${lamaA(a)}`; if (mode) kartu[i].style.flexGrow = detik(a); });
+    adegan.forEach((a, i) => { kartu[i].lastChild.textContent = faktaku ? TANDA[nilaiFakta(ep, a)[0]] : !mode ? `${pw ? `${namaBabak(a, c)}, ` : ''}${lamaA(a)}` : modeSuara && !bersuara(a) ? `${i + 1}. Belum bersuara` : `${i + 1}. ${lamaA(a)}`; if (mode) kartu[i].style.flexGrow = detik(a); });
     lamanya.textContent = lamaA(adegan[n]);
-    const semua = laga ? Math.round(lamaFilm(ep)) : pw ? Math.round(lamaPw(c.zaman.length - 1, nyata(p))) : Number(ini(total).match(/\d+/)?.[0] || total);
+    const semua = laga ? Math.round(lamaFilm(ep)) : pw ? Math.round(lamaPw(c.zaman.length - 1, nyata(p), komposisi(ep), !!ep.pw.rekam)) : Number(ini(total).match(/\d+/)?.[0] || total);
     info.textContent = `${semua} detik, ${adegan.length} ${album(ep) && !ulas ? 'foto' : 'adegan'}`;
     waktu.textContent = laga ? `Videonya kira-kira ${semua} detik, mengikuti panjang suara naratornya.` : pw ? `Videonya ${semua} detik, termasuk kartu judul dan penutupnya.` : ini(total) || (adegan.every(bersuara) ? `Videonya ${total} detik. Targetnya ${p.durasi} detik.` : `Kira-kira ${lama(c)} detik kalau dibacakan. Targetnya ${p.durasi} detik.`);
   }
@@ -592,7 +592,7 @@ function papan(p, ep, mode = '', k = null) {
     n = i; buka.set(ep.id, i);
     const a = adegan[i];
     if (kartu[i].isConnected) segarkanBilah(p, ep); // tombol di bawah layar mengikuti adegan yang dibuka
-    judul.textContent = pw ? `Adegan ${i + 1}: ${a.babak === 'nikah' ? (a.rekam ? 'Penutup' : 'Pernikahan') : c.zaman[a.zaman].nama}` : `Adegan ${i + 1}`; baju.replaceChildren(...(pw ? a.siapa.map((s) => el('p', {}, el('b', {}, s), `: ${c.zaman[a.zaman].baju_id[c.karakter.findIndex((x) => x.nama === s)]}`)) : [])); nomor.textContent = i + 1; besar.textContent = a.gambar; teks.textContent = a.narasi; narasi.value = tulisan(a); kanvas.replaceChildren(...(a.foto ? [gambarFoto(a.foto, a.gambar)] : [])); kanvas.parentNode?.classList.toggle('foto', !!a.foto);
+    judul.textContent = pw ? `Adegan ${i + 1}: ${namaBabak(a, c)}` : `Adegan ${i + 1}`; baju.replaceChildren(...(pw ? a.siapa.map((s) => el('p', {}, el('b', {}, s), `: ${c.zaman[a.zaman].baju_id[c.karakter.findIndex((x) => x.nama === s)]}`)) : [])); nomor.textContent = i + 1; besar.textContent = a.gambar; teks.textContent = a.narasi; narasi.value = tulisan(a); kanvas.replaceChildren(...(a.foto ? [gambarFoto(a.foto, a.gambar)] : [])); kanvas.parentNode?.classList.toggle('foto', !!a.foto);
     lamanya.textContent = `${detik(a).toLocaleString('id-ID')} detik`;
     batalRekam();
     gambar.textContent = a.gambar || 'Belum ada.';
@@ -611,8 +611,8 @@ function papan(p, ep, mode = '', k = null) {
   function alatAdegan(a, i) {
     if (a.rekam) return k ? [] : [el('div', { class: 'alatgambar' }, el('p', {}, `Direkam sendiri, ${lamaRekam(a)}. Rekamannya tetap di perangkat ini dan tidak dikirim ke AI.`), el('div', { class: 'aksi' }, tombolRekam(p, ep, a)))];
     if (k) return k.sedang.has(`a${i}`) ? [el('p', {}, 'Adegan ini sedang digambar.')] : [];
-    const tokoh = a.siapa.map((s) => [s, fotoTokoh(p, s)]).filter(([, f]) => f);
-    const contoh = !otomatis() && (tokoh.length || bergambar(p, a).length || jual && (a.produk || gambarOrang(c, a)?.foto)) ? el('div', {}, el('p', {}, 'Lampirkan juga gambar contohnya, urutannya seperti ini:'), el('div', { class: 'kecil' }, jual && a.produk ? fotoProduk(ep).map((f, n) => tombol(`Simpan foto produk ${n + 1}`, () => unduhFoto(f, `produk ${n + 1}`), 'tautan')) : null, jual && gambarOrang(c, a)?.foto ? tombol('Simpan gambar pemerannya', () => unduhFoto(gambarOrang(c, a).foto, 'pemeran'), 'tautan') : null, tokoh.map(([s, f]) => tombol(`Simpan gambar ${s}`, () => unduhFoto(f.id, s), 'tautan')), bergambar(p, a).map((b) => tombol(`Simpan gambar ${b.nama}`, () => unduhFoto(b.foto[0], b.nama), 'tautan')), gambarTemu(c, a)?.foto ? tombol('Simpan gambar pertemuannya', () => unduhFoto(gambarTemu(c, a).foto, `${c.judul} ${adegan.indexOf(gambarTemu(c, a)) + 1}`), 'tautan') : null)) : null;
+    const tokoh = (tanpaWajah(a) ? [] : a.siapa).map((s) => [s, fotoTokoh(p, s)]).filter(([, f]) => f);
+    const contoh = !otomatis() && (tokoh.length || tanpaWajah(a) && gambarTemu(c, a)?.foto || bergambar(p, a).length || jual && (a.produk || gambarOrang(c, a)?.foto)) ? el('div', {}, el('p', {}, 'Lampirkan juga gambar contohnya, urutannya seperti ini:'), el('div', { class: 'kecil' }, jual && a.produk ? fotoProduk(ep).map((f, n) => tombol(`Simpan foto produk ${n + 1}`, () => unduhFoto(f, `produk ${n + 1}`), 'tautan')) : null, jual && gambarOrang(c, a)?.foto ? tombol('Simpan gambar pemerannya', () => unduhFoto(gambarOrang(c, a).foto, 'pemeran'), 'tautan') : null, tokoh.map(([s, f]) => tombol(`Simpan gambar ${s}`, () => unduhFoto(f.id, s), 'tautan')), bergambar(p, a).map((b) => tombol(`Simpan gambar ${b.nama}`, () => unduhFoto(b.foto[0], b.nama), 'tautan')), gambarTemu(c, a)?.foto ? tombol('Simpan gambar pertemuannya', () => unduhFoto(gambarTemu(c, a).foto, `${c.judul} ${adegan.indexOf(gambarTemu(c, a)) + 1}`), 'tautan') : null)) : null;
     return [punyaCahaya(p, ep) ? pilihCahaya(p, ep, i) : null, alatGambar(p, ep, `a${i}`, a.foto, `${c.judul} ${i + 1}`, (x) => perintahAdegan(p, ep, a, x, false, koreksi(p, ep, i)), tandaVideo(p, ep, a, k), [pw || jual || ulas ? null : pilihBahan(p, ep, a, () => segarkanBilah(p, ep)), el('div', { class: 'terlihat' }, terlihat)]), contoh].filter(Boolean);
   }
   const terlihat = [el('h3', {}, album(ep) ? (ulas ? 'Foto di adegan ini' : 'Keterangan fotonya') : 'Yang terlihat'), gambar, pw ? [el('h3', {}, 'Bajunya'), baju] : album(ep) || jual || ulas ? null : [el('h3', {}, 'Tokoh di adegan ini'), siapa], judulBenda, benda];
@@ -666,6 +666,7 @@ function ringkasFakta(p, e, buka1) {
     el('p', { class: 'petunjuk' }, `Sumber: ${barisSumber(e)}.${s.sehat ? ` Karena topiknya kesehatan, kartu ini juga memuat tulisan "${INFO_SEHAT}".` : ''} Yang kamu ubah di sini langsung masuk ke video.`));
 }
 
+const namaBabak = (a, c) => (a.babak === 'nikah' ? (a.rekam ? 'Penutup' : 'Pernikahan') : `${c.zaman[a.zaman].nama}${NAMA_BABAK[a.babak] ? `, ${NAMA_BABAK[a.babak]}` : ''}`);
 // Yang perlu direkam pasangannya, semuanya di satu tempat supaya bisa direkam sekali jalan.
 const lamaRekam = (a) => (a.babak.startsWith('dia') ? '4 sampai 6 detik' : '7 sampai 10 detik');
 function daftarRekam(p, e) {

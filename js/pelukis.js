@@ -8,7 +8,7 @@ import { lembarAcuan } from './foto.js';
 import { jadiVideo, adaRencana } from './gerak.js';
 import { tinggiKalimat } from './tinggi.js';
 import { letakKalimat } from './pemeriksa.js';
-import { perintahWajah, perintahZaman, gambarTemu, aksi, JAGA } from './zaman.js';
+import { perintahWajah, perintahZaman, gambarTemu, aksi, komposisi, JAGA } from './zaman.js';
 import { asli, berwajah, fotoAsli } from './wajah.js';
 import { cariTokoh, bajuTokoh, bahanAdegan, kalimatBahan, ciriBahan } from './bahan.js';
 import { berdua } from './momen.js';
@@ -53,7 +53,7 @@ export const bergambar = (p, a) => bahanAdegan(p, a).filter((b) => b.foto?.lengt
 export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a.rencana.awal;
 // kirim = berapa gambar contoh yang dikirim satu per satu; kosong = semuanya.
 export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '', kirim = Infinity) {
-  if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e) });
+  if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e), luas: komposisi(e) });
   if (ulasan(e)) return perintahUlas(p, e, a, gaya(p), { koreksi, catatan: catat(catatan) });
   if (iklan(e)) return perintahIklan(p, e, a, { koreksi, catatan: catat(catatan), n: satu ? 1 : Math.min(kirim, (a.produk ? fotoProduk(e).length : 0) + (gambarOrang(e.cerita, a)?.foto ? 1 : 0)) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;

@@ -1,5 +1,5 @@
 // Layar Tim & provider: tugas -> provider -> model.
-import { jumlahGambar } from './zaman.js';
+import { jumlahGambar, jumlahDetail } from './zaman.js';
 import { kunci, tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, mesinBibir, uang, tersambung, tes, login, daftar, daftarTerbuka, lupakanDaftar, lengkapiHarga } from './provider.js';
 import { ukuranDurasi } from './durasi.js';
@@ -62,9 +62,9 @@ export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bi
   const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * (n + tokohBaru)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip - ucap, ucap)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
-// Prewedding: n kehidupan. Film realistis: semua adegan jadi video, kecuali yang diisi rekaman sendiri. Kartun: semua pertemuan kecuali yang terakhir, ditambah pernikahannya, jadi video.
-export async function kiraPrewed(n, gerak, wajah = 2, rekam = false, laga = false) {
-  const gambar = jumlahGambar(n, rekam, laga), klip = gerak === 'video' ? gambar : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(laga ? [['narator', p.narator.biaya]] : []), ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
+// Prewedding: n kehidupan. Film realistis: semua adegan jadi video, kecuali yang diisi rekaman sendiri dan gambar detail di Komposisi film. Kartun: semua pertemuan kecuali yang terakhir, ditambah pernikahannya, jadi video.
+export async function kiraPrewed(n, gerak, wajah = 2, rekam = false, laga = false, luas = false) {
+  const gambar = jumlahGambar(n, rekam, laga, luas), klip = gerak === 'video' ? gambar - (luas ? jumlahDetail(n, rekam) : 0) : gerak === 'semi' ? n : 0, p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['pelukis', h && h * (gambar + wajah)], ...(laga ? [['narator', p.narator.biaya]] : []), ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip, 0)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
 // Iklan produk: n adegan, tanpa gambar tokoh.

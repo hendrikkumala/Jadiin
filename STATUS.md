@@ -35,10 +35,11 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Terbit di web dan APK #18. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum |
 | **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
+| **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Jadi di cabang `tampilan-baru`, **belum terbit**. Naskahnya dites dengan Penulis asli gratis; gambar dan videonya belum dites dari app |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #20, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
-Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
+Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Dengan Komposisi film: ±$0,17 gambar saja, ±$1,5 untuk Film realistis yang semuanya AI (perkiraan). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
 
 ## Sudah dites
 - Dengan provider tiruan: semua tahap, di layar 320 sampai 1440 piksel.
@@ -52,12 +53,14 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Iklan produk dengan OpenRouter asli, lewat app: air minum kemasan 27 detik (8 gambar GPT Image, 7 klip Mischief 2, narator gratis) dan contoh publik "Kebun Pagi" 17 detik (gambar bergerak). Label kedelapan gambar dan ketujuh klipnya tetap terbaca. Di contoh publik, tulisan kecil di botol yang miring kacau dan dirapikan dengan tangan.
 - Video edukasi dengan OpenRouter asli, lewat app: "Otakmu Lembur" dari topik sampai MP4 60 detik 1080p. 7 gambar, 2 adegan bicara (HeyGen Video), 1 adegan aksi, suara gratis. $0,77 termasuk naskah yang ditulis dua kali dan 4 gambar yang diulang. Sumbernya "Materi sendiri" (CDC dan Kemenkes).
 - Template dan Custom dengan OpenRouter asli, lewat app, $0,26: delapan naskah, dan empat video sampai MP4 (Tahun Baru tanpa kembang api 23 detik, Imlek kuda ke kambing 27 detik, sejarah 38 detik, kereta lawan bus 20 detik; dua yang terakhir dipotong jadi 3 dan 2 adegan).
+- Komposisi film: dua Penulis gratis asli (INTELLECT-4 33 detik, GLM 5.3 dua kali, 71 dan 73 detik) menulis naskahnya lengkap tanpa diulang, $0. GLM 5.3 sempat menukar orangnya di satu kehidupan; sekarang app membetulkannya sendiri. Nemotron 3.5 Super VL kehabisan waktu (lebih dari 150 detik, jawabannya sempat terpotong). Gaya gambarnya lebih dulu diuji di luar app lewat film "Hutan Bambu" (18 detik, pemeran karangan, 10 gambar dan 4 klip, $0,49).
 - Durasi dengan suara gratis asli dan naskah karangan sepanjang jatahnya: 15 detik jadi 14,8, 30 jadi 29,7, dan 90 jadi 83 detik, belum termasuk kartu penutup.
 - Satu gambar mendatar dengan FLUX 3 Klein asli: 1360 x 768, wajahnya tetap sama.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Komposisi film: gambar dan klipnya dari dalam app, versi tegak, versi kartun, dan Pemeriksa yang menilai besar orangnya (model gratis yang bisa melihat gambar sedang penuh saat dicoba).
 - Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; dan Peringkat.
 - Naskah 90 detik, durasi Custom, serta iklan 45 dan 60 detik dengan Penulis asli (jatah katanya baru diuji dengan naskah karangan).
 - Video edukasi: mencari artikel di Wikipedia asli dari dalam app (dari komputer cloud ditolak karena terlalu banyak permintaan; di tes memakai Wikipedia tiruan), dan bentuk Cara membuat, Sejarah, serta untuk anak-anak dengan provider asli.
@@ -82,14 +85,15 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
-2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-3. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
-4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
-5. Perintah lewat chat Produser selain mencatat.
-6. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-7. Versi PC (Windows).
-8. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
+1. Komposisi film: tes gambar dan klip asli (menunggu izin biaya dari pemilik), lalu terbitkan kalau pemilik suka.
+2. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
+3. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
+4. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
+5. Mode otomatis untuk gambar bergerak, dengan batas biaya.
+6. Perintah lewat chat Produser selain mencatat.
+7. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+8. Versi PC (Windows).
+9. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan
 - Sebelum menerbitkan: `node tes/jalan.js` harus lulus semua (`tes/README.md`). Gratis, memakai provider tiruan.

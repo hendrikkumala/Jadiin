@@ -432,11 +432,12 @@ export function bunyiEfek(c, f, pasang, HZ) {
   for (let i = 0, a = 0, b = 0; i < guntur.length; i++) { const s = i / HZ, v = r() * 2 - 1; a += 0.02 * (v - a); b += 0.05 * (a - b); guntur[i] = b * 9 * Math.min(1, s / 0.04) * Math.exp(-s * 1.7) * (1 + 0.5 * Math.sin(s * 19) * Math.sin(s * 7)); }
   const cipratannya = l.some((x) => x?.id === 'percik') && buat(buatPercik(HZ));
   const airnya = buat(basah.subarray(0, Math.floor(HZ * 2.95))), gemuruh = buat(guntur);
+  const ke = (t) => (f.tukar ? f.tukar(t) : t); // adegan yang dipotong berselang-seling: bunyinya ikut pindah
   l.forEach((x, i) => {
     const b = f.babak[i], k = x && DASAR[x.kuat]; if (!x) return;
     if (x.id === 'hujan') { const [s, g] = pasang(airnya, 0), v = 0.05 * k, z = Math.min(f.durasi, b.mulai + b.lama + 0.3); s.loop = true; g.gain.setValueAtTime(0, b.mulai); g.gain.linearRampToValueAtTime(v, b.mulai + 0.4); g.gain.setValueAtTime(v, Math.max(b.mulai + 0.4, z - 0.4)); g.gain.linearRampToValueAtTime(0, z); s.start(b.mulai); s.stop(z); }
-    if (x.id === 'hentak') saat(b, x.kuat).forEach((t) => pasang(dentum, 0.3 * k)[0].start(t));
-    if (x.id === 'percik') { const [s] = pasang(cipratannya, 0.34 * k); s.playbackRate.value = [1, 0.9, 1.1][i % 3]; s.start(Math.max(0, b.mulai - 0.04)); }
-    if (x.id === 'kilat') saat(b, x.kuat).forEach((t) => pasang(gemuruh, 0.3 * k)[0].start(t + 0.12));
+    if (x.id === 'hentak') saat(b, x.kuat).forEach((t) => pasang(dentum, 0.3 * k)[0].start(ke(t)));
+    if (x.id === 'percik') { const [s] = pasang(cipratannya, 0.34 * k); s.playbackRate.value = [1, 0.9, 1.1][i % 3]; s.start(Math.max(0, ke(b.mulai) - 0.04)); }
+    if (x.id === 'kilat') saat(b, x.kuat).forEach((t) => pasang(gemuruh, 0.3 * k)[0].start(ke(t) + 0.12));
   });
 }

@@ -1,5 +1,5 @@
 // Film prewedding: tanpa narator. Tiap kehidupan dibuka kartu hitam dengan benang merah yang makin dekat, dan terikat jadi hati di akhir.
-import { LAMA } from './zaman.js';
+import { LAMA, komposisi } from './zaman.js';
 import { berwajah, TANDA_AI } from './wajah.js';
 import { ruang } from './bentuk.js';
 
@@ -17,7 +17,19 @@ export function waktuZaman(e) {
     babak.push({ mulai: t, lama: a.detik, kartu, ucap: t, bicara: 0, kata: [], potong: [], ganti: null });
     t += a.detik;
   });
-  return { babak, penutup: { mulai: t, lama: LAMA.penutup }, durasi: t + LAMA.penutup };
+  // Komposisi film: dua adegan sendirinya tampil bergantian, masing-masing dua potongan.
+  const silang = komposisi(e) ? l.flatMap((a, i) => (a.babak === 'dia1' && l[i + 1]?.babak === 'dia2' && !a.rekam ? [{ i, mulai: babak[i].mulai, ruas: a.detik / 2 }] : [])) : [];
+  return { babak, silang, penutup: { mulai: t, lama: LAMA.penutup }, durasi: t + LAMA.penutup };
+}
+// Waktu film -> waktu adegannya, dan sebaliknya (potongan kedua dan ketiga bertukar tempat, jadi rumusnya sama untuk dua arah).
+export function tukarWaktu(silang = [], t) {
+  const s = silang.find((x) => t >= x.mulai && t < x.mulai + 4 * x.ruas); if (!s) return t;
+  const n = Math.min(3, Math.floor((t - s.mulai) / s.ruas)), sisa = t - s.mulai - n * s.ruas;
+  return s.mulai + [0, 2, 1, 3][n] * s.ruas + sisa;
+}
+// Potongan yang benar-benar terlihat, urut waktu: [mulai, nomor adegan].
+export function potonganFilm(f) {
+  return f.babak.flatMap((b, i) => { const m = i ? b.mulai : 0, s = f.silang?.find((x) => x.i === i || x.i + 1 === i); return !s ? [[m, i]] : s.i === i ? [[m, i], [s.mulai + s.ruas, i + 1], [s.mulai + 2 * s.ruas, i], [s.mulai + 3 * s.ruas, i + 1]] : []; });
 }
 
 // ---------- Benang merah ----------
@@ -74,7 +86,7 @@ export function lukisPenutup(c, e, k, t, w, h, p) {
 // ---------- Gambar dan teksnya ----------
 const halus = (x) => { const t = jepit(x); return t * t * (3 - 2 * t); };
 export function kameraZaman(a, u) {
-  const k = halus(u), cara = { dia1: a.zaman === 3 ? 'mundur' : 'masuk', dia2: ['kanan', 'kiri', 'kanan', 'masuk', 'kiri', 'kanan'][a.zaman % 6] }[a.babak] || 'masuk';
+  const k = halus(u), cara = { dia1: a.zaman === 3 ? 'mundur' : 'masuk', dia2: ['kanan', 'kiri', 'kanan', 'masuk', 'kiri', 'kanan'][a.zaman % 6], detail: a.zaman % 2 ? 'kiri' : 'kanan' }[a.babak] || 'masuk';
   return { z: cara === 'masuk' ? 1.02 + 0.07 * k : cara === 'mundur' ? 1.1 - 0.07 * k : 1.09, x: cara === 'kiri' ? 1 - 2 * k : cara === 'kanan' ? 2 * k - 1 : 0, y: -0.3 };
 }
 export function teksZaman(c, teks, b, t, w, h) {

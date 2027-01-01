@@ -310,6 +310,17 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Klipnya dipesan dengan bunyi (`generate_audio: true`), kecuali model yang harganya lebih mahal kalau berbunyi (`bunyiMahal`). Bunyinya dipakai pelan di bawah narator.
 - Kelebatan pembuka punya elemen video sendiri di ujung `f.klip`, jadi satu klip bisa tampil di dua waktu. Waktu membuat MP4, dekoder klip yang sudah lewat langsung dilepas.
 
+### "Komposisi film" (permintaan pemilik, 1 Januari 2027: "karakter yang agak memenuhi layar ... di contoh ini pemandangan, komposisi karakter, background lokasi, selendang agak melayang")
+- Pilihan "Komposisi gambarnya" di template Beberapa kehidupan, untuk Kartun dan Film realistis: `e.pw.komposisi = true` (`komposisi(e)`). Tidak ada isinya = "Dekat ke tokoh", perintah lama persis. Aksi romantis tidak ikut. Bawaannya masih "Dekat ke tokoh" sampai hasil aslinya dilihat pemilik.
+- Tiap kehidupan: `luas` (pemandangan, tokoh seperenam tinggi layar), `dia1`, `dia2`, `detail` (tangan, kaki, atau ujung kain, tanpa wajah), `temu`. Jadi `5n + 1` gambar. Kehidupan yang direkam sendiri tetap memakai susunan lama. Lamanya `LAMA_KOMPOSISI`, enam kehidupan tetap di bawah 90 detik.
+- **Pemandangan dan detail digambar tanpa contoh wajah** (`tanpaWajah`). Di tes Hutan Bambu, contoh wajah apa pun membuat tokohnya memenuhi 60 sampai 85% layar. Pemeriksa mengecek orangnya tidak terlalu besar dan wajahnya tidak ikut di gambar detail.
+- Kainnya harus sudah melayang di gambarnya (`ANGIN`): kain yang diam di gambar juga kaku di videonya. Klipnya diminta berangin terus, dan gerakan terakhir diteruskan sampai akhir.
+- **Dua adegan sendirinya dipotong berselang-seling** (`silang` dan `tukarWaktu` di `js/filmzaman.js`): adegannya tetap urut di data, hanya waktu tampilnya yang ditukar. Semua yang membaca waktu film (`lukis`, `sinkron`, pembuat MP4, bunyi efek, garis waktu) lewat `f.tukar`.
+- Gambar detail tidak dijadikan video walau Film realistis, karena tampilnya hanya 1,3 detik.
+- Penulis asli dua kali menukar orang 1 dan orang 2 di satu kehidupan, pernah di ceritanya saja. `yangMana()` membaca siapa yang diceritakan kalimatnya, lalu `rapikanSendiri()` menukarnya kembali tanpa bertanya lagi ke AI. **Cerita dan gerakannya diperiksa sendiri-sendiri.**
+- Perintah pemandangan dan detail tidak menyebut kacamata, kulit, atau topi, supaya Pelukis tidak menambah wajah (`KEPALA`).
+- Kamera videonya bergerak pelan per adegan (diuji di Hutan Bambu dengan pemeran rekaan). Wajah asli tetap memakai kamera paling tenang.
+
 ## Peta kode
 | File | Isi |
 |---|---|

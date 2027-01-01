@@ -4,10 +4,11 @@
 //   gaun = baju pengantin di adegan pernikahan (GAUN). Tidak ada = Penulis yang memilih.
 //   suasana, gaun, benda bisa 'sendiri' = ditulis pengguna di suasanaTeks, gaunTeks, bendaTeks. cerita = "Maunya seperti apa?" (js/mau.js).
 // Kisah kalian bertemu dan Custom tidak memakai e.pw, melainkan e.momen (jenis 'temu' dan 'kisah', js/momen.js) dengan pasangannya sebagai tokoh di p.bahan.
+//   komposisi = true ("Komposisi film", hanya Beberapa kehidupan): tiap kehidupan dibuka pemandangan luas (babak 'luas') dan punya satu gambar detail sebelum bertemu (babak 'detail'), tokohnya tidak memenuhi layar, kainnya tertiup angin, dan dua adegan sendirinya dipotong berselang-seling.
 //   rekam = true (hanya Film realistis): kehidupan terakhir dan penutupnya diisi rekaman pasangan sendiri. Rekamannya tidak pernah dikirim ke AI.
 // Cerita: c.zaman = [{ atas, nama, tahun, baju: [en, en] }] (yang terakhir = pernikahan, tanpa kartu), c.penutup = [baris x4].
 // Aksi romantis: e.pw.aksi = true dan e.pw.benda = benda pengikatnya (BENDA). Pemerannya sama dengan Film realistis (p.gaya = 'film'). Tiap kehidupan punya satu adegan lagi, babak 'dekat', dan ada narator.
-// Adegan: .zaman = nomor zaman, .babak = 'dia1' | 'dia2' | 'temu' | 'dekat' | 'nikah', .detik = lamanya di layar, .narasi = teks di layar (boleh kosong), .tilik = hasil Pemeriksa, .rekam = diisi rekaman (foto = potongan gambar dari rekamannya).
+// Adegan: .zaman = nomor zaman, .babak = 'luas' | 'dia1' | 'dia2' | 'detail' | 'temu' | 'dekat' | 'nikah', .detik = lamanya di layar, .narasi = teks di layar (boleh kosong), .tilik = hasil Pemeriksa, .rekam = diisi rekaman (foto = potongan gambar dari rekamannya).
 //   Aksi romantis: .narasi = kalimat narator (boleh kosong), .aksi = { tekan: kata yang diberi warna emas, rasa: cara membacanya, bunyi: bunyi klipnya, kuat: ada benturan }. c.zaman[i].efek = EFEK.
 import { asli } from './wajah.js';
 import { datar, BINGKAI } from './bentuk.js';
@@ -16,13 +17,19 @@ import { larangan } from './mau.js';
 export const prewed = (e) => !!e?.pw;
 export const nyata = (p) => !!p?.templat && p.gaya === 'film';
 export const aksi = (e) => !!e?.pw?.aksi;
+export const komposisi = (e) => !!e?.pw?.komposisi && !aksi(e);
 export const bisu = (e) => prewed(e) && !aksi(e); // tanpa narator
 export const SUASANA_PW = [['romantis', 'Romantis'], ['lucu', 'Lucu'], ['sendiri', 'Tulis sendiri']];
 export const BATAS = [3, 6];
 // Lama tiap bagian, diambil dari video contoh yang sudah disetujui.
 export const LAMA = { kartu: 1.25, dia: 1.6, temu: 4.2, temuAkhir: 3, nikah: 5.2, penutup: 3.6 };
 export const LAMA_FILM = { ...LAMA, dia: 2.2, temu: 4.8, temuAkhir: 4.8, nikah: 5.4 }; // orang sungguhan butuh waktu sedikit lebih lama untuk dilihat
-export const lamaPw = (n, film = false) => { const l = film ? LAMA_FILM : LAMA; return (n - 1) * (l.kartu + 2 * l.dia + l.temu) + l.kartu + 2 * l.dia + l.temuAkhir + l.nikah + l.penutup; };
+// Komposisi film: tiap adegan sendiri tampil dua kali setengahnya, jadi yang terlihat potongan 1,2 detik. Enam kehidupan tetap di bawah 90 detik.
+export const LAMA_KOMPOSISI = { ...LAMA, luas: 2.2, dia: 2.4, detail: 1.3, temu: 3.6, temuAkhir: 3.2 };
+export const lamaPw = (n, film = false, luas = false, rekam = false) => {
+  const b = film ? LAMA_FILM : LAMA, l = luas ? LAMA_KOMPOSISI : b, z = luas && !rekam ? l : b;
+  return (n - 1) * (l.kartu + (l.luas || 0) + (l.detail || 0) + 2 * l.dia + l.temu) + z.kartu + (z.luas || 0) + (z.detail || 0) + 2 * z.dia + z.temuAkhir + z.nikah + z.penutup;
+};
 export const LAMA_AKSI = { pembuka: 3.8, dia1: 3.4, dia2: 3.2, temu: 4.4, dekat: 4.2, nikah: 4.8, penutup: 3.4 };
 export const lamaAksi = (n) => { const l = LAMA_AKSI, satu = l.dia1 + l.dia2 + l.temu; return l.pembuka + n * satu + (n - 1) * l.dekat + l.nikah + l.penutup; };
 export const BATAS_AKSI = 5; // lebih dari ini videonya lewat dari 90 detik
@@ -54,7 +61,8 @@ export function catatanPasangan(cerita) {
 `;
 }
 export const batasTeks = 8; // kata di layar saat mereka bertemu
-export const jumlahGambar = (n, rekam = false, laga = false) => (laga ? n * 4 : n * 3 + 1) - (rekam ? JUMLAH_REKAM : 0);
+export const jumlahGambar = (n, rekam = false, laga = false, luas = false) => (laga ? n * 4 : n * 3 + 1) + (luas && !laga ? 2 * jumlahDetail(n, rekam) : 0) - (rekam ? JUMLAH_REKAM : 0);
+export const jumlahDetail = (n, rekam = false) => n - (rekam ? 1 : 0); // gambar detail cukup digerakkan app, karena tampilnya hanya 1,3 detik
 export const JUMLAH_REKAM = 4;
 export const KE = ['pertama', 'kedua', 'ketiga', 'keempat', 'kelima', 'keenam'];
 export const CONTOH = [["Chang'an, Tiongkok", '750'], ['Majapahit, Jawa', '1350'], ['Amsterdam, Belanda', '1637'], ['Saint Petersburg, Rusia', '1812'], ['New York, Amerika', '1925'], ['Paris, Prancis', '1889'], ['Sydney, Australia', '1932'], ['Istanbul, Turki', '1560'], ['Kyoto, Jepang', '1700'], ['Jakarta', '2026']];
@@ -71,7 +79,7 @@ export function penutupBawaan(p, e) {
 }
 
 // Pertemuan digambar dulu, karena bajunya dicontoh oleh gambar sendirinya.
-const menyusul = (a) => a.babak === 'dekat' || !!a.babak?.startsWith('dia');
+const menyusul = (a) => a.babak === 'dekat' || a.babak === 'detail' || !!a.babak?.startsWith('dia');
 export const urutanGambar = (c, l) => [...l].sort((a, b) => menyusul(c.adegan[a]) - menyusul(c.adegan[b]) || a - b);
 export const gambarTemu = (c, a) => (menyusul(a) ? c.adegan.find((x) => x.zaman === a.zaman && x.babak === 'temu') : null);
 
@@ -133,8 +141,61 @@ const LENSA = {
   dia1: ['close medium shot, softly blurred lights behind', 'chest up, warm backlight', 'close medium shot', 'three-quarter back view looking over the shoulder, chest up', 'medium shot, slightly low angle', 'medium shot'],
   dia2: ['low angle, chest up', 'dynamic wide shot from the side', 'medium shot', 'low angle, full body', 'medium shot from slightly above', 'medium shot, seen from the side'],
 };
+// ---------- Komposisi film ----------
+// Hasil uji 1 Januari 2027 ("Hutan Bambu", FLUX 3 Klein dan Mischief 2): tokoh di sepertiga layar, ada lapisan di depan, dan kain yang sudah melayang di gambarnya. Kain yang diam di gambar juga kaku di videonya.
+const ANGIN = 'A strong steady wind (indoors: a draft from an open door) catches everything light in this exact moment: scarf, wide sleeves, coat, hem, veil and loose hair are lifted and sweep far to one side in long soft curves, and leaves, petals, dust or snow of this place fly through the air.';
+const LAPIS = 'Three layers of depth: something of this place very close to the lens and out of focus at one edge of the frame, then the characters, then the place going far back behind them.';
+const RUANG = (d) => `The place matters as much as the people: ${d ? 'about half of the frame width' : 'the upper part of the frame'} is open space of the place, never a portrait that fills the frame.`;
+const SINAR = 'Lit like a feature film: one clear main light from the side or from behind, coming from the sun, moon, lanterns or windows of this place, a thin bright rim on hair and fabric edges, soft shadow on the far side of the face, the face stays readable. No flat front light.';
+const SUSUNAN = {
+  dia1: [['dynamic low angle, knees up', 'low angle, knees up, in the middle of a fast turning movement'], ['medium wide shot from the side, full body in motion', 'medium wide shot, full body in motion'], ['medium shot, waist up, three-quarter view', 'medium shot, waist up, three-quarter view']],
+  dia2: [['medium wide shot, waist up, three-quarter view', 'medium shot, waist up, three-quarter view'], ['dynamic low angle, knees up', 'low angle, knees up'], ['medium wide shot, full body, seen from slightly above', 'medium wide shot, full body, seen from slightly above']],
+  temu: [['medium two-shot from the side, chest up, slightly off center, the light of the place glowing between them', 'medium two-shot from the side, waist up'], ['wide two-shot, full body, both small in one third of the frame, the place towering around them', 'wide two-shot, full body, both in the lower third, the place towering above them'], ['medium two-shot, knees up, off center, seen past something blurred in the foreground', 'medium two-shot, knees up, seen past something blurred in the foreground']],
+  nikah: [['wide two-shot, knees up, off center, a wide sky or hall behind them', 'medium wide two-shot, knees up, a tall sky or hall above them']],
+};
+export const tanpaWajah = (a) => a.babak === 'luas' || a.babak === 'detail'; // digambar tanpa contoh wajah
+// Orang 1 membuka kehidupan ganjil, orang 2 yang genap. Gambar detailnya milik yang satunya.
+export const giliran = (babak, i) => (babak === 'luas' ? i % 2 : 1 - i % 2);
+export const NAMA_BABAK = { luas: 'pemandangan', detail: 'detail' };
+const KEPALA = /\b(\w*glasses|hats?|caps?|bonnet|hood|crown|tiara|veil|hair\w*|headscarf|hijab|earrings?|studs?|necklace|cravat|bow tie|head\w*)\b/i;
+// Kalimat yang terbukti di tes: tanpa "latar kabur", karena tempatnya harus terlihat.
+const GAYA_LUAS = GAYA_AKSI.replace(' wide open: shallow depth of field, the background softly out of focus, natural skin with pores and fine hairs', ': natural skin');
+export const susunanKomposisi = (babak, i, d) => (babak === 'luas' ? 'extreme wide shot, the place is the subject' : babak === 'detail' ? 'extreme close-up of a detail, no face' : SUSUNAN[babak][i % SUSUNAN[babak].length][d ? 0 : 1]);
+// Pemandangan luas digambar tanpa contoh wajah: di tes, contoh apa pun membuat tokohnya besar lagi.
+function perintahKomposisi(p, c, a, gaya, { satu, momen, koreksi, catatan }) {
+  const z = c.zaman[a.zaman], k = a.siapa.map((n) => c.karakter.find((x) => x.nama === n)).filter(Boolean), d = datar(p), film = nyata(p), rapi = (t) => bersih(t).replace(/\.+$/, ''), baju = (x) => rapi(z.baju[c.karakter.indexOf(x)]).replace(/[;,.]?\s*(no|without) (eye)?glasses/gi, '').replace(/^(the )?(woman|man|bride|groom|she|he) (wears|is wearing|wearing) /i, '');
+  const sosok = (x) => (film ? sosokFilm(p, x) : sebut(p, x)), siapa = (x) => (k.length > 1 && jk(p, k[0].nama) === jk(p, k[1].nama) ? (x === k[0] ? 'first person' : 'second person') : ORANG[jk(p, x.nama)]), tempat = rapi(a.latar_en);
+  // Yang luas dan yang sangat dekat tidak menyebut wajah, kacamata, atau topi, supaya Pelukis tidak menambahkan wajah.
+  const tanpaKepala = (t) => t.split(/,\s*(?:and )?/).filter((x) => !KEPALA.test(x)).join(', '), rambut = (x) => bersih(x.kunci_en || x.ciri_en).split(/[;,]\s*/).filter((t) => /hair|hijab|headscarf/i.test(t) && !/facial/i.test(t)).join(', ');
+  const awal = film ? GAYA_LUAS : `One frame of an animated romantic feature film. Style: ${gaya}`, sinar = film ? CAHAYA_AKSI : SINAR;
+  const cocok = `Everything fits the place and the year ${bersih(z.tahun)}: clothes, footwear, hair ornaments, buildings, ground and objects.${angkaTahun(z.tahun) < 1700 ? ' Only natural handmade materials, no modern paving, metal gates, glass or plastic.' : ''} All clothes are thick, opaque and modest.`;
+  if (a.babak === 'luas') {
+    const x = k[0];
+    return `${awal}. LANDSCAPE PICTURE: ${tempat}, seen from far away and slightly above. The place is huge and deep, tall things of the place rise beyond the top of the frame, thin haze between the layers, and something of this place is very close to the lens and out of focus in one upper corner. Far away ${d ? 'on the LEFT THIRD' : 'in the LOWER THIRD, a little left of center'} one tiny lone ${ORANG[jk(p, x.nama)]}, a grown adult: the whole body is only ONE SIXTH of the frame height, like a small chess piece in a huge place, seen from behind in three-quarter view${rambut(x) ? `, ${rambut(x)}` : ''}, wearing ${baju(x).replace(/,?\s*(with |and )?(his|her) [^,]*glasses[^,]*/gi, '')}. Action: ${rapi(a.aksi_en)}. ${ANGIN} The place is the subject of this picture, the person is only a small accent. Nobody else is near. ${sinar} ${cocok}${koreksi} ${PENUH(p)}${catatan}`;
+  }
+  if (a.babak === 'detail') {
+    const x = k[0];
+    return `${awal}. EXTREME CLOSE-UP OF A DETAIL: ${rapi(a.aksi_en)}. Only the hands, feet or fabric of one grown adult ${ORANG[jk(p, x.nama)]} and the object fill the picture, the head and face are completely outside the frame. Very shallow focus, the place is a soft blur behind: ${tempat}.${momen ? ' Reference image 1 is another moment of the same film: copy only the clothes and colors of this character and the objects from it, but this is a different, much closer camera.' : ''} Clothes near the hands and feet: ${tanpaKepala(baju(x))}. Wind lifts the edges of the fabric, and small leaves, petals, dust or snow of this place fly past. ${sinar.replace(', the face stays readable', '')} Correct hands with five fingers. ${cocok}${koreksi} No face, no second person. ${PENUH(p)}${catatan}`;
+  }
+  const kamera = susunanKomposisi(a.babak, a.zaman, d);
+  if (k.length < 2) {
+    const kiri = a.babak === 'dia1';
+    return `${awal}. Framing: ${kamera}, the character placed ${d ? `on the ${kiri ? 'LEFT' : 'RIGHT'} THIRD of the frame, facing ${kiri ? 'right' : 'left'} into the open space` : `in the lower ${kiri ? 'left' : 'right'} part of the frame, facing ${kiri ? 'right' : 'left'}`}. ${RUANG(d)} Place: ${tempat}. Only one main character: ${sosok(k[0])}. Reference image 1 shows the face, keep it exactly.${film ? jaga(p, k) : ''}${momen ? ' Reference image 2 is another moment of the same film: copy only the clothes and colors of this character from it, but this is a different moment, a different camera, and the other main character is NOT here.' : ' Ignore the plain shirt and plain background of the reference.'} Clothes: ${baju(k[0])}. Action: ${rapi(a.aksi_en)}. ${ANGIN} ${LAPIS} ${sinar} The character is ${DEWASA}. Correct hands with five fingers. ${MATA} ${cocok}${koreksi} ${PENUH(p)}${catatan}`;
+  }
+  const contoh = satu ? `The reference image shows two faces side by side: on the left ${sosok(k[0])}, on the right ${sosok(k[1])}.` : k.map((x, i) => `Reference image ${i + 1} shows the face of ${sosok(x)}.`).join(' ');
+  return `${awal}. Framing: ${kamera}. The ${siapa(k[0])} on the left, the ${siapa(k[1])} on the right. ${RUANG(d)} Place: ${tempat}. ${contoh} Keep their faces, hairstyles, glasses if any, and skin tones exactly so they are clearly the same two people.${film ? jaga(p, k) : ''} Ignore the plain shirts and plain backgrounds of the references. ${k.map((x) => `The ${siapa(x)} wears ${baju(x)}.`).join(' ')} Action: ${rapi(a.aksi_en)}. ${ANGIN} ${LAPIS} ${sinar} Both are grown adults with natural adult proportions, similar in height. Show each of them exactly once. ${MATA} ${cocok}${koreksi} ${PENUH(p)}${catatan}`;
+}
+// Gerakan kameranya sudah diuji dengan pemeran rekaan. Wajah asli tetap memakai kamera yang paling tenang.
+const KAMERA_KOMPOSISI = { detail: 'The camera drifts very slowly sideways. No face comes into the frame.', luas: 'The person stays small in the frame. The camera glides very slowly forward, the blurred foreground drifts past the lens.', dia1: 'The camera stays low and slides slowly sideways.', dia2: 'The camera drifts slowly closer.', temu: 'The camera moves very slowly around them. They do not kiss.', nikah: 'The camera moves very slowly back and shows more of the place.' };
+function klipKomposisi(p, a) {
+  const tenang = a.siapa.some((n) => asli(p, n));
+  return `Strong steady wind the whole time: light fabric, sleeves, hems and long hair keep rippling and flowing in soft natural waves, small leaves, petals or dust fly past. ${tenang ? 'Slow gentle camera push in.' : KAMERA_KOMPOSISI[a.babak]}
+The last action keeps going until the end of the shot, do not reset or undo it.
+Keep every person exactly the same as in the picture: face, glasses, hair, body shape, size, clothes and colors. Same place, same light${nyata(p) ? '. Photorealistic live-action film footage, natural human motion, real physics, 24 fps film look' : ' and same art style'}. Correct hands, no extra people. No cuts. Nobody talks, mouths stay closed. No text, no captions, no logo.`;
+}
 // momen: gambar pertemuannya ikut dikirim sebagai contoh baju. satu: kedua wajah ada di satu lembar.
-export function perintahZaman(p, c, a, gaya, { satu = false, momen = false, koreksi = '', catatan = '', laga = false } = {}) {
+export function perintahZaman(p, c, a, gaya, { satu = false, momen = false, koreksi = '', catatan = '', laga = false, luas = false } = {}) {
+  if (luas) return perintahKomposisi(p, c, a, gaya, { satu, momen, koreksi, catatan });
   if (laga) return perintahAksi(p, c, a, { satu, momen, koreksi, catatan });
   if (nyata(p)) return perintahFilm(p, c, a, gaya, { satu, momen, koreksi, catatan });
   const z = c.zaman[a.zaman], k = a.siapa.map((n) => c.karakter.find((x) => x.nama === n)).filter(Boolean), baju = (x) => bersih(z.baju[c.karakter.indexOf(x)]);
@@ -145,9 +206,10 @@ export function perintahZaman(p, c, a, gaya, { satu = false, momen = false, kore
   const contoh = satu ? `The reference image shows two faces side by side: on the left ${sebut(p, k[0])}, on the right ${sebut(p, k[1])}.` : k.map((x, i) => `Reference image ${i + 1} shows the face of ${sebut(p, x)}.`).join(' ');
   return `${film} ${tempat} ${contoh} Keep their drawn faces, hairstyles, glasses if any, and skin tones exactly so they are clearly the same two people. Ignore the plain grey shirts of the references. ${k.map((x) => `The ${jk(p, k[0].nama) === jk(p, k[1].nama) ? (x === k[0] ? 'first person' : 'second person') : ORANG[jk(p, x.nama)]} wears ${baju(x)}.`).join(' ')} Action: ${bersih(a.aksi_en)}. Both are ${DEWASA.replace('a grown adult', 'grown adults').replace('normal sized head', 'normal sized heads')}, similar in height. Show each of them exactly once. ${cocok}${koreksi} Style: ${gaya}. Camera: ${a.babak === 'nikah' ? LENSA.temu[3] : LENSA.temu[a.zaman % 6]}. Keep faces in the upper two thirds. ${PENUH(p)}${catatan}`;
 }
-export function perintahKlip(p, a, detik, laga = false) {
+export function perintahKlip(p, a, detik, laga = false, luas = false) {
   const awal = `Animate this picture into one continuous ${detik} second shot, ${datar(p) ? 'horizontal 16:9' : 'vertical 9:16'}. Start exactly from the picture.
 ${bersih((a.rencana?.gerak || []).join(' ') || a.aksi_en)}`;
+  if (luas && !a.rekam) return `${awal}\n${klipKomposisi(p, a)}`;
   if (laga) return `${awal}
 Keep every person exactly the same as in the picture: face, hair, body shape, clothes and colors. Epic live-action historical action romance film, real physics, natural human motion, cinematic motion blur, 24 fps film look. One shot, no cuts. Nobody talks. No blood, nobody gets hurt. No text, no captions, no logo.
 Sound: only realistic sound effects${a.aksi?.bunyi ? `: ${bersih(a.aksi.bunyi).replace(/\.+$/, '')}` : ''}. No music, no voices.`;
