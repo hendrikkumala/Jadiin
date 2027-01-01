@@ -32,7 +32,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   ok('proyek momen dibuat', d.nama === 'Ulang tahun Kirana' && d.templat === 'momen' && d.album === true && e.momen.foto.length === 3 && await berkas() === 3);
   ok('Penulis hanya menerima keterangan', m.calls.length === 1 && /Pertama naik sepeda/.test(t) && /\(tidak ditulis\)/.test(t) && !JSON.stringify(m.calls[0].body).includes('base64') && !(m.cek || []).length && !(m.lukis || []).length);
   ok('satu kalimat per foto, urutannya sama', e.cerita.adegan.length === 3 && e.cerita.adegan.every((a, i) => a.foto === e.momen.foto[i].id && a.narasi.includes(`nomor ${i + 1}`)) && !e.cerita.karakter.length);
-  ok('kartu ucapannya ditulis mengikuti ceritanya', e.cerita.salam.besar === 'Kartu dari Penulis' && e.cerita.salam.kecil === 'Baris kecil dari Penulis' && e.cerita.salam.hias === 'konfeti');
+  ok('kartu ucapannya ditulis mengikuti ceritanya', e.cerita.salam.besar === 'Kartu dari Penulis' && e.cerita.salam.kecil === 'Baris kecil dari Penulis' && e.cerita.salam.hias === 'kilau');
   ok('empat langkah saja', await p.$$eval('.tahap li', (l) => l.map((y) => y.textContent.replace(/\d+/g, '').trim()).join()) === 'Foto,Cerita,Suara,Video', await p.$$eval('.tahap li', (l) => l.map((y) => y.textContent).join()));
   await foto('tahap cerita');
   // Memperbaiki naskah tidak menghapus fotonya.

@@ -4,6 +4,7 @@
 // Iklan, prewedding, album foto, wajah asli, dan adegan bicara selalu tenang: di sana wajah dan labelnya tidak boleh berisiko berubah.
 import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
+import { ulasan } from './ulas.js';
 import { berwajah } from './wajah.js';
 
 export const KAMERA = [['', 'Tenang'], ['putar', 'Memutari tokoh'], ['kejar', 'Mengejar'], ['dekat', 'Mendekat cepat'], ['naik', 'Naik ke atas'], ['goyang', 'Goyang tegang'], ['pelan', 'Mendekat pelan']];
@@ -38,7 +39,7 @@ export function kameraOtomatis(p, e) {
     return lalu = boleh ? x : '';
   });
 }
-export const punyaKamera = (p, e) => !prewed(e) && !iklan(e) && !p.album && !berwajah(p);
+export const punyaKamera = (p, e) => !prewed(e) && !iklan(e) && !ulasan(e) && !p.album && !berwajah(p);
 export const modeKamera = (e) => (e.film ? e.film.kamera || 'tanpa' : 'otomatis'); // sebelum tahap Video, episodenya belum punya pilihan
 export const kameraTerkunci = bicara;
 export function kameraSemua(p, e) {

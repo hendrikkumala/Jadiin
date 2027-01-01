@@ -17,10 +17,11 @@ import { el, alat, tombol } from './ui.js';
 import { prewed, nyata, bisu, aksi, urutanGambar, gambarTemu } from './zaman.js';
 import { momen, album, tanpaIde } from './momen.js';
 import { edukasi, perluFakta, penutupPerlu, nilaiFakta } from './edukasi.js';
+import { ulasan, raguUlas } from './ulas.js';
 import { iklan, fotoProduk, gambarOrang } from './iklan.js';
 
 export const NAMA = ['Ide', 'Cerita', 'Karakter', 'Gambar', 'Suara', 'Video'];
-export const tahapnya = (e) => NAMA.map((n, i) => [i, i ? n : album(e) ? 'Foto' : tanpaIde(e) ? 'Data' : n]).filter(([i]) => (i === 4 ? !bisu(e) : i === 2 ? !album(e) && !iklan(e) : !album(e) || i < 2 || i > 3)); // kartun dan film realistis tanpa narator; album tidak digambar; iklan tanpa tahap Karakter
+export const tahapnya = (e) => NAMA.map((n, i) => [i, i ? n : album(e) && !ulasan(e) ? 'Foto' : tanpaIde(e) ? 'Data' : n]).filter(([i]) => (i === 4 ? !bisu(e) : i === 2 ? !album(e) && !iklan(e) && !ulasan(e) : !album(e) || i < 2 || i > 3)); // kartun dan film realistis tanpa narator; album tidak digambar; iklan tanpa tahap Karakter
 let app = null; // { setujui, mintaIde, tombolGambar, pilihFile, ke, buka, segarkan, catatan }
 export const pasangLangkah = (x) => { app = x; };
 
@@ -62,7 +63,7 @@ function isi(p, e, { lihat, kini, g }) {
   }
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
   const cocok = lihat === 1 && edukasi(e) ? c.adegan.filter((a) => nilaiFakta(e, a)[0] === 'cocok').length : 0;
-  if (lihat === 1) return { teks: album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : iklan(e) ? 'Baca kalimat dan kejadian tiap adegannya. Pastikan semua yang ditulis tentang produkmu benar.' : e.edu ? (perluFakta(e).length || penutupPerlu(e) ? `${[perluFakta(e).length && `${perluFakta(e).length} adegan`, penutupPerlu(e) && 'kartu penutup'].filter(Boolean).join(' dan ')} belum terbukti dari sumbernya. Betulkan dulu yang bertanda.` : [el('b', {}, `${cocok} adegan cocok dengan sumbernya${cocok < c.adegan.length ? `, ${c.adegan.length - cocok} hanya cerita` : ''}.`), ' Pemeriksa bisa salah, jadi kamu yang memutuskan. ', tombol('Kartu penutup', () => document.querySelector('.ringkasfakta')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 'tautan')]) : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju(() => app.setujui(p, e))] };
+  if (lihat === 1) return { teks: ulasan(e) ? (raguUlas(e).length ? 'Ada yang tidak cocok dengan catatanmu. Buka adegan yang bertanda, lalu betulkan.' : 'Baca isinya. Pastikan kelebihan, kekurangan, dan angkanya benar menurutmu.') : album(e) ? 'Baca kalimat tiap fotonya, lalu perbaiki yang kurang pas.' : iklan(e) ? 'Baca kalimat dan kejadian tiap adegannya. Pastikan semua yang ditulis tentang produkmu benar.' : e.edu ? (perluFakta(e).length || penutupPerlu(e) ? `${[perluFakta(e).length && `${perluFakta(e).length} adegan`, penutupPerlu(e) && 'kartu penutup'].filter(Boolean).join(' dan ')} belum terbukti dari sumbernya. Betulkan dulu yang bertanda.` : [el('b', {}, `${cocok} adegan cocok dengan sumbernya${cocok < c.adegan.length ? `, ${c.adegan.length - cocok} hanya cerita` : ''}.`), ' Pemeriksa bisa salah, jadi kamu yang memutuskan. ', tombol('Kartu penutup', () => document.querySelector('.ringkasfakta')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 'tautan')]) : momen(e) ? 'Baca dulu sampai pas untuk orangnya. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.' : prewed(e) ? `Cek kejadian, baju, dan ${aksi(e) ? 'kalimat naratornya' : 'teksnya'}. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.` : 'Baca ceritanya sampai pas. Memperbaiki naskah jauh lebih murah daripada memperbaiki gambar.', tombol: [setuju(() => app.setujui(p, e))] };
   if (lihat === 2) {
     const belum = c.karakter.filter((x) => !fotoTokoh(p, x.nama)), suara = bacaSendiri(p) ? perluSuara(e).filter((s) => !adaContoh(p, s)) : [], n = c.karakter.length, tanya = belum.length && bilahGratis(`#/p/${p.id}/${e.id}`);
     if (tanya) return tanya;
@@ -95,7 +96,7 @@ function isi(p, e, { lihat, kini, g }) {
   }
   if (lihat === 4) {
     if (!suaraDisetujui(p, e)) return { teks: 'Suara tokohnya belum disetujui. Dengarkan contohnya dulu.', tombol: [tombol('Buka tahap Karakter', () => app.ke(e, 2), 'utama')] };
-    const belum = belumI(bersuara), teksSaja = aksi(e) || album(e) || iklan(e) ? tombol('Teks saja, tanpa narator', () => { e.sunyi = e.suaraOk = true; simpan(p, e); app.ke(e, null); }) : null, kata = c.adegan.filter((a) => a.narasi.trim()).length;
+    const belum = belumI(bersuara), teksSaja = aksi(e) || album(e) || iklan(e) || ulasan(e) ? tombol('Teks saja, tanpa narator', () => { e.sunyi = e.suaraOk = true; simpan(p, e); app.ke(e, null); }) : null, kata = c.adegan.filter((a) => a.narasi.trim()).length;
     if (belum.length && bacaSendiri(p)) return { teks: belum.length === kata ? (aksi(e) ? `Narator membacakan ${kata} adegan dengan perasaan. Lama tiap adegan mengikuti suaranya.` : 'Narator membacakan semua adegan.') : `${kata - belum.length} dari ${kata} adegan sudah bersuara.`, tombol: [tombolBacakan(p, e, belum), teksSaja].filter(Boolean) };
     if (belum.length) return { teks: `Rekam atau masukkan suara tiap adegan. ${kata - belum.length} dari ${kata} sudah.`, tombol: [tombol(`Buka adegan ${belum[0] + 1}`, () => { app.buka.set(e.id, belum[0]); app.ke(e, 4); document.querySelector('.periksa')?.scrollIntoView({ block: 'start' }); }, 'utama'), teksSaja].filter(Boolean) };
     return { teks: aksi(e) ? 'Dengarkan dulu. Lama tiap adegan mengikuti suara ini.' : 'Dengarkan dulu. Kalau suaranya diganti nanti, video tokoh yang bicara harus dibuat ulang.', tombol: [ya(() => { e.suaraOk = true; })] };

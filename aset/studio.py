@@ -554,7 +554,16 @@ def piala(m):
     b = [((.34 if i % 2 == 0 else .145) * math.sin(i * math.pi / 5), (.34 if i % 2 == 0 else .145) * math.cos(i * math.pi / 5)) for i in range(10)]
     me = D.meshes.new('bp'); me.from_pydata([(x, 0, z) for x, z in b] + [(0, -.1, 0), (0, .1, 0)], [], [(i, (i + 1) % 10, 10) for i in range(10)] + [((i + 1) % 10, i, 11) for i in range(10)]); o.append(put(me, m['orange'], False, (0, -.84, .62), (-9, 0, 0)))
     group(o, (0, 0, .2), (0, 0, 10)); return (0, -8, 2.0), 4.0
-ICON = dict(lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def bintang(m):
+    # Bintang penilaian dari kuningan di atas dudukan kayu, dengan dua bintang kecil di sampingnya.
+    emas = mat('emasb', (.95, .62, .2), .2, 1, coat=.3); hitam = m['black']; o = [box(m['wood'], (3.3, 1.1, .34), (0, 0, -1.3), bevel=.05), box(m['orange'], (1.0, .03, .17), (0, -.555, -1.3), bevel=.01)]
+    def satu(r, x, y, z, bahan, putar):
+        b = [((r if i % 2 == 0 else r * .47) * math.sin(i * math.pi / 5), (r if i % 2 == 0 else r * .47) * math.cos(i * math.pi / 5)) for i in range(10)]
+        me = D.meshes.new('bt'); me.from_pydata([(p, 0, q) for p, q in b] + [(0, -r * .27, 0), (0, r * .27, 0)], [], [(i, (i + 1) % 10, 10) for i in range(10)] + [((i + 1) % 10, i, 11) for i in range(10)])
+        return [put(me, bahan, False, (x, y, z), (-5, putar, 0)), cyl(hitam, .045, z + 1.2 - r * .5, (x, y + .02, (z - 1.2 - r * .5) / 2 + .02), b=.008)]
+    o += satu(1.12, 0, -.05, .42, emas, 0) + satu(.56, -1.16, .12, -.22, emas, -10) + satu(.56, 1.16, .12, -.22, emas, 10)
+    group(o, (0, 0, .12), (0, 0, 12)); return (0, -8, 1.9), 4.0
+ICON = dict(bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

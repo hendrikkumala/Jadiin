@@ -2,15 +2,17 @@
 import { awalIklan } from './layariklan.js';
 import { awalEdukasi } from './layaredukasi.js';
 import { awalMomen } from './layarmomen.js';
+import { awalUlas } from './layarulas.js';
 import { awalPrewed } from './layarprewed.js';
 import { el } from './ui.js';
 
 // [id, nama, gambar di aset/film, isian awal]. Template yang punya isian awal melanjutkannya di halamannya sendiri (#/<id>).
 export const POSTER = [
   ['', 'Cerita', 'contoh', null],
+  ['momen', 'Ucapan & momen', 'contoh-momen', awalMomen],
+  ['ulas', 'Review & banding', 'contoh-ulasan', awalUlas],
   ['edukasi', 'Edukasi & sejarah', 'contoh-edukasi', awalEdukasi],
   ['iklan', 'Iklan produk', 'contoh-iklan', awalIklan],
-  ['momen', 'Ucapan & momen', 'contoh-momen', awalMomen],
   ['prewed', 'Prewedding', 'contoh-prewed', awalPrewed],
 ];
 export const posterOf = (id) => POSTER.find(([v]) => v === id) || POSTER[0];

@@ -7,6 +7,7 @@
 import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
 import { edukasi } from './edukasi.js';
+import { ulasan } from './ulas.js';
 import { larangan } from './mau.js';
 
 // [id, nama, icon, jenis cerita, musik, hiasan kartu, ajakan]. Isinya hanya bawaan: semuanya bisa diubah pengguna atau idenya.
@@ -27,9 +28,9 @@ export const NADA = [['haru', 'Hangat', 'hangat dan tulus, menyentuh tanpa cenge
 export const ACARA = ['Wisuda', 'Kelahiran', 'Pernikahan', 'Pindah rumah', 'Hari Ibu', 'Hari Ayah', 'Hari Guru', 'Buka toko', 'Nyepi', 'Waisak', 'Diwali', 'Pensiun', 'Lekas sembuh', 'Terima kasih pelanggan'];
 export const BATAS_FOTO = [3, 12];
 export const momenOf = (id) => MOMEN.find(([m]) => m === id) || MOMEN[0];
-export const momen = (e) => !!e?.momen, album = (e) => e?.momen?.album === true;
-export const tanpaIde = (e) => prewed(e) || momen(e) || iklan(e) || edukasi(e); // isinya dari formulir, jadi tidak lewat tahap Ide
-export const fotoAlbum = (e) => (album(e) ? e.momen.foto.map((f) => f.id) : []);
+export const momen = (e) => !!e?.momen, album = (e) => e?.momen?.album === true || e?.ulas?.album === true;
+export const tanpaIde = (e) => prewed(e) || momen(e) || iklan(e) || edukasi(e) || ulasan(e); // isinya dari formulir, jadi tidak lewat tahap Ide
+export const fotoAlbum = (e) => (!album(e) ? [] : e.ulas ? e.ulas.benda.flatMap((b) => b.foto) : e.momen.foto.map((f) => f.id));
 
 // ---------- Tahun dan shio, dihitung app supaya AI tidak salah ----------
 const SHIO = ['Tikus', 'Kerbau', 'Macan', 'Kelinci', 'Naga', 'Ular', 'Kuda', 'Kambing', 'Monyet', 'Ayam', 'Anjing', 'Babi'];

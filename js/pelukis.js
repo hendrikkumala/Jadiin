@@ -1,6 +1,7 @@
 // Pelukis: menyusun perintah gambar dan mengirimnya ke provider pilihan pengguna.
 import { kunci, tim } from './simpan.js';
 import { SENDIRI, gayaDari } from './gaya.js';
+import { ulasan, perintahUlas } from './ulas.js';
 import { iklan, perintahIklan, gambarOrang, fotoProduk } from './iklan.js';
 import { PROV, kepala, gagal, uang, daftar, hargaGambar, tersambung, MESIN_WAJAH, MESIN_PRODUK } from './provider.js';
 import { lembarAcuan } from './foto.js';
@@ -51,6 +52,7 @@ export const pakaiAwal = (p, e, a) => jadiVideo(p, e, a) && adaRencana(a) && !!a
 // kirim = berapa gambar contoh yang dikirim satu per satu; kosong = semuanya.
 export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = '', kirim = Infinity) {
   if (a.babak) return perintahZaman(p, e.cerita, a, gaya(p), { satu, momen: !satu && !!gambarTemu(e.cerita, a)?.foto, koreksi, catatan: catat(catatan), laga: aksi(e) });
+  if (ulasan(e)) return perintahUlas(p, e, a, gaya(p), { koreksi, catatan: catat(catatan) });
   if (iklan(e)) return perintahIklan(p, e, a, { koreksi, catatan: catat(catatan), n: satu ? 1 : Math.min(kirim, (a.produk ? fotoProduk(e).length : 0) + (gambarOrang(e.cerita, a)?.foto ? 1 : 0)) });
   const t = a.siapa.map((n) => e.cerita.karakter.find((k) => k.nama === n)).filter(Boolean), ciri = (k) => `${bersih(k.nama)}, ${bersih(k.ciri_en || k.ciri)}`;
   const siapa = !t.length ? 'No characters in this picture, only the place and objects.'

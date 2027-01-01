@@ -68,7 +68,7 @@ export function angka(t, longgar = false) {
   for (const [, n, k] of s.matchAll(/(\d+(?:,\d+)?)\s*(ribu|juta|miliar|triliun)/g)) out.add(Math.round(Number(n.replace(',', '.')) * { ribu: 1e3, juta: 1e6, miliar: 1e9, triliun: 1e12 }[k]));
   return out;
 }
-const angkaAsing = (kalimat, sumber) => { const ada = angka(sumber); return [...angka(kalimat, true)].filter((n) => !ada.has(n)); };
+export const angkaAsing = (kalimat, sumber) => { const ada = angka(sumber); return [...angka(kalimat, true)].filter((n) => !ada.has(n)); };
 export const sumberOf = (e, no) => e.edu.sumber[no - 1];
 // Keadaan fakta satu adegan: [status, penjelasan]. cerita = tidak ada fakta di dalamnya, cocok = ada sumbernya, basi = berubah sejak dicek, tanpa = perlu dibetulkan.
 export function nilaiFakta(e, a) {

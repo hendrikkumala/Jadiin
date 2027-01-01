@@ -4,11 +4,12 @@
 // Iklan, prewedding, dan album foto tidak memakai ini: dua yang pertama punya aturan cahaya sendiri, album memakai foto aslinya.
 import { prewed } from './zaman.js';
 import { iklan } from './iklan.js';
+import { ulasan } from './ulas.js';
 
 export const CAHAYA = [['kota', 'Kota malam'], ['kamar', 'Kamar malam'], ['alam', 'Malam di alam'], ['senja', 'Senja atau pagi'], ['siang', 'Siang'], ['tegang', 'Tegang'], ['biasa', 'Biasa']];
 export const NAMA_CAHAYA = Object.fromEntries(CAHAYA);
 export const sahCahaya = (x) => (typeof x === 'string' && Object.hasOwn(NAMA_CAHAYA, x) ? x : '');
-export const punyaCahaya = (p, e) => !prewed(e) && !iklan(e) && !p.album;
+export const punyaCahaya = (p, e) => !prewed(e) && !iklan(e) && !ulasan(e) && !p.album;
 
 // ---------- Dipilih otomatis ----------
 // Aturan biasa dari kata, bukan AI. Patokannya latar_en, karena di sana Penulis menulis tempat dan waktunya. Menambah kata: tambahkan juga contohnya di tes/t39.js.

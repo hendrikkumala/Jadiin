@@ -43,6 +43,10 @@ export function alatVideo(p, e, { tampil, hasil, suara, susun, layar, keAdegan, 
     if (jual) {
       const s = e.cerita.salam, set = (k, v) => { const ada = !!s.besar; s[k] = v; catat(); if (!!s.besar !== ada) susun(); else { tampil(); hasil(); } }, lihat = () => keAdegan.akhir();
       tutup.push('Kartu penutup', isian('salam', 'Nama di kartu penutup', s.besar, 60, (v) => set('besar', v), 'Kosongkan kalau tidak mau ada kartu penutup.'), isian('salam2', 'Slogan', s.kecil, 80, (v) => set('kecil', v)), isian('salam3', 'Ajakan', s.ajakan || '', 40, (v) => set('ajakan', v), 'Misalnya nomor WhatsApp atau nama toko.'), segmen('hias', 'Hiasan penutup', HIAS_IKLAN, s.hias, (v) => { set('hias', v); lihat(); }), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', lihat)));
+    } else if (e.ulas) {
+      const s = e.cerita.salam, set = (f) => { f(); catat(); tampil(); hasil(); };
+      l[0].append(el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film.papan !== false, onchange: (x) => ubah('papan', x.target.checked) }), el('span', {}), 'Nama dan poinnya'));
+      tutup.push('Judul dan kartu penutup', isian('judulfilm', 'Judul di awal video', e.cerita.judul, 60, (v) => set(() => { e.cerita.judul = v.trim() || e.cerita.judul; })), isian('salam', 'Tulisan besar di kartu penutup', s.besar, 60, (v) => set(() => { s.besar = v.trim() || e.cerita.judul; })), isian('salam2', 'Putusannya', s.kecil, 110, (v) => set(() => { s.kecil = v.trim(); }), 'Skor dan daftarnya mengikuti tulisan layar di tahap Cerita.'), el('div', { class: 'aksi' }, tombol('Lihat kartu penutup', () => keAdegan.akhir())));
     } else if (e.edu) {
       const s = e.cerita.salam, set = (f) => { f(); catat(); tampil(); hasil(); }, lihat = () => keAdegan.akhir();
       l[0].append(el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: e.film.papan !== false, onchange: (x) => ubah('papan', x.target.checked) }), el('span', {}), 'Tulisan penting'));

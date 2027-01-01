@@ -16,6 +16,8 @@ import { LAMA_SALAM, lukisSalam } from './salam.js';
 import { LAMA_EDU, lukisPapan, lukisTutupEdu } from './filmedukasi.js';
 import { sampul, lukisSampul, KILAS } from './sampul.js';
 import { iklan } from './iklan.js';
+import { duaSisi } from './ulas.js';
+import { LAMA_ULAS, lukisDua, lukisUlas, lukisTutupUlas } from './filmulas.js';
 import { LAMA_TUTUP, PUDAR_IKLAN, keKetukan, kameraIklan, berfilter, lukisFilter, lukisPenutupIklan } from './filmiklan.js';
 export { pasangGambar };
 
@@ -127,7 +129,7 @@ export async function siapkan(p, e, atur, video = []) {
     const tengah = kata.slice(0, -1).map((k, j) => [Math.abs((kata[j + 1].dari - ucap) / bicara - 0.52) + (/[.!?…,]["”']?$/.test(k.teks) ? 0 : 0.3), kata[j + 1].dari]).sort((q, z) => q[0] - z[0])[0];
     return { mulai, lama, ucap, bicara, u, kata, potong: potongTeks(kata), ganti: !jual && bicara > 3.4 && tengah ? tengah[1] - 0.12 : null };
   });
-  const salam = !pw && e.cerita.salam?.besar ? { mulai: t, lama: jual ? LAMA_TUTUP : e.cerita.salam.edu ? LAMA_EDU : LAMA_SALAM } : null;
+  const salam = !pw && e.cerita.salam?.besar ? { mulai: t, lama: jual ? LAMA_TUTUP : e.cerita.salam.ulas ? LAMA_ULAS : e.cerita.salam.edu ? LAMA_EDU : LAMA_SALAM } : null;
   const f = { p, e, atur, babak, gambar, salam, durasi: pw ? pw.durasi : t + (salam?.lama || 0), get judul() { return e.cerita.judul; }, penutup: pw?.penutup, nyata: zaman && nyata(p), laga, jual, pudar };
   if (laga) { f.kilat = pw.kilat; f.hentak = hentakan(f); f.sapuan = sapuan(f); }
   const sedikit = !laga && klip.filter(Boolean).length <= 6; // lebih dari itu, HP tidak sanggup membuka semuanya sekaligus: dibuka saat hampir tampil
@@ -290,6 +292,7 @@ function kamera(f, i, t) {
 function kameraAlbum(f, i, t) { const b = f.babak[i], u = Math.min(1.1, Math.max(0, (t - b.mulai) / b.lama)); return { z: i % 2 ? 1.09 - 0.07 * u : 1.02 + 0.07 * u, x: 0, y: -0.2 }; }
 const pasang = (c, f, g, w, h, k) => (f.p.album || datar(f.atur) || datar(f.p) ? pasangLuas(c, g, w, h, k, !!f.p.album) : pasangGambar(c, g, w, h, k));
 function gambarBabak(c, f, i, t, w, h) {
+  if (duaSisi(f.e.cerita.adegan[i])) { denganGerak(c, f, i, t, w, h, () => lukisDua(c, f, i, t, w, h)); return; }
   const v = tampakKlip(f, i, t) && (f.ekspor?.[i] || f.klip[i].v.readyState > 1 && f.klip[i].v);
   const k = v ? bingkai(f.klip[i].atur) : f.p.album ? kameraAlbum(f, i, t) : f.jual ? kameraIklan(f.babak[i], i, t, i === f.babak.length - 1) : kamera(f, i, t);
   denganGerak(c, f, i, t, w, h, () => denganKamera(c, k, w, h, () => pasang(c, f, v || f.gambar[i], w, h, k)));
@@ -307,7 +310,7 @@ export function lukis(c, f, t, w, h) {
   if (f.laga) { lukisAksi(c, f, i, t, w, h); return; }
   if (f.penutup) { lukisZaman(c, f, i, t, w, h); return; }
   if (f.jual && f.salam && t >= f.salam.mulai) { c.globalAlpha = 1; c.imageSmoothingQuality = 'high'; gambarBabak(c, f, i, t, w, h); lukisFilter(c, f, t, w, h); lukisPenutupIklan(c, f, t, w, h); return; }
-  if (f.salam && t >= f.salam.mulai) { if (t < f.salam.mulai + 0.5) { c.globalAlpha = 1; gambarBabak(c, f, i, t, w, h); } (f.e.cerita.salam.edu ? lukisTutupEdu : lukisSalam)(c, f, t, w, h); if (berwajah(f.p)) tandaAi(c, f, t, w, h); return; }
+  if (f.salam && t >= f.salam.mulai) { if (t < f.salam.mulai + 0.5) { c.globalAlpha = 1; gambarBabak(c, f, i, t, w, h); } (f.e.cerita.salam.ulas ? lukisTutupUlas : f.e.cerita.salam.edu ? lukisTutupEdu : lukisSalam)(c, f, t, w, h); if (berwajah(f.p)) tandaAi(c, f, t, w, h); return; }
   const b = f.babak[i], x = i ? (t - b.mulai) / f.pudar : 1;
   c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (x < 1) { gambarBabak(c, f, i - 1, t, w, h); c.globalAlpha = halus(x); }
@@ -322,6 +325,7 @@ export function lukis(c, f, t, w, h) {
   if (berfilter(f.atur)) lukisFilter(c, f, t, w, h);
   lukisEfek(c, f, i, t, w, h, x < 1 ? halus(x) : 1);
   if (f.atur.teks) takarir(c, f, t, w, h);
+  if (f.e.ulas) lukisUlas(c, f, i, t, w, h);
   if (f.e.edu) lukisPapan(c, f, i, t, w, h, (x) => (tampakKlip(f, i, x) ? { ...bingkai(f.klip[i].atur), klip: true } : kamera(f, i, x)));
   if (f.atur.judul) kartuJudul(c, f, t, w, h);
   if (berwajah(f.p)) tandaAi(c, f, t, w, h);

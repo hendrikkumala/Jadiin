@@ -12,6 +12,8 @@ import { larangan, mauDari } from './mau.js';
 import { prewed } from './zaman.js';
 import { tilikGambar, sudahDitilik, temuanZaman } from './prewed.js';
 import { iklan } from './iklan.js';
+import { ulasan } from './ulas.js';
+import { tilikUlas, sudahDitilikUlas, temuanUlas } from './naskahulas.js';
 import { tilikProduk, sudahDicek, temuanIklan } from './naskahiklan.js';
 import { datar } from './bentuk.js';
 import { kameraAdegan, NAMA_KAMERA } from './kamera.js';
@@ -44,7 +46,7 @@ const letakBenar = (b, letak) => (letak === 'meja' && PERABOT.test(b.nama.trim()
 const letakS = arr(obj({ benda: S, letak: en(Object.keys(LETAK)), rinci_en: S }));
 const CATATAN = obj({ benda: arr(obj({ nama: S, ciri_en: S, tunggal: B, tampak: arr(I) })), mula: letakS,
   adegan: arr(obj({ nomor: I, waktu: en(WAKTU), saat: letakS, akhir: letakS, masalah: S, aksi_en: S, gambar: S, narasi: S })) });
-export const adaCatatan = (c) => !!c.zaman || !!c.produk || !!c.benda?.length && c.adegan.every((a) => a.catat && a.catat.teks === a.narasi);
+export const adaCatatan = (c) => !!c.zaman || !!c.produk || c.adegan.some((a) => a.ulas) || !!c.benda?.length && c.adegan.every((a) => a.catat && a.catat.teks === a.narasi);
 const disebut = (a, nama) => kecil(a.narasi).includes(kecil(nama).split(/\s+/)[0].replace(/-.*/, ''));
 const cari = (l, nama) => (l || []).find((x) => kecil(x.benda) === kecil(nama));
 const sebelum = (c, i) => (i ? c.adegan[i - 1].catat?.akhir : c.mula) || [];
@@ -139,7 +141,7 @@ const bicaranya = (a) => (a.cara === 'bicara' && a.awal ? pembicaraUtama(a)?.sia
 // Barang yang dilarang pengguna ("tanpa ...") dicari di tiap gambar, karena Pelukis suka menambahkannya sendiri.
 const tidakMau = (e) => larangan(mauDari(e)).kata;
 const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : []), ...(tidakMau(e).length ? [tidakMau(e)] : [])]);
-export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
+export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : ulasan(e) ? sudahDitilikUlas(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
 // Letak kepala, 0–1 dari tepi atas. Dipakai supaya tulisan penting di Video edukasi tidak menutupi wajah.
@@ -171,9 +173,9 @@ export async function periksaGambar(p, e, o) {
   if (!adaCatatan(c)) { o.kabar?.('Pemeriksa mencatat letak benda di naskah'); terapkanDiam(p, e, await buatCatatan(p, e, o)); }
   let n = 0;
   const l = belum();
-  const lihat = async (a) => { o.kabar?.(`Pemeriksa melihat gambar, ${++n} dari ${l.length}`); await (prewed(e) ? tilikGambar(e, a, o) : iklan(e) ? tilikProduk(e, a, o) : lihatGambar(p, e, a, o)); };
+  const lihat = async (a) => { o.kabar?.(`Pemeriksa melihat gambar, ${++n} dari ${l.length}`); await (prewed(e) ? tilikGambar(e, a, o) : ulasan(e) ? tilikUlas(p, e, a, o) : iklan(e) ? tilikProduk(e, a, o) : lihatGambar(p, e, a, o)); };
   if (l.length) { o.kabar?.('Pemeriksa melihat gambarnya satu per satu'); await bersama(l, 3, lihat); }
-  if (prewed(e) || iklan(e)) return;
+  if (prewed(e) || iklan(e) || ulasan(e)) return;
   // Yang sudah difilmkan tidak bisa diubah, dan benda yang muncul sekilas harus hilang: catatan dan perintah gambarnya disusun ulang.
   const buang = selintas(c, terlihat(c)).filter(({ i, k }) => !terkunci(c.adegan[i]) && c.adegan[i].catat.saat[k].letak !== 'tidak ada');
   const beda = c.adegan.some((a, i) => terkunci(a) && a.lihat && temuan(p, e, i).some((x) => x.k !== undefined && a.lihat.benda[x.k].letak !== 'tidak ada'));
@@ -185,6 +187,7 @@ function terapkanDiam(p, e, x) { const m = terapkan(p, e, x); e.cerita.nyambung 
 // Temuan dihitung dari catatan dan hasil melihat, jadi selalu sesuai keadaan sekarang. berat = penonton akan bingung.
 export function temuan(p, e, i) {
   if (prewed(e)) return temuanZaman(e, i);
+  if (ulasan(e)) return temuanUlas(p, e, i);
   if (iklan(e)) return temuanIklan(e, i);
   const c = e.cerita, a = c.adegan[i], l = a.lihat, out = [], tambah = (berat, masalah, saran = '', k) => out.push({ i, berat, masalah, saran, k });
   if (!a.foto || !l || l.foto !== a.foto || !c.benda || a.biar === a.foto) return out;
