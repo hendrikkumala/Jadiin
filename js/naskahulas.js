@@ -11,7 +11,7 @@ const S = { type: 'string' }, B = { type: 'boolean' }, en = (l) => ({ type: 'str
 const teks = (v, n = 1200) => String(v ?? '').trim().slice(0, n), kutip = (t) => `<<<${String(t).replace(/<<<|>>>/g, '')}>>>`, pendek = (t, n) => { const x = teks(t, 200).replace(/[.;,]+$/, ''); return x.length <= n + 6 ? x : x.slice(0, n).replace(/\s+\S*$/, ''); };
 const ARAH = {
   review: 'Ulasan jujur tentang satu hal, seperti teman yang bercerita apa adanya.',
-  banding: 'Perbandingan yang adil. Tiap poin dijelaskan untuk keduanya dengan ukuran yang sama, lalu disebut siapa yang unggul atau seri.',
+  banding: 'Perbandingan yang adil. Hal yang tertulis untuk KEDUANYA dibandingkan dengan ukuran yang sama, lalu disebut siapa yang unggul atau seri. Kalau hal seperti itu sudah habis, adegan perbandingan sisanya mengadu kelebihan yang BERBEDA: satu kelebihan yang pertama lawan satu kelebihan yang kedua, dua-duanya dari catatan, judulnya "Nilai plus", dan hasilnya seri.',
   peringkat: 'Hitung mundur yang bikin penasaran, dari posisi paling bawah sampai nomor satu. Tiap peserta disebut nomornya, namanya, dan satu alasan yang jelas.',
   bebas: 'Bentuknya bebas mengikuti keinginan pengguna. Kamu yang menentukan jenis tiap adegannya.',
 };
@@ -31,6 +31,7 @@ JUJUR, aturan yang paling penting:
 - Harga, angka, ukuran, kandungan, nilai, dan hasil uji HANYA dari catatan atau data pengguna di atas. Tidak ada di sana = tidak disebut.
 - Pengalaman memakai, membeli, atau mencoba hanya boleh ditulis kalau pengguna sendiri yang menceritakannya. Jangan menulis seolah pengguna sudah memakainya.
 - Kelebihan dan kekurangan diambil dari catatannya. Kalau catatannya sedikit, jelaskan hal yang sama lebih dalam: apa artinya untuk pemakainya. Kalau tidak ditulis sama sekali, pakai hanya sifat umum yang semua orang tahu, tanpa angka, dan masukkan ke "cek".
+- Penonton tidak tahu ada catatan: di narasi, tulisan layar, dan kartu JANGAN menyebut catatan, data, atau hal yang belum diketahui.
 - Kekurangan disampaikan sopan. Jangan menuduh, menghina, atau menjelekkan merek dan orang. Jangan menjanjikan kesehatan atau kesembuhan.
 
 - "adegan": TEPAT ${n} isi, total narasinya sekitar ${kata} kata.${susun ? ` Urutannya sudah ditentukan:\n${susun.map((x, i) => `  ${i + 1}. ${jenisUlas(x.jenis)[2]}${banyak > 1 ? ` (${x.benda.map((b) => m.benda[b].nama).join(' dan ')})` : ''}`).join('\n')}` : ` Mulai dengan pembuka yang bikin penasaran, tutup dengan kesimpulan.
@@ -39,7 +40,7 @@ JUJUR, aturan yang paling penting:
 - "narasi": 1 atau 2 kalimat pendek seperti orang ngobrol, enak dibacakan. Adegan 1 langsung menarik perhatian tanpa salam. Kalimatnya menyambung ke adegan berikutnya.
 - "judul": tulisan pendek di layar, 1 sampai 4 kata, untuk ${pernah.filter(([, , , x]) => x).map(([, nama]) => nama.toLowerCase()).join(', ')}. ${pernah.some(([j]) => j === 'poin') ? 'Di perbandingan isinya nama poinnya. ' : ''}${pernah.some(([j]) => j === 'urut') ? 'Di peringkat isinya alasan singkatnya, paling banyak 6 kata. ' : ''}Kosong untuk pembuka dan kesimpulan.
 - "isi": hanya untuk layar terbagi dua di perbandingan dan kesimpulan: TEPAT 2 tulisan, masing-masing paling banyak 4 kata, berurutan sesuai nomornya. Di kesimpulan isinya "cocok untuk siapa". Selain itu kosong.
-- "menang": di perbandingan, 1 kalau yang pertama lebih unggul di poin itu, 2 kalau yang kedua, 0 kalau seri atau catatannya tidak cukup untuk memutuskan. Selain itu 0.${m.bentuk === 'banding' ? ` ${m.pemenang === 'seri' ? 'Kesimpulannya tidak ada pemenang mutlak: jelaskan siapa cocok dengan yang mana.' : m.pemenang ? `Pengguna sudah memilih pemenangnya: ${kutip(m.benda[m.pemenang].nama)}.` : 'Kesimpulannya sesuai dengan jumlah poin yang dimenangkan.'}` : ''}
+- "menang": di perbandingan, 1 kalau yang pertama lebih unggul di poin itu, 2 kalau yang kedua, 0 kalau seri atau dua kelebihan yang berbeda. Selain itu 0.${m.bentuk === 'banding' ? ` ${m.pemenang === 'seri' ? 'Kesimpulannya tidak ada pemenang mutlak: jelaskan siapa cocok dengan yang mana.' : m.pemenang ? `Pengguna sudah memilih pemenangnya: ${kutip(m.benda[m.pemenang].nama)}.` : 'Kesimpulannya sesuai dengan jumlah poin yang dimenangkan.'}` : ''}
 ${ai ? `- "rupa_en": TEPAT ${banyak} isi, satu untuk tiap nomor: rupanya dalam satu frasa bahasa Inggris (jenis barangnya, bentuk, bahan, warna), sama di semua adegan. Tanpa merek dan tanpa tulisan. Kalau yang dibahas film, lagu, orang, atau hal yang tidak berbentuk, tulis benda atau suasana yang mewakilinya, bukan orang atau tokohnya.
 - "gambar": yang terlihat, 1 kalimat bahasa Indonesia.
 - "latar_en": tempat dan waktunya, 1 kalimat bahasa Inggris.

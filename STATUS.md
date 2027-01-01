@@ -33,6 +33,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Terbit di web dan APK #18 (1 Januari 2027) |
 | **Gerak kamera** (31 Desember 2026): enam gerak, otomatis dari cerita atau dipilih per adegan, untuk video AI dan gambar bergerak | Terbit di web dan APK #18. 4 gerak dites asli ($0,44), Goyang dan Mendekat pelan belum dites di video AI |
 | **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Terbit di web dan APK #18. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum |
+| **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 detik | Jadi di cabang `tampilan-baru`, **belum terbit**, menunggu izin pemilik |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #18, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -49,11 +50,13 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Kalimat album foto dan rencana seminggu dengan Penulis asli: tujuh ide yang nyambung, foto terkirim ke AI: 0. Kurang dari $0,001 per kali.
 - Iklan produk dengan OpenRouter asli, lewat app: air minum kemasan 27 detik (8 gambar GPT Image, 7 klip Mischief 2, narator gratis) dan contoh publik "Kebun Pagi" 17 detik (gambar bergerak). Label kedelapan gambar dan ketujuh klipnya tetap terbaca. Di contoh publik, tulisan kecil di botol yang miring kacau dan dirapikan dengan tangan.
 - Video edukasi dengan OpenRouter asli, lewat app: "Otakmu Lembur" dari topik sampai MP4 60 detik 1080p. 7 gambar, 2 adegan bicara (HeyGen Video), 1 adegan aksi, suara gratis. $0,77 termasuk naskah yang ditulis dua kali dan 4 gambar yang diulang. Sumbernya "Materi sendiri" (CDC dan Kemenkes).
+- Template dan Custom dengan OpenRouter asli, lewat app, $0,24: delapan naskah, dan empat video sampai MP4 (Tahun Baru tanpa kembang api 23 detik, Imlek kuda ke kambing 27 detik, sejarah 38 detik, kereta lawan bus 20 detik; dua yang terakhir dipotong jadi 3 dan 2 adegan).
 - Satu gambar mendatar dengan FLUX 3 Klein asli: 1360 x 768, wajahnya tetap sama.
 - APK di HP Android 16 tiruan, dengan AI tiruan: login lewat browser HP, video masuk galeri, bagikan, cadangan ke Download, tombol kembali, proyek tetap ada setelah aplikasi ditutup.
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; Peringkat; dan lama video 15 detik setelah jatah katanya dikurangi.
 - Video edukasi: mencari artikel di Wikipedia asli dari dalam app (dari komputer cloud ditolak karena terlalu banyak permintaan; di tes memakai Wikipedia tiruan), dan bentuk Cara membuat, Sejarah, serta untuk anak-anak dengan provider asli.
 - Tombol "Gambar otomatis" di paket Gratis: login Pollinations dengan akun asli, apakah saldo gratisnya terbaca, dan berapa saldo yang didapat akun baru (sebagian akun dikunci sampai pembelian pertama), dan login OpenRouter yang langsung melanjutkan ide (baru dites dengan provider tiruan).
 - Gambar dan suara lewat Google, OpenAI, dan Pollinations dengan akun asli.

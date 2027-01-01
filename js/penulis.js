@@ -15,7 +15,7 @@ import { ucapEdukasi, ideEdukasi, aturanEdukasi, pasangEdukasi, penutupEdukasi, 
 import { jenisCerita } from './jeniscerita.js';
 export { hitungKata };
 
-export const DURASI = { 15: { adegan: 3, kata: 33 }, 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
+export const DURASI = { 15: { adegan: 3, kata: 26 }, 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
 const KATA_PER_DETIK = 2.2;
 
 const S = { type: 'string' };

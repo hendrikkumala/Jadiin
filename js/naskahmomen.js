@@ -66,7 +66,7 @@ const ARAH = {
 };
 // Kisah kalian bertemu dan Custom di Prewedding. Pasangannya tokoh dari pengguna (p.bahan), jadi nama dan cirinya sudah dikunci.
 const ARAH_PASANGAN = {
-  temu: 'Ini KISAH NYATA mereka: pertemuan pertama, yang membuat mereka dekat, sampai sepakat menikah. Kejadian, tempat, pekerjaan, keluarga, kota, dan waktunya hanya dari yang ditulis pengguna. Boleh menambah gerakan, cuaca, dan perasaan kecil supaya hidup, tapi jangan menambah kejadian besar atau orang baru. Yang tidak diketahui jangan disebut.',
+  temu: 'Ini KISAH NYATA mereka: pertemuan pertama, yang membuat mereka dekat, sampai sepakat menikah. Kejadian, tempat, pekerjaan, keluarga, kota, dan waktunya hanya dari yang ditulis pengguna. Boleh menambah gerakan, cuaca, dan perasaan kecil supaya hidup, tapi jangan menambah kejadian besar atau orang baru. Yang tidak diketahui jangan disebut: jangan mengisi kekosongannya dengan obrolan, pekerjaan, hadiah, nomor telepon, atau janji yang tidak ditulis. Kisahnya pendek = perlambat kejadian yang ada lewat apa yang mereka lihat dan rasakan.',
   kisah: 'Ini cerita REKAAN dengan mereka berdua sebagai pemeran utama. Dunia, peran, dan kejadiannya mengikuti keinginan pengguna, sebebas apa pun, dan tidak perlu realistis. Satu garis cerita yang jelas: ada yang mereka inginkan, ada halangannya, dan mereka melewatinya berdua.',
 };
 const aturanPasangan = (m) => `Ini VIDEO PREWEDDING pasangan ${kutip(m.untuk)}, diputar di pestanya atau diunggah sebagai kabar bahagia.${tanggalTeks(m.tanggal) ? ` Mereka menikah ${tanggalTeks(m.tanggal)}.` : ''}

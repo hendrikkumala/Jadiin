@@ -71,7 +71,7 @@ const TUTORIAL = {
   },
   async edukasi({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
     await bersih(); await p.poster('edukasi'); await foto('edukasi-1', '.poster [data-v=edukasi]'); await p.goto(`${U}#/edukasi`); await p.waitForSelector('section.edukasi');
-    await p.fill('#ed-topik', 'Bahaya bergadang'); await foto('edukasi-2', '.topikedu, .pilihmomen');
+    await p.fill('#ed-topik', 'Bahaya bergadang'); await foto('edukasi-2', '.pilihmomen');
     await p.click('.bilah .utama'); await p.waitForSelector('.pilihartikel'); await p.locator('.pilihartikel div', { hasText: 'keadaan istirahat' }).locator('input').first().check(); await p.waitForTimeout(400); await foto('edukasi-3', '#ed-sumber .segmen, .pilihartikel');
     await p.fill('#ed-cerita', 'Oto, otak yang disuruh lembur karena Raka bergadang nonton video'); await foto('edukasi-4', '.pasangan .segmen, #ed-cerita');
     await contoh('edukasi'); await tahap((q, e) => { for (const k of ['setuju', 'karakterOk', 'gambarOk', 'suaraOk', 'videoOk']) delete e[k]; }); await p.locator('.papan .adegan > button').nth(3).click(); await p.waitForTimeout(300); await foto('edukasi-5', '.isifakta');

@@ -28,8 +28,8 @@ export const jenisUlas = (id) => JENIS_ULAS.find(([j]) => j === id) || JENIS_ULA
 const teks = (v) => String(v ?? '').trim(), besarkan = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 export const namaUlas = (m) => (m.bentuk === 'banding' ? `${m.benda[0].nama} atau ${m.benda[1].nama}` : m.bentuk === 'review' ? `Review ${m.benda[0].nama}` : besarkan(teks(m.topik))).slice(0, 60);
 export const duaSisi = (a) => a?.ulas?.benda.length === 2;
-// Teks yang diucapkan ditaruh di garis tengah, supaya benda di sisi bawah tidak tertutup.
-export const teksDiTengah = (a) => duaSisi(a) && a.ulas.jenis !== 'buka';
+// Perbandingan: teks yang diucapkan turun sedikit, supaya tidak menutupi wajah di sisi bawah.
+export const teksRendah = (a) => duaSisi(a) && a.ulas.jenis !== 'buka';
 
 // Susunan adegannya dihitung app, jadi videonya tidak pernah kehilangan kekurangan atau kesimpulannya. null = Penulis yang menyusun (Custom).
 export function kerangka(m, n) {
@@ -61,12 +61,15 @@ export const catatanUlas = (m) => [m.topik, m.mau, m.poin, m.data, m.nilai && `n
 const PAKAI = '(?:pakai|pake|coba|cobain|tes|uji|beli|rasakan|rasain|kunjungi|datangi|minum|makan|tonton|nonton|cicip|cicipi)';
 const ALAMI = new RegExp(`(?<!\\p{L})(?:(?:aku|saya|gue|gua|kami)(?!\\p{L})[^.!?]{0,24}?(?<!\\p{L})(?:me|men|mem)?${PAKAI}(?!\\p{L})|ku${PAKAI}(?!\\p{L})|(?:setelah|sesudah|selama|sejak)\\s+(?:\\p{L}+\\s+){0,3}?(?:pemakaian|dipakai|dicoba|kupakai|kucoba))`, 'iu');
 export const pengalaman = (t) => ALAMI.exec(t)?.[0] || '';
+// "Belum ada catatannya" bukan urusan penonton. Tes asli 1 Januari 2027: Penulis mengatakannya di video saat satu sisi tidak punya catatan.
+const HAMPA = /(?<!\p{L})(?:(?:belum|tidak|tak|nggak|gak|kurang)\s+(?:ada\s+|cukup\s+|punya\s+)?(?:catatan|data|info|informasi)|(?:catatan|data|info|informasi)(?:nya)?\s+(?:(?!yang)\p{L}+\s+){0,4}?(?:belum|tidak|tak|nggak|gak|kurang)(?!\p{L})|(?:belum|tidak|tak|nggak|gak)\s+(?:bisa|dapat)\s+(?:di)?banding)/iu;
+export const hampa = (t) => HAMPA.exec(t)?.[0] || '';
 const diLayar = (a) => [a.narasi, a.ulas?.judul, ...(a.ulas?.isi || [])].filter(Boolean).join(' ');
 // Yang mencurigakan di satu adegan atau di kartu penutup: [pesan].
 const NOMOR = /(?<!\p{L})(?:nomor|posisi|peringkat|urutan|juara)\s+(?:ke\s*-?\s*)?(?:[1-5]|satu|dua|tiga|empat|lima)(?![\p{L}\p{N}])/giu; // "nomor empat" bukan data
 export function ragu(m, t) {
-  const sumber = catatanUlas(m), asing = angkaAsing(t.replace(NOMOR, ' '), `${sumber}\n${m.benda.length}`), p = pengalaman(t), b = janjiEdu(t);
-  return [asing.length && `angka ${asing.filter((n) => !asing.some((x) => x === n * 1e3 || x === n * 1e6)).map((n) => n.toLocaleString('id-ID')).join(' dan ')} tidak ada di catatanmu`, p && !pengalaman(sumber) && `"${p}" menceritakan pengalaman yang tidak kamu tulis`, b.length && `ada janji ${b.join(', ')}`].filter(Boolean);
+  const sumber = catatanUlas(m), asing = angkaAsing(t.replace(NOMOR, ' '), `${sumber}\n${m.benda.length}`), p = pengalaman(t), b = janjiEdu(t), h = hampa(t);
+  return [asing.length && `angka ${asing.filter((n) => !asing.some((x) => x === n * 1e3 || x === n * 1e6)).map((n) => n.toLocaleString('id-ID')).join(' dan ')} tidak ada di catatanmu`, p && !pengalaman(sumber) && `"${p}" menceritakan pengalaman yang tidak kamu tulis`, b.length && `ada janji ${b.join(', ')}`, h && `"${h}" membicarakan catatanmu ke penonton`].filter(Boolean);
 }
 // [[nomor adegan, atau -1 untuk kartu penutup, pesan]]. Dihitung ulang tiap kali, jadi ikut berubah saat kalimatnya diedit.
 export const raguUlas = (e) => [...e.cerita.adegan.map((a, i) => [i, ragu(e.ulas, diLayar(a))]), [-1, ragu(e.ulas, `${e.cerita.salam?.besar || ''} ${e.cerita.salam?.kecil || ''}`)]].filter(([, l]) => l.length).map(([i, l]) => [i, l.join('; ')]);
@@ -76,7 +79,7 @@ export const raguUlas = (e) => [...e.cerita.adegan.map((a, i) => [i, ragu(e.ulas
 const bersih = (t) => String(t || '').replace(/<<<|>>>/g, '').trim().replace(/[.\s]+$/, '');
 export function perintahUlas(p, e, a, rasa, { koreksi = '', catatan = '' } = {}) {
   const u = a.ulas, lebar = datar(p), rupa = (n) => bersih(e.cerita.rupa?.[u.benda[n]]), sisi = (n) => [rupa(n), bersih(u.sisi?.[n])].filter(Boolean).join('. '), gaya = p.gaya === 'nyata' ? 'photorealistic photo, natural light, 50mm lens, true-to-life colors' : rasa;
-  const jaga = `Any person is a fictional, clearly grown adult with a natural face. Plain unbranded objects. No text, letters, numbers, labels, logos, arrows, check marks or icons anywhere, no border around the picture.${koreksi}${catatan}`;
+  const jaga = `Any person is a fictional, clearly grown Indonesian adult with a natural face, unless the scene says otherwise. Plain unbranded objects. No text, letters, numbers, labels, logos, arrows, check marks or icons anywhere, no border around the picture.${koreksi}${catatan}`;
   if (duaSisi(a)) return `${BINGKAI(p)} split-screen comparison picture made of exactly two separate pictures ${lebar ? 'side by side with a perfectly straight vertical cut' : 'stacked with a perfectly straight horizontal cut'} in the exact middle of the frame. ${lebar ? 'LEFT' : 'TOP'} HALF: ${sisi(0)}. ${lebar ? 'RIGHT' : 'BOTTOM'} HALF: ${sisi(1)}. Place and time: ${bersih(a.latar_en)}. Each half is its own complete scene with its own background, the subject large and centered inside its half, nothing crosses the middle cut, and the two subjects never appear together in one half. Style: ${gaya}. ${jaga}`;
   return `${BINGKAI(p)} full-frame picture. Place and time: ${bersih(a.latar_en)}. Subject: ${sisi(0)}. The subject is large, sharp and easy to recognise, placed a little below the middle, with calm uncluttered space in the top quarter of the frame. Style: ${gaya}. One single picture that fills the whole frame edge to edge. ${jaga}`;
 }

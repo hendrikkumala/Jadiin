@@ -27,6 +27,7 @@ export function lukisDua(c, f, i, t, w, h) {
 }
 
 // ---------- Tulisan di layar ----------
+// Layar tegak terbagi dua: semua tulisannya menempel di garis tengah. Di tes asli kepala orang hampir selalu ada di bagian atas tiap sisi, jadi dulu tertutup.
 function kotak(c, x, y, W, H, S, garis) {
   const R = S * 0.03; c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.roundRect(x, y + S * 0.011, W, H, R); c.fill(); c.fillStyle = GELAP; c.beginPath(); c.roundRect(x, y, W, H, R); c.fill();
   if (garis) { c.lineWidth = S * 0.0075; c.strokeStyle = garis; c.beginPath(); c.roundRect(x + S * 0.008, y + S * 0.008, W - S * 0.016, H - S * 0.016, R * 0.78); c.stroke(); }
@@ -47,11 +48,11 @@ export function lukisUlas(c, f, i, t, w, h) {
     for (const k of [0, 1]) { const q = muat(c, nama(k), S * 0.1, 900, tegak ? w * 0.84 : w * 0.38, 2), T = q.px * 1.04, W = q.lebar + S * 0.09, H = q.l.length * T + S * 0.05, [X, Y] = tegak ? [w / 2, k ? h * 0.5 + S * 0.16 + H / 2 : h * 0.5 - S * 0.16 - H / 2] : [w * (k ? 0.75 : 0.25), h * 0.62]; muncul(c, u - 0.25 - k * 0.35, X, Y, () => { kotak(c, -W / 2, -H / 2, W, H, S); c.font = q.font; c.fillStyle = k ? warna : '#fff'; tulis(c, q.l, 0, -H / 2 + S * 0.025 + q.px * 0.82, T, 'center'); }); }
     muncul(c, u - 0.45, w / 2, h / 2, () => { const r = S * 0.088; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.fill(); c.fillStyle = GELAP; c.beginPath(); c.arc(0, 0, r * 0.9, 0, 6.2832); c.fill(); c.fillStyle = warna; c.font = HURUF(r * 0.86, 900); c.textAlign = 'center'; c.fillText('VS', 0, r * 0.31); });
   } else if (dua) {
-    const judul = x.judul || (x.jenis === 'simpul' ? 'Kesimpulan' : ''), { skor } = x.jenis === 'simpul' && m.bentuk === 'banding' ? hasilBanding(f.e) : {}, atas = h * (tegak ? 0.062 : 0.05);
-    if (judul) { const q = muat(c, judul, S * 0.062, 900, w * 0.7, 1, 0.5), W = q.lebar + S * 0.08, H = q.px * 1.62; muncul(c, u - 0.15, w / 2, atas + H / 2, () => { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.roundRect(-W / 2, -H / 2 + S * 0.01, W, H, H / 2); c.fill(); c.fillStyle = warna; c.beginPath(); c.roundRect(-W / 2, -H / 2, W, H, H / 2); c.fill(); c.fillStyle = GELAP; c.font = q.font; c.textAlign = 'center'; c.fillText(judul, 0, q.px * 0.35); }); }
+    const judul = x.judul || (x.jenis === 'simpul' ? 'Kesimpulan' : ''), { skor } = x.jenis === 'simpul' && m.bentuk === 'banding' ? hasilBanding(f.e) : {}, pusat = h * (tegak ? 0.5 : 0.05) + (tegak ? 0 : S * 0.05);
+    if (judul) { const q = muat(c, judul, S * 0.062, 900, w * 0.7, 1, 0.5), W = q.lebar + S * 0.08, H = q.px * 1.62; muncul(c, u - 0.15, w / 2, pusat, () => { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.roundRect(-W / 2, -H / 2 + S * 0.01, W, H, H / 2); c.fill(); c.fillStyle = warna; c.beginPath(); c.roundRect(-W / 2, -H / 2, W, H, H / 2); c.fill(); c.fillStyle = GELAP; c.font = q.font; c.textAlign = 'center'; c.fillText(judul, 0, q.px * 0.35); }); }
     for (const k of [0, 1]) {
       const unggul = x.menang === k + 1 && t >= menangPada(b), maks = tegak ? w * 0.62 : w * 0.36, isi = x.isi?.[k] || '', qn = muat(c, nama(k), S * (isi ? 0.043 : 0.064), isi ? 700 : 900, maks, 1, 0.6), q = isi ? muat(c, isi, S * 0.066, 900, maks, 2) : null, T = (q?.px || 0) * 1.06, sk = skor ? `${skor[k]} poin` : '';
-      c.font = HURUF(S * 0.04, 800); const ls = sk ? c.measureText(sk).width + S * 0.07 : 0, W = Math.max(qn.lebar + ls, q?.lebar || 0) + S * 0.075, H = S * 0.05 + qn.px * 1.1 + (q ? q.l.length * T + S * 0.008 : 0), [X, Y] = tegak ? [w * 0.045, k ? h * 0.5 + S * 0.125 : h * 0.062 + S * 0.135] : [k ? w * 0.525 : w * 0.03, h * 0.17];
+      c.font = HURUF(S * 0.04, 800); const ls = sk ? c.measureText(sk).width + S * 0.07 : 0, W = Math.max(qn.lebar + ls, q?.lebar || 0) + S * 0.075, H = S * 0.05 + qn.px * 1.1 + (q ? q.l.length * T + S * 0.008 : 0), [X, Y] = tegak ? [w * 0.045, k ? h * 0.5 + S * 0.078 : h * 0.5 - S * 0.078 - H] : [k ? w * 0.525 : w * 0.03, h * 0.17];
       muncul(c, u - 0.4 - k * 0.3, X, Y, () => {
         kotak(c, 0, 0, W, H, S, unggul ? HIJAU : ''); let y = S * 0.025 + qn.px * 0.86; c.font = qn.font; c.fillStyle = isi ? '#d9d4ce' : '#fff'; tulis(c, qn.l, S * 0.036, y, 0);
         if (sk) { c.font = HURUF(S * 0.04, 800); c.fillStyle = warna; c.textAlign = 'right'; c.fillText(sk, W - S * 0.036, y); }
