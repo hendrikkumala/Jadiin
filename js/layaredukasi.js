@@ -5,7 +5,7 @@ import { kotakMau, lupakanIde, ambilBiayaIde } from './kotakmau.js';
 import { cariArtikel, ambilArtikel } from './naskahedukasi.js';
 import { LAMA_EDU } from './filmedukasi.js';
 import { GAYA } from './gaya.js';
-import { DURASI } from './penulis.js';
+import { kolomDurasi } from './durasi.js';
 import { tersambung, uang } from './provider.js';
 import { kiraVideo } from './tim.js';
 import { memakai as saldoGratis } from './gratis.js';
@@ -119,7 +119,7 @@ export function layarEdukasi(layar, id, app) {
       el('div', { class: 'pasangan' },
         kotakMau({ kunci: 'edukasi', id: 'ed-cerita', bantu: d.bentuk === 'bebas' ? 'Bentuk, tokoh, dan jalan ceritanya bebas. Tulis juga yang jangan ada.' : 'Boleh kosong. Tulis tokohnya, ceritanya, atau yang jangan ada.', contoh: MAUNYA[d.bentuk], nilai: d.cerita, tulis: (v) => { d.cerita = v; simpanDraf(); hitung(); }, bahan: () => (rapi(d.topik).length < 3 ? { kurang: ['Tulis dulu topiknya.', 'ed-topik'] } : bahanIdeEdu({ ...d, topik: rapi(d.topik).slice(0, 100) })), ke: alamat, ulang }),
         segmen('untuk', 'Untuk siapa', UNTUK.map(([v, n]) => [v, n])),
-        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => g !== 'nyata')), pilih('durasi', 'Durasi', Object.keys(DURASI).map((n) => [n, `${n} detik`])), pilih('gerak', 'Gerakan', [['gambar', 'Gambar bergerak'], ['semi', 'Semi video'], ['video', 'Full video']], gerakan()), pilih('bicara', 'Suara', [['tokoh', 'Narator dan tokoh'], ['narator', 'Narator saja']]), pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))))),
+        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => g !== 'nyata')), kolomDurasi({ id: 'ed-durasi', nilai: d.durasi, ubah: (v) => { d.durasi = v; simpanDraf(); hitung(); } }), pilih('gerak', 'Gerakan', [['gambar', 'Gambar bergerak'], ['semi', 'Semi video'], ['video', 'Full video']], gerakan()), pilih('bicara', 'Suara', [['tokoh', 'Narator dan tokoh'], ['narator', 'Narator saja']]), pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))))),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, utama, tunggu ? tombol('Batal', () => { sibuk?.ctl.abort(); sibuk = null; ulang(); }) : null))));
   topik.onkeydown = (x) => { if (x.key === 'Enter' && perluCari()) { x.preventDefault(); mulai(app, pesan); } };
   layar.querySelectorAll('textarea').forEach(tumbuh);

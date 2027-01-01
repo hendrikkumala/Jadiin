@@ -6,7 +6,7 @@ import { kotakMau, lupakanIde, ambilBiayaIde } from './kotakmau.js';
 import { larangan } from './mau.js';
 import { SUASANA } from './musik.js';
 import { GAYA } from './gaya.js';
-import { DURASI } from './penulis.js';
+import { kolomDurasi, ukuranDurasi } from './durasi.js';
 import { LAMA_SALAM, NAMA_HIAS } from './salam.js';
 import { ambilFoto, gambarFoto } from './foto.js';
 import { titipFoto, lunas, buangTitipan, masihTitip, pilihFoto } from './wajah.js';
@@ -115,7 +115,7 @@ export function layarMomen(layar, id, app) {
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' });
   const hitung = () => {
     pesan.textContent = '';
-    const teks = album() ? (d.foto.length < MIN ? `Masukkan ${MIN} foto atau lebih.` : `Videonya kira-kira ${lamaAlbum()} detik.`) : `Videonya kira-kira ${Math.round(Number(d.durasi) + LAMA_SALAM)} detik, dari ${DURASI[d.durasi].adegan} gambar.`;
+    const teks = album() ? (d.foto.length < MIN ? `Masukkan ${MIN} foto atau lebih.` : `Videonya kira-kira ${lamaAlbum()} detik.`) : `Videonya kira-kira ${Math.round(Number(d.durasi) + LAMA_SALAM)} detik, dari ${ukuranDurasi(d.durasi).adegan} gambar.`;
     kira.textContent = teks;
     if (tersambung(tim().pilih.penulis.prov)) (album() ? kiraAlbum() : kiraVideo(d.durasi, p ? 0 : 1)).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${teks} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
   };
@@ -150,7 +150,7 @@ export function layarMomen(layar, id, app) {
         kartunya, el('p', { class: 'petunjuk' }, 'Nama dan ceritanya dikirim ke Penulis untuk disusun jadi naskah.')),
       el('div', { class: 'pasangan' }, p ? null : segmen('sumber', 'Gambarnya', [['foto', 'Foto sendiri', 'Foto keluargamu tampil apa adanya, dengan musik dan narator. Paling pribadi, dan tanpa biaya gambar.'], ['ai', 'Digambar AI', 'Penulis membuat ceritanya, lalu tiap adegan digambar sebagai kartun.']], true),
         album() ? daftarFoto(ulang, hitung) : [el('label', { for: 'mo-ciri' }, 'Ciri orangnya, kalau mau mirip'), area('ciri', { rows: 2, maxlength: 400, placeholder: pasangan ? 'Rani berhijab dan mungil, Dimas tinggi berkacamata' : 'Anak perempuan 7 tahun, rambut dikepang dua, gigi depannya ompong' })],
-        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, album() ? null : [pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => g !== 'nyata')), pilih('durasi', 'Durasi', Object.keys(DURASI).map((n) => [n, `${n} detik`]))], pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))))),
+        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, album() ? null : [pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => g !== 'nyata')), kolomDurasi({ id: 'mo-durasi', nilai: d.durasi, ubah: (v) => { d.durasi = v; simpanDraf(); hitung(); } })], pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))))),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: sibuk > 0 }), album() ? tombol('Pakai kalimatku sendiri', () => mulai(app, pesan, true), 'biasa', { disabled: sibuk > 0 }) : null))));
   layar.querySelectorAll('textarea').forEach(tumbuh);
   hitung();

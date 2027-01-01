@@ -9,7 +9,7 @@ import { diApk } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
 
 const PANDUAN = `CARA KERJA JADIIN
-- Jadiin membuat video cerita pendek (15/30/45/60 detik), layarnya TEGAK (TikTok, Reels, Shorts) atau MENDATAR (YouTube, TV, layar gedung). Satu PROYEK = satu serial dengan jenis, gaya gambar, layar, dan durasi yang tetap. Satu proyek berisi banyak EPISODE dengan tokoh yang sama.
+- Jadiin membuat video pendek (15, 30, 45, 60, atau 90 detik, atau Custom: ketik sendiri 10 sampai 90 detik), layarnya TEGAK (TikTok, Reels, Shorts) atau MENDATAR (YouTube, TV, layar gedung). Satu PROYEK = satu serial dengan jenis, gaya gambar, layar, dan durasi yang tetap. Satu proyek berisi banyak EPISODE dengan tokoh yang sama.
 - Tahap tiap episode: Ide, Cerita, Karakter, Gambar, Suara, Video. Semuanya sudah bisa dipakai.
 - LANGKAH BERIKUTNYA selalu berupa satu tombol oranye di bagian bawah layar episode. Pengguna cukup mengikuti tombol itu dari naskah sampai video jadi. Tombol abu-abu hanya pilihan tambahan.
 - Buat proyek: menu Buat, tulis ide (atau Carikan ide), ketuk "Ubah" kalau mau mengganti jenis (anak, lucu, inspirasi, dan lain-lain, juga Romantis, Aksi, Horor, atau Custom yang jenisnya ditulis sendiri), gaya, durasi, gerakan, suara, atau layar, lalu ketuk Jadiin. Di atasnya ada enam poster: Cerita, Ucapan & momen, Review & banding, Edukasi & sejarah, Iklan produk, Prewedding; memilih poster mengganti isian di bawahnya. Kalau belum ada AI yang tersambung, muncul pilihan Gratis, Hemat, atau Bagus dan tombol login; setelah login idenya langsung dikerjakan. Muncul 3 cerita, pilih satu, naskah tersusun per adegan di papan adegan.

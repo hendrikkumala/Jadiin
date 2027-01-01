@@ -5,6 +5,7 @@ import { tim } from './simpan.js';
 import { tinggi } from './tinggi.js';
 import { harapan } from './pemeriksa.js';
 import { hitungKata } from './kata.js';
+import { ukuranDurasi, detikNaskah } from './durasi.js';
 import { isiBuku, aturanTeks, sifatTokoh } from './buku.js';
 import { NARATOR, tokohBicara, pasangUcap, bertokoh, tulisan } from './ucap.js';
 import { tokohBahan, alatBahan, bahan, bahanTeks, aturanBahan, pasangBahan, terlewat } from './bahan.js';
@@ -14,9 +15,6 @@ import { aturanMau, masihAda, mauDari, tanpaLarangan } from './mau.js';
 import { ucapEdukasi, ideEdukasi, aturanEdukasi, pasangEdukasi, penutupEdukasi, kurangEdukasi, kalimatnya } from './edukasi.js';
 import { jenisCerita } from './jeniscerita.js';
 export { hitungKata };
-
-export const DURASI = { 15: { adegan: 3, kata: 26 }, 30: { adegan: 5, kata: 65 }, 45: { adegan: 7, kata: 100 }, 60: { adegan: 9, kata: 130 } };
-const KATA_PER_DETIK = 2.2;
 
 const S = { type: 'string' };
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -73,7 +71,7 @@ ${DASAR}`, IDE, { ...opt, suhu: 1.1, pikir: 'mati' });
   return ide;
 }
 
-export const lama = (cerita) => Math.round(cerita.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0) / KATA_PER_DETIK);
+export const lama = (cerita) => detikNaskah(cerita.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0), cerita.adegan.length);
 
 function ucapkan(dari, nama, a) {
   if (Array.isArray(dari.ucap)) pasangUcap(a, dari.ucap.map((x) => ({ siapa: nama.get(teks(x.siapa).toLowerCase()) || '', teks: teks(x.teks) })));
@@ -109,7 +107,7 @@ export function berulang(c) {
 }
 // Pemeriksaan pasti (tanpa AI).
 export function kurang(c, p, e) {
-  const d = DURASI[p.durasi], kata = c.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0), out = [];
+  const d = ukuranDurasi(p.durasi), kata = c.adegan.reduce((n, a) => n + hitungKata(a.narasi), 0), out = [];
   if (!c.judul) out.push('judul kosong');
   const u = berulang(c);
   if (u) out.push(`${u} adegan mengulang adegan lain; setiap adegan harus berisi kejadian baru`);
@@ -119,7 +117,7 @@ export function kurang(c, p, e) {
   if (tokohBicara(p) && !c.adegan.some(bertokoh)) out.push('belum ada tokoh yang bicara; beri tokohnya dialog di "ucap"');
   const lupa = bahan(p).length ? terlewat(p, e, c) : [];
   if (lupa.length) out.push(`belum dipakai, padahal diminta pengguna: ${lupa.join(', ')}`);
-  if (kata > d.kata * 1.2) out.push(`narasi terlalu panjang: ${kata} kata, maksimal ${Math.round(d.kata * 1.1)}`);
+  if (kata > Math.max(d.kata * 1.2, d.kata + 6)) out.push(`narasi terlalu panjang: ${kata} kata, maksimal ${Math.round(d.kata * 1.1)}`);
   if (kata < d.kata * 0.7) out.push(`narasi terlalu pendek: ${kata} kata, minimal ${Math.round(d.kata * 0.85)}`);
   if (e.edu) out.push(...kurangEdukasi(c, e));
   if (e.momen) out.push(...kurangMomen(c, e));
@@ -131,7 +129,7 @@ export function kurang(c, p, e) {
 const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
 // lama: naskah yang diperbaiki kalau ada catatan.
 export async function tulisCerita(p, e, opt, catatan = '', lama = e.cerita) {
-  const d = DURASI[p.durasi], [, label, arah] = jenisCerita(p), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
+  const d = ukuranDurasi(p.durasi), [, label, arah] = jenisCerita(p), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
   const dasar = `Kamu PENULIS naskah video cerita bergambar vertikal. Tulis naskah dari ide ini:
 Judul: ${kutip(ide.judul)}
 Cerita: ${kutip(ide.cerita)}
@@ -142,7 +140,7 @@ ${serial(p, e)}${mau ? `\n${mau}` : ''}${e.momen ? `\n${aturanMomen(e)}` : e.edu
 Ukuran: TEPAT ${d.adegan} adegan, total narasi sekitar ${d.kata} kata (dibacakan ${p.durasi} detik).
 - Adegan 1 = pengait: kalimat pertama langsung menunjukkan hal yang aneh, genting, atau lucu. Tanpa salam atau perkenalan.
 - Setiap adegan mengubah keadaan. Adegan terakhir berisi kejutannya.
-${dialog && e.edu ? ucapEdukasi(NARATOR) : dialog ? `- "ucap": yang terdengar di adegan itu, berurutan, 1 sampai 3 bagian. "siapa" = "${NARATOR}" atau nama tokoh persis seperti di "karakter". Narator menceritakan kejadiannya. Tokoh bicara dengan suaranya sendiri: satu kalimat pendek, maksimal 12 kata, sesuai sifat dan cara bicaranya. Jangan menulis "kata Gembul" atau tanda kutip, karena suaranya sudah berbeda. Dari semua adegan ada ${d.adegan < 5 ? '2 atau 3' : '4 sampai 7'} ucapan tokoh; adegan yang seru gerakannya boleh narator saja. Semua teks ucap dihitung sebagai narasi.` : '- "narasi": yang dibacakan narator, tanpa petunjuk panggung.'}
+${dialog && e.edu ? ucapEdukasi(NARATOR) : dialog ? `- "ucap": yang terdengar di adegan itu, berurutan, 1 sampai 3 bagian. "siapa" = "${NARATOR}" atau nama tokoh persis seperti di "karakter". Narator menceritakan kejadiannya. Tokoh bicara dengan suaranya sendiri: satu kalimat pendek, maksimal 12 kata, sesuai sifat dan cara bicaranya. Jangan menulis "kata Gembul" atau tanda kutip, karena suaranya sudah berbeda. Dari semua adegan ada ${d.adegan < 5 ? '2 atau 3' : d.adegan < 10 ? '4 sampai 7' : '7 sampai 11'} ucapan tokoh; adegan yang seru gerakannya boleh narator saja. Semua teks ucap dihitung sebagai narasi.` : '- "narasi": yang dibacakan narator, tanpa petunjuk panggung.'}
 - "gambar": 1 kalimat bahasa Indonesia, apa yang terlihat.
 - "latar_en": bahasa Inggris, HANYA tempat, waktu, dan cahaya, tanpa tokoh sama sekali. Waktunya selalu disebut di tiap adegan (morning, daytime, sunset, atau night). Waktu dan tempatnya sama antar-adegan kecuali ceritanya memang berpindah.
 - "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.

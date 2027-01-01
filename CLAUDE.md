@@ -234,7 +234,9 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Edukasi & sejarah**: bentuk Custom mengubah cara menyampaikan, bukan faktanya. Bentuk **Sejarah** menampilkan tahun besar di layar (`papanTahun`, `lukisTahun`) dengan garis waktu; tahunnya harus urut maju (`urutTahun`) dan tetap dicocokkan dengan sumbernya.
 - **Iklan** Custom: `c.produk.rasa_en` (tampilan) dan `.musik` ditentukan Penulis dari keinginan pengguna. Aturan label produk dan larangan janji tidak ikut longgar.
 - **Cerita** Custom: `p.jenis = 'sendiri'` dan `p.jenisTeks` (`js/jeniscerita.js`). Musik, efek, kamera, dan cahaya memakai jenis siap pilih yang paling dekat dari katanya (`rasaJenis`).
-- Durasi 15 detik: jatahnya 26 kata, bukan 33, karena suara asli membaca sekitar 1,9 kata per detik. Dengan 33 kata videonya jadi 23 sampai 27 detik.
+- **Durasi** (`js/durasi.js`, permintaan pemilik 1 Januari 2027): 15, 30, 45, 60, 90 detik, atau Custom 10 sampai 90 yang diketik sendiri (`kolomDurasi`). Iklan: 15, 30, 45, 60, atau Custom. Semua formulir, Penulis, perkiraan biaya, dan cadangan memakai berkas itu; jangan menulis daftar durasi di tempat lain.
+  - Jumlah adegan dan kata dihitung dari satu rumus yang diukur dari video asli: 2 kata per detik, jeda 0,9 detik per adegan, 1 detik di akhir. Dulu 30, 45, dan 60 detik jadi 37, 54, dan ±75 detik. Diuji dengan suara gratis asli: 15 jadi 14,8 detik, 30 jadi 29,7, 90 jadi 83, belum termasuk kartu penutup (4 sampai 6 detik).
+  - Iklan 15 dan 30 detik memakai ukuran lama yang sudah dites asli; yang lain mengikuti `ukuranIklanDetik`.
 - Tes asli (DeepSeek V4.1 Flash, FLUX 3 Klein, Fish gratis, $0,26): delapan naskah (Tahun Baru tanpa kembang api, Imlek kuda ke kambing, Natal dari ide AI, kereta lawan bus, kisah bertemu, sejarah, iklan detektif, komedi detektif), dan empat di antaranya sampai MP4. Naskahnya $0,001 sampai $0,006 per video. Videonya belum dites: iklan Custom, prewedding kisah, cerita Custom.
 
 ## Tujuh fitur (permintaan pemilik "masukan semua", 31 Desember 2026)
@@ -321,6 +323,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `android-app/`, `.github/workflows/apk.yml` | Aplikasi Android dan perakitannya |
 | `js/panduan.js` | Panduan bertahap |
 | `js/video.js` | Video AI per adegan: harga, pesan, tunggu, ambil hasil, potongan suara dan gambar dekat untuk adegan bicara |
+| `js/durasi.js` | Pilihan durasi dan Custom, jumlah adegan dan kata untuk tiap durasi |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |

@@ -50,7 +50,8 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t41 | Review & banding: susunan adegan, angka dan pengalaman hanya dari catatan, layar terbagi dua, foto sendiri, skor, cadangan |
 | t42 | Prewedding: Kisah kalian bertemu dan Custom, suasana, benda, dan baju yang ditulis sendiri |
 | t43 | Custom di Cerita, Edukasi, dan Iklan; tahun besar untuk Sejarah |
-| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t44 | Durasi 15 sampai 90 detik dan Custom di semua formulir |
+| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
 `mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t44.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
 

@@ -2,7 +2,7 @@
 import { semua, simpan, hapus, buatId } from './simpan.js';
 import { ambilFoto, simpanBerkas, hapusFoto } from './foto.js';
 import { GAYA, SENDIRI, FILM } from './gaya.js';
-import { DURASI } from './penulis.js';
+import { durasiSah } from './durasi.js';
 import { JENIS, JENIS_SENDIRI } from './jeniscerita.js';
 import { BATAS, SUASANA_PW, BENDA, EFEK, GAUN } from './zaman.js';
 import { MAKS_FOTO } from './wajah.js';
@@ -15,7 +15,7 @@ import { GAYA_TEKS, WARNA_TEKS } from './gayateks.js';
 import { GAYA_SAMPUL, LETAK } from './sampul.js';
 import { HIAS } from './salam.js';
 import { BAGIAN } from './lagu.js';
-import { SUASANA_IKLAN, LAMA_IKLAN, BATAS_PRODUK } from './iklan.js';
+import { SUASANA_IKLAN, BATAS_PRODUK } from './iklan.js';
 import { FILTER, HIAS_IKLAN } from './filmiklan.js';
 import { BENTUK_ULAS, JENIS_ULAS, MAKS_BENDA, MAKS_FOTO_ULAS, MAKS_DATA } from './ulas.js';
 import { BENTUK as BENTUK_EDU, UNTUK, MAKS_SUMBER, MAKS_MATERI } from './edukasi.js';
@@ -136,7 +136,7 @@ function momenS(m) {
 }
 function iklanS(m) {
   const foto = L(m.foto, BATAS_PRODUK).map(ID).filter(Boolean);
-  return !T(m.nama) || !PILIH(SUASANA_IKLAN, m.suasana) ? null : { nama: T(m.nama, 40), apa: T(m.apa, 40), unggul: T(m.unggul, 500), slogan: T(m.slogan, 60), ajakan: T(m.ajakan, 40), suasana: m.suasana, ...(T(m.mau) && { mau: T(m.mau, 1000) }), orang: m.orang === true, lama: Object.hasOwn(LAMA_IKLAN, m.lama) ? Number(m.lama) : 30, foto, ciri_en: T(m.ciri_en, 400), label: T(m.label, 600), ...(m.buram === true && { buram: true }) };
+  return !T(m.nama) || !PILIH(SUASANA_IKLAN, m.suasana) ? null : { nama: T(m.nama, 40), apa: T(m.apa, 40), unggul: T(m.unggul, 500), slogan: T(m.slogan, 60), ajakan: T(m.ajakan, 40), suasana: m.suasana, ...(T(m.mau) && { mau: T(m.mau, 1000) }), orang: m.orang === true, lama: durasiSah(m.lama) ? Number(m.lama) : 30, foto, ciri_en: T(m.ciri_en, 400), label: T(m.label, 600), ...(m.buram === true && { buram: true }) };
 }
 // Review & banding: nomor bendanya dipakai di adegan, jadi yang namanya kosong membatalkan semuanya.
 function ulasS(m) {
@@ -169,7 +169,7 @@ function wajahS(p) { const l = Object.entries(O(p.wajah)).slice(0, 8).filter(([k
 const bahanS = (p) => L(p.bahan, MAKS_BAHAN).map(O).map((b) => ({ id: ID(b.id) || buatId(), jenis: RUPA.some(([j]) => j === b.jenis) ? b.jenis : '', nama: T(b.nama, 40), teks: T(b.teks, 500), en: T(b.en, 700), ...(T(b.kunci) && { kunci: T(b.kunci, 300) }), foto: L(b.foto, 1).map(ID).filter(Boolean), ...(b.asli === true && { asli: true }), ...(T(b.untuk) && { untuk: T(b.untuk, 80) }) })).filter((b) => b.jenis && b.nama && b.teks && (!b.asli || Array.isArray(wajahS(p).wajah?.[b.nama.toLowerCase()])));
 function proyek(p) {
   const n = O(p.narator), rencana = L(p.rencana, 7).map(O).map((r) => ({ id: ID(r.id) || buatId(), judul: T(r.judul, 120), cerita: T(r.cerita, 600), kejutan: T(r.kejutan, 400), ...(ID(r.ep) && { ep: r.ep }) })).filter((r) => r.judul && r.cerita), pasangan = p.templat === 'prewedding' ? L(p.pasangan, 2).map(O).map((o) => ({ nama: T(o.nama, 24), jk: o.jk === 'l' ? 'l' : 'p', ciri: T(o.ciri, 600) })).filter((o) => o.nama) : [];
-  return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], ...(p.jenis === JENIS_SENDIRI && T(p.jenisTeks) && { jenisTeks: T(p.jenisTeks, 120) }), durasi: Object.hasOwn(DURASI, p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) || p.gaya === FILM[0] && pasangan.length === 2 ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
+  return { id: ID(p.id) || buatId(), dibuat: N(p.dibuat), diubah: N(p.diubah), nama: T(p.nama, 60), jenis: JENIS.some((j) => j[0] === p.jenis) ? p.jenis : JENIS[0][0], ...(p.jenis === JENIS_SENDIRI && T(p.jenisTeks) && { jenisTeks: T(p.jenisTeks, 120) }), durasi: durasiSah(p.durasi) ? String(p.durasi) : '45', gaya: p.gaya === SENDIRI || GAYA.some((g) => g[0] === p.gaya) || p.gaya === FILM[0] && pasangan.length === 2 ? p.gaya : GAYA[0][0], gayaTeks: T(p.gayaTeks, 150),
     ...(MODE(p.gerak) && { gerak: p.gerak }), ...(pasangan.length === 2 && { templat: 'prewedding', pasangan }), ...(p.templat === 'iklan' && { templat: 'iklan' }), ...(p.templat === 'edukasi' && { templat: 'edukasi' }), ...(p.templat === 'ulasan' && { templat: 'ulasan', ...(p.album === true && { album: true }) }), ...(p.templat === 'momen' && { templat: 'momen', ...(p.album === true && { album: true }) }), ...(p.bentuk === 'datar' && { bentuk: 'datar' }), ...(rencana.length && { rencana }), ...wajahS(p), ...(Array.isArray(p.bahan) && { bahan: bahanS(p) }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
     tinggi: Object.fromEntries(Object.entries(O(p.tinggi)).slice(0, 40).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [T(k, 80), N(v, 5, 100)])),
     foto: Object.fromEntries(Object.entries(O(p.foto)).slice(0, 40).filter(([, f]) => ID(O(f).id)).map(([k, f]) => [T(k, 80), { id: f.id, dari: ID(f.dari) }])),

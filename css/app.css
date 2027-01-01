@@ -23,6 +23,7 @@ textarea,input[type=password],input[type=search],#gt{width:100%;min-width:0;bord
 .kotak{background:var(--panel);border:1px solid var(--garis);border-radius:var(--r)}
 .atur{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--garis)}.atur label{font-size:13px;color:var(--redup);padding:8px 4px 6px 12px;min-width:0}.atur label:nth-child(2n){border-left:1px solid var(--garis)}.atur label:nth-child(n+3){border-top:1px solid var(--garis)}
 select{display:block;width:100%;border:0;background:var(--panel);color:var(--ink);font-size:15px;font-weight:650;padding:3px 0;min-height:32px;text-overflow:ellipsis}
+.detiksendiri input{display:block;width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:650;padding:3px 4px;min-height:32px;appearance:textfield;-moz-appearance:textfield}.detiksendiri input::-webkit-inner-spin-button{display:none}.detiksendiri input:focus-visible{outline:0}.detiksendiri:focus-within{outline:3px solid #6aa5ff;outline-offset:-3px}
 .siapa{font-size:15px}.siapa b{font-weight:600}
 .proyek{display:flex;align-items:center;gap:12px;border-top:1px solid var(--garis);padding:8px 0}.daftar h2{margin-bottom:10px}.proyek a{flex:1;min-width:0;color:var(--redup);font-size:15px;text-decoration:none;padding:4px 0}.proyek b{display:block;color:var(--ink);font-size:16px;overflow-wrap:anywhere}time{color:var(--redup);font-size:14px;white-space:nowrap}
 /* Lembar adegan: belum ada gambar, jadi berisi catatan pengambilan gambar */

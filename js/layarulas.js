@@ -5,7 +5,7 @@ import { bahanIdeUlas } from './naskahulas.js';
 import { kotakMau, lupakanIde, ambilBiayaIde } from './kotakmau.js';
 import { janji } from './iklan.js';
 import { GAYA } from './gaya.js';
-import { DURASI } from './penulis.js';
+import { kolomDurasi, ukuranDurasi } from './durasi.js';
 import { LAMA_ULAS } from './filmulas.js';
 import { ambilFoto } from './foto.js';
 import { titipFoto, lunas, buangTitipan, masihTitip, pilihFoto } from './wajah.js';
@@ -88,7 +88,7 @@ export function layarUlas(layar, id, app) {
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' }), awas = el('p', { class: 'petunjuk awas', role: 'status' });
   const hitung = () => {
     pesan.textContent = ''; const j = [...new Set(janji(d.benda.map((b) => `${b.suka} ${b.kurang}`).join(' ')))]; awas.hidden = !j.length; awas.textContent = j.length ? `Pastikan ini benar dan ada buktinya: ${j.join(', ')}.` : '';
-    const m = dataUlas(), n = d.bentuk === 'peringkat' ? Number(d.jumlah) : kerangka({ ...m, benda: m.benda.length ? m.benda : [kosongan(), kosongan()] }, DURASI[d.durasi].adegan)?.length || DURASI[d.durasi].adegan, lamanya = Math.round((d.bentuk === 'peringkat' ? n * 6.2 : Number(d.durasi)) + LAMA_ULAS), teks = `Videonya kira-kira ${lamanya} detik, ${n} adegan.`;
+    const m = dataUlas(), n = d.bentuk === 'peringkat' ? Number(d.jumlah) : kerangka({ ...m, benda: m.benda.length ? m.benda : [kosongan(), kosongan()] }, ukuranDurasi(d.durasi).adegan)?.length || ukuranDurasi(d.durasi).adegan, lamanya = Math.round((d.bentuk === 'peringkat' ? n * 6.2 : Number(d.durasi)) + LAMA_ULAS), teks = `Videonya kira-kira ${lamanya} detik, ${n} adegan.`;
     kira.textContent = teks;
     if (tersambung(tim().pilih.penulis.prov)) (album() ? kiraAlbum() : kiraIklan(n, 'gambar')).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${teks} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
   };
@@ -117,7 +117,7 @@ export function layarUlas(layar, id, app) {
         lipat('Data atau sumber', 'dataulas', kotak('data', 'Tempel datanya', area('data', d.data, (v) => { d.data = v; }, { rows: 4, maxlength: MAKS_DATA, placeholder: 'Harga, ukuran, atau hasil tes dari situs resminya' })), kotak('asal', 'Asal datanya', isi('asal', d.asal, (v) => { d.asal = v; }, { maxlength: 80, placeholder: 'Situs resminya, Januari 2027' })), el('p', { class: 'petunjuk' }, 'Asalnya ditulis di kartu penutup video.')),
         p ? null : segmen('sumber', 'Gambarnya', [['foto', 'Foto sendiri', 'Fotomu tampil apa adanya dan tidak dikirim ke AI. Paling jujur untuk review, dan tanpa biaya gambar.'], ['ai', 'Digambar AI', 'Untuk hal yang tidak punya foto. Di kartu penutup tertulis bahwa gambarnya ilustrasi AI.']]),
         album() ? el('p', { class: 'petunjuk' }, 'Pakai foto yang kamu ambil sendiri, bukan dari internet.') : null,
-        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, album() ? null : pilih('gaya', 'Gaya gambar', [...GAYA.filter(([g]) => g === 'nyata'), ...GAYA.filter(([g]) => g !== 'nyata')]), d.bentuk === 'peringkat' ? null : pilih('durasi', 'Durasi', Object.keys(DURASI).map((n) => [n, `${n} detik`])), pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))),
+        p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, album() ? null : pilih('gaya', 'Gaya gambar', [...GAYA.filter(([g]) => g === 'nyata'), ...GAYA.filter(([g]) => g !== 'nyata')]), d.bentuk === 'peringkat' ? null : kolomDurasi({ id: 'ul-durasi', nilai: d.durasi, ubah: (v) => { d.durasi = v; simpanDraf(); hitung(); } }), pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))),
         el('p', { class: 'petunjuk' }, 'Tulisanmu dikirim ke Penulis untuk disusun jadi naskah.'))),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: !!sibuk })))));
   layar.querySelectorAll('textarea').forEach(tumbuh);

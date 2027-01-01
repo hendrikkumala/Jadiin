@@ -2,7 +2,7 @@
 import { jumlahGambar } from './zaman.js';
 import { kunci, tim, simpanTim } from './simpan.js';
 import { TUGAS, PROV, KATEGORI, SARAN, SUARA_GRATIS, mesinBibir, uang, tersambung, tes, login, daftar, daftarTerbuka, lupakanDaftar, lengkapiHarga } from './provider.js';
-import { DURASI } from './penulis.js';
+import { ukuranDurasi } from './durasi.js';
 import { hargaSatu } from './pelukis.js';
 import { pilihDetik } from './gerak.js';
 import { memakai as saldoGratis } from './gratis.js';
@@ -24,7 +24,7 @@ export const PAKET = [
   ['hemat', 'Hemat', 'Naskah, pengecekan, gambar, dan suara semuanya otomatis. Videonya gambar bergerak.'],
   ['bagus', 'Bagus', 'Seperti Hemat, ditambah tiga adegan jadi video AI: dua beraksi, satu saat tokohnya bicara dengan bibir yang mengikuti suaranya.'],
 ];
-const banyakGambar = () => DURASI[45].adegan + 2;
+const banyakGambar = () => ukuranDurasi(45).adegan + 2;
 // Biaya video adegan: satu adegan aksi ±6,5 detik, satu ucapan ±5 detik.
 async function hargaKlip(m, aksi, bicara) {
   if (!m.biaya || !m.detik) return null;
@@ -58,7 +58,7 @@ export async function segarkanPaket() {
 }
 // Perkiraan biaya satu video dengan tim sekarang. null = ada yang harganya tidak diketahui.
 export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bicara = false) {
-  const n = DURASI[durasi].adegan, klip = gerak === 'video' ? n : gerak === 'semi' ? (n >= 6 ? 3 : 2) : 0, ucap = !bicara ? 0 : gerak === 'video' ? Math.round(n / 3) : klip > 2 ? 1 : 0;
+  const n = ukuranDurasi(durasi).adegan, klip = gerak === 'video' ? n : gerak === 'semi' ? (n >= 6 ? 3 : 2) : 0, ucap = !bicara ? 0 : gerak === 'video' ? Math.round(n / 3) : klip > 2 ? 1 : 0;
   const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * (n + tokohBaru)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip - ucap, ucap)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }

@@ -8,7 +8,7 @@ import { NADA, momenOf, namaMomen } from './momen.js';
 import { bahanIdePasangan } from './naskahmomen.js';
 import { kotakMau, lupakanIde, ambilBiayaIde } from './kotakmau.js';
 import { larangan } from './mau.js';
-import { DURASI } from './penulis.js';
+import { kolomDurasi, ukuranDurasi } from './durasi.js';
 import { LAMA_SALAM } from './salam.js';
 import { tawaranAi } from './klip.js';
 import { tersambung, uang } from './provider.js';
@@ -167,7 +167,7 @@ export function layarPrewed(layar, id, app) {
   const hitung = () => {
     pesan.textContent = '';
     if (berdua()) {
-      const awalan = `Videonya kira-kira ${Math.round(Number(d.durasi) + LAMA_SALAM)} detik, dari ${DURASI[d.durasi].adegan} adegan.`; kira.textContent = awalan;
+      const awalan = `Videonya kira-kira ${Math.round(Number(d.durasi) + LAMA_SALAM)} detik, dari ${ukuranDurasi(d.durasi).adegan} adegan.`; kira.textContent = awalan;
       if (tersambung(tim().pilih.penulis.prov)) kiraVideo(d.durasi, p ? 0 : 2, gerakKini()).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${awalan} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
       return;
     }
@@ -196,7 +196,7 @@ export function layarPrewed(layar, id, app) {
         [0, 1].map((i) => kartuOrang(i, ulang, segmen)),
         d.orang.some(denganFoto) ? [el('p', { class: 'petunjuk' }, KET_IZIN), saranMesin(ulang)] : null),
       berdua() ? el('div', { class: 'ceritapw' }, maunya,
-        el('div', { class: 'kotak' }, el('div', { class: 'atur' }, pilih('nada', 'Nadanya', NADA), p ? null : pilih('durasi', 'Durasi', Object.keys(DURASI).map((n) => [n, `${n} detik`])), p || film() ? null : pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => GAYA_PW.includes(g)).sort((a, b) => GAYA_PW.indexOf(a[0]) - GAYA_PW.indexOf(b[0]))), pilih('gerak', 'Gerakan', GERAK, gerakKini()), p ? null : pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk layar gedung']]))),
+        el('div', { class: 'kotak' }, el('div', { class: 'atur' }, pilih('nada', 'Nadanya', NADA), p ? null : kolomDurasi({ id: 'pw-durasi', nilai: d.durasi, ubah: (v) => { d.durasi = v; simpanDraf(); hitung(); } }), p || film() ? null : pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => GAYA_PW.includes(g)).sort((a, b) => GAYA_PW.indexOf(a[0]) - GAYA_PW.indexOf(b[0]))), pilih('gerak', 'Gerakan', GERAK, gerakKini()), p ? null : pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk layar gedung']]))),
         el('label', { for: 'pw-tanggal' }, 'Tanggal menikah, kalau sudah ada'), tanggal, el('p', { class: 'petunjuk' }, 'Nama dan tanggalnya ditulis app di kartu penutup. Musik dan hiasannya mengikuti cerita, dan bisa diubah nanti.'))
       : el('div', { class: 'ceritapw' }, maunya, el('h2', {}, 'Kehidupan yang dilewati'), el('p', {}, `Tempat dan tahunnya bebas. ${direkam() ? 'Yang terakhir zaman kalian sekarang, dari rekaman kalian sendiri.' : 'Yang terakhir zaman kalian sekarang, lalu ditutup dengan pernikahan.'}`),
         el('datalist', { id: 'tempatpw' }, (laga() ? CONTOH_AKSI : CONTOH).map(([n]) => el('option', { value: n }))),

@@ -1,6 +1,7 @@
 // Layar isian Iklan produk: foto produknya, suasana, pemeran, dan ajakannya.
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
-import { SUASANA_IKLAN, LAMA_IKLAN, BATAS_PRODUK, janji } from './iklan.js';
+import { SUASANA_IKLAN, BATAS_PRODUK, janji } from './iklan.js';
+import { PILIHAN_DURASI, kolomDurasi, ukuranIklanDetik } from './durasi.js';
 import { ambilFoto, gambarFoto } from './foto.js';
 import { titipFoto, lunas, buangTitipan, masihTitip, pilihFoto } from './wajah.js';
 import { barisFoto, saranMesin } from './kartuwajah.js';
@@ -68,7 +69,7 @@ export function layarIklan(layar, id, app) {
   const hitung = () => {
     pesan.textContent = '';
     const j = [...new Set(janji(`${d.unggul} ${d.mau} ${d.slogan}`))]; awas.hidden = !j.length; awas.textContent = j.length ? `Pastikan ini benar dan ada buktinya: ${j.join(', ')}. Iklan yang berlebihan bisa ditolak atau dilaporkan.` : '';
-    const n = LAMA_IKLAN[d.lama].adegan, teks = `Videonya kira-kira ${d.lama} detik, dari ${n} gambar.`;
+    const n = ukuranIklanDetik(d.lama).adegan, teks = `Videonya kira-kira ${d.lama} detik, dari ${n} gambar.`;
     kira.textContent = teks;
     if (tersambung(tim().pilih.penulis.prov)) kiraIklan(n, d.gerak).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${teks} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
   };
@@ -91,7 +92,7 @@ export function layarIklan(layar, id, app) {
         el('div', { class: 'duaisi' }, kotak('slogan', 'Slogan, kalau ada', { maxlength: 60, placeholder: 'Segarnya kerasa' }), kotak('ajakan', 'Ajakan di akhir', { maxlength: 36, placeholder: 'Pesan di WhatsApp' })),
         segmen('orang', 'Pemerannya', [['ya', 'Ada orangnya', 'Satu pemeran dewasa rekaan AI, orang yang sama di semua adegan.'], ['tidak', 'Produk saja', 'Hanya produk dan suasananya. Paling aman untuk label yang tulisannya kecil.']]),
         segmen('gerak', 'Gerakannya', [['gambar', 'Gambar', 'Fotonya digerakkan app, ditambah cipratan air dan musik. Paling hemat.'], ['semi', 'Semi video', 'Dua atau tiga adegan jadi video sungguhan. Paling pas untuk iklan pendek.'], ['video', 'Full video', 'Semua adegan jadi video sungguhan. Paling hidup dan paling mahal.']]),
-        el('div', { class: 'kotak' }, el('div', { class: 'atur' }, pilih('lama', 'Panjangnya', [['15', '15 detik'], ['30', '30 detik']]), p ? null : pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))),
+        el('div', { class: 'kotak' }, el('div', { class: 'atur' }, kolomDurasi({ id: 'ik-lama', judul: 'Panjangnya', nilai: d.lama, pilihan: PILIHAN_DURASI.filter((x) => x !== '90'), ubah: (v) => { d.lama = v; simpanDraf(); hitung(); } }), p ? null : pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))),
         saranMesin(ulang, { mesin: MESIN_PRODUK, apa: 'tulisan di label paling tepat', cadangan: 'GPT Image 2.6 Flare', risiko: 'tulisan di labelnya bisa salah' }))),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: sibuk > 0 })))));
   layar.querySelectorAll('textarea').forEach(tumbuh);

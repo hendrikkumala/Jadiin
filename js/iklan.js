@@ -4,6 +4,7 @@
 // Naskah: cerita.produk = { orang, orang_en, rasa_en (suasana gambarnya kalau ada keinginan), musik (hanya suasana bebas) } (pemerannya, selalu orang rekaan), adegan.produk dan .orang = terlihat atau tidak, adegan.tilik = hasil Pemeriksa, cerita.salam = kartu penutup (js/salam.js).
 import { BINGKAI, datar } from './bentuk.js';
 import { larangan } from './mau.js';
+import { ukuranIklanDetik } from './durasi.js';
 
 // [id, nama, icon, keterangan, musik, gaya teks, warna teks, hiasan penutup]
 export const SUASANA_IKLAN = [
@@ -13,14 +14,13 @@ export const SUASANA_IKLAN = [
   ['alami', 'Alami', 'daun', 'Perawatan, herbal, kerajinan', 'santai', 'elegan', 'hijau', 'cahaya'],
   ['bebas', 'Custom', 'pensil', 'Konsep dan suasananya bebas', 'santai', 'tebal', 'putih', 'bokeh'],
 ];
-export const LAMA_IKLAN = { 15: { adegan: 4, kata: 24 }, 30: { adegan: 8, kata: 48 } };
 export const BATAS_PRODUK = 3;
 export const iklan = (e) => !!e?.iklan;
 // Teks yang diucapkan pindah ke atas kalau di bawah ada labelnya, supaya tulisan produknya tidak pernah tertutup.
 export const teksDiAtas = (a) => !!a && a.produk === true && (!a.orang || a.tilik?.letak === 'bawah');
 export const adeganIklan = (a) => typeof a.produk === 'boolean';
 export const suasanaOf = (id) => SUASANA_IKLAN.find(([s]) => s === id) || SUASANA_IKLAN[0];
-export const ukuranIklan = (e) => LAMA_IKLAN[e.iklan.lama] || LAMA_IKLAN[30];
+export const ukuranIklan = (e) => ukuranIklanDetik(e.iklan.lama);
 export const fotoProduk = (e) => (iklan(e) ? e.iklan.foto : []);
 const hiasIklan = (m) => { const h = suasanaOf(m.suasana)[7]; return h === 'percik' && /\bair\b|cipratan|basah/i.test(larangan(m.mau).isi) || h === 'cahaya' && /cahaya|sinar/i.test(larangan(m.mau).isi) ? '' : h; };
 // Tulisan di kartu penutup. Pengguna bisa mengubahnya di tahap Video.
