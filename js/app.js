@@ -44,6 +44,8 @@ import { LAMA_SALAM } from './salam.js';
 import { asli, berwajah, fotoAsli, lunas, sapuTitipan } from './wajah.js';
 import { cariTokoh, bajuTokoh, bahanAdegan, lengkapiBahan, masukkan, berkasBahan } from './bahan.js';
 import { panelBahan, pilihBahan } from './kartubahan.js';
+import { pilihCahaya } from './kartucahaya.js';
+import { punyaCahaya, cahayaAdegan } from './cahaya.js';
 import { fotoMilik, saranMesin } from './kartuwajah.js';
 import { layarTim, setelahSambung, beriKabar, bukaTugas, kiraVideo, pengganti, segarkanPaket, catatAsal } from './tim.js';
 import { layarPanduan } from './panduan.js';
@@ -239,7 +241,7 @@ const mintaCerita = (p, e, catatan) => jalankan(p, e, 'naskah', catatan ? 'Penul
   if (album(e)) lama.forEach((a) => { a.foto = null; }); // fotonya milik album, jadi tidak ikut terhapus bersama naskah lama
   const bajunya = (c, a) => (pw ? JSON.stringify([a.zaman, a.babak, c.zaman[a.zaman].baju, a.latar_en, a.aksi_en]) : iklan(e) ? JSON.stringify([a.latar_en, a.aksi_en, a.produk, a.orang && c.produk.orang_en]) : '');
   // Adegan yang gambarannya tidak berubah tetap memakai gambarnya; sisanya dibuang.
-  baru.adegan.forEach((a) => { const s = lama.find((x) => (a.rekam ? x.rekam && x.video && x.babak === a.babak && x.zaman === a.zaman : x.foto && !x.rekam && x.gambar === a.gambar && x.siapa.join() === a.siapa.join() && String(x.bahan || []) === String(a.bahan || []) && bajunya(dulu, x) === bajunya(baru, a))); if (s && a.rekam) { Object.assign(a, { foto: s.foto, video: s.video }); s.foto = s.video = null; } else if (s) { Object.assign(a, { foto: s.foto, ...(s.efek && { efek: s.efek }), ...(s.kamera && { kamera: s.kamera }), awal: s.awal, vid: s.vid, cara: s.cara, rencana: s.rencana, video: s.video, ...((aksi(e) || iklan(e)) && a.rencana.gerak.join() !== s.rencana?.gerak.join() && { rencana: a.rencana, video: null }), ...(s.tilik && { tilik: s.tilik }) }); s.foto = null; if (a.video) s.video = null; } });
+  baru.adegan.forEach((a) => { const s = lama.find((x) => (a.rekam ? x.rekam && x.video && x.babak === a.babak && x.zaman === a.zaman : x.foto && !x.rekam && x.gambar === a.gambar && x.siapa.join() === a.siapa.join() && String(x.bahan || []) === String(a.bahan || []) && bajunya(dulu, x) === bajunya(baru, a))); if (s && a.rekam) { Object.assign(a, { foto: s.foto, video: s.video }); s.foto = s.video = null; } else if (s) { Object.assign(a, { foto: s.foto, ...(s.efek && { efek: s.efek }), ...(s.kamera && { kamera: s.kamera }), ...(s.cahaya && { cahaya: s.cahaya }), ...(s.sinar && { sinar: s.sinar }), awal: s.awal, vid: s.vid, cara: s.cara, rencana: s.rencana, video: s.video, ...((aksi(e) || iklan(e)) && a.rencana.gerak.join() !== s.rencana?.gerak.join() && { rencana: a.rencana, video: null }), ...(s.tilik && { tilik: s.tilik }) }); s.foto = null; if (a.video) s.video = null; } });
   if (!pw || aksi(e)) baru.adegan.forEach((a) => { const s = lama.find((x) => x.suara && bersuara(x) && tulisan(x) === tulisan(a)); if (s) { a.suara = s.suara; s.suara = null; } });
   hapusFoto(lama.flatMap((a) => [a.foto, a.suara?.id, a.video?.id]));
   Object.assign(e, { cerita: baru, setuju: false, karakterOk: false, gambarOk: false, suaraOk: false, videoOk: 0 }); delete e.sunyi; buka.set(e.id, 0); lihatTahap.delete(e.id);
@@ -307,7 +309,7 @@ pasangKlip({ jalankan, galat, gambarUlang: () => gambarUlang() });
 // Satu bagian = satu tokoh ('t' + nama) atau satu adegan ('a' + nomor).
 function pasang(p, e, b, id) {
   let lama;
-  if (b[0] === 't') { const n = b.slice(1).toLowerCase(); lama = p.foto[n]?.id; p.foto[n] = { id, dari: e.id }; } else { const a = e.cerita.adegan[b.slice(1)]; lama = a.foto; a.foto = id; a.awal = pakaiAwal(p, e, a); e.gambarOk = false; e.videoOk = 0; }
+  if (b[0] === 't') { const n = b.slice(1).toLowerCase(); lama = p.foto[n]?.id; p.foto[n] = { id, dari: e.id }; } else { const a = e.cerita.adegan[b.slice(1)]; lama = a.foto; a.foto = id; a.awal = pakaiAwal(p, e, a); if (punyaCahaya(p, e)) a.sinar = cahayaAdegan(p, e, a) || 'biasa'; e.gambarOk = false; e.videoOk = 0; }
   if (!simpan(p, e)) throw Object.assign(new Error('Penyimpanan perangkat penuh, jadi gambarnya belum tersimpan.'), { kind: 'simpan' });
   hapusFoto([lama]);
 }
@@ -600,7 +602,7 @@ function papan(p, ep, mode = '', k = null) {
     if (k) return k.sedang.has(`a${i}`) ? [el('p', {}, 'Adegan ini sedang digambar.')] : [];
     const tokoh = a.siapa.map((s) => [s, fotoTokoh(p, s)]).filter(([, f]) => f);
     const contoh = !otomatis() && (tokoh.length || bergambar(p, a).length || jual && (a.produk || gambarOrang(c, a)?.foto)) ? el('div', {}, el('p', {}, 'Lampirkan juga gambar contohnya, urutannya seperti ini:'), el('div', { class: 'kecil' }, jual && a.produk ? fotoProduk(ep).map((f, n) => tombol(`Simpan foto produk ${n + 1}`, () => unduhFoto(f, `produk ${n + 1}`), 'tautan')) : null, jual && gambarOrang(c, a)?.foto ? tombol('Simpan gambar pemerannya', () => unduhFoto(gambarOrang(c, a).foto, 'pemeran'), 'tautan') : null, tokoh.map(([s, f]) => tombol(`Simpan gambar ${s}`, () => unduhFoto(f.id, s), 'tautan')), bergambar(p, a).map((b) => tombol(`Simpan gambar ${b.nama}`, () => unduhFoto(b.foto[0], b.nama), 'tautan')), gambarTemu(c, a)?.foto ? tombol('Simpan gambar pertemuannya', () => unduhFoto(gambarTemu(c, a).foto, `${c.judul} ${adegan.indexOf(gambarTemu(c, a)) + 1}`), 'tautan') : null)) : null;
-    return [alatGambar(p, ep, `a${i}`, a.foto, `${c.judul} ${i + 1}`, (x) => perintahAdegan(p, ep, a, x, false, koreksi(p, ep, i)), tandaVideo(p, ep, a, k), [pw || jual ? null : pilihBahan(p, ep, a, () => segarkanBilah(p, ep)), el('div', { class: 'terlihat' }, terlihat)]), contoh].filter(Boolean);
+    return [punyaCahaya(p, ep) ? pilihCahaya(p, ep, i) : null, alatGambar(p, ep, `a${i}`, a.foto, `${c.judul} ${i + 1}`, (x) => perintahAdegan(p, ep, a, x, false, koreksi(p, ep, i)), tandaVideo(p, ep, a, k), [pw || jual ? null : pilihBahan(p, ep, a, () => segarkanBilah(p, ep)), el('div', { class: 'terlihat' }, terlihat)]), contoh].filter(Boolean);
   }
   const terlihat = [el('h3', {}, album(ep) ? 'Keterangan fotonya' : 'Yang terlihat'), gambar, pw ? [el('h3', {}, 'Bajunya'), baju] : album(ep) || jual ? null : [el('h3', {}, 'Tokoh di adegan ini'), siapa], judulBenda, benda];
   const lembaran = mode ? el('figure', { class: 'layar' }, kanvas, nomor, besar, el('figcaption', {}, teks)) : null;

@@ -211,6 +211,16 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Pemeriksa Video diberi tahu geraknya, supaya latar yang baru terlihat tidak dianggap kesalahan.
 - Tulisan penting di Video edukasi tetap menghindari wajah: `kepalaDiLayar` ikut menghitung gerak dan kemiringannya.
 
+## Cahaya per adegan (permintaan pemilik, 1 Januari 2027: "biar lebih hidup seperti di kota gelap ... ada penyinaran bulan dan lampu kecil")
+- Enam suasana di `js/cahaya.js`: `kota`, `kamar`, `alam`, `senja`, `siang`, `tegang`, ditambah `biasa` (perintah lama persis). Pilihannya di tahap Gambar (`js/kartucahaya.js`). Penyebab gambar dulu datar: gaya "Boneka 3D" meminta "even lighting"; kata itu dibuang (`tanpaRata`) kalau adegannya punya cahaya.
+- `adegan.cahaya` = pilihan pengguna (kosong = otomatis), `adegan.sinar` = cahaya saat gambarnya dibuat (kosong = gambar sebelum fitur ini). Beda = diberi tahu untuk menggambar ulang (`cahayaBasi`).
+- Otomatis dibaca dari `latar_en`, **hanya waktu dan jenis tempatnya**, supaya adegan di tempat dan waktu yang sama cahayanya sama. Karena itu Penulis wajib menulis waktunya di tiap `latar_en`. Waktu tidak diketahui = `biasa`, tidak ditebak. Menambah kata: tambahkan juga contohnya di `tes/t39.js`.
+- Perintahnya dua bagian: `kalimatCahaya` setelah tempat, `rasaCahaya` setelah gaya. **Benda (api, kunang-kunang, layar HP, lampu) hanya disebut kalau ada di adegannya**, supaya Pelukis tidak menambah benda. Tanpa tokoh = wajah dan rambut tidak disebut, supaya tidak muncul orang.
+- Wajah selalu kena satu cahaya. Cerita anak: malam biru tua yang hangat, tidak pernah `tegang` sendiri. Kota malam selalu digambar tanpa papan tulisan.
+- Video AI: `cahayaHidup` ditambahkan hanya kalau `sinar` ada, jadi perintah untuk gambar lama tidak berubah. Tanpa kilatan tiba-tiba.
+- Tidak berlaku untuk iklan dan prewedding (punya aturan cahaya sendiri) dan album foto (`punyaCahaya`).
+- Tes asli (8 gambar FLUX 3 Klein dan 1 klip Mischief 2, gaya Boneka 3D, $0,17): kota, kamar, alam, senja lebih berdimensi; lampu dan kabutnya hidup di video, wajahnya tetap sama. Belum dites asli: siang, tegang, gaya selain Boneka 3D, kalimat cahaya HP yang sudah dikuatkan, dan larangan papan tulisan di kota malam.
+
 ## Tujuh fitur (permintaan pemilik "masukan semua", 31 Desember 2026)
 - **Alat di tahap Video ada di tab** (`js/kartuvideo.js`): Adegan (hanya kalau ada adegan video), Teks, Musik, Kamera, Efek, Sampul, Layar. Isian kartu penutup dilipat di tab Teks, dan sampul tampil di tempat videonya. Bukan satu halaman panjang. Tab yang terbuka diingat per episode; daftar video adegan yang baru muncul langsung dibuka. Kelas CSS-nya khusus (`.kotaksampul`, bukan `.sampul` yang dipakai folder proyek).
 - **Gaya teks** (`js/gayateks.js`): 6 gaya, 6 warna. Kata yang diucapkan menyala dari `b.kata` (perkiraan waktu per kata, meleset sekitar 0,08 detik di tes). Semua gambar film murni dari waktunya: detik yang sama selalu menghasilkan gambar yang sama.
@@ -323,6 +333,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |
+| `js/cahaya.js`, `js/kartucahaya.js` | Cahaya per adegan: aturan otomatis, kalimat untuk gambar dan video AI; pilihannya di tahap Gambar |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
 | `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |

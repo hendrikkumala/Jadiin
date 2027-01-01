@@ -9,6 +9,7 @@ import { lamaBabak } from './filmaksi.js';
 import { datar } from './bentuk.js';
 import { iklan, adeganIklan, perintahKlipIklan } from './iklan.js';
 import { kameraAdegan, kalimatKamera } from './kamera.js';
+import { cahayaHidup } from './cahaya.js';
 
 export const GERAK = [
   ['gambar', 'Gambar bergerak', 'Semua adegan digerakkan app dari gambarnya. Gratis, tanpa langkah tambahan.'],
@@ -67,9 +68,9 @@ export function perintahVideo(p, e, a, detik) {
     k.forEach((x, i) => { const t = i ? (AWAL + (w[Math.min(n, w.length - 1)].dari - nol)) * skala : 0, y = l.at(-1); n += pecahKata(x).length; if (y && t - y.t < 0.75) { y.isi += ` ${r[i]}`; if (siapa[i]) y.siapa.add(siapa[i]); } else l.push({ t, isi: r[i], siapa: new Set(siapa[i] ? [siapa[i]] : []) }); });
     jadwal = l; gerak = l.map((x, i) => `From ${angka(x.t)} to ${i < l.length - 1 ? angka(l[i + 1].t) : pilih} seconds: ${x.isi}${[...x.siapa].map((n) => ` ${n} is talking here, the mouth opens and closes naturally.`).join('')}`).join('\n');
   }
-  const kamera = kalimatKamera(kameraAdegan(p, e, a), pilih, jadwal);
+  const kamera = kalimatKamera(kameraAdegan(p, e, a), pilih, jadwal), cahaya = cahayaHidup(p, e, a);
   return `Animate this picture into one continuous ${pilih} second shot, ${datar(p) ? 'horizontal 16:9' : 'vertical 9:16'}. Start exactly from the picture.
-${gerak}${kamera && `\n${kamera}`}
+${gerak}${kamera && `\n${kamera}`}${cahaya && `\n${cahaya}`}
 The last action keeps going until the end of the clip, do not reset or undo it.
 Keep every character exactly the same as in the picture: face, body shape, size, clothes and colors. ${tinggiKalimat(p, e, a)}
 Keep the same place, light and art style. ${kamera ? 'No cuts.' : 'Slow gentle camera, no cuts.'} ${bicara ? 'Only the character said to be talking moves the mouth, everyone else keeps it still.' : 'Nobody talks.'} No text, no captions, no logo.`.replace(/ +\n/g, '\n');
