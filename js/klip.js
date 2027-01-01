@@ -90,10 +90,10 @@ function aturKlip(p, e, a, i, film) {
 const terbuka = new Set(); // pengaturan potongan yang sedang dibuka
 
 // ---------- Video AI ----------
-const videoAi = () => { const v = tim().pilih.video; return v.prov === 'openrouter' && tersambung(v.prov); };
+export const videoAi = () => { const v = tim().pilih.video; return v.prov === 'openrouter' && tersambung(v.prov); };
 const uangKira = (n) => `±${uang(n)}`;
 // Beberapa adegan dikerjakan bersamaan. Satu yang gagal tidak menghentikan yang lain, kecuali masalahnya sama untuk semua (saldo, kunci).
-const jadikan = (p, e, l) => app.jalankan(p, e, 'klaper', l.length > 1 ? `Videografer membuat ${l.length} video adegan. Biasanya ${l.length > 4 ? '3 sampai 8' : '1 sampai 3'} menit` : `Videografer membuat video adegan ${e.cerita.adegan.indexOf(l[0]) + 1}. Biasanya 1 sampai 2 menit`, async (o) => {
+export const jadikan = (p, e, l) => app.jalankan(p, e, 'klaper', l.length > 1 ? `Videografer membuat ${l.length} video adegan. Biasanya ${l.length > 4 ? '3 sampai 8' : '1 sampai 3'} menit` : `Videografer membuat video adegan ${e.cerita.adegan.indexOf(l[0]) + 1}. Biasanya 1 sampai 2 menit`, async (o) => {
   const antre = [...l], salah = [], baru = [];
   let jadi = 0, henti = false;
   const pekerja = async () => {

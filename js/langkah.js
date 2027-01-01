@@ -25,9 +25,10 @@ export const tahapnya = (e) => NAMA.map((n, i) => [i, i ? n : album(e) && !ulasa
 let app = null; // { setujui, mintaIde, tombolGambar, pilihFile, ke, buka, segarkan, catatan }
 export const pasangLangkah = (x) => { app = x; };
 
-const suaraBeres = (e) => bisu(e) || !!e.suaraOk && (!!e.sunyi || sudahSuara(e) === e.cerita.adegan.length);
+export const suaraBeres = (e) => bisu(e) || !!e.suaraOk && (!!e.sunyi || sudahSuara(e) === e.cerita.adegan.length);
 export const tahapKini = (e) => (e.gambarOk ? (suaraBeres(e) ? 5 : 4) : e.karakterOk ? 3 : e.setuju ? 2 : e.cerita || e.pilih !== null ? 1 : 0);
 const disetujui = (e, n) => [true, e.setuju, e.karakterOk, e.gambarOk, suaraBeres(e), false][n];
+export function setujuiKarakter(p, e) { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${e.cerita.karakter.map((x) => x.nama).join(', ')} disetujui`); simpan(p, e); }
 // Tahap berikutnya setelah tahap n disetujui: yang sudah beres dilewati.
 function sesudah(p, e, n) {
   if (album(e)) return suaraBeres(e) ? 5 : 4;
@@ -72,7 +73,7 @@ function isi(p, e, { lihat, kini, g }) {
     if (belum.length) return pandu(p, e, `t${belum[0].nama}`, belum[0].nama, () => potretSendiri(p, belum[0], app.catatan(e.id + `t${belum[0].nama}`)).perintah, `Tokoh ${n - belum.length + 1} dari ${n}.`, potretSendiri(p, belum[0]).lampiran.map(([s]) => s).join(' dan '));
     if (suara.length) { const h = hargaCerita(p); return { teks: 'Wajahnya sudah ada. Sekarang suaranya, dipakai di semua episode.', tombol: [tombol(`${suara.length > 1 ? `Buat ${suara.length} contoh suara` : `Buat contoh suara ${suara[0] || 'narator'}`}${h ? ` (paling banyak ${h})` : ''}`, () => buatContoh(p, e, suara), 'utama')] }; }
     const bicara = perluSuara(e).length && bacaSendiri(p);
-    return { teks: nyata(p) ? 'Sudah cocok? Pemeran ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : prewed(e) ? 'Sudah mirip kalian? Wajah ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : `Pastikan wajah${bicara ? ' dan suaranya' : 'nya'} sudah cocok, karena dipakai di semua adegan dan episode.`, tombol: [ya(() => { e.karakterOk = true; setujuiSuara(p, e); jejak(p, `Wajah ${c.karakter.map((x) => x.nama).join(', ')} disetujui`); })] };
+    return { teks: nyata(p) ? 'Sudah cocok? Pemeran ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : prewed(e) ? 'Sudah mirip kalian? Wajah ini dipakai di semua kehidupan. Kalau belum, tulis yang perlu diubah, lalu gambar ulang.' : `Pastikan wajah${bicara ? ' dan suaranya' : 'nya'} sudah cocok, karena dipakai di semua adegan dan episode.`, tombol: [ya(() => setujuiKarakter(p, e))] };
   }
   const belumI = (cek) => c.adegan.map((a, i) => (cek(a) ? -1 : i)).filter((i) => i >= 0), n = c.adegan.length;
   if (lihat === 3) {
@@ -105,8 +106,10 @@ function isi(p, e, { lihat, kini, g }) {
 }
 // Selama tim bekerja, bilahnya berisi kabar pekerjaannya.
 export function bilah(p, e, x) {
-  if (x.k) return x.k.sedang ? el('div', { class: 'bilah' }, el('div', { class: 'pita-kerja' }, alat(x.k.siapa), el('p', { role: 'status' }, x.k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), tombol('Berhenti', () => x.k.ctl.abort()))) : null;
-  const l = isi(p, e, x);
+  const pita = (siapa, teks, henti) => el('div', { class: 'bilah' }, el('div', { class: 'pita-kerja' }, alat(siapa), el('p', { role: 'status' }, teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), tombol('Berhenti', henti)), app.sekali.info(e));
+  if (x.k) return x.k.sedang ? pita(x.k.siapa, x.k.teks, () => app.sekali.hentikan(e)) : null;
+  if (app.sekali.jalan(e)) return pita('klaper', 'Menyiapkan langkah berikutnya', () => app.sekali.hentikan(e));
+  const l = app.sekali.bilah(p, e, isi(p, e, x), x.lihat, x.kini);
   if (l?.tunggu) return el('div', { class: 'bilah' }, el('div', { class: 'pita-kerja' }, l.teks[0], el('p', { role: 'status' }, l.teks[1]), el('i', { class: 'jalan', 'aria-hidden': 'true' })));
   return l && el('div', { class: 'bilah', role: 'region', 'aria-label': 'Langkah berikutnya' }, l.teks ? el('p', {}, l.teks) : null, l.tombol.length ? el('div', { class: 'aksi' }, l.tombol) : null);
 }

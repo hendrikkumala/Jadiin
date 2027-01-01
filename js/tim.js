@@ -31,6 +31,7 @@ async function hargaKlip(m, aksi, bicara) {
   const b = bicara ? await mesinBibir().catch(() => null) : null;
   return (m.biaya * pilihDetik(6.5, m.detik) + (m.sekali || 0)) * (b ? aksi : aksi + bicara) + (b ? b.biaya * 5 * bicara : 0);
 }
+export const hargaBicara = async () => { const b = await mesinBibir(tim().bibirRingan).catch(() => null); return b?.biaya ? b.biaya * 6 : null; };
 export async function isiPaket(id) {
   const ambil = (tugas, prov = 'openrouter') => daftar(prov, tugas), bawaan = async (tugas) => ringkas((await ambil(tugas, 'jadiin'))[0], 'jadiin'), or = (m) => ringkas(m, 'openrouter');
   const [tulis, periksa, gambar, suara, video] = await Promise.all([ambil('penulis'), ambil('pemeriksa'), ambil('pelukis'), ambil('narator'), id === 'bagus' ? ambil('video').then((l) => l.find((m) => m.saran && m.biaya)) : bawaan('video')]);

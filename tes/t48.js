@@ -1,0 +1,70 @@
+// Sekali jalan: dari ide sampai video, batas biaya yang tidak pernah terlewati, dan semua keadaan yang membuatnya berhenti. node tes/t48.js [lebarxtinggi]
+const { mulai, S, U, KATALOG } = require('./mock.js');
+const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.split('x').map(Number);
+(async () => {
+  const x = await mulai({ lipatan: true, viewport: { width, height } }), { p, m, ok, selesai } = x; let n = 0; m.katalog = KATALOG; m.saldo = { total_credits: 10, total_usage: 2 }; p.setDefaultTimeout(25000);
+  const cek = async (nama, dialog = false) => {
+    await p.waitForTimeout(250); const r = await p.evaluate((dialog) => { const v = (e) => e.offsetParent && !e.closest('.nav'), b = document.querySelector('.bilah')?.getBoundingClientRect(), d = document.querySelector('#sekali')?.getBoundingClientRect(); return { u: [...document.querySelectorAll(dialog ? '#sekali .utama' : '#layar .utama')].filter(v).length, lebar: document.documentElement.scrollWidth <= innerWidth, bilah: !b || b.bottom <= innerHeight + 1 && b.height < innerHeight * 0.55, dialog: !dialog || d.left >= 0 && d.right <= innerWidth && d.top >= 0 && d.bottom <= innerHeight + 1 }; }, dialog);
+    n++; await p.screenshot({ path: `${S}/cek/sekali-${ukuran}-${String(n).padStart(2, '0')}.png` }); ok(`${nama}: rapi`, r.u === 1 && r.lebar && r.bilah && r.dialog, JSON.stringify(r));
+  };
+  const paket = async (id) => { await p.goto(U); await p.evaluate(async (id) => { for (const k of Object.keys(localStorage)) if (k.startsWith('jadiin.')) localStorage.removeItem(k); sessionStorage.clear(); localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; await (await import('/js/tim.js')).pasangPaket(id); }, id); await p.reload(); await p.waitForSelector('#sekalijalan'); m.lukis = []; m.calls.length = 0; m.suara = []; };
+  const ep = () => p.evaluate(() => JSON.parse(localStorage['jadiin.projects'])[0].episode[0]), bilah = () => p.innerText('.bilah'), tunggu = (r) => p.waitForFunction((r) => new RegExp(r).test(document.querySelector('.bilah')?.innerText || ''), r.source, { timeout: 40000 });
+  const buka = async (ide = 'Kucing takut air harus menyeberang') => { await p.fill('#ide', ide); await p.click('#sekalijalan'); await p.waitForSelector('#sekali[open]'); await p.waitForFunction(() => !/Menghitung/.test(document.querySelector('.totalsekali').textContent)); };
+  const angka = async (s) => Number(/\$([\d.,]+)/.exec(await p.innerText(s))[1].replace(',', '.'));
+
+  // ---------- Dialognya ----------
+  await paket('hemat'); await p.click('#sekalijalan'); ok('tanpa ide: diminta menulis dulu', /Tulis idemu dulu/.test(await p.innerText('#layar')) && await p.locator('#sekali').count() === 0);
+  await buka(); const kira = await angka('.totalsekali'), batas = Number(await p.inputValue('#batassekali')); ok(`perkiraan $${kira}, batas bawaan $${batas} sedikit di atasnya`, kira > 0.05 && batas > kira && batas < kira * 2.2); await cek('dialog', true);
+  await p.fill('#batassekali', '0.02'); ok('batas di bawah perkiraan: diberi tahu', /di bawah perkiraannya/.test(await p.innerText('#sekali'))); await p.fill('#batassekali', '0'); await p.click('#yasekali'); ok('batas kosong ditolak', /antara \$0,01/.test(await p.innerText('#sekali')) && !m.calls.length); ok('belum ada yang dikerjakan sebelum "Mulai"', !m.calls.length && !m.lukis.length);
+
+  // ---------- Ceritanya ditunjukkan dulu ----------
+  await p.fill('#batassekali', '0.02'); await p.click('#yasekali'); await tunggu(/Ini ceritanya/); let e = await ep(); ok('berhenti di cerita, belum menggambar apa pun', !e.setuju && !m.lukis.length && e.pilih === 0 && m.calls.some((c) => /Kucing takut air/.test(c.t))); await cek('cerita');
+  ok('harga sisanya tertulis di tombol', /±\$0,\d/.test(await p.innerText('#lanjutsekali')));
+
+  // ---------- Batas biaya ----------
+  await p.click('#lanjutsekali'); await tunggu(/Berhenti di batas biaya/); e = await ep(); ok(`batas $0,02: tokohnya masih muat, adegannya tidak dipesan. ${(await bilah()).split('\n')[0].slice(0, 110)}`, m.lukis.length === 1 && e.cerita.adegan.every((a) => !a.foto) && e.sekali.henti.kenapa === 'batas' && e.biaya <= 0.02); await cek('berhenti di batas');
+  await p.click('#lanjutsekali'); await p.waitForSelector('#sekali[open]'); await p.waitForFunction(() => /±/.test(document.querySelector('.totalsekali').textContent)); ok('"Ubah batasnya" membuka dialognya, tanpa pilihan cerita', await p.locator('[name=ceritasekali]').count() === 0 && /untuk sisanya/.test(await p.innerText('#sekali')) && /gambar ±/.test(await p.innerText('#sekali')));
+
+  // ---------- Satu gambar gagal, lalu dilanjutkan ----------
+  let ke = 0; await p.route(/openrouter\.ai\/api\/v1\/images/, (r) => (r.request().method() === 'POST' && ++ke === 4 ? r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ error: { message: 'bad image', code: 400 } }) }) : r.fallback()));
+  await p.click('#yasekali'); await p.waitForSelector('.galat', { timeout: 40000 }); e = await ep(); const jadi = e.cerita.adegan.filter((a) => a.foto).length; ok(`gambar gagal: berhenti, ${jadi} dari ${e.cerita.adegan.length} tersimpan`, jadi > 0 && jadi < e.cerita.adegan.length && e.sekali.henti.kenapa === 'galat' && !e.gambarOk); await cek('berhenti karena gagal');
+  const sebelum = m.lukis.length; await p.click('#lanjutsekali');
+
+  // ---------- Pindah layar selagi bekerja ----------
+  await p.evaluate(() => { location.hash = '#/tanya'; }); await p.waitForSelector('#tanya'); await p.fill('#tanya', 'Sedang mengetik di sini'); await p.waitForFunction(() => { const e = JSON.parse(localStorage['jadiin.projects'])[0].episode[0]; return e.gambarOk; }, null, { timeout: 30000 }); ok('terus bekerja di layar lain, tulisan pengguna tidak terganggu', await p.inputValue('#tanya') === 'Sedang mengetik di sini' && await p.evaluate(() => document.activeElement.id) === 'tanya');
+  e = await ep(); ok(`yang sudah jadi tidak digambar lagi (${m.lukis.length - sebelum} dari ${e.cerita.adegan.length - jadi})`, m.lukis.length - sebelum === e.cerita.adegan.length - jadi);
+  const [pid, eid] = await p.evaluate(() => { const q = JSON.parse(localStorage['jadiin.projects'])[0]; return [q.id, q.episode[0].id]; }), ke1 = () => p.evaluate(([a, b]) => { location.hash = `#/p/${a}/${b}`; }, [pid, eid]);
+  await ke1(); await p.waitForSelector('.tahap'); await p.unroute(/openrouter\.ai\/api\/v1\/images/);
+
+  // ---------- Halaman tertutup di tengah jalan ----------
+  await p.waitForFunction(() => /Editor|Videomu/.test(document.querySelector('.bilah')?.innerText || ''), null, { timeout: 30000 }); await p.reload(); await p.waitForSelector('.tahap'); const panggil = m.calls.length + m.lukis.length + m.suara.length; await p.waitForTimeout(900); e = await ep(); ok('dibuka lagi: tidak jalan sendiri, menunggu pengguna', m.calls.length + m.lukis.length + m.suara.length === panggil && /sempat tertutup/.test(await bilah()) && e.suaraOk); await cek('dibuka lagi');
+  ok(`terpakai $${e.sekali.pakai.toFixed(3)}, tidak pernah melewati batas $${e.sekali.batas.toFixed(3)}`, e.sekali.pakai <= e.sekali.batas && Math.abs(e.sekali.pakai - e.biaya) < 0.02);
+  if (ukuran === '390x844') { await p.click('#lanjutsekali'); await tunggu(/Simpan video/); ok('videonya jadi, biayanya disebut', /Videomu sudah jadi, biayanya \$0,/.test(await bilah()) && !(await ep()).sekali); await cek('selesai'); }
+  else { await p.click('.bilah >> text=Per tahap saja'); await p.waitForTimeout(200); ok('"Per tahap saja" kembali seperti biasa', !(await ep()).sekali && /Buat video/.test(await bilah())); }
+
+  // ---------- Langsung sampai jadi, lalu dihentikan pengguna ----------
+  await paket('hemat'); await buka(); await p.click('[name=ceritasekali][value=false] + span'); await p.click('#yasekali'); await p.waitForSelector('.pita-kerja:has-text("Pelukis")'); ok('tanpa berhenti di cerita, biayanya terlihat selagi bekerja', /Sekali jalan\. Sudah memakai \$0,\d+ dari batas \$0,\d\d/.test(await bilah())); await p.locator('.pita-kerja button').click(); await p.waitForFunction(() => !document.querySelector('.pita-kerja')); await p.waitForTimeout(500); const henti = m.lukis.length; await p.waitForTimeout(700); ok('"Berhenti" benar-benar berhenti', m.lukis.length === henti && /Lanjutkan sekali jalan/.test(await bilah()) && await p.locator('.galat >> text=Laporkan').count() === 0, `${m.lukis.length - henti} gambar lagi; ${(await p.innerText('#layar')).replace(/\s+/g, ' ').slice(-260)}; ${JSON.stringify((await ep()).sekali)}`);
+
+  // ---------- Keadaan lain yang harus diputuskan manusia ----------
+  const uji = async (ubah) => {
+    const M = await import('/js/simpan.js'), J = await import('/js/sekali.js'), F = await import('/js/foto.js'), k = document.createElement('canvas'); k.width = k.height = 64; k.getContext('2d').fillRect(0, 0, 64, 64); const foto = await F.simpanFoto(await new Promise((r) => k.toBlob(r, 'image/jpeg')));
+    const q = structuredClone(M.semua()[0]), e = q.episode[0]; q.id = `uji${Math.random().toString(36).slice(2, 7)}`; e.id = `${q.id}e`; Object.assign(e, { setuju: true, karakterOk: false, gambarOk: false, suaraOk: false, videoOk: 0, sekali: { batas: 5, pakai: 0, cerita: false, henti: null } }); e.cerita.karakter.forEach((x) => { q.foto[x.nama.toLowerCase()] = { id: foto, dari: e.id }; });
+    ubah(q, e, foto); M.simpan(q); const p2 = M.ambil(q.id), e2 = p2.episode[0]; await J.jalan(p2, e2); const r = { kenapa: e2.sekali?.henti?.kenapa, teks: e2.sekali?.henti?.teks, ok: [e2.setuju, e2.karakterOk, e2.gambarOk].map(Number).join('') }; M.hapus(q.id); return r;
+  }, coba = (ubah) => p.evaluate(`(${uji})(${ubah})`); // ditulis sebagai teks, karena CSP app melarang eval
+  m.lukis = []; let r = await coba((q, e) => { q.wajah = { [e.cerita.karakter[0].nama.toLowerCase()]: ['x'] }; }); ok(`wajah asli: ${r.teks}`, r.kenapa === 'wajah' && r.ok === '100' && !m.lukis.length);
+  r = await coba((q, e, foto) => { e.karakterOk = true; e.cerita.adegan.forEach((a) => { a.foto = foto; }); e.cerita.adegan[1].lihat = { masalah: [] }; e.cerita.zaman = [{ tahun: '750', baju: ['a', 'b'], baju_id: ['a', 'b'] }]; e.pw = { zaman: [{ tempat: 'X', tahun: '750' }] }; e.cerita.penutup = ['', '', '', '']; q.pasangan = [{ nama: 'A', jk: 'p' }, { nama: 'B', jk: 'l' }]; e.cerita.adegan.forEach((a) => { a.zaman = 0; a.babak = 'temu'; a.siapa = e.cerita.karakter.map((k) => k.nama).slice(0, 2); a.tilik = { sig: JSON.stringify([foto, '', ['a', 'b']]), tokoh: a.siapa.map(() => 1), utama: a.siapa.length, dewasa: true, baju: ['cocok', 'cocok'], sama: true, asing: '', tulisan: '', janggal: '' }; }); e.cerita.adegan[1].tilik.tokoh = [0]; }); ok(`Pemeriksa masih menandai: ${r.teks}`, r.kenapa === 'periksa' && /menandai adegan 2\./.test(r.teks) && r.ok === '110');
+  r = await coba((q, e) => { e.setuju = false; e.edu = { topik: 'x', bentuk: 'fakta', sumber: [{ judul: 'A', teks: 'isi' }] }; e.cerita.adegan.forEach((a) => { a.fakta = { kutip: 'tidak ada di sumber', sumber: 0, nilai: 'beda', teks: a.narasi }; }); e.cerita.salam = { besar: 'x', kecil: 'y' }; }); ok(`fakta belum cocok: ${r.teks}`, r.kenapa === 'fakta' && r.ok[0] === '0');
+  await p.evaluate(() => { const t = JSON.parse(localStorage['jadiin.tim']); t.pilih.pelukis = { prov: 'openai', id: 'tanpa-harga', nama: 'X', kat: 2, harga: 'cek harga' }; localStorage['jadiin.key.openai'] = 'O-RAHASIA'; delete t.paket; localStorage['jadiin.tim'] = JSON.stringify(t); }); m.lukis = []; r = await coba((q, e) => { e.karakterOk = true; }); ok(`harga tidak diketahui: ${r.teks}`, r.kenapa === 'harga' && !m.lukis.length);
+  await p.goto(U); await p.reload(); await p.waitForSelector('#sekalijalan'); await buka(); ok('dan dari depan tidak bisa dimulai', await p.isDisabled('#yasekali') && /tidak diketahui/.test(await p.innerText('.totalsekali')));
+
+  // ---------- Video AI ----------
+  await paket('bagus'); await buka(); const mahal = await angka('.totalsekali'); ok(`paket Bagus: perkiraannya termasuk video AI ($${mahal})`, mahal > kira + 0.2); await p.fill('#batassekali', '2'); await p.click('#yasekali'); await tunggu(/Ini ceritanya/); m.pesan = [];
+  r = await coba((q, e, foto) => { Object.assign(e, { karakterOk: true, gambarOk: true, suaraOk: true, sunyi: true, gerak: 'semi' }); e.sekali.batas = 0.15; e.cerita.adegan.forEach((a, i) => { a.foto = foto; a.vid = i < 2; a.rencana = { awal: 'x', gerak: ['x'], teks: a.narasi }; }); }); ok(`video AI melewati batas: ${r.teks}`, r.kenapa === 'batas' && /Membuat 2 video adegan/.test(r.teks) && !m.pesan.length);
+
+  // ---------- Paket Gratis ----------
+  await paket('gratis'); await buka(); ok('tim gratis: tanpa batas biaya, diberi tahu akan berhenti di gambar', /Timmu gratis/.test(await p.innerText('#sekali')) && await p.isHidden('#batassekali') && /belum otomatis/.test(await p.innerText('#sekali'))); await cek('dialog paket gratis', true); await p.click('#yasekali'); await tunggu(/Ini ceritanya/); await p.click('#lanjutsekali'); await tunggu(/Pilih dulu siapa yang menggambar/); ok('pilihan gambarnya tetap muncul', /Gambar otomatis/.test(await bilah()) && /Buat sendiri/.test(await bilah()));
+
+  // ---------- Belum tersambung ----------
+  await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('jadiin.')) localStorage.removeItem(k); sessionStorage.clear(); }); await p.goto(U); await p.reload(); await p.waitForSelector('#sekalijalan'); await p.fill('#ide', 'Kucing takut air'); await p.click('#sekalijalan'); await p.waitForSelector('.sambungku .paket'); await p.click('.paket button:has(b:text-is("Hemat"))'); await p.waitForSelector('.paket [aria-pressed=true] b:text-is("Hemat")'); await p.locator('.bilah .utama').click(); await p.waitForSelector('#sekali[open]', { timeout: 30000 }); ok('belum tersambung: setelah login, dialognya terbuka lagi dengan idenya', await p.inputValue('#ide') === 'Kucing takut air');
+  await selesai();
+})().catch((e) => { console.log('ERR', e.stack.slice(0, 900)); process.exit(1); });

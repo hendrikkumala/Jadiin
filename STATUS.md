@@ -38,6 +38,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
 | **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Terbit di web dan APK #21 (1 Januari 2027), menunggu dicoba pemilik. Dites asli: naskah, gambar mendatar, tegak, dan kartun, serta video mendatar sampai MP4 (48 detik) |
 | **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Jadi di cabang `tampilan-baru`, **belum terbit**: menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik (`KONTAK` di `js/lapor.js`) |
+| **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #22, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -62,6 +63,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Sekali jalan dengan AI asli, terutama apakah perkiraan biaya dan batasnya pas.
 - Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
 - Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; dan Peringkat.
 - Naskah 90 detik, durasi Custom, serta iklan 45 dan 60 detik dengan Penulis asli (jatah katanya baru diuji dengan naskah karangan).

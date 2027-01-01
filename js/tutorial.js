@@ -18,7 +18,7 @@ export const TUTORIAL = {
       ['Periksa gambarnya', ['Tiap adegan digambar, lalu Pemeriksa menandai yang tidak nyambung. Ketuk adegan yang ditandai untuk menggambar ulang satu itu saja.'], 'Mau suasana lain? Ganti "Cahaya" di adegannya, misalnya jadi Kota malam, lalu gambar ulang.'],
       ['Dengarkan suaranya', ['Pilih suara narator dan tokoh, lalu dengarkan. Bisa juga merekam suaramu sendiri, gratis.']],
       ['Rapikan, lalu buat videonya', ['Atur teks, musik, gerak kamera, efek, dan sampul di deretan ikon. Putar dulu untuk melihat hasilnya, lalu ketuk "Buat video".'], 'Biarkan layarnya menyala sampai videonya selesai.'],
-      ['Simpan dan unggah', ['Simpan videonya ke HP. Caption dan tagarnya sudah disiapkan, tinggal disalin ke TikTok, Reels, atau Shorts.'], 'Mau lanjut besok? Semuanya tersimpan. Buka menu Proyek dan lanjutkan dari tahap terakhir.'],
+      ['Simpan dan unggah', ['Simpan videonya ke HP. Caption dan tagarnya sudah disiapkan, tinggal disalin ke TikTok, Reels, atau Shorts.'], 'Sudah paham alurnya? Lain kali ketuk "Sekali jalan" di halaman depan. Kamu cukup menentukan batas biayanya, lalu timmu mengerjakan semua tahap ini sendiri.'],
     ],
   },
   iklan: {

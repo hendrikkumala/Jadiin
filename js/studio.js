@@ -64,7 +64,7 @@ async function pasangSuara(p, e, i, blob, kata) {
   if (!simpan(p, e)) throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi suaranya belum tersimpan.');
   hapusFoto([lama]);
 }
-function bacakan(p, e, nomor) {
+export function bacakan(p, e, nomor) {
   const sedang = new Set(), antre = [...nomor], semua = nomor.length, diulang = new Set();
   return app.jalankan(p, e, 'mik', semua > 1 ? `Narator membacakan 1 dari ${semua}` : 'Narator sedang membaca', async (o) => {
     let jadi = 0, salah = null;
@@ -97,7 +97,7 @@ function bacakan(p, e, nomor) {
     if (salah) throw gagal(salah.kind || 'rusak', semua > 1 ? `${jadi} dari ${semua} suara jadi. ${salah.message}` : salah.message);
   }, sedang, 'narator');
 }
-async function pakaiGratis() {
+export async function pakaiGratis() {
   const m = (await daftar('openrouter', 'narator')).find((x) => x.id === SUARA_GRATIS);
   if (!m) throw gagal('model', 'Suara gratisnya sedang tidak tersedia. Pilih yang lain di Tim & provider.');
   const t = tim(); t.pilih.narator = { prov: 'openrouter', id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, biaya: m.biaya };
@@ -182,7 +182,7 @@ function ambilFilm(p, e) {
   return film.janji.then(async (f) => { klipnya(p, e).forEach((v, i) => { if (f.klip[i] && v) f.klip[i].atur = v; }); Object.assign(f, { p, e, atur: e.film }); await pasangEfek(f); return f; });
 }
 const jam = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-function rakit(p, e) {
+export function rakit(p, e) {
   hentikan();
   return app.jalankan(p, e, 'klaper', 'Editor menyiapkan video', async (o) => {
     const f = await ambilFilm(p, e), kunci = kunciVideo(p, e), h = await buatVideo(f, { signal: o.signal, kabar: (n) => o.kabar(`Editor membuat video, ${n}%`) });
@@ -197,6 +197,9 @@ function rakit(p, e) {
 const namaFile = (e) => `${e.cerita.judul.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'video'}${datar(e.film) ? '-mendatar' : ''}.mp4`;
 const teksUnggah = (e) => `${e.cerita.caption}\n${e.cerita.tagar.join(' ')}`.trim();
 const videoKini = (p, e) => { const h = jadi.get(e.id); return h?.kunci === kunciVideo(p, e) ? h : null; };
+// Dipakai Sekali jalan.
+export const siapkanFilm = (p, e) => { e.film ||= filmAwal(p, e); };
+export const videoJadi = (p, e) => !!e.film && !!e.cerita && !!jadi.get(e.id) && !!videoKini(p, e);
 // Langkah berikutnya di tahap Video: siapkan video adegan (boleh dilewati), gabungkan, lalu simpan.
 export function langkahVideo(p, e) {
   if (!bisaBuat()) return null;
