@@ -14,7 +14,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const c = await p.evaluate(async () => { const { CONTOH } = await import('/js/contoh.js'), l = []; for (const x of CONTOH) for (const e of ['mp4', 'webp']) { const r = await fetch(`aset/film/${x.file}.${e}`); l.push(r.ok && (await r.blob()).size < 2.5e6); } return { n: CONTOH.length, l, video: document.querySelectorAll('video').length }; });
   ok('contohnya ada semua, kecil, dan belum diunduh', c.n >= 3 && c.l.every(Boolean) && c.video === 0, JSON.stringify(c));
   await p.click('.contohku >> nth=0 >> .bingkaicontoh button'); await p.waitForSelector('.contohku video'); await p.click('.contohku >> nth=1 >> .bingkaicontoh button'); ok('hanya satu contoh yang berputar', await p.$$eval('.contohku video', (l) => l.length) === 1);
-  await p.click('.contohku >> nth=0 >> text=Buat seperti ini'); ok('contohnya mengisi formulir', /Gajah kecil/.test(await p.inputValue('#ide')) && !await p.$('.contohku video'));
+  await p.click('.contohku:has-text("Bersin Gembul") >> text=Buat seperti ini'); ok('contohnya mengisi formulir', /Gajah kecil/.test(await p.inputValue('#ide')) && !await p.$('.contohku video'));
   await p.goto(`${U}#/contoh`); await p.waitForSelector('.gridcontoh'); const lebar = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok('halaman contoh tidak melebar', lebar); await p.screenshot({ path: `${S}/cek/rencana-${ukuran}-contoh.png`, fullPage: true });
 
   // ---------- Rencana seminggu ----------
