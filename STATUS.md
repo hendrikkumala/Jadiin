@@ -1,6 +1,6 @@
 # Status Jadiin (serah terima)
 
-Diperbarui: 31 Desember 2026. App: https://hendrikkumala.github.io/Jadiin/
+Diperbarui: 1 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Sekarang sampai mana
@@ -30,11 +30,11 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Template **Iklan produk** (31 Desember 2026): dari foto produk, label dicocokkan, efek air, filter film, kartu penutup | Jadi. Dites asli sampai MP4 (iklan air minum 27 detik), menunggu pendapat pemilik |
 | Template **Video edukasi** (31 Desember 2026): fakta dari Wikipedia atau materi sendiri, dicocokkan per kalimat, tulisan angka, kartu penutup bersumber | Jadi. Dites asli sampai MP4 ("Otakmu Lembur", 60 detik, tokohnya bicara), menunggu pendapat pemilik |
 | **Tutorial bergambar** di Panduan (31 Desember 2026): video pertama, iklan produk, video edukasi, video dari foto sendiri | Jadi, menunggu dicoba pemilik |
-| **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Selesai di cabang `tampilan-baru`, semua tes lulus. **Belum terbit**, menunggu pemilik melihat fotonya |
-| **Gerak kamera** (31 Desember 2026): enam gerak, otomatis dari cerita atau dipilih per adegan, untuk video AI dan gambar bergerak | Selesai di cabang `tampilan-baru`. 4 gerak dites asli ($0,44), Goyang dan Mendekat pelan belum dites di video AI. **Belum terbit** |
-| **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Selesai di cabang `tampilan-baru`. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum. **Belum terbit** |
+| **Tampilan baru** (31 Desember 2026): poster di halaman depan, rel tahap, naskah yang langsung terbaca, garis waktu video | Terbit di web dan APK #18 (1 Januari 2027) |
+| **Gerak kamera** (31 Desember 2026): enam gerak, otomatis dari cerita atau dipilih per adegan, untuk video AI dan gambar bergerak | Terbit di web dan APK #18. 4 gerak dites asli ($0,44), Goyang dan Mendekat pelan belum dites di video AI |
+| **Cahaya per adegan** (1 Januari 2027): kota malam, kamar malam, malam di alam, senja atau pagi, siang, tegang; otomatis dari tempat dan waktunya | Terbit di web dan APK #18. Dites asli di 5 gaya ($0,31); Komik, Pixel, Tanah liat, dan Film lukisan belum |
 | Cadangan dan pulihkan | Jadi |
-| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #17, 31 Desember 2026). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
+| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #18, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
 
@@ -76,7 +76,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Angka yang ditulis tangan di Panduan (jatah gratis, biaya isi saldo) perlu dicek sesekali.
 
 ## Berikutnya (tiap nomor menunggu "gas" dari pemilik)
-1. Perbaiki temuan pemilik setelah mencoba alur baru di HP, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (31 Desember 2026).
+1. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
 2. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 3. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): tombol "Lapor masalah" (menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik), halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
 4. Mode otomatis untuk gambar bergerak, dengan batas biaya.
