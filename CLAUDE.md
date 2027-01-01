@@ -319,6 +319,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Gambar detail tidak dijadikan video walau Film realistis, karena tampilnya hanya 1,3 detik.
 - Penulis asli dua kali menukar orang 1 dan orang 2 di satu kehidupan, pernah di ceritanya saja. `yangMana()` membaca siapa yang diceritakan kalimatnya, lalu `rapikanSendiri()` menukarnya kembali tanpa bertanya lagi ke AI. **Cerita dan gerakannya diperiksa sendiri-sendiri.**
 - Perintah pemandangan dan detail tidak menyebut kacamata, kulit, atau topi, supaya Pelukis tidak menambah wajah (`KEPALA`).
+- **Tes asli pertama dari app** (1 Januari 2027: Chang'an 750, Saint Petersburg 1812, Jakarta 2026; 18 gambar FLUX 3 Klein, $0,166). Wajah, baju, kain yang melayang, cahaya, dan tempatnya bagus. Yang belum benar, **belum diperbaiki**: (1) di pemandangan orangnya setinggi 50 sampai 65% layar, bukan seperenam, kadang ada orang kecil tambahan; gambar Hutan Bambu yang terbaik pun 40%. (2) `dia1` dan `dia2` menyalin susunan gambar `temu` karena gambar itu dikirim sebagai contoh baju: jarak dan latarnya sama, tidak ada yang setengah badan atau wajah, dan sisa baju pasangannya tertinggal. (3) Penulis memberi kacamata ke kedua pemeran, juga di tahun 750.
 - Kamera videonya bergerak pelan per adegan (diuji di Hutan Bambu dengan pemeran rekaan). Wajah asli tetap memakai kamera paling tenang.
 
 ## Peta kode
