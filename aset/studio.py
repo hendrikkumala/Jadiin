@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun papan lampion pohon pensil timbangan piala   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun papan lampion pohon pensil timbangan piala amplop   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -327,6 +327,16 @@ def kado(m):
         me = D.meshes.new('p'); me.from_pydata(v, [], f); q = put(me, pita, True, (0, 0, .5), (0, 0, a)); s = q.modifiers.new('s', 'SOLIDIFY'); s.thickness = .035; return q
     o += [daun(8), daun(188), daun(98), daun(278), ell(pita, (.25, .25, .2), (0, 0, .7))]
     group(o, (0, 0, -.02), (0, 0, 28)); return (0, -8, 4.4), 4.5
+def amplop(m):
+    # Amplop kertas dengan tutup terbuka sedikit, kartu laporan yang menyembul, dan segel oranye bertanda seru.
+    kertas = mat('kertasamplop', (.84, .79, .7), .65, bump=.08, scale=90); dalam = mat('dalamamplop', (.62, .55, .45), .7); segel = mat('segel', (.95, .17, .02), .32, coat=.5); gading = mat('gading', (.95, .92, .86), .5)
+    def lembar(mm, pts, y, tebal=.05):
+        me = D.meshes.new('a'); me.from_pydata([(x, y, z) for x, z in pts], [], [list(range(len(pts)))]); q = put(me, mm, False); t = q.modifiers.new('s', 'SOLIDIFY'); t.thickness = tebal; b = q.modifiers.new('b', 'BEVEL'); b.width = .015; b.segments = 3; return q
+    o = [box(kertas, (3, .1, 2), (0, .12, -.25), bevel=.04), lembar(dalam, [(-1.46, .72), (1.46, .72), (.12, 1.62), (-.12, 1.62)], .1, .05), box(m['paper'], (2.5, .05, 1.9), (0, .03, .32), bevel=.02)]
+    for i, l in enumerate((1.5, 1.9, 1.2)): o.append(box(m['black'] if i == 0 else mat('baris%d' % i, (.5, .46, .4), .8), (l, .03, .1), (-(1.9 - l) / 2, -.005, .98 - i * .27), bevel=.01))
+    o += [lembar(kertas, [(-1.5, .72), (-1.5, -1.22), (-.1, -.3)], -.02), lembar(kertas, [(1.5, .72), (.1, -.3), (1.5, -1.22)], -.02), lembar(kertas, [(-1.5, -1.24), (1.5, -1.24), (.14, -.12), (-.14, -.12)], -.07)]
+    o += [cyl(segel, .5, .16, (.98, -.2, -.82), (90, 0, 0), .05), box(gading, (.13, .07, .36), (.98, -.3, -.7), bevel=.03), ell(gading, (.085, .06, .085), (.98, -.3, -1.06))]
+    group(o, (0, 0, -.1), (-6, 0, 22)); return (0, -8, 2.2), 4.1
 def kalender(m):
     # Kalender meja: papan kayu, lembar kertas berjilid spiral, tujuh kotak hari, satu sudah oranye.
     o = [box(m['paper'], (2.5, .05, 2.05), (0, -.3 - i * .012, .05 - i * .012), (-14, 0, 0), .01) for i in range(4)]
@@ -577,7 +587,7 @@ def pedang(m):
     for arah, pj in ((1, 1.75), (.55, 1.35)): o.append(kain([(.06 + u * pj * .86, -.14 - .12 * math.sin(u * 7), -.98 + .2 * math.sin(u * 6.5 + arah) * u + u * pj * (.62 * arah - .2), 1.75 + .25 * math.sin(u * 6)) for u in [i / 40 for i in range(41)]], .13))
     o += [cyl(pita, .14, .16, (0, 0, -.98), b=.03), ell(pita, (.13, .1, .12), (.06, -.12, -.98))]
     group(o, (-.5, 0, -.36), (0, 42, 0)); return (0, -8, 1.6), 3.9
-ICON = dict(pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+ICON = dict(amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

@@ -296,3 +296,6 @@ section{padding:28px 32px 40px}h1{font-size:42px}.aksi>*{flex:0 1 auto}
 .pil>.gaya{flex:1 1 100%;margin-top:4px}.pil>.gaya input{position:static;opacity:1;width:100%;height:48px}.pil>.gaya .petunjuk{font-size:14px}
 @media(min-width:360px) and (max-width:899px){:is(.edukasi,.iklan) .pilihmomen label:nth-child(n):last-child{grid-column:1/-1}}
 @media(min-width:900px){:is(.edukasi,.iklan) .pilihmomen{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Lapor masalah */
+.lapor header{display:flex;gap:16px;align-items:center;justify-content:flex-start}.lapor header img{width:84px;height:84px;flex:none}.isilapor{display:grid;gap:26px;margin:22px 0;align-content:start}.isilapor>div{display:grid;gap:8px;align-content:start;min-width:0}.isilapor label[for]{font-weight:680;font-size:17px}.isilapor p{margin:0}.isilaporan{margin:0;padding:14px 16px;border:1px solid var(--garis);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.lapor .bilah{margin-top:auto}
+@media(min-width:900px){.isilapor{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}

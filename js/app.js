@@ -44,6 +44,7 @@ import { LAMA_ULAS } from './filmulas.js';
 import { LAMA_TUTUP } from './filmiklan.js';
 import { barisPoster, posterOf } from './poster.js';
 import { pasangRencana, sibukRencana, susunRencana } from './rencana.js';
+import { layarLapor, tautanLapor, catatGalat, catatDariLapor } from './lapor.js';
 import { layarContoh } from './contoh.js';
 import { laguDipakai } from './lagu.js';
 import { LAMA_SALAM } from './salam.js';
@@ -62,7 +63,7 @@ import { JENIS, JENIS_SENDIRI } from './jeniscerita.js';
 const layar = document.getElementById('layar');
 const IKON = ['lampu', 'naskah', 'manekin', 'kamera', 'mik', 'klaper']; // sejajar dengan NAMA di js/langkah.js
 const kerja = new Map(); // id episode -> { ctl, siapa, teks }
-const galat = new Map(); // id episode -> { teks, ulang, tim }
+const galat = new (class extends Map { set(id, g) { catatGalat(g.teks); return super.set(id, g); } })(); // id episode -> { teks, ulang, tim }; semuanya ikut tercatat untuk Lapor masalah
 const buka = new Map(); // id episode -> adegan yang sedang dibuka
 const lihatTahap = new Map(); // id episode -> tahap yang sedang dilihat (1 Cerita, 2 Karakter, 3 Gambar, 4 Suara, 5 Video)
 const catatanGambar = new Map(); // id episode + bagian -> catatan untuk Pelukis
@@ -215,7 +216,7 @@ function depan() {
     p ? (foto.length ? el('div', { class: 'cuplikan', 'aria-hidden': 'true' }, foto.map((a) => gambarFoto(a.foto))) : null) : barisPoster(draf.poster, ganti),
     kotak, pesan,
     el('div', { class: 'kaki' }, awal ? null : [siapaPenulis(), kiraBiaya(p ? p.durasi : draf.durasi, p ? 0 : 2)],
-      el('nav', { class: 'pintas', 'aria-label': 'Pintasan' }, el('a', { href: '#/panduan' }, 'Panduan'), awal ? null : tombol('Rencana seminggu', () => { pesan.textContent = rencanaDepan(); if (pesan.textContent) pesan.scrollIntoView({ block: 'center' }); }, 'tautan'), el('a', { href: '#/contoh' }, 'Contoh hasil'), p ? tombol('Bikin proyek baru', () => { pilihTujuan(null); gambarUlang(); }, 'tautan') : null)), panel));
+      el('nav', { class: 'pintas', 'aria-label': 'Pintasan' }, el('a', { href: '#/panduan' }, 'Panduan'), awal ? null : tombol('Rencana seminggu', () => { pesan.textContent = rencanaDepan(); if (pesan.textContent) pesan.scrollIntoView({ block: 'center' }); }, 'tautan'), el('a', { href: '#/contoh' }, 'Contoh hasil'), tautanLapor('Lapor masalah', ''), p ? tombol('Bikin proyek baru', () => { pilihTujuan(null); gambarUlang(); }, 'tautan') : null)), panel));
   layar.querySelectorAll('.kotak textarea').forEach(tumbuh);
   const b = layar.querySelector('.poster'), t = b?.querySelector('[aria-pressed=true]');
   if (t) b.scrollLeft = t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2;
@@ -237,6 +238,7 @@ async function jalankan(p, e, siapa, teks, tugas, sedang = null, peran = sedang 
     await tugas({ signal: ctl.signal, kabar, tagih: (n) => { if (n) e.biaya = (e.biaya || 0) + n; }, segar: () => { if (disini()) gambarUlang(); } });
     if (ambil(p.id)?.episode.some((x) => x.id === e.id) && !simpan(p, e)) galat.set(e.id, { teks: 'Hasilnya belum tersimpan karena penyimpanan perangkat penuh. Salin naskahnya dulu.' });
   } catch (x) {
+    if (!x.kind) console.warn(x);
     galat.set(e.id, { teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', tim: ['key', 'model', 'lama', 'saldo', 'jatah'].includes(x.kind), jaminan: x.kind === 'jaminan', peran, ulang: sedang ? null : () => jalankan(p, e, siapa, teks, tugas) });
   }
   kerja.delete(e.id);
@@ -412,7 +414,7 @@ function pilihFile(p, e, b) {
   f.onchange = async () => {
     if (!f.files[0]) return;
     galat.delete(e.id);
-    try { pasang(p, e, b, await simpanFoto(f.files[0])); if (b[0] === 'a') bukaKosong(e, (a) => a.foto); } catch (x) { galat.set(e.id, { teks: x.kind ? x.message : 'Gambarnya gagal dimasukkan. Coba lagi.' }); }
+    try { pasang(p, e, b, await simpanFoto(f.files[0])); if (b[0] === 'a') bukaKosong(e, (a) => a.foto); } catch (x) { if (!x.kind) console.warn(x); galat.set(e.id, { teks: x.kind ? x.message : 'Gambarnya gagal dimasukkan. Coba lagi.' }); }
     if (location.hash === alamat(p, e)) gambarUlang();
   };
   f.click();
@@ -522,7 +524,7 @@ function episode(p, e) {
   if (penuh) {
     isi.push(el('div', { class: 'kerja' }, alat(k.siapa), el('p', { role: 'status' }, k.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), el('p', {}, 'Biarkan halaman ini terbuka sampai selesai.'), tombol('Berhenti', () => k.ctl.abort())));
   } else {
-    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, e.cerita ? 'biasa' : 'utama') : null, tombolPengganti(p, e, g), g.tim && !(g.peran === 'pelukis' && saldoGratis()) ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null)));
+    if (g) isi.push(el('div', { class: 'galat' }, el('p', { role: 'alert' }, g.teks), el('div', { class: 'aksi' }, g.ulang ? tombol('Coba lagi', g.ulang, e.cerita ? 'biasa' : 'utama') : null, tombolPengganti(p, e, g), g.tim && !(g.peran === 'pelukis' && saldoGratis()) ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas(g.peran || 'penulis') }, 'Buka Tim & provider') : null, tautanLapor('Laporkan'))));
     const laporan = !e.cerita ? null : lihat === 1 ? laporanNaskah(p, e, k) : lihat === 3 ? laporanGambar(p, e, k) : null, penting = laporan?.dataset.penting;
     if (penting) isi.push(laporan);
     if (e.cerita && lihat === 2) isi.push(...layarTokoh(p, e, k));
@@ -692,7 +694,7 @@ const ISIAN = { prewed: layarPrewed, momen: layarMomen, iklan: layarIklan, eduka
 function gambarUlang(keAtas = false) {
   hentikan(); batalRekam();
   const [, l1, id, eid] = location.hash.split('/'), p = l1 === 'p' && ambil(id), e = p && p.episode.find((x) => x.id === eid);
-  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'contoh'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
+  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'contoh', 'lapor'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
   if (!['depan', 'tim', 'sambung'].includes(l)) aturBuka = false; // panelnya hanya diingat selama pergi menyambungkan tim
   if (l === 'sambung' && !adaTujuan()) { location.replace('#/'); return; }
   if (l === 'sambung') layarSambung(layar, () => { if (location.hash === '#/sambung') gambarUlang(); });
@@ -701,6 +703,7 @@ function gambarUlang(keAtas = false) {
   else if (l === 'tanya') layarProduser(layar, bekerja);
   else if (ISIAN[l]) ISIAN[l](layar, id, { ulang: () => { if (location.hash.startsWith(`#/${l}`)) { const y = scrollY; gambarUlang(); scrollTo(0, y); } }, mulai: (p, e, sendiri) => { pergi(alamat(p, e)); if (!sendiri) mintaCerita(p, e); } });
   else if (l === 'contoh') layarContoh(layar, pakaiContoh);
+  else if (l === 'lapor') layarLapor(layar);
   else if (p && eid === 'buku') layarBuku(layar, p, () => gambarUlang()); else if (e) episode(p, e); else if (p) satuProyek(layar, p); else if (l === 'proyek') semuaProyek(layar); else depan();
   document.body.classList.toggle('fokus', !!e && eid !== 'buku'); // di dalam episode, menu utama berganti jadi tahapnya
   document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === (['sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'contoh'].includes(l) ? 'depan' : l)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -711,6 +714,7 @@ addEventListener('hashchange', (x) => {
   // Masuk ke Tim & provider dari sebuah episode: di sana ada tombol untuk kembali.
   if (!bantu.test(ke)) catatAsal(''); else if (!bantu.test(dari)) catatAsal(/^#\/p\/[^/]+\/(?!buku$)./.test(dari) ? dari : dari === '#/sambung' ? keAsal() : draf.ide.trim() && /^(#\/)?$/.test(dari) ? '#/' : '');
   if (!/^#\/(tim|panduan|sambung)/.test(ke)) beriKabar('');
+  if (ke === '#/lapor' && dari !== ke) catatDariLapor(dari);
   gambarUlang(true);
 });
 let lebar = innerWidth;

@@ -47,7 +47,7 @@ function masukkan(p, e, a) {
       if (!simpan(p, e)) { a.video = lama; e.videoOk = dulu; hapusFoto([id]); throw gagal('Penyimpanan perangkat penuh, jadi videonya belum tersimpan.'); }
       hapusFoto([lama?.id]);
       if (await bisaLihat()) { cek(p, e, a); return; }
-    } catch (x) { app.galat.set(e.id, { teks: x.kind ? x.message : 'Videonya gagal dimasukkan. Coba lagi.' }); }
+    } catch (x) { if (!x.kind) console.warn(x); app.galat.set(e.id, { teks: x.kind ? x.message : 'Videonya gagal dimasukkan. Coba lagi.' }); }
     app.gambarUlang();
   };
   f.click();
@@ -68,7 +68,7 @@ export function rekaman(p, e, a) {
       a.foto = baru[0]; a.video = { id: baru[1], detik, foto: baru[0], mulai }; e.videoOk = 0;
       if (!simpan(p, e)) { Object.assign(a, lama); if (!lama.foto) { delete a.foto; delete a.video; } e.videoOk = dulu; throw gagal('Penyimpanan perangkat penuh, jadi rekamannya belum tersimpan.'); }
       hapusFoto([lama.foto, lama.video?.id]);
-    } catch (x) { hapusFoto(baru); app.galat.set(e.id, { teks: x.kind ? x.message : 'Rekamannya gagal dimasukkan. Coba lagi.' }); }
+    } catch (x) { hapusFoto(baru); if (!x.kind) console.warn(x); app.galat.set(e.id, { teks: x.kind ? x.message : 'Rekamannya gagal dimasukkan. Coba lagi.' }); }
     app.gambarUlang();
   };
   f.click();

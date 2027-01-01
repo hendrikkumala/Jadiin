@@ -139,7 +139,7 @@ export function alatSuara(p, e, a, i, k) {
   if (k) return k.sedang.has(`s${i}`) ? [el('p', {}, 'Adegan ini sedang dibacakan.')] : [];
   if (!a.narasi.trim()) return [el('p', { class: 'petunjuk' }, 'Adegan ini tanpa kalimat, hanya musik dan bunyinya. Tulis kalimat di atas kalau mau dibacakan.')];
   const ada = !!a.suara, basi = ada && !bersuara(a), pesan = el('p', { role: 'status' });
-  const masuk = async (blob) => { app.galat.delete(e.id); try { await pasangSuara(p, e, i, blob); } catch (x) { app.galat.set(e.id, { teks: x.kind ? x.message : 'Suaranya gagal dimasukkan. Coba lagi.' }); } app.gambarUlang(); };
+  const masuk = async (blob) => { app.galat.delete(e.id); try { await pasangSuara(p, e, i, blob); } catch (x) { if (!x.kind) console.warn(x); app.galat.set(e.id, { teks: x.kind ? x.message : 'Suaranya gagal dimasukkan. Coba lagi.' }); } app.gambarUlang(); };
   const rekam = tombol(merekam ? 'Selesai merekam' : ada ? 'Rekam ulang' : 'Rekam', async () => {
     if (merekam) { merekam = null; const b = await selesaiRekam(); if (b) masuk(b); return; }
     hentikan();

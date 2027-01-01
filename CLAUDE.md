@@ -329,6 +329,12 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Berhijab** (`jagaHijab`): rambut tidak pernah disebut tertiup angin, dan kainnya diminta tetap menutup di gambar dan video. Perintahnya dijaga `tes/t46.js`, belum dites dengan gambar asli.
 - Kamera videonya bergerak pelan per adegan (diuji di Hutan Bambu dengan pemeran rekaan). Wajah asli tetap memakai kamera paling tenang.
 
+## Lapor masalah (permintaan pemilik, 1 Januari 2027)
+- `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
+- Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.
+- Kesalahan yang tidak terduga wajib lewat `console.warn(x)`: pengguna melihat "Ada yang salah", sebab aslinya tercatat dari sana. `galat.set` di `js/app.js` juga tercatat sendiri.
+- Pintu masuk: halaman depan, kotak kesalahan ("Laporkan"), bawah Panduan, dan tombol `LAPOR` dari Produser.
+
 ## Peta kode
 | File | Isi |
 |---|---|
@@ -372,6 +378,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/edukasi.js`, `js/naskahedukasi.js`, `js/layaredukasi.js`, `js/filmedukasi.js` | Video edukasi: data + aturan fakta; pencari sumber, penulis, pencocok fakta; isian; tulisan penting dan kartu penutup |
 | `js/tutorial.js`, `tes/potret.js`, `aset/tutorial/` | Tutorial bergambar, pembuat fotonya, dan fotonya |
 | `js/poster.js` | Poster jenis video di halaman depan dan isian awalnya |
+| `js/lapor.js` | Lapor masalah: catatan kesalahan, keterangan perangkat, sensor, layarnya, dan kontak Jadiin |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |
