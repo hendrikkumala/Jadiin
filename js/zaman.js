@@ -205,10 +205,10 @@ function perintahKomposisi(p, c, a, gaya, { satu, koreksi, catatan }) {
 // Gerakan kameranya sudah diuji dengan pemeran rekaan. Wajah asli tetap memakai kamera yang paling tenang.
 const KAMERA_KOMPOSISI = { detail: 'The camera drifts very slowly sideways. No face comes into the frame.', luas: 'The person stays small in the frame. The camera glides very slowly forward, the blurred foreground drifts past the lens.', dia1: 'The camera stays low and slides slowly sideways.', dia2: 'The camera drifts slowly closer.', temu: 'The camera moves very slowly around them. They do not kiss.', nikah: 'The camera moves very slowly back and shows more of the place.' };
 function klipKomposisi(p, a) {
-  const tenang = a.siapa.some((n) => asli(p, n));
-  return `Strong steady wind the whole time: light fabric, sleeves, hems and long hair keep rippling and flowing in soft natural waves, small leaves, petals or dust fly past. ${tenang ? 'Slow gentle camera push in.' : KAMERA_KOMPOSISI[a.babak]}
+  const tenang = a.siapa.some((n) => asli(p, n)), wajah = a.siapa.length < 2 && SUSUNAN[a.babak]?.[a.zaman % SUSUNAN[a.babak].length][1] === true;
+  return `Strong steady wind the whole time: light fabric, sleeves, hems and long hair keep rippling and flowing in soft natural waves, small leaves, petals or dust fly past. ${tenang ? 'Slow gentle camera push in.' : wajah ? 'The framing stays a close-up of the face the whole time, the head never leaves the frame. The camera drifts slowly closer.' : KAMERA_KOMPOSISI[a.babak]}
 The last action keeps going until the end of the shot, do not reset or undo it.
-Keep every person exactly the same as in the picture: face, glasses, hair, body shape, size, clothes and colors. Same place, same light${nyata(p) ? '. Photorealistic live-action film footage, natural human motion, real physics, 24 fps film look' : ' and same art style'}. Correct hands, no extra people. No cuts. Nobody talks, mouths stay closed. No text, no captions, no logo.`;
+Keep every person exactly the same as in the picture: face, hair, anything worn on the head or face, body shape, size, clothes and colors. Same place, same light${nyata(p) ? '. Photorealistic live-action film footage, natural human motion, real physics, 24 fps film look' : ' and same art style'}. Correct hands, no extra people. No cuts. Nobody talks, mouths stay closed. No text, no captions, no logo.`;
 }
 // momen: gambar pertemuannya ikut dikirim sebagai contoh baju. satu: kedua wajah ada di satu lembar.
 export function perintahZaman(p, c, a, gaya, { satu = false, momen = false, koreksi = '', catatan = '', laga = false, luas = false } = {}) {
