@@ -10,11 +10,11 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 |---|---|
 | Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
 | Produser (chat status, usul catatan) | Jadi |
-| **Chat terpandu** (2 Januari 2027): bikin semua jenis video, ubah, dan lanjut episode dari obrolan Produser, sampai videonya jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
-| **Keadaan yang berubah selama cerita** (2 Januari 2027): lampu mati, ekor menyala, ciri khas hewan, dan gambar ulang otomatis kalau berlawanan | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli ($0,061) |
-| **Ingatan proyek** (2 Januari 2027): tercatat sendiri di semua jenis video, selera yang berulang jadi aturan, satu obrolan Produser per proyek | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
-| **Model Produser** (2 Januari 2027): dipilih sendiri di Tim, bawaannya ikut Penulis | Jadi di cabang `tampilan-baru`, **belum terbit** |
-| **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli: DeepSeek paham 10 dari 10 kalimat |
+| **Chat terpandu** (2 Januari 2027): bikin semua jenis video, ubah, dan lanjut episode dari obrolan Produser, sampai videonya jadi | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja |
+| **Keadaan yang berubah selama cerita** (2 Januari 2027): lampu mati, ekor menyala, ciri khas hewan, dan gambar ulang otomatis kalau berlawanan | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI asli ($0,061) |
+| **Ingatan proyek** (2 Januari 2027): tercatat sendiri di semua jenis video, selera yang berulang jadi aturan, satu obrolan Produser per proyek | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja |
+| **Model Produser** (2 Januari 2027): dipilih sendiri di Tim, bawaannya ikut Penulis | Terbit di web dan APK #23 (2 Januari 2027) |
+| **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI asli: DeepSeek paham 10 dari 10 kalimat |
 | Pemeriksa naskah, gambar, dan video | Jadi |
 | Gambar bergerak, semi video, full video | Jadi |
 | Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik. Pilihan kedua untuk saldo sekitar $5: HeyGen Video (31 Desember 2026) |
@@ -42,10 +42,10 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
 | **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Terbit di web dan APK #21 (1 Januari 2027), menunggu dicoba pemilik. Dites asli: naskah, gambar mendatar, tegak, dan kartun, serta video mendatar sampai MP4 (48 detik) |
-| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Jadi di cabang `tampilan-baru`, **belum terbit**: menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik (`KONTAK` di `js/lapor.js`) |
-| **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
+| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027): menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik (`KONTAK` di `js/lapor.js`) |
+| **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
 | Cadangan dan pulihkan | Jadi |
-| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #22, 1 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
+| Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #23, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
 Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0,09, Bagus ±$0,54. Prewedding 3 kehidupan: ±$0,12 gambar saja, ±$0,42 dengan 3 adegan video. Film realistis 3 kehidupan: ±$0,68 dengan rekaman sendiri, ±$1,12 kalau semuanya AI (biaya asli di tes). Dengan Komposisi film: ±$0,17 gambar saja, ±$1,47 untuk Film realistis yang semuanya AI (biaya asli di tes, tanpa gambar yang diulang). Aksi romantis: ±$1,4 untuk 3 kehidupan, ±$1,9 untuk 4 (video contohnya $1,94).
 
