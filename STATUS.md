@@ -9,6 +9,8 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 2. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI" kalau AI-nya gagal.
 3. **Email Jadiin** dari pemilik terpasang di tombol Lapor masalah dan halaman Privasi.
 
+Suite penuh: 199 dari 200 lulus. Yang satu (`t56`, sambungan musik di Edit video) ternyata kesalahan tesnya: ambangnya terlalu ketat untuk lagu acak, dan tempat yang diperiksa keliru sehingga sambungan yang sengaja diputus pun lolos. Tesnya dibetulkan dan dibuktikan dua arah; kode appnya tidak berubah.
+
 ### Terbit di #25
 **Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). Suite penuh waktu itu: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
 1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
