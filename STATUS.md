@@ -4,7 +4,7 @@ Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Serah terima (2 Januari 2027, sore)
-**Enam fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Suite penuh dengan keenamnya: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Menunggu pemilik bilang ya untuk menerbitkan:
+**Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). `main` dan `tampilan-baru` sama. Suite penuh: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
 1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
 2. **Template** di Edit video: enam gaya, pergantiannya di ketukan musik.
 3. **Jadi short**: video panjang jadi beberapa video pendek.
@@ -14,14 +14,14 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 
 **Lanjutan ide naskah dari pemilik, belum di-gas:** (b) naskah diunggah lewat chat Produser, lalu dituntun sampai jadi video; (c) PPT jadi video, tiap slide satu adegan dan catatan pembicaranya dibacakan.
 
-### Yang sudah terbit
-**Yang di bawah ini sudah terbit**: web dan APK #24, dari `main`. Yang baru di #24:
+### Terbit sebelumnya
+Yang baru di #24:
 1. Tiga fitur Ucapan: teks saja, foto tempat dan barang, lagu ulang tahun.
 2. Edit video: editor manual dengan garis waktu dan layer, sampai MP4.
 3. Produser yang mengedit lewat chat.
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
 
-**Menunggu pemilik:** mencoba Edit video di HP asli dengan videonya sendiri, dan email atau WhatsApp khusus Jadiin untuk `KONTAK` di `js/lapor.js`.
+**Menunggu pemilik:** mencoba Naskah sendiri dan Edit video di HP asli, membaca Privasi dan Aturan pakai, dan email atau WhatsApp khusus Jadiin untuk `KONTAK` di `js/lapor.js`.
 **Berikutnya, tiap nomor menunggu "gas":** (a) naskah lewat Produser, lalu PPT; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
 **Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
@@ -70,11 +70,12 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
 | **Subtitle otomatis, gerak, hapus latar, stiker** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan pendengar dan Produser gratis yang asli ($0) sampai MP4; belum dicoba di HP asli dan dengan rekaman orang sungguhan |
 | **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan saja |
-| **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Di `tampilan-baru`, belum terbit. Dites dengan suara AI dan pendengar gratis yang asli ($0): semua gumaman di 8 rekaman pendek hilang dan tidak ada kata yang hilang; di gabungan 77 detik masih terdengar "eh" di dua tempat |
-| **Template** di Edit video (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Tanpa AI |
-| **Jadi short** (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |
-| **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI tiruan |
-| **Pratinjau tautan, web yang dipasang, Privasi, Aturan pakai** (2 Januari 2027) | Di `tampilan-baru`, belum terbit |
+| **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan suara AI dan pendengar gratis yang asli ($0): semua gumaman di 8 rekaman pendek hilang dan tidak ada kata yang hilang; di gabungan 77 detik masih terdengar "eh" di dua tempat |
+| **Template** di Edit video (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Tanpa AI |
+| **Jadi short** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |
+| **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI tiruan |
+| **Pratinjau tautan, web yang dipasang, Privasi, Aturan pakai** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027) |
+| **Naskah sendiri** (2 Januari 2027), tahap 1: Word, PDF, atau teks jadi episode dan adegan | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan MP4 |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #24, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
