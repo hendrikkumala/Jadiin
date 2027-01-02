@@ -4,6 +4,7 @@
 import { lukisLatar, NAMA_LATAR } from './latar.js';
 import { lukisPapan } from './papan.js';
 import { lukisTokoh, sahTokoh, muatTokoh, gerakGambar } from './tokoh.js';
+import { acaraGerak } from './geraktokoh.js';
 import { ambilFoto, bacaGambar } from './foto.js';
 
 export const HZ_MULUT = 20; // m.mulut pada media suara: keras suaranya tiap 1/20 detik, 0-9
@@ -19,11 +20,17 @@ export async function muatBuatan(f, m) { if (m.buat.apa === 'pembawa') await mua
 // Latar sebagai video utama: memenuhi layar apa pun bentuknya, dan waktunya waktu film supaya tetap menyambung walau dipotong per slide.
 export const lukisLatarUtama = (c, f, m, t, w, h) => lukisLatar(c, f.alat, m.buat, t, w, h);
 // Layer di atas video. c sudah di pojok kiri atas kotaknya, k = ukuran kotaknya di layar. lokal = detik sejak isinya mulai.
-export function lukisBuatan(c, f, m, { t, lokal, lama, k }) {
-  const d = m.buat; if (d.apa === 'papan') lukisPapan(c, d, f.foto.get(`isi-${m.id}`), lokal, lama, k.w, f.dijeda); else if (d.apa === 'pembawa') lukisTokoh(c, { ...d, diam: f.dijeda }, t, f.dijeda ? 9 : lokal, kerasSuara(f.E, t), k.w);
+// Jadwal gerak satu tokoh, dihitung ulang hanya kalau suara, papan, atau letaknya berubah.
+function jadwal(f, m, x) {
+  const { E } = f, kunci = `${x.id}|${x.mulai}|${x.lama}|${x.x}|${m.buat.sapa}|${E.suara.map((q) => `${q.media}${q.mulai},${q.dari},${q.lama},${q.keras > 0}`).join()}|${E.atas.map((q) => `${q.id}${q.mulai},${q.x},${q.media}`).join()}|${Object.keys(E.ucap || {}).length}`, l = f.alat.jadwal ||= new Map();
+  if (l.get(x.id)?.kunci !== kunci) l.set(x.id, { kunci, A: acaraGerak(E, x, m.buat.sapa === true) }); return l.get(x.id).A;
+}
+export function lukisBuatan(c, f, m, { t, lokal, lama, k, x }) {
+  const d = m.buat; if (d.apa === 'papan') lukisPapan(c, d, f.foto.get(`isi-${m.id}`), lokal, lama, k.w, f.dijeda); else if (d.apa === 'pembawa') lukisTokoh(c, d, t, kerasSuara(f.E, t), k.w, jadwal(f, m, x));
   else { const w = Math.max(2, Math.round(k.w)), h = Math.max(2, Math.round(k.h)), g = f.alat.latarKecil ||= document.createElement('canvas'); if (g.width !== w || g.height !== h) { g.width = w; g.height = h; } lukisLatar(g.getContext('2d'), f.alat, d, t, w, h); c.drawImage(g, 0, 0, k.w, k.h); }
 }
-export const gerakTokoh = (f, t) => gerakGambar(t, kerasSuara(f.E, t));
+// Tokoh dari gambar tidak punya sendi, jadi seluruh gambarnya yang condong, bergeser, dan melompat kecil mengikuti kalimatnya.
+export const gerakTokoh = (f, t, m, x) => gerakGambar(t, kerasSuara(f.E, t), jadwal(f, m, x));
 // Dari file cadangan: hanya isian yang dikenal.
 const T = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), W = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : '#ff6b2b'), N = (v, a, z, b) => (Number.isFinite(v) ? Math.min(z, Math.max(a, v)) : b);
 export function sahBuat(b) {

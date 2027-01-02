@@ -1,14 +1,16 @@
-"""Tokoh pembawa acara untuk presentasi (js/tokoh.js), semuanya karangan, dirender Blender Cycles jadi beberapa bagian yang digerakkan app.
-Robot: badan, kepala, tangan; mata dan mulutnya digambar app di layar wajahnya. Hewan (HEWAN) dan orang (ORANG): badan, tangan, dan empat kepala (mulut tutup, setengah, buka, mata terpejam).
-Pakai: python aset/tokoh.py <folder keluaran> [nama ...]   Q = ukuran, SAMPLES = mutu, BAGIAN="kepala badan" = hanya bagian itu, BULU=0 = tanpa bulu supaya cepat.
-Tokoh baru: satu baris di HEWAN atau ORANG, namanya di GRUP_TOKOH (js/tokoh.js), lalu python aset/tokohkecil.py."""
+"""Tokoh pembawa acara untuk presentasi (js/tokoh.js), semuanya karangan, dirender Blender Cycles jadi bagian-bagian yang digerakkan app:
+badan, lengan atas, lengan bawah, empat bentuk tangan, kepala dari delapan arah, mulut setengah dan terbuka untuk tiap arah, dan mata terpejam. Robot: mata dan mulutnya digambar app di layar wajahnya.
+Pakai: python aset/tokoh.py <folder mentah> [nama ...], lalu python aset/petatokoh.py <folder mentah>, lalu node tes/tokohkecil.js.
+  Q = ukuran, SAMPLES = mutu, BAGIAN="lengan hasta" = hanya bagian itu, BULU=0 = tanpa bulu supaya cepat. Folder mentahnya tidak masuk repo.
+Tokoh baru: satu baris di HEWAN atau ORANG, dan namanya di GRUP_TOKOH (js/tokoh.js)."""
 import sys, os, math
 OUT = sys.argv[1]; WARNA = sys.argv[2:]; BAGIAN = os.environ.get('BAGIAN', '').split() # BAGIAN="kepala badan" hanya merender itu
 sys.argv = [sys.argv[0], OUT]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from studio import *
 import bpy, bmesh
+from mathutils import Euler, Vector
 AKSEN = dict(oranye=(1, .2, .03), biru=(.02, .2, .9), hijau=(.01, .48, .2)); W, H = 640, 800
-def bahan(w): return dict(putih=mat('putih', (.8, .82, .86), .26, coat=.7), gelap=mat('gelap', (.045, .05, .065), .36, .3), kaca=mat('kaca', (.006, .008, .016), .06, coat=1), aksen=mat('aksen', AKSEN[w], .3, coat=.7), nyala=mat('nyala', tuple(min(1, c + .05) for c in AKSEN[w]), .4, emit=1.35), abu=mat('abu', (.4, .43, .5), .3, .8))
+def bahan(w): return dict(putih=mat('putih', (.8, .82, .86), .26, coat=.7), gelap=mat('gelap', (.045, .05, .065), .36, .3), kaca=mat('kaca', (.006, .008, .016), .32, coat=.25), aksen=mat('aksen', AKSEN[w], .3, coat=.7), nyala=mat('nyala', tuple(min(1, c + .05) for c in AKSEN[w]), .4, emit=1.35), abu=mat('abu', (.4, .43, .5), .3, .8))
 def ruas(m, a, b, r0, r1):
     """Kapsul dari titik a ke b, jari-jarinya mengecil."""
     v = Vector(b) - Vector(a); L = v.length; n = 14; prof = [(r0 * math.sin(i / n * math.pi / 2), -r0 * math.cos(i / n * math.pi / 2)) for i in range(n + 1)] + [(r1 * math.cos(i / n * math.pi / 2), L + r1 * math.sin(i / n * math.pi / 2)) for i in range(n + 1)]
@@ -20,21 +22,28 @@ def halus(l, n=9):
         for j in range(n):
             t = j / n; out.append(tuple(.5 * (2 * q[i][c] + (q[i + 1][c] - q[i - 1][c]) * t + (2 * q[i - 1][c] - 5 * q[i][c] + 4 * q[i + 1][c] - q[i + 2][c]) * t * t + (3 * q[i][c] - q[i - 1][c] - 3 * q[i + 1][c] + q[i + 2][c]) * t ** 3) for c in (0, 1)))
     return [(max(0, r), z) for r, z in out] + [l[-1]]
-def telapak(k, p, arah):
-    """Tangan: telapak bulat dengan tiga jari dan jempol. arah = sudut derajat di bidang layar."""
-    a = math.radians(arah); d = Vector((math.cos(a), 0, math.sin(a))); s = Vector((-math.sin(a), 0, math.cos(a))); P = Vector(p); ell(k['putih'], (.17, .13, .17), P)
-    for i, g in enumerate((-.1, 0, .1)): ruas(k['putih'], P + s * g, P + d * (.3 if i == 1 else .26) + s * g * 1.5, .062, .052)
-    ruas(k['putih'], P + d * .02 + s * .08, P + d * .1 + s * .25, .06, .05)
 def badan(k):
     lathe(k['putih'], halus([(0, -1.62), (.24, -1.59), (.46, -1.47), (.63, -1.24), (.76, -.92), (.83, -.5), (.81, -.14), (.7, .14), (.52, .29), (.28, .36), (0, .37)]), sharp=80, n=128); lathe(k['gelap'], [(.768, -.94), (.785, -.9), (.8, -.86), (.79, -.84), (.76, -.92)], sharp=20)
     cyl(k['gelap'], .2, .34, (0, 0, .42)); [cyl(k['abu'], .215, .03, (0, 0, z), b=.01) for z in (.36, .43, .5)]
     o = cyl(k['gelap'], .27, .1, (0, -.765, -.3), (94, 0, 0), .03); cyl(k['nyala'], .17, .08, (0, -.8, -.302), (94, 0, 0), .03); lathe(k['aksen'], [(.22, 0), (.25, .03), (.25, .07), (.22, .09), (.2, .07), (.2, .02), (.22, 0)], (0, -.77, -.3), (94, 0, 0), sharp=80)
-    lathe(k['nyala'], [(0, -1.66), (.16, -1.66), (.2, -1.62), (0, -1.6)]); ell(k['gelap'], (.2, .2, .2), (.86, 0, -.02)); ruas(k['aksen'], (.93, -.02, -.06), (1.1, -.05, -.42), .15, .13); ell(k['gelap'], (.12, .12, .12), (1.13, -.08, -.55)); ruas(k['putih'], (1.12, -.12, -.64), (.98, -.34, -1.0), .13, .11); telapak(k, (.94, -.42, -1.13), 250)
+    lathe(k['nyala'], [(0, -1.66), (.16, -1.66), (.2, -1.62), (0, -1.6)]); [ell(k['gelap'], (.17, .17, .17), (x * .8, 0, -.06)) for x in (-1, 1)]
 def kepala(k):
     box(k['putih'], (1.86, 1.25, 1.36), (0, 0, 1.24), bevel=.46).modifiers[0].segments = 14; box(k['kaca'], (1.5, .9, .98), (0, -.21, 1.22), bevel=.3).modifiers[0].segments = 12
     for s in (-1, 1): cyl(k['gelap'], .32, .12, (s * .95, 0, 1.22), (0, 90, 0), .04); cyl(k['aksen'], .24, .12, (s * 1.02, 0, 1.22), (0, 90, 0), .05)
     cyl(k['gelap'], .13, .08, (0, 0, 1.94), b=.03); ruas(k['abu'], (0, 0, 1.95), (0, 0, 2.2), .035, .03); ell(k['nyala'], (.1, .1, .1), (0, 0, 2.28))
-def tangan(k): ell(k['gelap'], (.2, .2, .2), (-.86, 0, -.02)); ruas(k['aksen'], (-.94, -.03, -.03), (-1.28, -.08, -.16), .15, .13); ell(k['gelap'], (.12, .12, .12), (-1.4, -.1, -.19)); ruas(k['putih'], (-1.5, -.13, -.15), (-1.78, -.22, .08), .13, .11); telapak(k, (-1.88, -.25, .19), 138)
+# Lengan semua tokoh digambar lurus ke bawah dengan sendinya di titik nol, lalu diputar app (js/tokoh.js). Jempolnya di sisi kiri gambar; lengan satunya dicerminkan.
+def lenganrobot(k): ell(k['gelap'], (.19, .19, .19), (0, 0, 0)); ruas(k['aksen'], (0, 0, -.1), (0, 0, -.4), .155, .135)
+def hastarobot(k): ell(k['gelap'], (.135, .135, .135), (0, 0, 0)); ruas(k['putih'], (0, 0, -.1), (0, 0, -.38), .135, .115)
+def tanganrobot(bentuk):
+    def f(k):
+        ell(k['gelap'], (.1, .1, .1), (0, 0, 0)); ell(k['putih'], (.17, .13, .17), (0, 0, -.14)); J = lambda a, b: ruas(k['putih'], a, b, .062, .052)
+        for i, x in enumerate((-.1, 0, .1)):
+            if bentuk == 'buka': J((x, 0, -.2), (x * 1.9, -.02, -.44 + abs(x) * .5))
+            elif bentuk == 'tunjuk' and i == 0: J((x, 0, -.2), (x * .9, -.02, -.52))
+            elif bentuk == 'santai': J((x, 0, -.2), (x * 1.1, -.08, -.36))
+            else: J((x, -.06, -.22), (x, -.14, -.2))
+        J((-.1, 0, -.1), (-.3, -.03, -.17) if bentuk == 'buka' else (-.36, -.03, -.1) if bentuk == 'jempol' else (-.2, -.08, -.24))
+    return f
 # ---------- Lilin: bentuk-bentuk dilebur jadi satu permukaan mulus, lalu diberi bulu ----------
 V = Vector; LOOK = float(os.environ.get('BULU', 1))
 def bola(size, loc, rot=(0, 0, 0)):
@@ -139,9 +148,9 @@ HEWAN = dict(
     katak=HWN((.13, .48, .05), (.72, .88, .36), (.05, .26, .025), JINGGA, '', matatas=True, panjang=0))
 def zonabadan(q):
     B, M, G = q['B'], q['M'], q['G']; z = [(M, [((0, -.56, -.72), (.42, .4, .58))], .2)]
-    if not q.get('kakigelap') and not q.get('lengangelap') and not q.get('paruh'): z.append((M, [((.68, -.68, -.88), (.2, .24, .18)), *[((x * .38, -.56, -1.55), (.22, .26, .16)) for x in (-1, 1)]], .2))
-    if q.get('kakigelap') or q.get('lengangelap'): z.append((G, [((.7, -.62, -.84), (.3, .32, .24)), *[((x * .37, -.2, -1.5), (.4, .5, .3)) for x in (-1, 1)]], .16))
-    if q.get('lengangelap'): z.append((G, [((.84, -.16, -.42), (.3, .4, .5)), ((0, 0, .02), (.78, .7, .24))], .14))
+    if not q.get('kakigelap') and not q.get('lengangelap') and not q.get('paruh'): z.append((M, [((x * .38, -.56, -1.55), (.22, .26, .16)) for x in (-1, 1)], .2))
+    if q.get('kakigelap') or q.get('lengangelap'): z.append((G, [((x * .37, -.2, -1.5), (.4, .5, .3)) for x in (-1, 1)], .16))
+    if q.get('lengangelap'): z.append((G, [((0, 0, .02), (.78, .7, .24))], .14))
     if q.get('ekor') == 1: z.append((G, [((1.4, .36, -.3), (.24, .3, .2)), ((1.24, .45, -.72), (.24, .24, .06)), ((1.2, .5, -1.02), (.24, .24, .06))], .35))
     if q.get('ekor') == 2: z.append((M, [((1.32, .44, -.42), (.3, .34, .28))], .25))
     if q.get('ekor') == 3: z.append((G, [((1.26, .4, -.5), (.24, .3, .22))], .25))
@@ -150,16 +159,23 @@ def zonabadan(q):
     return z
 def badan3(q):
     def f(k):
-        e = q.get('ekor'); ek = {1: [(.4, .42, -1.3, .14), (.9, .56, -1.34, .13), (1.22, .5, -1.06, .125), (1.2, .4, -.66, .12), (1.36, .36, -.4, .12), (1.4, .36, -.3, .1)], 2: [(.4, .42, -1.25, .14), (.8, .52, -1.2, .24), (1.12, .48, -.88, .29), (1.3, .44, -.5, .18), (1.34, .44, -.3, .06)], 3: [(.4, .42, -1.3, .07), (.9, .56, -1.34, .065), (1.24, .5, -1.02, .06), (1.24, .42, -.66, .06), (1.26, .4, -.5, .15)], 4: [(.4, .42, -1.2, .12), (.8, .5, -1.0, .11), (1.02, .44, -.72, .07)]}.get(e, []); sr = .72 if q.get('sirip') else 1
-        o = lebur([*sosis([(0, .03, .16, .4), (0, .02, -.12, .5), (0, .0, -.5, .59), (0, -.02, -.84, .65), (0, -.02, -1.06, .63)], 9), bola((.64, .56, .48), (0, -.02, -1.08)), *dua(lambda x: [bola((.3, .36, .3), (x * .36, -.08, -1.32)), *([] if q.get('paruh') else [bola((.27, .4, .2), (x * .38, -.26, -1.52))])]), *sosis([(.5, 0, -.12, .2), (.84, -.1, -.42, .17), (.9, -.36, -.72, .155 * sr), (.74, -.58, -.84, .16 * sr)]), bola((.2 * sr, .18 * sr, .17), (.68, -.64, -.86)), *(sosis(ek) if ek else [])], .028, 9)
+        e = q.get('ekor'); ek = {1: [(.4, .42, -1.3, .14), (.9, .56, -1.34, .13), (1.22, .5, -1.06, .125), (1.2, .4, -.66, .12), (1.36, .36, -.4, .12), (1.4, .36, -.3, .1)], 2: [(.4, .42, -1.25, .14), (.8, .52, -1.2, .24), (1.12, .48, -.88, .29), (1.3, .44, -.5, .18), (1.34, .44, -.3, .06)], 3: [(.4, .42, -1.3, .07), (.9, .56, -1.34, .065), (1.24, .5, -1.02, .06), (1.24, .42, -.66, .06), (1.26, .4, -.5, .15)], 4: [(.4, .42, -1.2, .12), (.8, .5, -1.0, .11), (1.02, .44, -.72, .07)]}.get(e, [])
+        o = lebur([*sosis([(0, .03, .16, .4), (0, .02, -.12, .5), (0, .0, -.5, .59), (0, -.02, -.84, .65), (0, -.02, -1.06, .63)], 9), bola((.64, .56, .48), (0, -.02, -1.08)), *dua(lambda x: [bola((.3, .36, .3), (x * .36, -.08, -1.32)), *([] if q.get('paruh') else [bola((.27, .4, .2), (x * .38, -.26, -1.52))])]), *dua(lambda x: [bola((.2, .2, .2), (x * .42, 0, -.1))]), *(sosis(ek) if ek else [])], .028, 9)
         warnai(o, q['B'], zonabadan(q)); pakai(o, bhn('kulit', None, .6, .2, sheen=.3, serat=.0 if q.get('panjang', .055) else .22, skala=34)); bulu(o, q.get('panjang', .055), 9000)
         if q.get('paruh'): [pakai(lebur([bola((.24, .26, .12), (x * .34, -.42, -1.53)), *[bola((.1, .2, .085), (x * .34 + d, -.66 + abs(d) * .3, -1.56)) for d in (-.17, 0, .17)]], .018, 5), bhn('kaki', q['G'], .4, .2, .3)) for x in (-1, 1)]
         dasikupu(q['dasi'])
     return f
-def tangan3(q):
+def lengan3(q, bagian, bentuk=''):
     def f(k):
-        sr = .74 if q.get('sirip') else 1; o = lebur([*sosis([(-.44, -.02, -.1, .2), (-.8, -.12, -.3, .17), (-1.16, -.26, -.2, .155 * sr), (-1.4, -.36, .12, .16 * sr)]), bola((.2 * sr, .17 * sr, .2), (-1.46, -.4, .24)), *([] if q.get('sirip') else [bola((.085, .09, .1), (-1.46 + d, -.47, .4 - abs(d) * .3)) for d in (-.13, 0, .13)])], .024, 7)
-        ujung = q['G'] if q.get('kakigelap') or q.get('lengangelap') else q['M']; warnai(o, q['G'] if q.get('lengangelap') else q['B'], [] if q.get('lengangelap') or q.get('paruh') else [(ujung, [((-1.47, -.42, .28), (.3, .34, .3))], .2)] + ([(q['G'], [((x, -.1, -.2), (.045, .4, .4)) for x in (-.72, -.94, -1.14)], .4)] if q.get('loreng') == 2 else [])); pakai(o, bhn('kulit', None, .6, .2, sheen=.3, serat=.0 if q.get('panjang', .055) else .22, skala=34)); bulu(o, q.get('panjang', .055) * .9, 3200)
+        sr = .8 if q.get('sirip') else 1; pj = q.get('panjang', .055) * .9; ujung = q['G'] if q.get('kakigelap') or q.get('lengangelap') else q['B'] if q.get('paruh') else q['M']; dasar = q['G'] if q.get('lengangelap') else q['B']; belang = [(q['G'], [((0, 0, z), (.5, .5, .035)) for z in (-.16, -.36)], .4)] if q.get('loreng') == 2 else []
+        if bagian == 'lengan': o = lebur(sosis([(0, 0, 0, .19), (0, 0, -.25, .175), (0, 0, -.48, .165 * sr)], 9), .024, 5); warnai(o, dasar, belang)
+        elif bagian == 'hasta': o = lebur(sosis([(0, 0, 0, .165 * sr), (0, 0, -.22, .158 * sr), (0, 0, -.44, .15 * sr)], 9), .024, 5); warnai(o, dasar, belang if q.get('loreng') == 2 else [] if ujung == dasar else [(ujung, [((0, 0, -.62), (.5, .5, .26))], .16)])
+        else:
+            jari = {'buka': [(-.16, -.02, -.36, .068), (0, -.03, -.41, .07), (.16, -.02, -.36, .068)], 'tunjuk': [(-.06, -.03, -.54, .066), (.04, -.14, -.25, .085), (.13, -.12, -.22, .08)], 'santai': [(-.1, -.07, -.31, .075), (0, -.09, -.34, .078), (.1, -.07, -.31, .075)], 'jempol': [(-.08, -.13, -.24, .082), (.03, -.15, -.25, .085), (.13, -.12, -.22, .08)]}[bentuk]
+            if q.get('sirip'): jari = [(0, -.03, -.36, .1)]
+            jempol = {'buka': (-.3, -.04, -.2, .062), 'tunjuk': (-.08, -.17, -.17, .07), 'santai': (-.2, -.08, -.24, .064), 'jempol': (-.37, -.05, -.12, .066)}[bentuk]
+            o = lebur([bola((.18 * sr, .15 * sr, .17), (0, 0, -.13)), bola((.15 * sr,) * 3, (0, 0, 0)), *[b for x, y, z, r in jari for b in sosis([(x * .55, 0, -.18, r * 1.1), (x * .85, y * .6, (z - .18) / 2, r * 1.03), (x, y, z, r)], 6)], *([] if q.get('sirip') else sosis([(-.07, 0, -.08, .08), ((jempol[0] - .07) / 2 - .03, jempol[1] * .6, (jempol[2] - .08) / 2, .07), jempol], 6))], .018, 4); warnai(o, ujung)
+        pakai(o, bhn('kulit', None, .6, .2, sheen=.3, serat=.0 if q.get('panjang', .055) else .22, skala=34)); bulu(o, pj if bagian != 'tangan' else pj * .6, 2600)
     return f
 def kepala3(q, buka, tidur=False):
     def f(k):
@@ -241,17 +257,12 @@ ORANG = dict(
     wisuda=dict(kulit='terang', rambut=(.03, .014, .01), baju=(.018, .018, .024), dalam=PUTIH, celana=(.018, .018, .024), dasi=(.85, .5, .04), gaya='panjang', topi='toga', jubah=True))
 kainnya = lambda n, c, r=.78: bhn(n, c, r, 0, sheen=.35, serat=.2, skala=170)
 def kulitnya(q): return bhn('kulit', None, .46, .28, .06, sheen=.1)
-def telapak(q, x, y, z, arah, sl):
-    """Tangan: telapak, empat jari, dan jempol. arah = (dx, dz) jari; sl = sisi jempol."""
-    dx, dz = arah; n = math.hypot(dx, dz); dx, dz = dx / n, dz / n; px, pz = -dz * sl, dx * sl; w = KULIT[q['kulit']]
-    b = [bola((.15, .11, .15), (x, y, z))] + [b_ for i, u in enumerate((-.1, -.033, .033, .1)) for b_ in sosis([(x + px * u + dx * .08, y, z + pz * u + dz * .08, .05), (x + px * u * 1.25 + dx * (.25 - abs(u) * .4), y - .02, z + pz * u * 1.25 + dz * (.25 - abs(u) * .4), .044)], 5)] + sosis([(x + px * .09, y - .02, z + pz * .09, .055), (x + px * .2 + dx * .08, y - .05, z + pz * .2 + dz * .08, .045)], 5)
-    return pakai(warnai(lebur(b, .014, 4), w), kulitnya(q))
 def badanorang(q):
     def f(k):
-        jb = q.get('jubah'); lengan = sosis([(.44, .0, -.06, .19), (.76, -.1, -.38, .165), (.8, -.34, -.68, .15), (.66, -.54, -.82, .16 if not jb else .22)]); bw = -1.42 if jb else -1.24 if q.get('jas') or q['gaya'] == 'hijab' else -1.02
-        t = lebur([*sosis([(0, .03, .12, .36), (0, .02, -.1, .47), (0, .0, -.44, .54), (0, -.01, -.8, .58)], 9), bola((.6 if not jb else .7, .52 if not jb else .58, .4), (0, 0, bw + .16)), *lengan], .022, 7, [((3, 3, 1), (0, 0, bw - 1))]); zona = []; V_ = lambda w, zt, zb: lambda v: 9 if v.y > 0 or v.z < zb else abs(v.x) / max(.001, w * (v.z - zb) / (zt - zb))
+        jb = q.get('jubah'); bw = -1.42 if jb else -1.24 if q.get('jas') or q['gaya'] == 'hijab' else -1.02
+        t = lebur([*sosis([(0, .03, .12, .36), (0, .02, -.1, .47), (0, .0, -.44, .54), (0, -.01, -.8, .58)], 9), bola((.6 if not jb else .7, .52 if not jb else .58, .4), (0, 0, bw + .16)), *dua(lambda x: [bola((.18, .18, .18), (x * .4, 0, -.08))])], .022, 7, [((3, 3, 1), (0, 0, bw - 1))]); zona = []; V_ = lambda w, zt, zb: lambda v: 9 if v.y > 0 or v.z < zb else abs(v.x) / max(.001, w * (v.z - zb) / (zt - zb))
         if q.get('dalam'): zona.append((q['dalam'], V_(.25, .2, -.62 if not q.get('rompi') else -.4), .05))
-        if q.get('rompi'): zona += [((.9, .85, .2), lambda v: min(abs(v.z + .42), abs(v.z + .8)) / .055 if v.x < .62 or v.z > -.6 else 9, .12)]; zona.append((q['dalam'], lambda v: 0 if v.x > .5 and v.z < -.14 else 9, .1))
+        if q.get('rompi'): zona += [((.9, .85, .2), lambda v: min(abs(v.z + .42), abs(v.z + .8)) / .055, .12)]
         pakai(warnai(t, q['baju'], zona), bhn('baju', None, .78, 0, sheen=.35, serat=.2, skala=170)); gelap = tuple(v * .55 for v in q['baju']); jahit = kainnya('jahit', gelap if max(q['baju']) > .1 else (.05, .055, .09))
         if q.get('dalam'):
             zb = -.62 if not q.get('rompi') else -.4
@@ -274,11 +285,24 @@ def badanorang(q):
         elif q['gaya'] == 'hijab': pakai(lebur([bola((.54, .46, .34), (0, 0, -1.22)), bola((.56, .46, .2), (0, 0, -1.44))], .022, 6), c)
         else: pakai(lebur([bola((.55, .48, .3), (0, 0, -1.04)), *dua(lambda x: kk(x, -1.1, -1.26 if q.get('pendek') else -1.5, .27))], .022, 5), c)
         if q.get('pendek') or q.get('rok'): [kl(lebur(kk(x, -1.2, -1.46, .16), .018, 4)) for x in (-1, 1)]; [pakai(lebur(kk(x, -1.44, -1.52, .17), .018, 3), kainnya('kaus', PUTIH)) for x in (-1, 1)]
-        [pakai(lebur([bola((.2, .2, .13), (x * .29, -.04, -1.58)), bola((.19, .22, .11), (x * .31, -.28, -1.6))], .018, 6), sp) for x in (-1, 1)]; telapak(q, .56, -.6, -.9, (-.5, -.5), 1)
+        [pakai(lebur([bola((.2, .2, .13), (x * .29, -.04, -1.58)), bola((.19, .22, .11), (x * .31, -.28, -1.6))], .018, 6), sp) for x in (-1, 1)]
     return f
-def tanganorang(q):
+def lenganorang(q, bagian, bentuk=''):
     def f(k):
-        jb = q.get('jubah'); w = q['dalam'] if q.get('rompi') else q['baju']; o = lebur(sosis([(-.42, -.02, -.06, .19), (-.78, -.12, -.3, .165), (-1.1, -.26, -.18, .145 if not jb else .2), (-1.32, -.35, .08, .15 if not jb else .24)]), .022, 6); pakai(warnai(o, w, [(q['baju'], [((-.36, 0, 0), (.3, .5, .36))], .06)] if q.get('rompi') else []), bhn('baju', None, .78, 0, sheen=.35, serat=.2, skala=170)); telapak(q, -1.41, -.4, .24, (-.35, 1), -1)
+        jb = q.get('jubah'); w = q['dalam'] if q.get('rompi') else q['baju']; kain = lambda o, z=(): pakai(warnai(o, w, z), bhn('baju', None, .78, 0, sheen=.35, serat=.2, skala=170)); kulit = lambda b: pakai(warnai(lebur(b, .013, 3), KULIT[q['kulit']]), kulitnya(q))
+        if bagian == 'lengan': kain(lebur(sosis([(0, 0, 0, .18), (0, 0, -.25, .165), (0, 0, -.48, .152 if not jb else .17)], 9), .022, 5), [(q['baju'], [((0, 0, .1), (.5, .5, .24))], .06)] if q.get('rompi') else [])
+        elif bagian == 'hasta':
+            kain(lebur(sosis([(0, 0, 0, .152 if not jb else .17), (0, 0, -.2, .145 if not jb else .2), (0, 0, -.38, .135 if not jb else .235)], 9), .022, 5)); kulit(sosis([(0, 0, -.34, .09), (0, 0, -.52, .085)], 6))
+            if not jb: pipe(kainnya('manset', tuple(v * .72 for v in w), .8), [(.135 * math.cos(a / 24 * 2 * math.pi), .135 * math.sin(a / 24 * 2 * math.pi), -.43) for a in range(25)], .018)
+        else:
+            X = (-.1, -.034, .034, .1); P = (.21, .245, .24, .2); b = [bola((.145, .1, .15), (0, 0, -.13)), bola((.09, .085, .09), (0, 0, 0))]
+            for i, x in enumerate(X):
+                if bentuk == 'buka': u = [(x, 0, -.2, .05), (x * 1.5, -.01, -.2 - P[i] * .55, .047), (x * 1.95, -.02, -.2 - P[i], .042)]
+                elif bentuk == 'santai': u = [(x, 0, -.2, .05), (x * 1.02, -.05, -.2 - P[i] * .5, .048), (x * .95, -.13, -.2 - P[i] * .72, .044)]
+                elif bentuk == 'tunjuk' and i == 0: u = [(x, 0, -.2, .05), (x, -.01, -.36, .047), (x * .95, -.02, -.5, .042)]
+                else: u = [(x, -.03, -.2, .052), (x, -.13, -.25, .054), (x, -.15, -.15, .05)]
+                b += sosis(u, 7)
+            jempol = {'buka': [(-.08, 0, -.07, .06), (-.2, -.02, -.13, .052), (-.29, -.03, -.2, .044)], 'santai': [(-.08, -.02, -.07, .06), (-.15, -.06, -.16, .052), (-.13, -.11, -.26, .044)], 'tunjuk': [(-.08, -.03, -.08, .06), (-.1, -.14, -.16, .052), (-.02, -.19, -.2, .046)], 'jempol': [(-.08, -.03, -.1, .062), (-.2, -.05, -.11, .056), (-.34, -.05, -.1, .048)]}[bentuk]; kulit(b + sosis(jempol, 7))
     return f
 def mataorang(o, x, z, r, iris, lentik):
     """Mata orang: putih mata, iris, pupil, kelopak atas, dan garis bulu mata."""
@@ -328,21 +352,59 @@ def kepalaorang(q, buka, tidur=False):
         if tp == 'toga':
             kn = kainnya('toga', (.02, .02, .026), .8); pakai(lebur([bola((.92, .86, .5), (0, .12, 1.86))], .024, 3, [((1.3, 1.3, .5), (0, .1, 1.3))]), kn); box(kn, (1.46, 1.46, .07), (0, .1, 2.24), (-16, 0, 45), .025); m = bhn('tali', (.9, .5, .03), .4, sheen=.5); ell(m, (.06, .06, .04), (0, .08, 2.3)); pipe(m, lengkung([(0, .06, 2.31), (.44, -.34, 2.26), (.74, -.56, 2.08), (.78, -.6, 1.8)], 8), .02); pakai(lebur(sosis([(.78, -.6, 1.82, .04), (.78, -.6, 1.66, .06), (.78, -.6, 1.52, .055)]), .012, 3), m)
     return f
-def cahaya(sc, terang=.12):
+def cahaya(sc, terang=.12, tepi=1):
     """Cahaya lembut seperti film animasi: utama hangat dari kiri depan, pengisi dingin, dan dua cahaya tepi."""
-    light('AREA', (-4.5, -6, 5.5), 560, 4.5, (1, .95, .87)); light('AREA', (5.5, -3, 2), 190, 5, (.75, .85, 1)); light('AREA', (3.5, 5, 4.5), 560, 2.5, (1, .9, .78)); light('AREA', (-4.5, 5, 2.5), 380, 2.5, (.7, .84, 1)); light('AREA', (0, -6, -3), 60, 5, (1, .9, .85)); sc.cycles.max_bounces = 6; sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = terang; light('AREA', (-1, -9, 2.5), 210, 6, (1, .97, .94))
-def gambar(nama, w, f, bayang=None):
-    """bayang = bentuk yang tidak terlihat kamera tapi tetap menjatuhkan bayangan, misalnya kepala di atas badan."""
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; wd = D.worlds.new('w'); sc.world = wd; wd.use_nodes = True; bg = wd.node_tree.nodes['Background']; bg.inputs[0].default_value = (.75, .8, .9, 1); bg.inputs[1].default_value = .42; hidup = w in HEWAN or w in ORANG; global BIASA; BIASA = HEWAN.get(w, {}).get('biasa', False)
-    if bayang: bayang(None); [setattr(o, 'visible_camera', False) for o in D.objects]
-    f(None if hidup else bahan(w)); cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.type = 'ORTHO'; cam.ortho_scale = 5.0; loc, at = (0, -12, 1.1), (-.35, 0, .34); co.location = (loc[0] - .35, loc[1], loc[2]); co.rotation_euler = (Vector(at) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.view_settings.view_transform = 'Standard'
-    if hidup: cahaya(sc, .42 if w in HEWAN else .12); bg.inputs[0].default_value = (.62, .72, .95, 1); bg.inputs[1].default_value = .62
-    else: light('AREA', (-4, -6, 5), 720, 3, (1, .97, .92)); light('AREA', (5, 2, 3), 760, 2, (.75, .87, 1)); light('AREA', (-5, 4, 1), 420, 2, (1, .8, .62)); light('AREA', (3, -7, -1), 170, 3)
-    sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = int(W * Q), int(H * Q); sc.render.image_settings.color_mode = 'RGBA'; p = os.path.abspath(f'{OUT}/{nama}'); sc.render.filepath = p + '.png'; bpy.ops.render.render(write_still=True)
-    from PIL import Image
-    Image.open(p + '.png').save(p + '.webp', quality=86, method=6); os.remove(p + '.png')
+    light('AREA', (-4.5, -6, 5.5), 560, 4.5, (1, .95, .87)); light('AREA', (5.5, -3, 2), 190, 5, (.75, .85, 1)); light('AREA', (3.5, 5, 4.5), 560 * tepi, 2.5, (1, .9, .78)); light('AREA', (-4.5, 5, 2.5), 380 * tepi, 2.5, (.7, .84, 1)); light('AREA', (0, -6, -3), 60, 5, (1, .9, .85)); sc.cycles.max_bounces = 6; sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = terang; light('AREA', (-1, -9, 2.5), 210, 6, (1, .97, .94))
+# ---------- Merender: semua bagian satu tokoh jadi satu lembar ----------
+# Kepala menengok sungguhan, bukan gambar yang dimiringkan. [nama, menengok ke kiri layar (derajat), mendongak (derajat)]
+ARAH = [('0', 0, 0), ('l1', 11, 0), ('l2', 23, 1), ('r1', -11, 0), ('r2', -23, 1), ('a1', 3, 10), ('a2', 6, 21), ('b', 0, -10)]
+PUTAR = Vector((0, .05, .42)); BAHU, SIKU, TELAPAK = (.5, -.08), .46, .42
+def panggung(w, tepi=1): # tepi = kuat cahaya dari belakang; lengan memakai sedikit, supaya ujung sendinya tidak terlihat seperti ditempel
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.render.use_persistent_data = True; wd = D.worlds.new('w'); sc.world = wd; wd.use_nodes = True; bg = wd.node_tree.nodes['Background']; hidup = w in HEWAN or w in ORANG; global BIASA; BIASA = HEWAN.get(w, {}).get('biasa', False)
+    cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.type = 'ORTHO'; cam.ortho_scale = 5.0; loc, at = (-.35, -12, 1.1), (-.35, 0, .34); co.location = loc; co.rotation_euler = (Vector(at) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.view_settings.view_transform = 'Standard'
+    if hidup: cahaya(sc, .42 if w in HEWAN else .12, tepi); bg.inputs[0].default_value = (.62, .72, .95, 1); bg.inputs[1].default_value = .62
+    else: bg.inputs[0].default_value = (.75, .8, .9, 1); bg.inputs[1].default_value = .42; light('AREA', (-4, -6, 5), 720, 3, (1, .97, .92)); light('AREA', (5, 2, 3), 760 * tepi, 2, (.75, .87, 1)); light('AREA', (-5, 4, 1), 420 * tepi, 2, (1, .8, .62)); light('AREA', (3, -7, -1), 170, 3)
+    sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = int(W * Q), int(H * Q); sc.render.image_settings.color_mode = 'RGBA'; bpy.context.view_layer.update(); return sc
+def titik(sc, p):
+    from bpy_extras.object_utils import world_to_camera_view as f
+    v = f(sc, sc.camera, Vector(p)); return v.x * W * Q, (1 - v.y) * H * Q
+def jepret(sc, kotak=None):
+    """Hasil: gambar PIL dan letak pojok kiri atasnya. kotak = (x0, y0, x1, y1) titik layar yang dirender saja, pinggirnya dihaluskan."""
+    from PIL import Image, ImageFilter
+    lw, lh = sc.render.resolution_x, sc.render.resolution_y; sc.render.use_border = sc.render.use_crop_to_border = bool(kotak); x0 = y0 = 0
+    if kotak: x0, y0, x1, y1 = [int(round(min(m, max(0, v)))) for v, m in zip(kotak, (lw, lh, lw, lh))]; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = x0 / lw, x1 / lw, 1 - y1 / lh, 1 - y0 / lh
+    p = os.path.abspath(f'{OUT}/_{os.getpid()}.png'); sc.render.filepath = p; bpy.ops.render.render(write_still=True); g = Image.open(p).convert('RGBA').copy(); os.remove(p)
+    if kotak:
+        n = max(4, int(13 * Q)); m = Image.new('L', g.size, 0); m.paste(255, (n, n, g.size[0] - n, g.size[1] - n)); m = m.filter(ImageFilter.GaussianBlur(n / 2.4)); from PIL import ImageChops; g.putalpha(ImageChops.multiply(g.getchannel('A'), m))
+    return g, x0, y0
+def lembaran(w):
+    """Semua bagian tokoh w: {nama: (gambar, sumbu x, sumbu y)}. Sumbu = titik putar lengan, atau titik nol panggung untuk badan dan kepala."""
+    hidup = w in HEWAN or w in ORANG; q = {**HEWAN, **ORANG}.get(w); out = {}; mau = lambda n: not BAGIAN or n in BAGIAN
+    kp = (kepalaorang if w in ORANG else kepala3) if hidup else None; bangun = lambda n: (kp(q, n) if hidup else kepala); k = lambda: None if hidup else bahan(w)
+    if mau('badan'):
+        sc = panggung(w); ada = set(D.objects)
+        if hidup: bangun(0)(None); [setattr(o, 'visible_camera', False) for o in D.objects if o not in ada]
+        ((badanorang(q) if w in ORANG else badan3(q)) if hidup else badan)(k()); g, x, y = jepret(sc); out['badan'] = (g, 0, 0)
+    for n, f in [('lengan', lenganorang(q, 'lengan') if w in ORANG else lengan3(q, 'lengan') if hidup else lenganrobot), ('hasta', lenganorang(q, 'hasta') if w in ORANG else lengan3(q, 'hasta') if hidup else hastarobot), *[(b, lenganorang(q, 'tangan', b) if w in ORANG else lengan3(q, 'tangan', b) if hidup else tanganrobot(b)) for b in ('buka', 'tunjuk', 'santai', 'jempol')]]:
+        if not mau(n): continue
+        sc = panggung(w, .22); f(k()); x, y = titik(sc, (0, 0, 0)); u = 160 * Q; kotak = (x - .6 * u, y - .4 * u, x + .5 * u, y + .9 * u); g, a, b = jepret(sc, kotak); out[n] = (g, x - a, y - b)
+    for buka in (0, 1, 2) if hidup else (0,):
+        if not mau('kepala'): break
+        # Yang diputar kamera dan lampunya, bukan kepalanya: gambarnya sama, tapi bulunya tidak perlu dihitung ulang tiap arah.
+        sc = panggung(w); alat = list(D.objects); e = D.objects.new('leher', None); bpy.context.collection.objects.link(e); e.location = PUTAR; e.rotation_mode = 'QUATERNION'; bpy.context.view_layer.update()
+        for o in alat: o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
+        bangun(buka)(k())
+        for n, kiri, atas in ARAH:
+            e.rotation_quaternion = Euler((math.radians(-atas), 0, math.radians(-kiri))).to_quaternion().inverted(); bpy.context.view_layer.update(); kotak = None
+            if buka: x, y = titik(sc, (0, -.95, .74)); u = 160 * Q; kotak = (x - .66 * u, y - .42 * u, x + .66 * u, y + .44 * u)
+            g, a, b = jepret(sc, kotak); out[f'{n}m{buka}' if buka else n] = (g, -a, -b)
+    if hidup and mau('kepala'): # mata terpejam, hanya bagian matanya
+        sc = panggung(w); kp(q, 0, True)(None); ez = 2.0 if q.get('matatas') else 1.44 if q.get('moncong') == 'kotak' else 1.3 if w in HEWAN else 1.2; x, y = titik(sc, (0, -.6, ez)); u = 160 * Q; g, a, b = jepret(sc, (x - .86 * u, y - .36 * u, x + .86 * u, y + .36 * u)); out['kedip'] = (g, -a, -b)
+    return out
+def simpan(w, bagian):
+    """Tiap bagian disimpan mentah di <folder>/<nama>/, dengan letak sumbunya. Dijadikan satu lembar oleh aset/petatokoh.py."""
+    import json; nama = w if w in HEWAN or w in ORANG else f'robot-{w}'; f = f'{OUT}/{nama}'; os.makedirs(f, exist_ok=True); p = f'{f}/letak.json'; l = json.load(open(p)) if os.path.exists(p) else {'l': {}}; l['q'] = Q
+    for n, (g, sx, sy) in bagian.items(): g.save(f'{f}/{n}.png'); l['l'][n] = [round(sx, 1), round(sy, 1)]
+    json.dump(l, open(p, 'w'))
 os.makedirs(OUT, exist_ok=True)
-for w in WARNA or ['oranye', 'biru', 'hijau', *HEWAN, *ORANG]:
-    if w in HEWAN or w in ORANG: q = {**HEWAN, **ORANG}[w]; bd, tg, kp = (badanorang, tanganorang, kepalaorang) if w in ORANG else (badan3, tangan3, kepala3); bagian = [('badan', bd(q), kp(q, 0)), ('tangan', tg(q), None), ('kepala', kp(q, 0), None), ('kepala1', kp(q, 1), None), ('kepala2', kp(q, 2), None), ('kedip', kp(q, 0, True), None)]
-    else: bagian = [('badan', badan, None), ('tangan', tangan, None), ('kepala', kepala, None)]
-    for n, f, b in bagian: (not BAGIAN or n in BAGIAN) and gambar(f'{w}-{n}' if len(bagian) > 3 else f'robot-{w}-{n}', w, f, b)
+for w in WARNA or ['oranye', 'biru', 'hijau', *HEWAN, *ORANG]: import time; t0 = time.time(); simpan(w, lembaran(w)); print('JADI', w, round(time.time() - t0), 'detik', flush=True)

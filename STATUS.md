@@ -9,7 +9,7 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 2. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI" kalau AI-nya gagal.
 3. **Email Jadiin** dari pemilik terpasang di tombol Lapor masalah dan halaman Privasi.
 4. **Presentasi jadi video** (tahap 3 dari 3, pemilik: "kerjakan semua bro yang lengkap yang bagus tanpa error atau bugs"): poster baru di halaman depan, halaman `#/ppt`, dan chat Produser. PowerPoint atau PDF jadi video dengan tiga model: slide asli, latar bergerak (10), atau dibawakan tokoh 3D (30 siap pakai, atau Custom). Semuanya bisa tanpa AI. Hasilnya terbuka di Edit video.
-   - Tokohnya dirender ulang setelah pemilik menilai versi pertama jelek: bulu dan kain yang halus, wajah yang lebih manis.
+   - Tokohnya dirender ulang setelah pemilik menilai versi pertama jelek: bulu dan kain yang halus, wajah yang lebih manis. Geraknya juga dibuat ulang setelah dinilai kaku: dua tangan bersendi, kepala yang menengok ke tulisan, manggut, dan menggeleng, mengikuti kalimatnya.
    - Dites dengan AI gratis asli ($0): kalimat narator dari Nemotron, suara Fish, sampai MP4. Contoh videonya di halaman Contoh hasil berasal dari sana.
    - **Belum dites dengan AI berbayar**: gambar tokoh Custom dan adegan (±$0,01 per gambar), video adegan (±$0,10 per 5 detik), dan bibir sungguhan (±$0,45 per klip 9 detik). Kabari pemilik dulu sebelum mengetesnya.
 

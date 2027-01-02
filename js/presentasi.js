@@ -35,7 +35,7 @@ function tata(model, datar, sub) {
   const T = letak(model, datar, sub); T.adegan = datar ? { x: 0.5, y: sub ? 0.68 : 0.76, besar: 0.66, tinggi: 0.32 } : { x: 0.5, y: model === 'tokoh' ? 0.77 : sub ? 0.62 : 0.74, besar: 0.9, tinggi: 0.3 }; return T;
 }
 function letak(model, datar, sub) {
-  if (model === 'tokoh') return datar ? { papan: { x: 0.36, y: 0.47, besar: 0.6, tinggi: sub ? 0.74 : 0.84 }, tokoh: { x: 0.84, y: 0.6, besar: 0.3 }, sub: 0.92 } : { papan: { x: 0.5, atas: 0.055, besar: 0.92, tinggi: sub ? 0.45 : 0.5 }, tokoh: { x: 0.53, y: 0.785, besar: 0.56 }, sub: 0.555 };
+  if (model === 'tokoh') return datar ? { papan: { x: 0.36, y: 0.47, besar: 0.6, tinggi: sub ? 0.74 : 0.84 }, tokoh: { x: 0.85, y: 0.6, besar: 0.35 }, sub: 0.92 } : { papan: { x: 0.5, atas: 0.055, besar: 0.92, tinggi: sub ? 0.45 : 0.5 }, tokoh: { x: 0.5, y: 0.785, besar: 0.66 }, sub: 0.555 };
   return datar ? { papan: { x: 0.5, y: sub ? 0.45 : 0.5, besar: 0.84, tinggi: sub ? 0.74 : 0.86 }, sub: 0.92 } : { papan: { x: 0.5, y: sub ? 0.43 : 0.48, besar: 0.92, tinggi: sub ? 0.66 : 0.8 }, sub: 0.84 };
 }
 const GERAK_SLIDE = ['pelan', '', 'pelan', ''];
@@ -76,7 +76,7 @@ export function susunPresentasi(E, slides, atur) {
     hasil.push({ no: s.no, mulai: t, lama: pakai, adegan: !!ad }); t = bulat(lamaUtama(E));
   });
   const habis = lamaUtama(E); if (atur.tokoh && atur.model === 'tokoh') {
-    const taruh = (media, a, z, lain = {}) => { if (z - a < 0.3) return null; const md = E.media.find((m) => m.id === media), x = tambahAtas(E, md, a), r = md.h / md.w, b = Math.min(T.tokoh.besar, T.tokoh.besar * 1.25 / r), tg = b * W * r / H; Object.assign(x, { lama: bulat(z - a), x: T.tokoh.x, besar: bulat(b), y: bulat(datar ? 1 - tg / 2 - 0.01 : 0.985 - tg / 2), sudut: '', masuk: '', keras: 0, ...(atur.tokoh.hijau && { hijau: { ...atur.tokoh.hijau } }), ...lain }); return x; };
+    const taruh = (media, a, z, lain = {}) => { if (z - a < 0.3) return null; const md = E.media.find((m) => m.id === media), x = tambahAtas(E, md, a), r = md.h / md.w, b = Math.min(T.tokoh.besar, T.tokoh.besar * 1.064 / r), tg = b * W * r / H; Object.assign(x, { lama: bulat(z - a), x: T.tokoh.x, besar: bulat(b), y: bulat(datar ? 1 - tg / 2 - 0.01 : 0.985 - tg / 2), sudut: '', masuk: '', keras: 0, ...(atur.tokoh.hijau && { hijau: { ...atur.tokoh.hijau } }), ...lain }); return x; };
     // Klip bicara hanya di slide pertama dan terakhir. Di slide yang diperagakan, tokohnya sudah ada di gambarnya.
     const sibuk = hasil.filter((s) => s.adegan).map((s) => [s.mulai, s.mulai + s.lama]), { buka, tutup } = atur.tokoh, klip = (c, s) => { if (!c || !s || s.adegan) return; const a = bulat(s.mulai + c.mulai), z = Math.min(s.mulai + s.lama, a + mediaOf(E, { media: c.media }).detik); if (taruh(c.media, a, z)) sibuk.push([a, z]); };
     klip(buka, hasil[0]); if (hasil.length > 1) klip(tutup, hasil.at(-1)); let a = 0; for (const [b, c] of [...sibuk.sort((p, q) => p[0] - q[0]), [habis, habis]]) { taruh(atur.tokoh.media, a, b, a ? { dari: 3 } : {}); a = Math.max(a, c); } // dari 3 = sudah selesai menyapa

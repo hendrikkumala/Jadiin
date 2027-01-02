@@ -5,7 +5,7 @@ import { bacaPpt, bacaPdfSlide, pasangkan } from './bacappt.js';
 import { gambarSlide, gambarObjek, tutupAlat } from './lukisppt.js';
 import { susunPresentasi, bagiVideo, kalimatBawaan, potongKalimat, kiraLama, slidePenuh, MAKS_PAKAI, JEDA_AWAL } from './presentasi.js';
 import { LATAR, NAMA_LATAR, GELAP, MUSIK_LATAR, lukisLatar } from './latar.js';
-import { NAMA_TOKOH, sahTokoh, muatTokoh, lukisTokoh } from './tokoh.js';
+import { NAMA_TOKOH, PANGGUNG, sahTokoh, muatTokoh, lukisTokoh } from './tokoh.js';
 import { ukurMulut } from './buatan.js';
 import { buatSuaraEdit, naratorEdit } from './suaraedit.js';
 import { bacaMedia } from './filmedit.js';
@@ -63,9 +63,9 @@ const kanvas = (w, h) => { const k = document.createElement('canvas'); k.width =
 export function gambarLatar(id, w = 180, h = 320) { const ku = `${id}|${id === 'gelombang' || id === 'studio' ? warnaKini() : ''}|${w}`; if (!contohLatar.has(ku)) { const k = kanvas(w, h); lukisLatar(k.getContext('2d'), {}, { id, benih: 7, warna: warnaKini() }, 3, w, h); contohLatar.set(ku, k); } return contohLatar.get(ku); }
 // Cuplikan satu latar atau satu tokoh, untuk garis waktu dan daftar. hanyaGambar = kanvasnya saja, tanpa disimpan.
 export async function cuplikLatar(id, warna, hanyaGambar = false) { const k = kanvas(180, 320); lukisLatar(k.getContext('2d'), {}, { id, benih: 7, warna }, 3, 180, 320); if (hanyaGambar) return k; const b = await simpanBerkas(await jadiBlob(k, 0.8)); return { berkas: b, strip: { id: b, n: 1, w: 180, h: 320 } }; }
-export async function cuplikTokoh(id) { const k = kanvas(160, 200), c = k.getContext('2d'); await muatTokoh(id); c.fillStyle = '#303336'; c.fillRect(0, 0, 160, 200); lukisTokoh(c, { id, diam: true }, 1, 9, 0, 160); const b = await simpanBerkas(await jadiBlob(k, 0.8)); return { berkas: b, strip: { id: b, n: 1, w: 160, h: 200 } }; }
+export async function cuplikTokoh(id) { const k = kanvas(160, 200), c = k.getContext('2d'); await muatTokoh(id); c.fillStyle = '#303336'; c.fillRect(0, 0, 160, 200); c.translate(-10, 8); lukisTokoh(c, { id }, 1, 0, 180); const b = await simpanBerkas(await jadiBlob(k, 0.8)); return { berkas: b, strip: { id: b, n: 1, w: 160, h: 200 } }; }
 async function mediaLatar(id) { const c = await cuplikLatar(id, warnaKini()); titipBuatan(c.berkas); return { ...c, id: buatId(), jenis: 'foto', nama: NAMA_LATAR[id], detik: 0, w: 1080, h: 1920, bunyi: false, buat: { apa: 'latar', id, benih: 7, warna: warnaKini() } }; }
-async function mediaTokoh(id) { const c = await cuplikTokoh(id); titipBuatan(c.berkas); return { ...c, id: buatId(), jenis: 'foto', nama: NAMA_TOKOH[id], detik: 0, w: 640, h: 800, bunyi: false, buat: { apa: 'pembawa', id, cermin: false, atas: d.bentuk !== 'datar', sapa: true } }; }
+async function mediaTokoh(id) { const c = await cuplikTokoh(id); titipBuatan(c.berkas); return { ...c, id: buatId(), jenis: 'foto', nama: NAMA_TOKOH[id], detik: 0, w: PANGGUNG.w, h: PANGGUNG.h, bunyi: false, buat: { apa: 'pembawa', id, cermin: false, atas: d.bentuk !== 'datar', sapa: true } }; }
 const sama = (m, apa, id) => m.buat?.apa === apa && m.buat.id === id && (apa !== 'latar' || m.buat.warna === warnaKini());
 export const latarDipakai = () => { const l = latarKini().filter((id) => (id === 'ku' ? d.ku : NAMA_LATAR[id])); return d.ganti && l.length > 1 ? l : [l[0] || LATAR[0][0]]; };
 // Semua yang dibutuhkan pilihan sekarang disiapkan. Aman dipanggil berkali-kali: yang sudah ada tidak dibuat lagi.
@@ -131,7 +131,7 @@ export const mediaDraf = (id) => d.media.find((m) => m.id === id) || null;
 // Gambar tokohnya, untuk dicontoh Pelukis. Tokoh siap pakai digambar di latar polos.
 export async function potretTokoh() {
   if (d.tokoh === 'custom' && d.custom?.media) { const b = await ambilFoto(mediaDraf(d.custom.media).berkas), g = await bacaGambar(b), k = kanvas(g.width, g.height), c = k.getContext('2d'); c.fillStyle = '#ffffff'; c.fillRect(0, 0, k.width, k.height); c.drawImage(g, 0, 0); g.close?.(); return jadiBlob(k, 0.92); }
-  const id = sahTokoh(d.tokoh), k = kanvas(832, 1040), c = k.getContext('2d'); await muatTokoh(id); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 832, 1040); lukisTokoh(c, { id, diam: true }, 1, 9, 0, 832); return jadiBlob(k, 0.92);
+  const id = sahTokoh(d.tokoh), k = kanvas(960, 1024), c = k.getContext('2d'); await muatTokoh(id); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 960, 1024); lukisTokoh(c, { id }, 1, 0, 960); return jadiBlob(k, 0.92);
 }
 // Potongan suara untuk klip bicara: kalimat pertama atau terakhir, paling lama 10 detik, dipotong di antara dua kata.
 export async function potongBibir(s, akhir, maks = 9) {

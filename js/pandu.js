@@ -159,7 +159,7 @@ function PREWED(d) {
 // ---------- Bukan membuat video baru ----------
 export { naskahMenunggu };
 const proyekOpsi = (saring) => semua().filter(saring).slice(0, 12).map((p) => [p.id, namaProyek(p), '', p.episode.flatMap((e) => e.cerita?.adegan || []).find((a) => a.foto)?.foto || '', ringkas(p, app.bekerja)]);
-export const BARU = [['cerita', 'Cerita', 'lampu'], ['momen', 'Ucapan & momen', 'kado'], ['ulas', 'Review & banding', 'timbangan'], ['edukasi', 'Edukasi & sejarah', 'papan'], ['iklan', 'Iklan produk', 'botol'], ['prewed', 'Prewedding', 'cincin'], ['naskah', 'Naskahku sendiri', 'naskah'], ['ppt', 'Presentasiku', 'layar']];
+export const BARU = [['cerita', 'Cerita', 'lampu'], ['momen', 'Ucapan & momen', 'kado'], ['ulas', 'Review & banding', 'timbangan'], ['edukasi', 'Edukasi & sejarah', 'papan'], ['iklan', 'Iklan produk', 'botol'], ['prewed', 'Prewedding', 'cincin'], ['naskah', 'Naskahku sendiri', 'naskah'], ['ppt', 'Presentasi', 'layar']];
 const KHUSUS = {
   baru: () => [{ id: 'jenis', tanya: 'Mau bikin video apa? Aku tanya satu per satu, kamu tinggal jawab.', opsi: () => BARU, besar: true, isi: (d, v) => { d.jenis = v; return ''; }, nilai: (d) => nama(BARU, d.jenis) }],
   lanjut: () => [{ id: 'proyek', tanya: 'Mau melanjutkan yang mana?', opsi: () => proyekOpsi(() => true), proyek: true, isi: (d, v) => { d.p = v; return ''; }, nilai: (d) => namaProyek(ambil(d.p)) }],
