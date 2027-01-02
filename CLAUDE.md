@@ -217,7 +217,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Urutan gambar contoh saat menggambar adegan: tokoh, lokasi, baju, benda. Kalau modelnya tidak muat, yang belakang cukup ditulis cirinya (`wajib` di `lukis`). **Lokasi tidak pernah dijajarkan di lembar contoh**, karena jadi terlihat seperti benda kecil di samping tokohnya. Baju yang `untuk`-nya terisi dipasang sekali di gambar tokohnya, jadi tidak dikirim lagi di tiap adegan.
 
 ## Efek visual (permintaan pemilik, 30 Desember 2026)
-- 25 efek di `js/efek.js`, digambar di kanvas perangkat: tanpa AI, tanpa biaya. Enam kelompok: romantis, lucu, aksi, horor, suasana, segar (air). Layarnya `js/kartuefek.js`, di tahap Video.
+- 27 efek di `js/efek.js`, digambar di kanvas perangkat: tanpa AI, tanpa biaya. Tujuh kelompok: romantis, lucu, aksi, segar (air), horor, suasana, perayaan. Layarnya `js/kartuefek.js`, di tahap Video.
 - `e.film.efek`: 'otomatis' (bawaan cerita dan prewedding kartun), 'sendiri', atau 'tanpa' (bawaan Film realistis). **Tidak ada isinya = proyek dari sebelum fitur ini, tetap tanpa efek.** Pilihan per adegan: `adegan.efek = { id, kuat: 1|2|3 }`.
 - Otomatis = aturan kata (`efekOtomatis`), dihitung saat dibutuhkan dan tidak disimpan. Efek yang mengejutkan (hentakan, garis kejut, getar, kilat) tidak pernah di dua adegan berturut-turut. Menambah kata: tambahkan juga contohnya di `tes/t31.js`, karena kata yang mirip mudah salah dibaca ("menghujani" bukan hujan).
 - **Semua efek harus murni dari waktu film** (acaknya dari `acak`), supaya pratinjau, geser, dan file jadinya sama persis. Efek yang menggeser gambar selalu memperbesarnya sedikit, jadi tepi hitam tidak pernah terlihat.

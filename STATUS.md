@@ -3,17 +3,55 @@
 Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
-## Serah terima (2 Januari 2027, malam)
-**Di `tampilan-baru`, BELUM terbit** (menunggu pemilik bilang ya):
-1. **Naskah lewat chat Produser** (tahap 2 dari 3, pemilik: "gas tahap 2"): kirim file atau tempel naskahnya di chat, sebut maunya, Produser menanyakan sisanya lalu mengerjakan sampai videonya jadi, episode demi episode. Dites dengan AI gratis asli sampai ceritanya; sampai MP4 baru dengan AI tiruan.
-2. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI" kalau AI-nya gagal.
-3. **Email Jadiin** dari pemilik terpasang di tombol Lapor masalah dan halaman Privasi.
-4. **Presentasi jadi video** (tahap 3 dari 3, pemilik: "kerjakan semua bro yang lengkap yang bagus tanpa error atau bugs"): poster baru di halaman depan, halaman `#/ppt`, dan chat Produser. PowerPoint atau PDF jadi video dengan tiga model: slide asli, latar bergerak (10), atau dibawakan tokoh 3D (30 siap pakai, atau Custom). Semuanya bisa tanpa AI. Hasilnya terbuka di Edit video.
-   - Tokohnya dirender ulang setelah pemilik menilai versi pertama jelek: bulu dan kain yang halus, wajah yang lebih manis. Geraknya juga dibuat ulang setelah dinilai kaku: dua tangan bersendi, kepala yang menengok ke tulisan, manggut, dan menggeleng, mengikuti kalimatnya.
-   - Dites dengan AI gratis asli ($0): kalimat narator dari Nemotron, suara Fish, sampai MP4. Contoh videonya di halaman Contoh hasil berasal dari sana.
-   - **Belum dites dengan AI berbayar**: gambar tokoh Custom dan adegan (±$0,01 per gambar), video adegan (±$0,10 per 5 detik), dan bibir sungguhan (±$0,45 per klip 9 detik). Kabari pemilik dulu sebelum mengetesnya.
+## Serah terima (2 Januari 2027, malam, sebelum pindah chat)
+**Kerja selalu di cabang `tampilan-baru`, bukan `main`.** `main` = yang terbit. Salinan repo yang baru biasanya hanya berisi `main`, jadi mulai dengan `git fetch origin tampilan-baru && git checkout -B tampilan-baru FETCH_HEAD`.
 
-Suite penuh, 2 Januari 2027 malam, dengan semua yang di atas: **209 dari 209 lulus**. Semuanya dengan AI tiruan, ditambah tes AI gratis asli yang disebut di atas. Belum dicoba di HP asli.
+### Keadaan sekarang
+- **Web: sudah terbit** (`main` = `2b36012`, pemilik: "ok terbitkan bro"). Dicek di alamat aslinya: 360 file sama persis dengan yang dites, PowerPoint jadi editan, tanpa error.
+- **APK #26**: sudah dirakit, **masih diuji di HP tiruan** saat catatan ini ditulis, jadi belum pasti terbit. Cek: `gh run view 53332941727 -R hendrikkumala/jadiin`. Kalau gagal, rilis `apk-terbaru` tetap berisi #25.
+- Suite penuh sebelum terbit: **209 dari 209 lulus**, semuanya dengan AI tiruan.
+- **Sudah dibetulkan di `tampilan-baru`, belum terbit:** nama tokoh "Pengusaha" dan "Wisudawan" terpotong di layar selebar tablet. Ikut penerbitan berikutnya. Yang dijalankan sesudahnya hanya `t66`.
+- Saldo OpenRouter: $10,57 dari $30 (dicek 2 Januari 2027).
+
+### Yang baru terbit kali ini
+1. **Presentasi jadi video** (tahap 3 dari 3): halaman `#/ppt`, poster "Presentasi", dan chat Produser. PowerPoint atau PDF jadi video dengan tiga model: slide asli, 10 latar bergerak, atau dibawakan tokoh 3D (30 siap pakai, atau Custom). Bisa tanpa AI. Hasilnya terbuka di Edit video.
+   - Tokohnya dua kali dibuat ulang karena dinilai pemilik: "jelek banget" (sekarang bulu dan kain halus), lalu "kaku tangannya ... gak natural" (sekarang dua tangan bersendi, kepala menengok ke tulisan, manggut, menggeleng, mengikuti kalimatnya). **Pemilik belum berkomentar tentang gerak yang terakhir.**
+2. **Naskah lewat chat Produser** (tahap 2 dari 3): kirim file atau tempel naskahnya di chat, sampai videonya jadi, episode demi episode.
+3. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI".
+4. **Email Jadiin** di Lapor masalah dan Privasi.
+
+### Tugas berikutnya: memperkaya Edit video mendekati CapCut
+Permintaan pemilik: "setalah ini baru kita perkaya kita punya filter, emoticon , icon, dan lainnya untuk mendekati capcut". **Belum mulai.** Beri rencana singkat dulu, lalu tunggu "gas".
+
+| Yang ada sekarang | Jumlah | Tempatnya |
+|---|---|---|
+| Filter warna | 3: Film, Dingin, Hangat | `FILTER` di `js/filmiklan.js`, dipakai bersama Iklan |
+| Stiker | 13, dirender sendiri | `js/stiker.js`, `st_*` di `aset/studio.py` |
+| Emoticon | Belum ada | |
+| Pergantian antarpotongan | 4: Langsung, Memudar, Lewat hitam, Geser | `SAMBUNG` di `js/editan.js` |
+| Gaya teks | 6 gaya, 6 warna | `js/gayateks.js` |
+| Gerak layer | 6 pola, 4 berulang, cara masuk 4 | `js/geraklayer.js`, `MASUK` di `js/editan.js` |
+| Efek visual | 27 | `js/efek.js` |
+| Template edit | 6 | `js/templatedit.js` |
+
+Yang perlu diingat saat mengerjakannya:
+- Ikon dan stiker dirender sendiri, profesional, tidak kekanak-kanakan. Jangan menyalin stiker, emoji, atau nama filter milik app lain. "Jangan pakai emoji" di `CLAUDE.md` berlaku untuk tampilan app; emoticon untuk ditempel di video memang diminta pemilik.
+- Semua gambar harus murni dari waktu film, dan pratinjau sama dengan file MP4. Efek dan filter tanpa `ctx.filter`, karena Safari tidak mendukungnya.
+- Isian baru wajib masuk `sahEdit`; folder aset baru wajib masuk `android-app/scripts/salin-web.mjs`.
+- Produser di chat juga harus mengenal yang baru (`js/rancangedit.js`, `PANDUAN` di `js/produser.js`), dan tutorial `edit` difoto ulang kalau tampilannya berubah.
+
+### Menunggu pemilik
+- Mencoba Presentasi, Naskah sendiri, dan Edit video di tablet asli, terutama saat menyimpan videonya. Semua tes masih di browser komputer dan HP tiruan.
+- Pendapat tentang gerak tokohnya, dan membaca halaman Privasi dan Aturan pakai.
+- Izin tes AI **berbayar** untuk Presentasi, belum pernah dites asli: gambar tokoh Custom dan adegan (±$0,01 per gambar), video adegan (±$0,10 per 5 detik), bibir sungguhan (±$0,45 per klip 9 detik). Kabari biayanya dulu.
+- WhatsApp khusus Jadiin, boleh menyusul (`KONTAK` di `js/lapor.js`).
+- "Gas" untuk hapus latar yang ramai.
+
+### Alat yang tidak ada di repo
+- Blender untuk ikon, stiker, dan tokoh: pasang `bpy` dan `Pillow` di venv sendiri, di luar repo. Gambar mentah 30 tokoh hilang bersama mesin cloud-nya; merender ulang semuanya kira-kira 50 menit, satu tokoh satu setengah menit.
+- Suite penuh kira-kira 15 menit, jadi jalankan di belakang (`node tes/jalan.js > <log>`), dan jangan bersamaan dengan render.
+
+**Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ### Terbit di #25
 **Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). Suite penuh waktu itu: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
@@ -30,10 +68,6 @@ Yang baru di #24:
 2. Edit video: editor manual dengan garis waktu dan layer, sampai MP4.
 3. Produser yang mengedit lewat chat.
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
-
-**Menunggu pemilik:** mencoba Naskah sendiri dan Edit video di HP asli, dan membaca Privasi dan Aturan pakai. WhatsApp khusus Jadiin boleh menyusul (`KONTAK` di `js/lapor.js`).
-**Berikutnya, sudah diminta pemilik:** memperkaya Edit video mendekati CapCut: lebih banyak filter, emoticon, ikon, dan lainnya. Menunggu "gas": hapus latar yang ramai.
-**Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ## Sekarang sampai mana
 Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → Video**, sampai jadi file MP4 tegak atau mendatar.
@@ -74,20 +108,20 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
 | **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Terbit di web dan APK #21 (1 Januari 2027), menunggu dicoba pemilik. Dites asli: naskah, gambar mendatar, tegak, dan kartun, serta video mendatar sampai MP4 (48 detik) |
-| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027). Email Jadiin terpasang di `tampilan-baru`, belum terbit |
+| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027). Email Jadiin terbit di web (APK #26, lihat "Serah terima") |
 | **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
 | **Edit video** (2 Januari 2027), bagian 1 dari 3: editor manual dengan garis waktu dan layer, lagu, suara, narator, teks, efek, sampai MP4 | Terbit di web dan APK #24 (2 Januari 2027). Dites di browser komputer; belum dicoba di HP asli |
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
 | **Subtitle otomatis, gerak, hapus latar, stiker** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan pendengar dan Produser gratis yang asli ($0) sampai MP4; belum dicoba di HP asli dan dengan rekaman orang sungguhan |
 | **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan saja |
-| **Presentasi jadi video** (2 Januari 2027): PowerPoint dan PDF, slide asli, latar bergerak, 30 tokoh 3D, Custom, narator atau rekaman, adegan per slide, lewat halaman dan chat | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis asli sampai MP4 ($0); yang berbayar dan HP asli belum |
+| **Presentasi jadi video** (2 Januari 2027): PowerPoint dan PDF, slide asli, latar bergerak, 30 tokoh 3D, Custom, narator atau rekaman, adegan per slide, lewat halaman dan chat | Terbit di web (APK #26, lihat "Serah terima"). Dites dengan AI gratis asli sampai MP4 ($0); yang berbayar dan HP asli belum |
 | **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan suara AI dan pendengar gratis yang asli ($0): semua gumaman di 8 rekaman pendek hilang dan tidak ada kata yang hilang; di gabungan 77 detik masih terdengar "eh" di dua tempat |
 | **Template** di Edit video (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Tanpa AI |
 | **Jadi short** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |
 | **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI tiruan |
 | **Pratinjau tautan, web yang dipasang, Privasi, Aturan pakai** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027) |
 | **Naskah sendiri** (2 Januari 2027), tahap 1: Word, PDF, atau teks jadi episode dan adegan | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan MP4 |
-| **Naskah lewat chat Produser** (2 Januari 2027), tahap 2 | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis asli sampai ceritanya, sampai MP4 dengan AI tiruan |
+| **Naskah lewat chat Produser** (2 Januari 2027), tahap 2 | Terbit di web (APK #26, lihat "Serah terima"). Dites dengan AI gratis asli sampai ceritanya, sampai MP4 dengan AI tiruan |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #24, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
