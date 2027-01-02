@@ -116,6 +116,6 @@ ${aturanKartu(m)}
 }
 export function susunAlbum(e, narasi, judul = '', caption = '', tagar = [], salam = e.cerita?.salam || salamMomen(e.momen)) {
   const m = e.momen;
-  return { judul: judul || namaMomen(m), karakter: [], adegan: m.foto.map((f, i) => ({ narasi: narasi[i], gambar: f.ket || `Foto ${i + 1}`, latar_en: '', aksi_en: '', siapa: [], foto: f.id })), caption: caption || salamMomen(m).besar, tagar, cek: [], salam };
+  return { judul: judul || namaMomen(m), karakter: [], adegan: m.foto.map((f, i) => ({ narasi: narasi[i], gambar: f.ket || `Foto ${i + 1}`, latar_en: '', aksi_en: '', siapa: [], foto: f.id, ...(f.video && { rekam: true, video: { ...f.video, foto: f.id } }) })), caption: caption || salamMomen(m).besar, tagar, cek: [], salam };
 }
 export { album, salamMomen };

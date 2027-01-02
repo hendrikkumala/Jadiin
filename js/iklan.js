@@ -31,8 +31,8 @@ export const salamIklan = (m, slogan = '') => ({ besar: m.nama.slice(0, 60), kec
 // Pemerannya harus orang yang sama di semua adegan: gambar pertama yang ada orangnya dicontoh oleh yang lain. Kalau yang pertama itu digambar ulang, ia mencontoh yang sudah jadi.
 export function gambarOrang(c, a) {
   if (!c.produk || !a.orang) return null;
-  const l = c.adegan.filter((y) => y.orang);
-  return l[0] === a ? l.find((y) => y !== a && y.foto) || null : l[0];
+  const l = c.adegan.filter((y) => y.orang && !y.rekam); // orang di video pengguna tidak pernah jadi contoh untuk Pelukis
+  return l[0] === a ? l.find((y) => y !== a && y.foto) || null : l[0] || null;
 }
 
 // ---------- Perintah gambar ----------

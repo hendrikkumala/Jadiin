@@ -29,7 +29,7 @@ export function jadiVideo(p, e, a) {
 }
 export function tandai(p, e, a, ya) { const l = e.cerita.adegan, kini = l.map((x) => jadiVideo(p, e, x)); l.forEach((x, i) => { x.vid = kini[i]; }); a.vid = ya; e.videoOk = 0; }
 export const adeganVideo = (p, e) => (e.cerita?.adegan || []).filter((a) => jadiVideo(p, e, a));
-export const adaRencana = (a) => (a.babak || adeganIklan(a) ? !!a.rencana : a.rencana?.teks === a.narasi); // teks prewedding dan iklan boleh diubah tanpa menyusun gerakan lagi
+export const adaRencana = (a) => !!a.rekam || (a.babak || adeganIklan(a) ? !!a.rencana : a.rencana?.teks === a.narasi); // teks prewedding dan iklan boleh diubah tanpa menyusun gerakan lagi
 export const perluRencana = (p, e) => modeGerak(p, e) === 'semi' && !sudahDipilih(e) || adeganVideo(p, e).some((a) => !adaRencana(a));
 
 export const kalimat = (t) => t.trim().split(/(?<=[.!?…]["”']?)\s+/).filter(Boolean);
@@ -81,7 +81,7 @@ export function ukurVideo(blob) {
   const salah = (t) => Object.assign(new Error(t), { kind: 'rusak' });
   return new Promise((ok, no) => {
     if (blob.size > 150e6) { no(salah('Videonya terlalu besar. Maksimal 150 MB per adegan.')); return; }
-    const v = document.createElement('video'), u = URL.createObjectURL(blob), selesai = (f, x) => { clearTimeout(t); URL.revokeObjectURL(u); v.removeAttribute('src'); f(x); }, t = setTimeout(() => selesai(no, salah('Videonya tidak bisa dibuka. Pakai MP4.')), 15000);
+    const v = document.createElement('video'), u = URL.createObjectURL(blob), selesai = (f, x) => { clearTimeout(t); v.onerror = v.onloadeddata = null; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); f(x); }, t = setTimeout(() => selesai(no, salah('Videonya tidak bisa dibuka. Pakai MP4.')), 15000);
     v.muted = true; v.playsInline = true; v.preload = 'auto';
     v.onloadeddata = () => (v.videoWidth && v.duration > 1 && v.duration < 120 ? selesai(ok, { detik: v.duration, w: v.videoWidth, h: v.videoHeight }) : selesai(no, salah('Videonya harus berisi gambar dan panjangnya 1 sampai 120 detik.')));
     v.onerror = () => selesai(no, salah('File itu tidak bisa dibaca sebagai video. Pakai MP4.'));
@@ -98,7 +98,7 @@ export async function potret(blob, detik) {
     const s = Math.min(1, 1536 / Math.max(v.videoWidth, v.videoHeight)); k.width = Math.round(v.videoWidth * s); k.height = Math.round(v.videoHeight * s);
     k.getContext('2d').drawImage(v, 0, 0, k.width, k.height);
     return await new Promise((ok) => k.toBlob(ok, 'image/jpeg', 0.88));
-  } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
+  } finally { v.onerror = null; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
 }
 // Beberapa potret dari bagian video yang benar-benar dipakai, untuk Pemeriksa.
 export async function bingkaiKlip(blob, a, n, mendatar) {
@@ -109,6 +109,6 @@ export async function bingkaiKlip(blob, a, n, mendatar) {
     await tunggu('onloadeddata', () => { v.src = u; });
     const { mulai = 0 } = a.video, lama = lamaTampil(a.video, lamaAdegan(a), a.babak ? CEPAT : 1);
     for (let i = 0; i < n; i++) { await tunggu('onseeked', () => { v.currentTime = mulai + 0.05 + (lama - 0.1) * i / (n - 1); }); pasangGambar(k.getContext('2d'), v, k.width, k.height, bingkai(a.video)); out.push(k.toDataURL('image/jpeg', 0.8)); }
-  } finally { v.removeAttribute('src'); URL.revokeObjectURL(u); }
+  } finally { v.onerror = null; v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
   return out;
 }

@@ -90,7 +90,7 @@ function pilihKlip(l) {
 // Yang dicek bukan jalan cerita, melainkan apakah produknya masih sama dengan foto aslinya, huruf demi huruf.
 const LABEL = ['sama', 'ada huruf salah', 'tidak terbaca', 'tertutup'], BENTUK = ['sama', 'beda sedikit', 'beda jauh'], LETAK = ['atas', 'tengah', 'bawah'];
 const sig = (e, a) => JSON.stringify([a.foto, e.iklan.foto, a.produk, a.orang]);
-export const sudahDicek = (e, a) => !!a.tilik && a.tilik.sig === sig(e, a);
+export const sudahDicek = (e, a) => !!a.rekam || !!a.tilik && a.tilik.sig === sig(e, a);
 export async function tilikProduk(e, a, o) {
   const tanda = sig(e, a), blob = await ambilFoto(a.foto), m = e.iklan, asli = a.produk ? (await Promise.all(m.foto.slice(0, 2).map(ambilFoto))).filter(Boolean) : [];
   if (!blob) return;
@@ -110,7 +110,7 @@ ${asli.length ? `- "jumlah": berapa produk ini yang terlihat.
 // berat = perlu digambar ulang. Bentuknya sama dengan temuan di js/pemeriksa.js.
 export function temuanIklan(e, i) {
   const a = e.cerita.adegan[i], l = a.tilik, akhir = i === e.cerita.adegan.length - 1, out = [], tambah = (berat, masalah, saran = '') => out.push({ i, berat, masalah, saran });
-  if (!iklan(e) || !a.foto || !l || !sudahDicek(e, a) || a.biar === a.foto) return out;
+  if (!iklan(e) || a.rekam || !a.foto || !l || !sudahDicek(e, a) || a.biar === a.foto) return out;
   if (l.produk) {
     if (!l.jumlah) tambah(true, 'Produknya tidak terlihat.', 'The product from the reference images must be clearly visible.');
     else if (l.jumlah > 1) tambah(true, `Produknya terlihat ${l.jumlah}, seharusnya satu.`, 'Show exactly one product.');

@@ -414,6 +414,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Jadi short** (`js/shortedit.js`): AI hanya menyebut nomor kalimat awal dan akhir; panjang, tumpang tindih, dan angka di judul dijaga kode (`periksaBagian`). Dipotong di tempat sunyi (`sunyiDekat`). Short memakai **file yang sama** dengan asalnya, jadi file hanya boleh dihapus lewat `berkasLepas()`. Tes asli dengan Nemotron gratis ($0): tiga bagian yang masuk akal dari obrolan 91 detik dalam 5 detik, sampai MP4.
 - Dijaga `tes/t55.js` (layar), `tes/t57.js` (Produser), `tes/t58.js` (subtitle, gerak, latar, stiker), `tes/t59.js` (Rapikan), `tes/t60.js` (Template), `tes/t61.js` (Jadi short), dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
 
+## Video sendiri di Cerita, Ucapan, dan Iklan (permintaan pemilik, 2 Januari 2027)
+- Memakai jalur rekaman Prewedding yang sudah ada: `adegan.rekam = true`, `adegan.video` = videonya, `adegan.foto` = potongan gambar dari video itu. Yang tanpa `babak` = video pengguna di luar Prewedding. Tombolnya "Pakai videoku" di tahap Gambar (`tombolMilik` di `js/klip.js`), tidak ada di Review karena layarnya terbagi dua.
+- **Tidak pernah sampai ke AI**: Pemeriksa menganggapnya sudah dilihat (`sudahDilihat`, `sudahDicek`), Penulis tidak menyusun geraknya (`adaRencana`), dan orang di videonya tidak jadi contoh pemeran iklan (`gambarOrang`). Jalur baru yang mengirim gambar adegan wajib melewati `a.rekam`.
+- Naskah ditulis ulang tidak pernah menghilangkan videonya: pindah ke adegan yang sama, atau ke urutan yang sama.
+- Album Ucapan: isi `e.momen.foto` boleh punya `video: { id, detik, mulai, bunyi }`. Semua yang menghitung berkasnya lewat `berkasFoto()`. Chat terpandu masih hanya menerima foto.
+- Suara aslinya (`video.bunyi`) pelan di bawah narator, jelas kalau tanpa narator. Bawaannya nyala di album, mati di tempat lain.
+- "Buka di Edit video" setelah videonya jadi: hasil Jadiin masuk editor sebagai satu potongan, jadi teksnya sudah menyatu. Dijaga `tes/t62.js`.
+
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
 - Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.

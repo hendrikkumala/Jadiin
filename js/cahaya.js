@@ -101,4 +101,4 @@ export function cahayaHidup(p, e, a) {
   return t ? `Light: ${t} The face stays readable, no sudden flashes.` : '';
 }
 // Kosong, 'beda' (pilihannya diganti setelah gambarnya jadi), atau 'lama' (gambar dari sebelum fitur ini).
-export const cahayaBasi = (p, e, a) => (!a.foto || !punyaCahaya(p, e) ? '' : a.sinar === undefined ? (sahCahaya(a.cahaya) ? 'beda' : 'lama') : a.sinar !== (cahayaAdegan(p, e, a) || 'biasa') ? 'beda' : '');
+export const cahayaBasi = (p, e, a) => (!a.foto || a.rekam || !punyaCahaya(p, e) ? '' : a.sinar === undefined ? (sahCahaya(a.cahaya) ? 'beda' : 'lama') : a.sinar !== (cahayaAdegan(p, e, a) || 'biasa') ? 'beda' : '');

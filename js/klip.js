@@ -11,6 +11,7 @@ import { salin as salinTeks } from './perangkat.js';
 import { el, tombol, tanyaDulu, lipat } from './ui.js';
 import { prewed, nyata, aksi } from './zaman.js';
 import { datar } from './bentuk.js';
+import { album } from './momen.js';
 import { punyaKamera } from './kamera.js';
 import { pilihKameraKlip, kameraBeda } from './kartukamera.js';
 
@@ -52,7 +53,7 @@ function masukkan(p, e, a) {
   };
   f.click();
 }
-// Rekaman pasangan sendiri. Tidak pernah dikirim ke AI mana pun: tidak digambar ulang, tidak digerakkan, dan tidak diperiksa.
+// Rekaman milik pengguna sendiri: pasangannya di Prewedding, atau video apa saja di Cerita, Ucapan, dan Iklan. Tidak pernah dikirim ke AI mana pun: tidak digambar ulang, tidak digerakkan, dan tidak diperiksa.
 export function rekaman(p, e, a) {
   const f = el('input', { type: 'file', accept: 'video/*' });
   f.onchange = async () => {
@@ -62,11 +63,13 @@ export function rekaman(p, e, a) {
     const baru = [];
     try {
       // Awal dan akhir rekaman biasanya masih goyang, jadi dimulai sedikit ke dalam. Bisa digeser di "Atur potongan".
-      const { detik } = await ukurVideo(blob), mulai = Math.round(Math.min(1.5, Math.max(0, (detik - a.detik) / 2)) * 10) / 10, gambar = await potret(blob, mulai + 0.1);
+      const { detik } = await ukurVideo(blob), mulai = Math.round(Math.min(1.5, Math.max(0, (detik - (a.babak ? a.detik : lamaVideo(a).perlu)) / 2)) * 10) / 10, gambar = await potret(blob, mulai + 0.1);
       baru.push(await simpanFoto(gambar)); baru.push(await simpanBerkas(blob));
-      const lama = { foto: a.foto, video: a.video }, dulu = e.videoOk;
-      a.foto = baru[0]; a.video = { id: baru[1], detik, foto: baru[0], mulai }; e.videoOk = 0;
-      if (!simpan(p, e)) { Object.assign(a, lama); if (!lama.foto) { delete a.foto; delete a.video; } e.videoOk = dulu; throw gagal('Penyimpanan perangkat penuh, jadi rekamannya belum tersimpan.'); }
+      const utuh = structuredClone(a), lama = { foto: a.foto, video: a.video }, dulu = e.videoOk, isi = album(e) && e.momen ? e.momen.foto.find((f) => f.id === a.foto) : null, asalIsi = isi && { ...isi };
+      a.foto = baru[0]; a.video = { id: baru[1], detik, foto: baru[0], mulai, ...(!a.babak && { bunyi: a.video?.bunyi ?? album(e) }) }; e.videoOk = 0;
+      if (!a.babak) { a.rekam = true; for (const k of ['awal', 'cara', 'lihat', 'tilik', 'biar', 'sinar']) delete a[k]; } // yang melekat ke gambar AI sebelumnya
+      if (isi) Object.assign(isi, { id: baru[0], video: { id: baru[1], detik, mulai, bunyi: a.video.bunyi } });
+      if (!simpan(p, e)) { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, utuh); if (isi) { delete isi.video; Object.assign(isi, asalIsi); } e.videoOk = dulu; throw gagal('Penyimpanan perangkat penuh, jadi rekamannya belum tersimpan.'); }
       hapusFoto([lama.foto, lama.video?.id]);
     } catch (x) { hapusFoto(baru); if (!x.kind) console.warn(x); app.galat.set(e.id, { teks: x.kind ? x.message : 'Rekamannya gagal dimasukkan. Coba lagi.' }); }
     app.gambarUlang();
@@ -74,6 +77,9 @@ export function rekaman(p, e, a) {
   f.click();
 }
 export const tombolRekam = (p, e, a, kelas = 'biasa', teks = a.video ? 'Ganti rekaman' : 'Masukkan rekaman') => tombol(teks, () => rekaman(p, e, a), kelas);
+// "Pakai videoku": adegan apa pun di luar Prewedding dan Review bisa diisi video pengguna. Yang sedang dipesan ke AI diselesaikan dulu, karena sudah dibayar.
+export const tombolMilik = (p, e, a) => (adaTugas(a) ? null : tombol('Pakai videoku', () => (a.video ? tanyaDulu('Ganti video adegan ini dengan videomu sendiri? Video yang sekarang dihapus.', 'Pilih videoku', () => rekaman(p, e, a)) : rekaman(p, e, a)), 'biasa'));
+export const tombolLepas = (p, e, a) => tombol('Kembali digambar', () => tanyaDulu('Lepas videomu dari adegan ini? Adegannya perlu digambar lagi. Video aslimu di galeri tidak ikut terhapus.', 'Lepas', () => { hapusFoto([a.foto, a.video?.id]); delete a.rekam; delete a.foto; delete a.video; e.gambarOk = false; e.videoOk = 0; simpan(p, e); app.gambarUlang(); }), 'tautan');
 const cek = (p, e, a) => app.jalankan(p, e, 'lup', `Pemeriksa menonton video adegan ${e.cerita.adegan.indexOf(a) + 1}`, (o) => periksaVideo(p, e, a, o), new Set(['p']), 'pemeriksa');
 // Memotong awal yang kosong dan pinggir yang salah, tanpa app lain. film = { lompat(i), putar(i), berubah() } dari pratinjau.
 function aturKlip(p, e, a, i, film) {
@@ -134,8 +140,9 @@ export function tawaranAi(ulang = app.gambarUlang) {
 
 function satuRekaman(p, e, a, film) {
   const i = e.cerita.adegan.indexOf(a);
-  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', { class: 'ketklip' }, el('h3', {}, `Adegan ${i + 1}, rekaman kalian`), el('p', {}, a.video ? `Rekaman ${Math.round(a.video.detik)} detik, dipakai ${(a.aksi ? lamaVideo(a).perlu : a.detik).toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik` : 'Belum ada rekamannya')),
-    el('div', { class: 'aksi' }, tombolRekam(p, e, a), a.video ? aturKlip(p, e, a, i, film) : null));
+  return el('article', {}, el('figure', {}, a.foto ? gambarFoto(a.foto) : null), el('div', { class: 'ketklip' }, el('h3', {}, `Adegan ${i + 1}, ${a.babak ? 'rekaman kalian' : 'videomu sendiri'}`), el('p', {}, a.video ? `${a.babak ? 'Rekaman' : 'Videonya'} ${Math.round(a.video.detik)} detik, dipakai ${(a.aksi || !a.babak ? lamaVideo(a).perlu : a.detik).toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik` : 'Belum ada rekamannya'),
+      a.babak || !a.video ? null : el('label', { class: 'saklar' }, el('input', { type: 'checkbox', checked: !!a.video.bunyi, onchange: (x) => { a.video.bunyi = x.target.checked; e.videoOk = 0; simpan(p, e); app.gambarUlang(); } }), el('span', {}), 'Suara aslinya ikut terdengar')),
+    el('div', { class: 'aksi' }, tombolRekam(p, e, a, 'biasa', a.babak ? undefined : 'Ganti videoku'), a.video ? aturKlip(p, e, a, i, film) : null));
 }
 function satu(p, e, a, film) {
   if (a.rekam) return satuRekaman(p, e, a, film);
@@ -172,7 +179,8 @@ export function langkahKlip(p, e) {
 // Di tahap Video.
 export function daftarVideo(p, e, k, film) {
   const l = adeganVideo(p, e), belum = l.filter((a) => !a.video || bibirBasi(a)), ada = l.length - belum.length, ai = videoAi();
-  if (k || modeGerak(p, e) === 'gambar') return null;
+  if (k) return null;
+  if (modeGerak(p, e) === 'gambar') return l.length ? el('div', { class: 'klipku' }, el('h2', {}, l.length > 1 ? `${l.length} adegan memakai videomu` : 'Satu adegan memakai videomu'), l.map((a) => satu(p, e, a, film))) : null; // adegan lainnya gambar bergerak
   if (perluRencana(p, e)) return el('div', { class: 'klipku' }, el('h2', {}, 'Siapkan adegan videonya'), el('p', {}, 'Penulis menyusun gerakan yang pas dengan narasinya untuk tiap adegan video.'));
   if (!l.length) return el('div', { class: 'klipku' }, el('p', {}, 'Belum ada adegan yang ditandai jadi video. Tandai di tahap Gambar.'));
   const cara = !belum.length ? null : ai ? el('p', {}, 'Dibuat AI dari gambar yang sudah kamu setujui, memakai saldo OpenRouter. Biarkan halaman ini terbuka.')

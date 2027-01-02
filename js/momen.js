@@ -35,7 +35,9 @@ export const BATAS_FOTO = [3, 12];
 export const momenOf = (id) => MOMEN.find(([m]) => m === id) || MOMEN[0];
 export const momen = (e) => !!e?.momen, album = (e) => e?.momen?.album === true || e?.ulas?.album === true;
 export const tanpaIde = (e) => prewed(e) || momen(e) || iklan(e) || edukasi(e) || ulasan(e); // isinya dari formulir, jadi tidak lewat tahap Ide
-export const fotoAlbum = (e) => (!album(e) ? [] : e.ulas ? e.ulas.benda.flatMap((b) => b.foto) : e.momen.foto.map((f) => f.id));
+// Isi album: { id, ket, video: { id, detik, mulai, bunyi } }. Yang punya video tampil sebagai video; id-nya potongan gambar dari video itu.
+export const berkasFoto = (l) => l.flatMap((f) => [f.id, f.video?.id]).filter(Boolean);
+export const fotoAlbum = (e) => (!album(e) ? [] : e.ulas ? e.ulas.benda.flatMap((b) => b.foto) : berkasFoto(e.momen.foto));
 
 // ---------- Tahun dan shio, dihitung app supaya AI tidak salah ----------
 const SHIO = ['Tikus', 'Kerbau', 'Macan', 'Kelinci', 'Naga', 'Ular', 'Kuda', 'Kambing', 'Monyet', 'Ayam', 'Anjing', 'Babi'];

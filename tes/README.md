@@ -68,6 +68,7 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t59 | Rapikan: jeda dan gumaman hilang, semua kata utuh, layer dan subtitle ikut bergeser, lewat alat dan chat |
 | t60 | Template Edit video: pergantian di ketukan untuk semua template dan susunan file, tulisan tidak bertumpuk, lagu sendiri |
 | t61 | Jadi short: bagian dari AI diperiksa, dipotong di tempat sunyi, file dipakai bersama dan tidak ikut terhapus |
+| t62 | Video pengguna di Cerita, Ucapan, dan Iklan: tidak pernah ke AI, suara aslinya, naskah ditulis ulang, cadangan, hasil Jadiin dibuka di editor |
 | t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t52 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
 `mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t54.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.

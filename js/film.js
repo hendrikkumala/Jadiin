@@ -147,13 +147,13 @@ export async function siapkan(p, e, atur, video = []) {
       return { blob, v, url, sedikit, i, atur: x, detik: x.detik, nol, dari: nol, sampai: nol + lama, get laju() { return lajuKlip(this.atur, lama, a[i].rekam ? 1 : CEPAT); },
         posisi(t) { const s = this.atur.mulai || 0; return kilat ? Math.max(s, s + (x.detik - s) * 0.4) + t - nol : s + lama * this.laju * jalanAksi(kuat, (t - nol) / lama)[0]; }, lajuKini(t) { return kilat ? 1 : this.laju * jalanAksi(kuat, (t - nol) / lama)[1]; } };
     }
-    if (x.di === undefined) return { blob, v, url, sedikit, atur: x, detik: x.detik, nol: b.mulai, dari: b.mulai, sampai: habis, get laju() { return lajuKlip(this.atur, b.lama + sela, jual || zaman && !a[i].rekam ? CEPAT : 1); } };
+    if (x.di === undefined) return { blob, v, url, sedikit, atur: x, detik: x.detik, nol: b.mulai, dari: b.mulai, sampai: habis, get laju() { return lajuKlip(this.atur, b.lama + sela, !a[i].rekam && (jual || zaman) ? CEPAT : 1); } };
     // Video bicara dipasang tepat di atas ucapannya, tanpa diperlambat, supaya bibirnya pas. Sebelum dan sesudahnya memakai gambar adegannya.
     const nol = b.ucap + x.di - b.u.dari, akhir = nol + x.detik;
     b.ganti = null;
     return { blob, v, url, sedikit, atur: x, detik: x.detik, nol, dari: nol - b.mulai < 0.45 ? b.mulai : nol, sampai: habis - akhir < 0.9 ? habis : akhir, laju: 1 };
   });
-  f.mentah = [suara, laga ? await Promise.all(klip.map((b, i) => (b && !a[i].rekam ? bacaSuara(b).catch(() => null) : null))) : []];
+  f.mentah = [suara, laga ? await Promise.all(klip.map((b, i) => (b && !a[i].rekam ? bacaSuara(b).catch(() => null) : null))) : await Promise.all(klip.map((b, i) => (b && a[i].rekam && video[i].bunyi ? ambilLagu({ ...video[i], mulai: video[i].mulai || 0 }, babak[i].lama).catch(() => null) : null)))];
   await pasangEfek(f);
   f.debu = (() => { const r = acakan(e.id); return Array.from({ length: 18 }, () => ({ x: r(), y: r(), z: 0.3 + r() * 0.7, f: r() * 6.28 })); })();
   await muatTeks();
@@ -178,7 +178,7 @@ export async function pasangEfek(f) {
 const lajuKlip = (v, lama, maks = 1) => Math.min(maks, Math.max(0.6, (v.detik - (v.mulai || 0)) / lama));
 export const lamaTampil = (v, lama, maks = 1) => Math.min(v.detik - (v.mulai || 0) - 0.05, lama * lajuKlip(v, lama, maks));
 export const bingkai = (v) => ({ z: v.besar || 1, x: 0, y: { bawah: -1, atas: 1 }[v.potong] || 0 }); // y -1 = tepi bawah yang terpotong
-export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); URL.revokeObjectURL(k.url); k.v.removeAttribute('src'); } }); }
+export function buang(f) { f.gambar.forEach((g) => g.close()); f.klip.forEach((k) => { if (k) { k.v.pause(); k.v.removeAttribute('src'); k.v.load(); URL.revokeObjectURL(k.url); } }); }
 const saatnya = (f, t) => tukarWaktu(f.silang, t); // Komposisi film: dua adegan sendirinya tampil bergantian
 const tampakKlip = (f, i, t) => !!f.klip[i] && t >= f.klip[i].dari && t < f.klip[i].sampai;
 const detikKlip = (f, i, t) => (f.klip[i].posisi ? Math.min(f.klip[i].detik - 0.05, Math.max(0, f.klip[i].posisi(t))) : Math.min(f.klip[i].detik - 0.05, (f.klip[i].atur.mulai || 0) + Math.max(0, (t - f.klip[i].nol) * f.klip[i].laju)));
@@ -206,7 +206,7 @@ async function campur(f, suara, bunyi = []) {
   rata.connect(c.destination);
   const pasang = (buf, volume) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = volume; s.connect(g).connect(rata); return [s, g]; };
   if (!f.penutup || f.laga) f.babak.forEach((b, i) => { if (!suara[i]) return; const [s] = pasang(suara[i], b.u.keras ? Math.min(6, 0.16 / b.u.keras) : 1); s.start(b.ucap, b.u.dari, b.bicara); });
-  if (f.laga) bunyiAksi(c, f, bunyi, pasang); else bunyiEfek(c, f, pasang, HZ);
+  if (f.laga) bunyiAksi(c, f, bunyi, pasang); else { bunyiEfek(c, f, pasang, HZ); bunyiAsli(f, bunyi, suara, pasang); }
   const milik = f.atur.musik === 'sendiri' ? f.lagu : null;
   if (milik || f.atur.musik && !['tanpa', 'sendiri'].includes(f.atur.musik)) {
     // Musik mengecil saat narator bicara, naik lagi di sela-selanya.
@@ -232,6 +232,11 @@ async function campur(f, suara, bunyi = []) {
   const v = Math.min(4, 0.76 / puncak);
   for (let k = 0; k < 2; k++) { const d = out.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] *= v; }
   return out;
+}
+
+// Suara asli dari video pengguna: pelan di bawah narator, jelas kalau tidak ada yang bicara.
+function bunyiAsli(f, bunyi, suara, pasang) {
+  f.babak.forEach((b, i) => { const x = bunyi[i]; if (!x?.buf) return; const v = Math.min(5, (suara[i] ? 0.035 : 0.11) / (x.keras || 1)), lama = Math.min(b.lama, x.buf.duration), [s, g] = pasang(x.buf, 0); g.gain.setValueAtTime(0, b.mulai); g.gain.linearRampToValueAtTime(v, b.mulai + 0.15); g.gain.setValueAtTime(v, Math.max(b.mulai + 0.16, b.mulai + lama - 0.25)); g.gain.linearRampToValueAtTime(0, b.mulai + lama); s.start(b.mulai, 0, lama); });
 }
 
 // Musik buatan app: sedikit ruang gema, dan lekukan di nada bicara supaya tidak berebut dengan narator.

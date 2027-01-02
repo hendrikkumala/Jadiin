@@ -142,7 +142,8 @@ const bicaranya = (a) => (a.cara === 'bicara' && a.awal ? pembicaraUtama(a)?.sia
 // Barang yang dilarang pengguna ("tanpa ...") dicari di tiap gambar, karena Pelukis suka menambahkannya sendiri.
 const tidakMau = (e) => larangan(mauDari(e)).kata;
 const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : []), ...(tidakMau(e).length ? [tidakMau(e)] : []), ...(keadaanKini(a).length ? [keadaanKini(a).map((x) => x.begini)] : [])]);
-export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : ulasan(e) ? sudahDitilikUlas(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
+// Adegan yang diisi video pengguna sendiri (a.rekam) tidak pernah dikirim ke Pemeriksa, jadi selalu dianggap sudah dilihat.
+export const sudahDilihat = (p, e, a) => !!a.rekam || (prewed(e) ? sudahDitilik(e, a) : ulasan(e) ? sudahDitilikUlas(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
 // Letak kepala, 0–1 dari tepi atas. Dipakai supaya tulisan penting di Video edukasi tidak menutupi wajah.
@@ -192,7 +193,7 @@ export function temuan(p, e, i) {
   if (ulasan(e)) return temuanUlas(p, e, i);
   if (iklan(e)) return temuanIklan(e, i);
   const c = e.cerita, a = c.adegan[i], l = a.lihat, out = [], tambah = (berat, masalah, saran = '', k) => out.push({ i, berat, masalah, saran, k });
-  if (!a.foto || !l || l.foto !== a.foto || !c.benda || a.biar === a.foto) return out;
+  if (a.rekam || !a.foto || !l || l.foto !== a.foto || !c.benda || a.biar === a.foto) return out;
   const h = harapan(c, i, a.awal);
   // Jumlah hanya dipersoalkan kalau di gambar lain bendanya memang satu.
   const satuSaja = (k) => { const n = c.adegan.filter((x) => x !== a && x.lihat?.benda[k]?.jumlah > 0).map((x) => x.lihat.benda[k].jumlah); return n.length > 1 && n.filter((x) => x === 1).length / n.length >= 0.75; };

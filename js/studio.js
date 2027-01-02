@@ -27,6 +27,7 @@ import { bukaTugas } from './tim.js';
 import { el, tombol, tanyaDulu, lipat } from './ui.js';
 import { rasaJenis } from './jeniscerita.js';
 import { larangan } from './mau.js';
+import { mulaiEdit } from './layaredit.js';
 
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
 let app = null; // { jalankan, gambarUlang, galat, segarkan, episodeBaru }
@@ -267,8 +268,10 @@ export function layarVideo(p, e, k) {
     awal = false;
     if (k) { kotak.replaceChildren(); return; }
     if (!bisaBuat()) { kotak.replaceChildren(el('p', { class: 'salah' }, TIDAK_BISA)); return; }
-    kotak.replaceChildren(...(h ? [el('h2', {}, 'Videomu jadi'), el('p', {}, `${h.w} x ${h.h}, ${Math.round(h.detik)} detik, ${(h.blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB.`)] : []));
+    kotak.replaceChildren(...(h ? [el('h2', {}, 'Videomu jadi'), el('p', {}, `${h.w} x ${h.h}, ${Math.round(h.detik)} detik, ${(h.blob.size / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} MB.`), tombol('Buka di Edit video', (x) => keEditor(x.currentTarget, h.blob), 'tautan', { id: 'ke-editor' })] : []));
   }
+  // Hasilnya jadi bahan di editor, misalnya digabung dengan rekaman sendiri. Yang di sini tetap ada.
+  async function keEditor(t, blob) { t.disabled = true; const { E, salah } = await mulaiEdit([new File([blob], namaFile(e), { type: 'video/mp4' })], (x) => { t.textContent = x; }); if (!t.isConnected) return; if (!E) { t.disabled = false; t.textContent = salah; return; } location.hash = `#/edit/${E.id}`; }
   hasil(); muat();
   return { info: null, dasar: el('div', { class: 'kendali' }, putar, el('div', { class: 'garis' }, potongan, geser), waktu), isi: [el('div', { class: 'studio' }, tonton,
     el('div', { class: 'aturan' }, kotak,
