@@ -181,6 +181,7 @@ export function susunRancangan(E, out, q = '', naratorLama = []) {
   let dibuang = 0; const saring = (j, baru) => baru.filter((x) => { const ya = dulu[j].some((y) => y.id === x.id) || bolehBaru(j === 'atas' && mediaOf(E, x)?.stiker ? 'stiker' : j, q); if (!ya) dibuang++; return ya; }).filter((x, i, a) => j !== 'teks' || dulu.teks.some((y) => y.id === x.id) || a.findIndex((y) => y.isi.toLowerCase() === x.isi.toLowerCase()) === i); // judul yang sama tidak ditulis dua kali
   const kata = rapi(String(out?.jawaban ?? '').replace(/\[[^\]]*\]/g, '').replace(/\b(?:file |video )?M(\d+)(?:\.\d+)?\b/g, (s, n) => (E.media[n - 1] ? E.media[n - 1].nama : s)), 700), hasil = { jawaban: kata && kata[0].toUpperCase() + kata.slice(1) + (/[.!?)"]$/.test(kata) ? '' : '.'), lihat: out?.perlu_lihat === true, narator: [], target: 0, irama: false, tolak, baru: '' };
   if (ganti.has('layar') && ['tegak', 'mendatar'].includes(out.layar) && (out.layar === 'mendatar') !== (E.bentuk === 'datar')) aturBentuk(W, out.layar === 'mendatar' ? 'datar' : '');
+  if (ganti.has('video') && E.utama.length > 110) { ganti.delete('video'); tolak.push('Potongan videonya sudah lebih dari 110, jadi susunannya tidak kuubah lewat chat. Ubah langsung di garis waktunya.'); } // daftarnya tidak muat di jawaban AI, dan yang tidak ditulis akan dianggap dibuang
   if (ganti.has('video')) {
     const baru = []; let total = 0, lewat = 0;
     for (const x of l(out.video).slice(0, 120)) {
