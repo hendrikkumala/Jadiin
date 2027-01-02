@@ -1,4 +1,5 @@
 // AI untuk template Iklan produk: membaca foto produknya, menulis naskah, dan mencocokkan tiap gambar dengan foto aslinya.
+import { ingatProyek } from './ingatan.js';
 import { tanya } from './otak.js';
 import { iklan, ukuranIklan, salamIklan, janji, adaMau, suasanaOf } from './iklan.js';
 import { ambilFoto, kecilkanData } from './foto.js';
@@ -40,10 +41,11 @@ export async function tulisIklan(p, e, opt, catatan = '') {
     // Gagal membaca foto tidak menghentikan pekerjaan: Pelukis tetap mencontoh fotonya langsung.
     if (l.length) try { opt.kabar?.('Pemeriksa membaca foto produkmu'); const x = await bacaProduk(l, opt); m.ciri_en = x.ciri_en; m.label = x.label; m.buram = !x.jelas; } catch (x) { if (x.kind === 'stop') throw x; } finally { opt.kabar?.(kini); }
   }
+  const ingat = ingatProyek(p, e);
   const dasar = `Kamu PENULIS dan SUTRADARA iklan pendek untuk media sosial. Buat naskah iklan ${m.lama} detik yang terasa seperti iklan sungguhan di TV: potongan gambarnya cepat, tiap gambar punya kejadian, dan produknya selalu terlihat asli.
 Produk: ${kutip(m.nama)}, ${kutip(m.apa)}.${m.ciri_en ? ` Rupanya: ${kutip(m.ciri_en)}.` : ''}
 Kelebihan yang ditulis pemiliknya: ${kutip(m.unggul || '(tidak ditulis)')}${m.slogan ? `\nSlogan dari pemiliknya, dipakai persis: ${kutip(m.slogan)}` : ''}${m.ajakan ? `\nAjakan di akhir: ${kutip(m.ajakan)}` : ''}
-Suasana: ${ARAH[m.suasana] || ARAH.segar}.${mau ? `
+Suasana: ${ARAH[m.suasana] || ARAH.segar}.${ingat ? `\n${ingat}` : ''}${mau ? `
 ${aturanMau(m.mau)}
 - Yang tetap tidak boleh walaupun diminta: mengubah bentuk atau label produknya, mengarang fakta, dan menjanjikan hasil.` : ''}
 

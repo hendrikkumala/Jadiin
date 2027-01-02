@@ -1,4 +1,5 @@
 // AI untuk template Review & banding: penulis naskah, penyusun layar dari foto pengguna, dan pemeriksa gambarnya.
+import { ingatProyek } from './ingatan.js';
 import { tanya } from './otak.js';
 import { datar } from './bentuk.js';
 import { ambilFoto, bacaGambar, jadiBlob, kecilkanData, simpanFoto } from './foto.js';
@@ -24,8 +25,9 @@ export async function tulisUlas(p, e, opt, catatan = '') {
   const m = e.ulas, ai = !m.album, { adegan: target, kata: jatah } = opt.ukuran, susun = kerangka(m, target), n = susun?.length || target, kata = m.bentuk === 'peringkat' ? n * 14 : jatah, lama = catatan && e.cerita, banyak = m.benda.length;
   const pernah = JENIS_ULAS.filter(([j]) => (susun ? susun.some((x) => x.jenis === j) : j !== 'urut' || banyak > 2) && (j !== 'poin' || banyak > 1));
   const NASKAH = obj({ judul: S, ...(ai && { rupa_en: arr(S) }), adegan: arr(obj({ ...(!susun && { jenis: en(pernah.map(([j]) => j)), nomor: arr({ type: 'integer' }) }), narasi: S, judul: S, isi: arr(S), menang: { type: 'integer' }, ...(ai && { gambar: S, latar_en: S, sisi_en: arr(S) }) })), besar: S, kecil: S, caption: S, tagar: arr(S), cek: arr(S) });
+  const ingat = ingatProyek(p, e);
   const dasar = `Kamu PENULIS video review dan perbandingan untuk media sosial. ${ARAH[m.bentuk]}
-${isian(m)}
+${isian(m)}${ingat ? `\n${ingat}` : ''}
 
 JUJUR, aturan yang paling penting:
 - Harga, angka, ukuran, kandungan, nilai, dan hasil uji HANYA dari catatan atau data pengguna di atas. Tidak ada di sana = tidak disebut.

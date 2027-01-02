@@ -2,11 +2,9 @@
 const {siap}=require('./siap.js');(async()=>{const x=await siap(4);global.X=x;const {p,U,S,proyek,m,ok,ep,selesai}=x;
 await proyek(null,{setuju:false,karakterOk:false,gambarOk:false});
 await p.click('text=Ceritanya oke');await p.waitForFunction(()=>JSON.parse(localStorage['jadiin.projects'])[0].buku?.usul?.length);
-await p.waitForSelector('#usul >> text=/4 usulan/');let d=await ep();ok('usulan 4, tokoh asing dibuang',d.buku.usul.length==4&&!JSON.stringify(d.buku).includes('Hantu'));ok('belum masuk buku tanpa persetujuan',!Object.keys(d.buku.ingatan).length&&!d.buku.dunia.length&&!d.buku.catatan.length);
+await p.waitForSelector('#usul >> text=/1 usulan/');let d=await ep();ok('kejadian, tempat, dan sifat tercatat sendiri, tokoh asing dibuang',d.buku.ingatan.e1.teks.includes('menyeberangi')&&d.buku.dunia[0].nama=='Perahu merah'&&d.buku.dunia[0].en=='small red wooden boat'&&d.buku.tokoh.oyen.sifat=='penakut tapi nekat'&&!JSON.stringify(d.buku).includes('Hantu'));ok('ide lanjutan menunggu pengguna',!d.buku.catatan.length&&d.buku.usul.length==1&&d.buku.usul[0].jenis=='catatan');
 await p.click('#usul >> text=Lihat');await p.waitForSelector('.usulan');await p.screenshot({path:S+'/b1.png',fullPage:true});
-await p.click('.usul li:has-text("Dunia") >> text=Terima');d=await ep();ok('terima satu',d.buku.dunia[0].nama=='Perahu merah'&&d.buku.dunia[0].en=='small red wooden boat'&&d.buku.usul.length==3);
-await p.click('.usul li:has-text("Catatan") >> text=Buang');d=await ep();ok('buang satu',!d.buku.catatan.length&&d.buku.usul.length==2);
-await p.click('text=Terima semua');d=await ep();ok('terima semua',d.buku.ingatan.e1.teks.includes('menyeberangi')&&d.buku.tokoh.oyen.sifat=='penakut tapi nekat'&&!d.buku.usul.length);
+await p.click('.usul li:has-text("Catatan") >> text=Buang');d=await ep();ok('buang satu',!d.buku.catatan.length&&!d.buku.usul.length);ok('riwayatnya bilang dicatat otomatis',d.buku.riwayat.some(r=>/^Dicatat otomatis: Episode 1/.test(r.teks)));
 await p.fill('#baru-aturan','Jangan ada adegan menakutkan');await p.locator('.butir.baru:has(#baru-aturan) >> text=Tambah').click();d=await ep();ok('aturan ditambah',d.buku.aturan[0].teks=='Jangan ada adegan menakutkan');
 await p.fill('#baru-catatan','<img src=x onerror=alert(1)> Ep 3 teman baru');await p.locator('.butir.baru:has(#baru-catatan) >> text=Tambah').click();ok('catatan aman',await p.locator('.buku img[src="x"]').count()==0);
 await p.locator('.tokohbuku textarea').first().fill('ceroboh sekali');await p.locator('h1').click();d=await ep();ok('sifat diubah pengguna',d.buku.tokoh.oyen.sifat=='ceroboh sekali');

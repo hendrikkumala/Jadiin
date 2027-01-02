@@ -1,4 +1,5 @@
 // Penulis untuk Ucapan & momen. Yang digambar AI memakai penulis cerita biasa dengan arahan tambahan; yang memakai foto sendiri hanya butuh satu kalimat per foto.
+import { ingatProyek } from './ingatan.js';
 import { tanya } from './otak.js';
 import { momenOf, berdua, NADA, HIAS, namaMomen, salamMomen, album, bertahun, shio, salahTahun } from './momen.js';
 import { NAMA_HIAS } from './salam.js';
@@ -88,12 +89,13 @@ ${sapaan}
 ${aturanKartu(m)}`; };
 
 // Album: satu kalimat per foto.
-export async function tulisAlbum(e, opt, catatan = '') {
+export async function tulisAlbum(e, opt, catatan = '', p = null) {
   const m = e.momen, n = m.foto.length, lama = catatan && e.cerita ? e.cerita.adegan.map((a) => a.narasi) : null;
+  const ingat = ingatProyek(p, e);
   const dasar = `Kamu PENULIS video ucapan dari foto keluarga. Pengguna menyusun ${n} foto miliknya. Kamu TIDAK melihat fotonya, hanya keterangan yang ditulisnya. Tulis kalimat yang dibacakan narator untuk tiap foto.
 ${isian(m)}
 Keterangan foto berurutan: ${kutip(JSON.stringify(m.foto.map((f, i) => ({ foto: i + 1, keterangan: f.ket || '(tidak ditulis)' }))))}
-Nada: ${nadaOf(m)}.
+Nada: ${nadaOf(m)}.${ingat ? `\n${ingat}` : ''}
 - "narasi": TEPAT ${n} isi, urutannya sama dengan fotonya. Tiap isi 1 kalimat, 7 sampai 14 kata, enak dibacakan dan wajar diucapkan orang. Isi yang TERAKHIR 2 kalimat pendek: yang pertama tentang fotonya, yang kedua khusus ucapannya dari pengirim.
 - Kalimatnya bersambung dari foto pertama sampai terakhir, seperti satu surat.
 ${sapaan}

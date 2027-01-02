@@ -306,3 +306,5 @@ section{padding:28px 32px 40px}h1{font-size:42px}.aksi>*{flex:0 1 auto}
 /* Perintah lewat chat Produser */
 .perintah p{overflow-wrap:anywhere}.perintah .aksi{margin:0;gap:0 20px;align-items:center}.perintah .aksi .k0,.perintah .aksi .tautan{padding-inline:0;margin:0}.perintah .aksi .k0{line-height:44px}.perintah .aksi .tautan{display:inline-flex;align-items:center;min-height:44px}.perintah+.aksi{margin-top:2px}
 @media(min-width:520px) and (max-width:899px){.tugas{grid-template-columns:repeat(6,1fr)}}
+/* Ingatan proyek: ruang obrolan, tawaran selera */
+.tanya header{flex-wrap:wrap;gap:6px 14px;align-items:center}#ruang{flex:0 1 300px;min-width:0;width:auto;min-height:44px;background-color:var(--panel);border:1px solid var(--garis);border-radius:var(--r);padding:0 12px;font-weight:650;margin-right:auto;text-overflow:ellipsis}@media(max-width:599px){#ruang{order:3;flex:1 1 100%}}.selera b{color:var(--ink);font-size:17px}.selera .aksi{margin:0;align-items:center}.ingat .kecil{display:flex}

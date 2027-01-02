@@ -36,7 +36,7 @@ const KATA = [
   await jalankan(); ok('dijalankan', (await film()).warnaTeks === 'hijau');
   m.prod = { jawaban: 'Beres.', tombol: [], catat: [], perintah: [{ kode: '', ubah: 'judulvideo', ke: '<b>Oyen</b> Berani <<<x>>>' }] }; await tulis('ganti judulnya'); await jalankan(); ok('judul dari AI ditulis sebagai teks biasa', (await ep()).episode[0].cerita.judul === '<b>Oyen</b> Berani x' && await p.locator('.obrolan b b').count() === 0);
   m.prod = { jawaban: 'Siap, tinggal ketuk Jalankan.', tombol: [], catat: [], perintah: [] }; await tulis('bikin lebih asik', false); ok('disuruh mengetuk "Jalankan" tapi perintahnya kosong: dijelaskan, jawabannya tidak dibuang', /Siap, tinggal ketuk/.test(await akhir()) && /Tombolnya belum muncul/.test(await akhir()));
-  ok('app baru dibuka lagi: AI diberi episode terbarunya', /Tanpa nomor episode = P1E1 \("[^"]*Berani x", episode terbarunya\)/.test(m.calls.at(-1).t), m.calls.at(-1).t.match(/Tanpa nomor episode.{0,120}/)?.[0]);
+  ok('app baru dibuka lagi: AI tetap tahu episode yang terakhir dibuka', /Tanpa nomor episode = P1E1 \("[^"]*Berani x", yang terakhir dibuka\)/.test(m.calls.at(-1).t), m.calls.at(-1).t.match(/Tanpa nomor episode.{0,120}/)?.[0]);
   m.prod = { jawaban: 'Oyen baru satu episode.', tombol: [] }; await tulis('sudah berapa episode', false); ok('pertanyaan biasa: tanpa kartu', !await p.locator('.obrolan > :last-child .perintah').count());
 
   // ---------- Yang memanggil tim ----------

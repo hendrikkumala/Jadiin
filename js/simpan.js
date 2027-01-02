@@ -41,7 +41,7 @@ export function simpan(p, e) {
   kini.diubah = Date.now();
   return tulis();
 }
-export function hapus(id) { list = list.filter((p) => p.id !== id); return tulis(); }
+export function hapus(id) { list = list.filter((p) => p.id !== id); obrolan.simpan([], id); return tulis(); }
 export const buatId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 export const episodeBaru = (ide = '') => ({ id: buatId(), dibuat: Date.now(), ide, ideas: [], pilih: null, cerita: null, setuju: false });
 
@@ -72,8 +72,20 @@ export const simpanTim = (t) => set(TIM, JSON.stringify(t));
 const CADANGAN = 'jadiin.cadangan', isiCad = () => { try { return JSON.parse(get(CADANGAN)) || {}; } catch { return {}; } };
 export const catatanCadangan = { baca: (l) => { const c = isiCad(), t = l.map((p) => c[p.id] || 0); return Math.min(...t) || 0; }, isi: (l) => { const c = isiCad(); l.forEach((p) => { c[p.id] = Date.now(); }); set(CADANGAN, JSON.stringify(Object.fromEntries(Object.entries(c).filter(([id]) => ambil(id))))); } };
 
-export const obrolan = { baca: () => baca2(get(OBROLAN)), simpan: (a) => set(OBROLAN, a.length ? JSON.stringify(a.slice(-40)) : '') };
-function baca2(t) { try { const a = JSON.parse(t); return Array.isArray(a) ? a : []; } catch { return []; } }
+// Obrolan dengan Produser: satu ruang untuk tiap proyek, '' = semua proyek. Bentuk lama (satu daftar) jadi ruang ''.
+const MAKS_OBROLAN = 60, ruangnya = () => { try { const a = JSON.parse(get(OBROLAN)); return Array.isArray(a) ? { '': a } : a && typeof a === 'object' ? a : {}; } catch { return {}; } };
+export const obrolan = {
+  baca: (ruang = '') => { const o = ruangnya(); return Object.hasOwn(o, ruang) && Array.isArray(o[ruang]) ? o[ruang] : []; },
+  simpan: (a, ruang = '') => {
+    const o = ruangnya(); if (a.length) o[ruang] = a.slice(-MAKS_OBROLAN); else delete o[ruang];
+    const tulis = () => set(OBROLAN, Object.keys(o).length ? JSON.stringify(o) : ''); if (tulis()) return true;
+    for (const k of Object.keys(o)) if (k !== ruang) o[k] = o[k].slice(-15); // penyimpanan penuh: ruang lain dipendekkan dulu
+    return tulis();
+  },
+};
+// Episode yang terakhir dibuka, supaya Produser tetap tahu setelah app ditutup.
+const TERAKHIR = 'jadiin.terakhir';
+export const terakhir = { baca: () => { try { const x = JSON.parse(get(TERAKHIR)); return x?.p && ambil(x.p) ? { p: x.p, e: x.e || undefined } : null; } catch { return null; } }, simpan: (x) => set(TERAKHIR, JSON.stringify(x)) };
 
 // Tab lain bisa mengubah proyek; pakai yang terbaru.
 window.addEventListener('storage', (e) => { if (e.key === PROYEK) list = baca(e.newValue).map(rapi); });

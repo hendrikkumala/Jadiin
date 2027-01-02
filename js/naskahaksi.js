@@ -1,9 +1,11 @@
 // Naskah "Aksi romantis" di template Prewedding: film laga lintas zaman yang diceritakan salah satu dari mereka. Alur tanya dan perbaikannya di js/prewed.js.
+import { ingatProyek } from './ingatan.js';
 import { obj, arr, teks, kutip, kata, orangnya, wajahnya, baju, KAKI, JK, S, B, pilihan } from './prewed.js';
 import { KE, LAMA_AKSI, EFEK, bendaDari, catatanPasangan, penutupBawaan, tanggalTeks, selisihTahun, bajuNikah, lensaAksi } from './zaman.js';
 import { kalimat } from './gerak.js';
 import { tanya } from './otak.js';
 import { datar } from './bentuk.js';
+const ingatan = (p, e) => { const t = ingatProyek(p, e); return t ? `${t}\n` : ''; };
 
 export const BATAS_KATA = 14; // kata per kalimat narator, supaya masih muat di adegan 5 detik
 const BAGIAN = [['satu', 'dia1'], ['dua', 'dia2'], ['temu', 'temu'], ['dekat', 'dekat']], NAMA = Object.fromEntries(BAGIAN.map(([n, b]) => [b, n]));
@@ -71,7 +73,7 @@ function dasarAlur(p, e) {
 PASANGAN: ${kutip(JSON.stringify(p.pasangan.map((o, i) => ({ orang: i + 1, nama: o.nama, jenis: JK[o.jk] }))))}
 KEHIDUPAN, urut: ${kutip(zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('\n'))}
 BENDA PENGIKAT: ${bendaDari(e.pw)[1]}. JARAK WAKTU: sekitar ${jarak} tahun.
-${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${catatanPasangan(cerita)}
+${ingatan(p, e)}${tanggalTeks(tanggal) ? `TANGGAL MENIKAH: ${tanggalTeks(tanggal)}\n` : ''}${catatanPasangan(cerita)}
 ALUR
 - "zaman": TEPAT ${n} isian, satu untuk tiap kehidupan.
 - "peran1", "peran2": peran yang paling gagah dan paling khas untuk tempat dan tahun itu, dan membuat mereka berhadapan. Contoh: pendekar pedang dari dua aliran yang bermusuhan, samurai dan shinobi, kesatria berkuda dan putri penjaga kastel. Bukan petani, pedagang, atau penjaga biasa. Di kehidupan terakhir mereka orang biasa zaman itu.

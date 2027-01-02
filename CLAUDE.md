@@ -120,8 +120,16 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `a.video.mulai` (detik), `besar` (1–1,5), `potong` ('rata' | 'bawah' | 'atas'). Dipakai pratinjau, file akhir, dan Pemeriksa lewat `bingkai()`/`pasangGambar()` di `js/film.js`.
 - `js/cadangan.js`: ZIP tanpa kompresi (`proyek.json` + `berkas/`), CRC dicek, isi disaring dengan daftar putih, id berkas diganti baru, proyek kembar jadi "(salinan)". **Kunci provider tidak pernah ikut.** Data adegan baru harus ditambahkan ke daftar putihnya, kalau tidak akan hilang saat dipulihkan.
 
+## Ingatan proyek (2 Januari 2027, permintaan pemilik: "Harus ada memory setiap project jadi AI-nya inget")
+- **Tercatat sendiri** setelah naskah disetujui: yang terjadi, tempat dan benda, dan sifat tokoh yang masih kosong (`catatEpisode()`, `terima(..., true)`). Yang menunggu ketukan pengguna: ide lanjutan dan aturan. **Wajah, suara, dan aturan tidak pernah diubah AI.**
+- **Milik pengguna tidak pernah ditimpa**: ingatan yang ditulis tangan (`tangan`) hanya dapat usulan, yang dihapus (`buku.buang`) tidak dicatat lagi, dan tempat otomatis (`oto`) hanya diganti kalau naskah episode itu berubah.
+- **Video dari template dicatat tanpa AI** (`catatTemplat()` di `js/ingatan.js`), dari naskah dan formulirnya sendiri: gratis dan tidak bisa mengarang. Penulis template membacanya lewat `ingatProyek()`. Versi pertama tanpa aturan = perintahnya tidak berubah. Template baru: tambahkan di `pokok()` dan sisipkan `ingatProyek()` di perintah penulisnya.
+- **Selera**: permintaan perbaikan yang sama dua kali ditawarkan jadi aturan (`catatSelera()`, tanpa AI). "Tidak usah" berlaku seterusnya. Hanya dari ketikan pengguna, bukan dari Pemeriksa. Aturan pengguna tidak mengalahkan larangan lain (mengarang fakta, janji kesehatan).
+- **Obrolan Produser satu ruang per proyek** (`obrolan` di `js/simpan.js`, 60 pesan, `''` = Semua proyek). AI membaca 8 pesan terakhir + paling banyak 4 pesan lama yang nyambung + perintah yang sudah dijalankan. Ikut terhapus bersama proyeknya, tidak masuk cadangan.
+- Episode yang terakhir dibuka disimpan di `jadiin.terakhir`. Dijaga `tes/t51.js` dan `tes/t15.js`. Belum dites dengan AI asli.
+
 ## Buku proyek (28 Des 2026, permintaan pemilik: "tiap project harus ada catatan, memory")
-- `js/buku.js` (aturan) dan `js/layarbuku.js` (`#/p/<id>/buku`). `p.buku = {tokoh, dunia, ingatan, aturan, catatan, riwayat, usul, dicatat}`. **AI hanya mengusulkan (`usul`), masuk buku lewat `terima()` yang dipanggil dari ketukan pengguna.** Wajah, suara, dan aturan tidak bisa diubah AI.
+- `js/buku.js` (aturan) dan `js/layarbuku.js` (`#/p/<id>/buku`). `p.buku = {tokoh, dunia, ingatan, aturan, catatan, riwayat, usul, dicatat}`. Sejak 2 Januari 2027 sebagian tercatat sendiri, lihat "Ingatan proyek".
 - Setelah naskah disetujui: `catatEpisode()` di belakang layar (bukan `jalankan`). Belum tercatat (halaman ditutup) → baris "belum dicatat" di papan adegan.
 - Dibaca Penulis, Pemeriksa (`cocokkan()` → `cerita.buku`), dan Produser lewat `isiBuku()`: hanya bagian yang nyambung + yang terbaru, jadi biaya tidak membesar bersama jumlah episode. Naskah lama yang belum punya ingatan masih dikirim utuh (3 terakhir).
 - Tes GPT-6 Luna: 3 naskah benar = 0 salah tuduh, 3 naskah dirusak = 9 dari 9 kesalahan ketahuan. Tanpa kalimat "Episode ini terjadi di waktu lain ...", benda yang pindah tempat dianggap salah.
@@ -376,6 +384,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/durasi.js` | Pilihan durasi dan Custom, jumlah adegan dan kata untuk tiap durasi |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
+| `js/ingatan.js` | Ingatan tanpa AI: template, selera yang berulang, obrolan lama yang nyambung |
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
 | `js/ucap.js`, `js/kartusuara.js` | Dialog per tokoh; kartu suara, ganti model suara, penyambung dialog |
 | `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
