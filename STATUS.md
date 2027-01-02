@@ -69,7 +69,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
 | **Subtitle otomatis, gerak, hapus latar, stiker** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan pendengar dan Produser gratis yang asli ($0) sampai MP4; belum dicoba di HP asli dan dengan rekaman orang sungguhan |
 | **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan saja |
-| **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Di `tampilan-baru`, belum terbit. Dites dengan suara AI dan pendengar gratis yang asli ($0): 22 dari 22 gumaman hilang, tidak ada kata yang hilang |
+| **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Di `tampilan-baru`, belum terbit. Dites dengan suara AI dan pendengar gratis yang asli ($0): semua gumaman di 8 rekaman pendek hilang dan tidak ada kata yang hilang; di gabungan 77 detik masih terdengar "eh" di dua tempat |
 | **Template** di Edit video (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Tanpa AI |
 | **Jadi short** (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |
 | **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI tiruan |
