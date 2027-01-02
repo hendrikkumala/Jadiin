@@ -15,6 +15,9 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const sensor = await p.evaluate(async () => { const { sensor: s } = await import('/js/lapor.js'); return ['kunci sk-or-v1-0123456789abcdef0123456789abcdef salah', 'AIzaSyA1234567890abcdefghijk', 'Authorization: Bearer abc.def', 'gagal https://x.id/a?code=RAHASIA123&b=1', 'data:image/png;base64,AAAABBBB rusak', 'tulis ke budi@contoh.id', 'Model gratis sedang penuh. Coba lagi.', 'x'.repeat(400)].map(s); });
   ok('kunci, kode login, isi file, dan email disensor', !/0123456789|AIzaSy|abc\.def|RAHASIA|AAAABBBB|budi@/.test(sensor.join()) && /\[kunci\]/.test(sensor[0]) && sensor[6] === 'Model gratis sedang penuh. Coba lagi.' && sensor[7].length <= 220, sensor.join(' | '));
 
+  // Kontak yang benar-benar terpasang: email Jadiin, tampil juga di halaman Privasi.
+  const pasti = await p.evaluate(async () => (await import('/js/lapor.js')).KONTAK.email); await buka(); ok('tombol utamanya mengirim lewat email Jadiin', /^[^@\s]+@[^@\s]+\.[a-z]+$/.test(pasti) && (await p.getAttribute('#lp-email.utama', 'href')).startsWith(`mailto:${pasti}?subject=Laporan%20Jadiin`) && !await p.locator('#lp-wa').count(), pasti); await p.goto(`${U}#/privasi`); ok('Privasi menulis alamat yang sama', await p.locator(`.aturanpakai a[href="mailto:${pasti}"]`).count() === 1);
+
   // ---------- Tanpa kontak: disalin ----------
   await kontak({ wa: '', email: '' }); await buka(); let t = await isi(); ok('tanpa kesalahan: tertulis apa adanya', /Tidak ada pesan kesalahan/.test(t) && /^Di: Halaman depan/.test(t) && /Perangkat: .*layar \d+x\d+/.test(t) && /Tim: /.test(t), t); await cek('tanpa kontak');
   await p.click('#lp-salin'); ok('laporan kosong ditolak', /Tulis dulu/.test(await p.innerText('.bilah')) && await p.evaluate(() => document.activeElement.id) === 'lp-cerita');

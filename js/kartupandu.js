@@ -7,15 +7,18 @@ import { panelBahan } from './kartubahan.js';
 import { barisFoto } from './kartuwajah.js';
 import { titipFoto, buangTitipan, masihTitip, pilihFoto } from './wajah.js';
 import { gambarFoto } from './foto.js';
-import { tersambung, uang } from './provider.js';
+import { tersambung, uang, KATEGORI } from './provider.js';
 import { sambungDulu } from './sambung.js';
 import { tulisan } from './ucap.js';
+import { peganganNaskah as nk } from './layarnaskah.js';
+import { berikutNaskah } from './naskahku.js';
+import { JENIS_FILE } from './bacafile.js';
 import { el, alat, tombol } from './ui.js';
 
 const SISI = 1920;
 let sibuk = 0, mencari = '', gagalCari = ['', ''], salah = ''; // foto yang sedang disiapkan, topik yang sedang dicari, dan pesan kesalahannya
 
-export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')], ['gunting', 'Edit videoku', 'Masukkan videomu sendiri, aku yang menyusun', () => aksi.edit()]]
+export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')], ['naskah', 'Pakai naskahku', 'Word, PDF, atau teks dipecah jadi episode', () => aksi.alur('naskah')], ['gunting', 'Edit videoku', 'Masukkan videomu sendiri, aku yang menyusun', () => aksi.edit()]]
   .map(([ikon, nama, ket, f]) => el('button', { type: 'button', onclick: f }, alat(ikon), el('span', {}, el('b', {}, nama), el('small', {}, ket)))));
 
 // Tombol dan isian untuk pertanyaan yang sedang berjalan. aksi = { jawab(v, opsi), ubah(id), mulai(s), segar() }
@@ -34,9 +37,24 @@ export function isiLangkah(aksi) {
   }
   if (s.bahan) { const p = (d.proyek || d.untuk) && ambil(d.proyek || d.untuk); isi.push(panelBahan(p ? { p } : { id: d.proyek === undefined ? 'baru' : 'momen', l: d.bahan, simpan: (l) => { d.bahan = l; pegangan().simpan(); } }, true), el('div', { class: 'aksi' }, lanjut('Lanjut', true))); }
   if (s.artikel) isi.push(...artikel(s, d, aksi));
+  if (s.file) isi.push(el('div', { class: 'aksi' }, tombol('Pilih file naskah', () => pilihNaskah(aksi.file), aksi.sibuk() ? 'biasa' : 'utama', { id: 'pd-file', disabled: aksi.sibuk() }), nk.adaTeks() ? tombol(`Pakai yang tadi: ${nk.sebut()}`, () => aksi.jawab({ teks: d.teks, nama: d.nama }), 'biasa', { id: 'pd-tadi' }) : null));
+  if (s.pecah) isi.push(...bagian(d, aksi));
   const kecil = [s.lewati ? tombol(s.lewati, () => aksi.jawab('', { lewat: true }), s.ketik && !pilihan.length ? 'biasa' : 'tautan', { id: 'pd-lewati' }) : null, s.semua ? tombol(s.semua, () => aksi.jawab('', { lewat: true, semua: true }), 'tautan') : null].filter(Boolean);
   if (kecil.length) isi.push(el('div', { class: 'aksi' }, kecil));
   return el('div', { class: 'langkahchat' }, isi);
+}
+export function pilihNaskah(f) { const x = el('input', { type: 'file', accept: JENIS_FILE }); x.onchange = () => { if (x.files[0]) f(x.files[0]); }; x.click(); }
+// Naskah dibagi jadi episode. Isinya sama dengan halaman #/naskah, termasuk mengganti judul, menggabung, membelah, dan melewati kalimat.
+let semuaEpisode = false; const SEBAGIAN = 5;
+function bagian(d, aksi) {
+  const m = tim().pilih.penulis, mulai = () => { semuaEpisode = false; nk.pecah().then(() => { if (nk.d().peta) document.querySelector('.obrolan > :last-child')?.scrollIntoView({ block: 'start' }); }); }, sendiri = (kelas = 'biasa') => tombol('Bagi tanpa AI', nk.bagiSendiri, kelas, { id: 'pd-sendiri' });
+  if (nk.kerja()) return [el('p', { role: 'status', id: 'nk-kerja' }, nk.kerja()), el('i', { class: 'jalan', 'aria-hidden': 'true' }), el('div', { class: 'aksi' }, tombol('Berhenti', nk.henti))];
+  if (d.peta) {
+    const n = nk.jumlah(), t = nk.tokoh(), banyak = d.episode?.length || n, lebih = banyak > SEBAGIAN + 1 && !semuaEpisode;
+    return [el('p', { role: 'status' }, el('b', {}, `Jadinya ${n} episode${nk.lama()}.`), t.length ? ` Tokohnya: ${t.slice(0, 6).map((x) => x.nama).join(', ')}.` : ''), nk.daftar(lebih ? SEBAGIAN : undefined), el('div', { class: 'aksi' }, tombol('Cocok, lanjut', () => aksi.jawab(''), 'utama', { id: 'pd-lanjut', disabled: !n }), lebih ? tombol('Lihat semua episode', () => { semuaEpisode = true; aksi.segar(); }, 'biasa', { id: 'pd-semuaep' }) : null, tombol('Bagi ulang', mulai, 'tautan'))];
+  }
+  if (!tersambung(m.prov)) return [el('p', {}, 'Untuk ini AI-nya perlu tersambung dulu, sekali saja. Setelah itu kamu kembali ke sini dan isianmu tetap ada.'), el('div', { class: 'aksi' }, tombol('Sambungkan AI', () => sambungDulu({ jenis: 'buka', ke: '#/tanya' }), 'utama'))];
+  return [nk.gagal() ? el('p', { class: 'salah', role: 'alert' }, nk.gagal()) : el('p', { class: 'petunjuk' }, `Tulisannya dibaca ${m.nama}, ${KATEGORI[m.kat][0].toLowerCase()}. Kata-katanya tidak diubah.`), el('div', { class: 'aksi' }, tombol(nk.gagal() ? 'Coba lagi' : 'Bagi naskahku', mulai, 'utama', { id: 'pd-bagi' }), nk.gagal() ? sendiri() : null)];
 }
 async function tambahFoto(s, files, aksi) {
   const d = pegangan().d(), muat = files.slice(0, s.foto.maks - s.foto.ids(d).length); sibuk = muat.length; salah = ''; aksi.segar();
@@ -61,7 +79,7 @@ function ringkas(aksi, a) {
   return el('div', { class: 'langkahchat' }, el('dl', { class: 'ringkaschat' }, ringkasan().map(([id, nama, nilai]) => el('div', {}, el('dt', {}, nama), el('dd', {}, nilai), tombol('Ubah', () => aksi.ubah(id), 'tautan', { 'aria-label': `Ubah ${nama}` })))),
     a.jenis === 'prewed' && h.d().hasil !== 'kartun' ? el('p', {}, 'Pemerannya orang rekaan. Mau memakai wajah kalian sendiri? Itu perlu persetujuan, jadi diisi di ', el('a', { href: alamatFormulir(), onclick: () => batalAlur() }, 'formulirnya'), '.') : null,
     siap ? isiSekali({ kira: h.kira, mulai: (s) => aksi.mulai(s), dihitung: () => aksi.turun() }) : el('div', { class: 'aksi' }, el('p', {}, 'Tinggal satu hal: sambungkan AI-nya sekali saja. Setelah itu kamu kembali ke sini dan isianmu tetap ada.'), tombol('Sambungkan AI', () => sambungDulu({ jenis: 'buka', ke: '#/tanya' }), 'utama')),
-    pesan, el('p', { class: 'petunjuk' }, 'Mau mengatur lebih rinci? ', el('a', { href: alamatFormulir(), onclick: () => batalAlur() }, 'Buka formulir lengkap')));
+    pesan, el('p', { class: 'petunjuk' }, 'Mau mengatur lebih rinci? ', el('a', { href: alamatFormulir(), onclick: () => batalAlur() }, a.jenis === 'lanjutan' ? 'Buka episodenya' : 'Buka formulir lengkap')));
 }
 export const pesanSalah = (t) => { salah = t; };
 
@@ -82,8 +100,9 @@ export function kartuKerja(p, e, aksi) {
   if (k === 'jalan') return kotak(el('p', { role: 'status', 'data-teks': '' }, teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), biaya, el('div', { class: 'aksi' }, tombol('Berhenti', () => { hentikanSekali(e); aksi.segar(); aksi.turun(); }), buka('Lihat episodenya')), el('p', { class: 'petunjuk' }, 'Kamu boleh pindah halaman, asal Jadiin tetap terbuka.'));
   if (k === 'jadi') {
     const l = langkahVideo(p, e); // tombol simpan dan bagikannya sama dengan tahap Video, termasuk galeri di Android
+    const n = berikutNaskah(p, e); // naskah pengguna: episode berikutnya sudah menunggu
     return kotak(el('video', { src: alamatVideo(e), controls: true, playsinline: true, preload: 'metadata', 'aria-label': `Video ${e.cerita.judul}`, onloadedmetadata: () => aksi.turun() }), el('p', {}, el('b', {}, 'Videomu sudah jadi. '), l.teks),
-      el('div', { class: 'aksi' }, l.tombol.slice(0, -1), tombol('Ubah videonya', () => aksi.alur('ubah', p, e)), tombol(p.templat ? 'Versi baru' : 'Lanjut episode', () => aksi.alur('lanjut', p))));
+      el('div', { class: 'aksi' }, l.tombol.slice(0, -1), tombol('Ubah videonya', () => aksi.alur('ubah', p, e)), n ? tombol(`Lanjut episode ${p.episode.indexOf(n) + 1}`, () => aksi.lanjutan(p, n)) : tombol(p.templat ? 'Versi baru' : 'Lanjut episode', () => aksi.alur('lanjut', p))));
   }
   if (k === 'cerita') {
     const ya = tombol('Cocok, kerjakan sampai jadi', () => { s.cerita = false; lagi(); }, 'utama', { id: 'kerjacocok' });

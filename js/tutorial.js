@@ -28,11 +28,12 @@ export const TUTORIAL = {
     langkah: [
       ['Masukkan naskahmu', ['Di menu Buat, ketuk "Sudah punya naskah?". Pilih filenya, atau tempel tulisannya. File itu dibaca di perangkatmu. App langsung menghitung kira-kira jadi berapa episode.'], 'PDF dari hasil memotret atau memindai kertas tidak berisi tulisan, jadi tidak bisa dibaca. Ketik dulu, atau simpan dari aplikasi aslinya.'],
       ['Tulis dialognya begini', ['Dialog ditulis "Gembul: Maaf, Nek." supaya suaranya bisa dibedakan per tokoh. Petunjuk gambar ditulis di dalam kurung siku, misalnya [Gembul berlari ke pasar]. Petunjuk itu digambar, tapi tidak dibacakan.'], 'Mau menentukan sendiri batas episodenya? Tulis "Episode 1", "Episode 2", dan seterusnya di baris sendiri.'],
-      ['Pilih jadi video seperti apa', ['Pilih gaya gambarnya, gerakannya, panjang tiap episode, dan suaranya. "Persis naskahku" membacakan semua kalimat apa adanya. "Boleh diringkas" memadatkannya supaya lebih pendek.'], 'Punya foto tokoh atau tempatnya? Masukkan di "Bahan sendiri", di bagian bawah.'],
+      ['Pilih jadi video seperti apa', ['Pilih gaya gambarnya, gerakannya, panjang tiap episode, dan suaranya. "Persis naskahku" membacakan semua kalimat apa adanya. "Boleh diringkas" memadatkannya supaya lebih pendek.'], 'Ada keinginan khusus, misalnya latar atau suasananya? Tulis di "Maunya seperti apa". Foto tokoh atau tempatnya masuk ke "Bahan sendiri".'],
       ['Cek pembagian episodenya', ['Ketuk "Pecah naskahku", lalu baca hasilnya. Judulnya bisa kamu ganti. Dua episode bisa digabung, dan yang terlalu panjang bisa dibelah.']],
       ['Lewati yang tidak perlu dibacakan', ['Buka "Baca dan atur isinya" di satu episode. Ketuk "Lewati" di kalimat yang tidak perlu dibacakan, misalnya nama penulis atau catatan untuk kru.']],
       ['Baca adegannya', ['Ketuk "Jadikan", dan episode pertama langsung disusun jadi adegan. Sesudah itu langkahnya sama dengan video lain: tokoh, gambar, suara, lalu video.'], 'Gambarnya kurang cocok? Tulis di "Mau diubah Penulis?". Kalimatmu tetap, kecuali kamu minta diubah.'],
       ['Lanjut ke episode berikutnya', ['Episode lainnya menunggu di proyek yang sama, lengkap dengan bagian naskahnya. Ketuk "Susun adegannya" kalau sudah siap. Wajah dan suara tokohnya tetap sama.'], 'Dibuat satu per satu, jadi biayanya juga keluar satu per satu. Lihat dulu hasil episode pertama sebelum melanjutkan.'],
+      ['Atau serahkan ke Produser', ['Buka menu Produser, tulis maumu, misalnya "kartun 45 detik, latarnya desa di pegunungan", lalu ketuk ikon naskah di kiri dan pilih filenya. Produser menanyakan sisanya satu per satu, lalu mengerjakannya sampai videonya jadi di obrolan itu.'], 'Naskah yang panjang juga bisa langsung ditempel di kolom tulis.'],
     ],
   },
   iklan: {

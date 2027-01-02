@@ -423,7 +423,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - "Buka di Edit video" setelah videonya jadi: hasil Jadiin masuk editor sebagai satu potongan, jadi teksnya sudah menyatu. Dijaga `tes/t62.js`.
 
 ## Naskah sendiri (permintaan pemilik, 2 Januari 2027: "user udh punya naskah tinggal upload ... pecah pecah episode, adegan")
-- `#/naskah`, dibuka dari "Sudah punya naskah?" di kotak Cerita halaman depan. Dikerjakan tiga tahap, tiap tahap menunggu "gas": (1) **unggah naskah** (sudah dibuat), (2) lewat chat Produser, (3) PPT jadi video.
+- `#/naskah`, dibuka dari "Sudah punya naskah?" di kotak Cerita halaman depan. Dikerjakan tiga tahap, tiap tahap menunggu "gas": (1) **unggah naskah** (terbit di #25), (2) **lewat chat Produser** (sudah dibuat, di bawah), (3) PPT jadi video.
 - **Kata-kata pengguna tidak bisa diubah AI.** Naskahnya dipecah kode jadi kalimat bernomor (`uraikan` di `js/naskahku.js`), dan AI hanya menyebut nomor (`js/tulisnaskahku.js`). Kalimatnya disusun lagi dari naskah aslinya (`susunAdegan`), jadi jawaban yang ngawur pun tidak bisa menghilangkan atau mengulang kalimat. Berubah hanya kalau pengguna memintanya di "Mau diubah Penulis?" (`ubah`), dan Pemeriksa tidak boleh menggantinya (`e.naskah?.persis`).
 - "Boleh diringkas" = lewat `tulisCerita` biasa dengan `ATURAN_RINGKAS`, kira-kira jadi sepertiganya (`RINGKAS`).
 - Data: proyek biasa tanpa `templat`. Tiap episode punya `e.naskah = { persis, isi: [[siapa, teks, 'b' dibacakan | 'p' petunjuk gambar | 'x' dilewati]] }`. `e.ide` hanya judulnya, karena `mauDari(e)` membaca `e.ide` sebagai keinginan dan larangan. Episode 1 langsung disusun, sisanya menunggu "Susun adegannya", supaya biayanya tidak keluar sekaligus.
@@ -431,7 +431,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Mengenali tokoh** (`pembicara`): "Ibu:", nama yang berulang, huruf besar semua, atau disebut juga di kalimat. Satu terbukti = label lain juga dianggap nama. Kata judul materi ("Bahan:", "Solusi:") ada di `BUKAN_NAMA`; menambah kata, tambahkan juga contohnya di `tes/t64.js`.
 - **Membaca file** (`js/bacafile.js`) seluruhnya di perangkat: Word, PDF (PDF.js di `pustaka/`), ODT, RTF, teks. Tabel Visual dan Audio jadi petunjuk gambar dan yang dibacakan, juga di PDF (`tabelPdf`). Yang belum bisa: `.doc` lama, PowerPoint, dan PDF hasil pindai; masing-masing ada pesan jalan keluarnya. Tes dengan file dari LibreOffice menemukan RTF yang berantakan, yang tidak terlihat dari file buatan tes sendiri: format baru wajib diuji dengan file dari program sungguhan (`tes/data/naskah`).
 - Tes AI asli dengan Nemotron gratis ($0): dua naskah (cerita 214 kata, naskah video berdialog), kalimatnya sama persis, pecah 3 detik, susun adegan 7 sampai 12 detik. Yang dibetulkan karena tes itu: tokohnya sempat jadi anak manusia padahal naskahnya menyebut "belalainya", baju tokoh berganti di adegan, dan petunjuk gambar diabaikan. Belum dites sampai gambar dan MP4, dan belum dengan model berbayar.
-- Dijaga `tes/t64.js`.
+- **Lewat chat Produser** (tahap 2, "gas tahap 2"): ikon naskah di kiri kolom tulis, file yang diseret, atau tulisan lebih dari 600 huruf yang ditempel. Memakai draf dan mesin yang sama dengan `#/naskah` lewat `peganganNaskah` (`js/layarnaskah.js`), jadi bisa dilanjutkan di halaman itu kapan saja. Pertanyaannya `NASKAH` di `js/pandu.js`; membagi episodenya (`pecah`) di `js/kartupandu.js`.
+  - Kalimat yang diketik bersama filenya dibaca tanpa AI (`maunyaNaskah`): gaya, durasi, gerakan, persis atau ringkas, suara, dan layar tidak ditanyakan lagi; potongan kalimat lain jadi "Maunya". `punyaNaskah()` membedakan "aku punya naskah" dari "bikin naskah tentang kucing". Menambah kata: tambahkan contohnya di `tes/t65.js`.
+  - **"Maunya seperti apa?"** ada di chat dan di formulir. Disimpan sebagai aturan di Buku proyek, jadi berlaku di semua episode dan bisa diubah di sana.
+  - "Tokohnya kelinci semua" dijaga kode (`makhlukSemua`, `jadiMakhluk` di `js/naskahku.js`): di tes AI gratis asli, modelnya dua kali tetap menulis manusia walau sudah diminta.
+  - Episode berikutnya: alur `lanjutan`. "Lanjut episode" di proyek naskah langsung menawarkan episode yang menunggu, kecuali pengguna menyebut idenya sendiri. Tiap episode punya batas biaya sendiri.
+  - AI gagal atau penuh: "Bagi tanpa AI" (batas dari lama dibacakan, tokohnya dikenali saat episodenya disusun).
+  - Tes AI asli dengan Nemotron gratis ($0), lewat chat: bagi 4 sampai 5 detik, susun adegan 10 detik, kalimatnya persis, latar "desa nelayan" dan tokoh kelincinya dipatuhi. Pemeriksa naskah gratisnya butuh lebih dari satu menit, sama seperti di cerita lain.
+- Dijaga `tes/t64.js` (halaman dan aturannya) dan `tes/t65.js` (chat).
 
 ## Pratinjau tautan, web yang dipasang, dan Privasi (disetujui pemilik, 2 Januari 2027)
 - `aset/logo/` dibuat `tes/logo.js` dari ikon klaper yang dirender besar (`Q=2 python aset/studio.py <folder> klaper`). `pratinjau.jpg` harus di bawah 300 KB, supaya WhatsApp menampilkannya.
@@ -440,7 +447,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/privasi.js`: Privasi (`#/privasi`) dan Aturan pakai (`#/aturan`). **Alamat baru di `connect-src` wajib ditambahkan di `TUJUAN`**, dan perubahan soal apa yang dikirim wajib ditulis di sana. Isinya ditulis dari cara kerja app, belum dibaca ahli hukum. Dijaga `tes/t63.js`.
 
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
-- `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
+- `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin. Emailnya dari pemilik, 2 Januari 2027; halaman Privasi memakai alamat yang sama. WhatsApp belum ada.
 - Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.
 - Kesalahan yang tidak terduga wajib lewat `console.warn(x)`: pengguna melihat "Ada yang salah", sebab aslinya tercatat dari sana. `galat.set` di `js/app.js` juga tercatat sendiri.
 - Pintu masuk: halaman depan, kotak kesalahan ("Laporkan"), bawah Panduan, dan tombol `LAPOR` dari Produser.

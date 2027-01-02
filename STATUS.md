@@ -3,8 +3,14 @@
 Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
-## Serah terima (2 Januari 2027, sore)
-**Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). `main` dan `tampilan-baru` sama. Suite penuh: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
+## Serah terima (2 Januari 2027, malam)
+**Di `tampilan-baru`, BELUM terbit** (menunggu pemilik bilang ya):
+1. **Naskah lewat chat Produser** (tahap 2 dari 3, pemilik: "gas tahap 2"): kirim file atau tempel naskahnya di chat, sebut maunya, Produser menanyakan sisanya lalu mengerjakan sampai videonya jadi, episode demi episode. Dites dengan AI gratis asli sampai ceritanya; sampai MP4 baru dengan AI tiruan.
+2. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI" kalau AI-nya gagal.
+3. **Email Jadiin** dari pemilik terpasang di tombol Lapor masalah dan halaman Privasi.
+
+### Terbit di #25
+**Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). Suite penuh waktu itu: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
 1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
 2. **Template** di Edit video: enam gaya, pergantiannya di ketukan musik.
 3. **Jadi short**: video panjang jadi beberapa video pendek.
@@ -12,7 +18,7 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 5. **Kelihatan profesional**: gambar pratinjau tautan, web yang bisa dipasang dan dibuka tanpa internet, Privasi, dan Aturan pakai. Isi dua halaman itu perlu dibaca pemilik.
 6. **Naskah sendiri** (tahap 1 dari 3, "Gas naskah dulu"): Word, PDF, atau teks dipecah jadi episode dan adegan, kata-katanya tidak berubah. Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan video.
 
-**Lanjutan ide naskah dari pemilik, belum di-gas:** (b) naskah diunggah lewat chat Produser, lalu dituntun sampai jadi video; (c) PPT jadi video, tiap slide satu adegan dan catatan pembicaranya dibacakan.
+**Lanjutan ide naskah dari pemilik, belum di-gas:** tahap 3, PPT jadi video, tiap slide satu adegan dan catatan pembicaranya dibacakan.
 
 ### Terbit sebelumnya
 Yang baru di #24:
@@ -21,8 +27,8 @@ Yang baru di #24:
 3. Produser yang mengedit lewat chat.
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
 
-**Menunggu pemilik:** mencoba Naskah sendiri dan Edit video di HP asli, membaca Privasi dan Aturan pakai, dan email atau WhatsApp khusus Jadiin untuk `KONTAK` di `js/lapor.js`.
-**Berikutnya, tiap nomor menunggu "gas":** (a) naskah lewat Produser, lalu PPT; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
+**Menunggu pemilik:** mencoba Naskah sendiri dan Edit video di HP asli, dan membaca Privasi dan Aturan pakai. WhatsApp khusus Jadiin boleh menyusul (`KONTAK` di `js/lapor.js`).
+**Berikutnya, tiap nomor menunggu "gas":** (a) PPT jadi video; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
 **Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ## Sekarang sampai mana
@@ -64,7 +70,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Template dan Custom di semua jenis video** (1 Januari 2027): kotak "Maunya seperti apa?", Carikan ide, larangan yang dijaga; Imlek, Tahun Baru, Natal; Review & banding (baru); Prewedding "Kisah kalian bertemu"; tahun besar untuk Sejarah; durasi 15 sampai 90 detik dan Custom (10 sampai 90) | Terbit di web dan APK #19 (1 Januari 2027), menunggu dicoba pemilik |
 | **Ukuran dan letak subtitle** (1 Januari 2027): Kecil, Sedang, Besar; Bawah, Agak naik, Hampir tengah, atau digeser sendiri, dengan contoh langsung di tab Teks | Terbit di web dan APK #20 (1 Januari 2027), menunggu dicoba pemilik |
 | **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Terbit di web dan APK #21 (1 Januari 2027), menunggu dicoba pemilik. Dites asli: naskah, gambar mendatar, tegak, dan kartun, serta video mendatar sampai MP4 (48 detik) |
-| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027): menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik (`KONTAK` di `js/lapor.js`) |
+| **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027). Email Jadiin terpasang di `tampilan-baru`, belum terbit |
 | **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
 | **Edit video** (2 Januari 2027), bagian 1 dari 3: editor manual dengan garis waktu dan layer, lagu, suara, narator, teks, efek, sampai MP4 | Terbit di web dan APK #24 (2 Januari 2027). Dites di browser komputer; belum dicoba di HP asli |
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
@@ -76,6 +82,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI tiruan |
 | **Pratinjau tautan, web yang dipasang, Privasi, Aturan pakai** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027) |
 | **Naskah sendiri** (2 Januari 2027), tahap 1: Word, PDF, atau teks jadi episode dan adegan | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan MP4 |
+| **Naskah lewat chat Produser** (2 Januari 2027), tahap 2 | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis asli sampai ceritanya, sampai MP4 dengan AI tiruan |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #24, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 

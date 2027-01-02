@@ -7,8 +7,9 @@ import { tulisan } from './ucap.js';
 import { KATEGORI, PROV, tersambung } from './provider.js';
 import { tanya, modelPeran } from './otak.js';
 import { bukaTugas } from './tim.js';
-import { alurKini, batalAlur, mulaiAlur, pertanyaan, jawab, ubahLangkah, bisaKembali, kembali, jadikan, langkahKini, pegangan, tebakBaru, jenisProyek } from './pandu.js';
-import { menuAwal, isiLangkah, kartuKerja, segarkanKerja, pesanSalah } from './kartupandu.js';
+import { alurKini, batalAlur, mulaiAlur, pertanyaan, jawab, ubahLangkah, bisaKembali, kembali, jadikan, langkahKini, pegangan, tebakBaru, jenisProyek, buatVideo, maunyaNaskah, naskahMenunggu } from './pandu.js';
+import { bacaFile, peganganNaskah } from './layarnaskah.js';
+import { menuAwal, isiLangkah, kartuKerja, segarkanKerja, pesanSalah, pilihNaskah } from './kartupandu.js';
 import { jalan as jalanSekali, ulangCerita } from './sekali.js';
 import { catatSelera, tawaranSelera } from './ingatan.js';
 import { gambarFoto } from './foto.js';
@@ -67,9 +68,9 @@ const PANDUAN = `CARA KERJA JADIIN
   Pilihan gaya, lagu, dan layar ikut ke episode berikutnya.
 - Episode baru: menu Proyek, buka foldernya, ketuk "Episode baru", lalu tulis idenya. Bisa juga dari menu Buat: ketuk "Ubah", lalu pilih proyeknya di "Untuk". Tokoh, wajah, suara, dan gayanya otomatis sama. Episode tidak bisa dipindah ke proyek lain.
 - Menu Tim (halaman Tim & provider): menyambungkan provider AI dan memilih model per tugas, dibagi Gratis, Saldo gratis, Berbayar. Tiap tugas bisa memakai model dan provider berbeda lewat "Atur sendiri", termasuk Produser, yaitu aku sendiri (bawaannya ikut Penulis). "Praktis" = login OpenRouter sekali, lalu pilih paket Gratis, Hemat, atau Bagus (dengan video AI) dan semua modelnya kami yang tentukan; "Atur sendiri" = pilih model per tugas dari daftar yang sudah disaring. Tanda "Saran Jadiin" = paling bagus di tes kami, "Belum dites" = belum kami coba. Suara gratis yang disarankan: Fish Audio S3 Pro di OpenRouter. Produser memakai model yang sama dengan Penulis.
-- NASKAH SENDIRI (di menu Buat, poster Cerita, ketuk "Sudah punya naskah?", tombol NASKAH): pengguna memasukkan naskahnya sendiri (Word .docx, PDF, teks, atau ditempel, paling banyak 12.000 kata). App memecahnya jadi episode dan adegan dengan gaya gambar, gerakan, suara, dan panjang pilihannya. "Persis naskahku" = kalimatnya tidak diubah. "Boleh diringkas" = dipadatkan. Dialog ditulis "Nama: kalimatnya", petunjuk gambar di dalam kurung siku, batas episode dengan baris "Episode 2". Batas episode, judul, dan kalimat yang dilewati bisa diatur dulu. Episode pertama langsung disusun, yang lain menunggu "Susun adegannya". File PowerPoint belum bisa. Naskahnya dimasukkan di halaman itu, bukan di chat ini.
+- NASKAH SENDIRI (di menu Buat, poster Cerita, ketuk "Sudah punya naskah?", tombol NASKAH): pengguna memasukkan naskahnya sendiri (Word .docx, PDF, teks, atau ditempel, paling banyak 12.000 kata). App memecahnya jadi episode dan adegan dengan gaya gambar, gerakan, suara, dan panjang pilihannya. "Persis naskahku" = kalimatnya tidak diubah. "Boleh diringkas" = dipadatkan. Dialog ditulis "Nama: kalimatnya", petunjuk gambar di dalam kurung siku, batas episode dengan baris "Episode 2". Batas episode, judul, dan kalimat yang dilewati bisa diatur dulu. Episode pertama langsung disusun, yang lain menunggu "Susun adegannya". File PowerPoint belum bisa. Bisa juga langsung di chat ini: ketuk ikon naskah di kiri kolom tulis, atau tempel naskahnya, lalu aku tanya sisanya satu per satu sampai videonya jadi. Jangan meminta pengguna mengetik ulang naskahnya kalimat demi kalimat.
 - EDIT VIDEO (poster terakhir di halaman Buat, tombol EDIT): pengguna menggabungkan video dan foto MILIKNYA SENDIRI jadi satu video, paling lama 10 menit (yang sudah kami uji sampai 6 menit). Ada garis waktu dengan layer: efek, teks, video atau foto di atas video, video utama, suara, dan lagu. Bisa memotong, membelah, mengurutkan, mengatur kecepatan dan volume, filter, gerak kamera, sambungan (memudar, lewat hitam, geser), SUBTITLE OTOMATIS dari ucapan orang di videonya (alat "Subtitle"; bisa dinyalakan dan dimatikan, kalimatnya bisa dibetulkan, gratis lewat OpenRouter dan hanya suaranya yang dikirim setelah disetujui), RAPIKAN untuk video orang bicara (alat "Rapikan": sekali ketuk membuang jeda diam dan "eee", mendekatkan gambar di kalimat penting, menyalakan subtitle, dan menambah musik pelan; hasilnya dilihat dulu), TEMPLATE (alat "Template" atau di halaman depan Edit video: Liburan, Jualan, Sebelum & sesudah, Kenangan, Hentakan, Ulang tahun; 5 sampai 10 video atau foto, pergantiannya jatuh di ketukan musik, gratis), JADI SHORT (alat "Jadi short": video orang bicara yang lebih dari 45 detik dipilihkan bagian paling menariknya, lalu tiap bagian jadi video tegak berjudul dan bersubtitle; video aslinya tidak berubah), 13 stiker, memiringkan dan MENGGERAKKAN teks, stiker, atau video kecil dari titik ke titik (alat "Gerak"), menghapus latar polos seperti kain hijau (alat "Hapus latar", hanya untuk video atau foto yang ditaruh di atas video lain; latar yang ramai belum bisa), lagu sendiri atau musik buatan app, rekaman suara, narator AI, lalu disimpan jadi MP4. Semuanya di perangkat, tanpa biaya, kecuali narator AI kalau modelnya berbayar. Di dalam editor ada alat "Produser": pengguna menulis maunya (gabungkan jadi 1 menit, kasih judul, hujan pas adegan perahu, ikuti irama lagu), lalu aku menyusun rancangannya. Ia bisa "Lihat dulu", "Pakai ini", atau mengoreksinya, dan videonya tidak berubah sebelum disetujui. Kalau aku perlu tahu isi videonya, aku minta izin dulu dan menyebut biayanya. Video yang dibuat Jadiin juga bisa dibuka di sini: setelah videonya jadi, ketuk "Buka di Edit video". Dari obrolan ini aku belum melihat videonya; kalau pengguna minta videonya diedit, arahkan ke sana dengan tombol EDIT.
-- Halaman Panduan punya tujuh TUTORIAL BERGAMBAR dengan foto layar tiap langkah, satu untuk tiap jenis video: cerita atau video pertama (tombol TUTORIAL), iklan produk (TUTORIAL_IKLAN), edukasi & sejarah (TUTORIAL_EDUKASI), ucapan & momen dari foto sendiri atau digambar AI (TUTORIAL_MOMEN), prewedding (TUTORIAL_PREWED), review & banding (TUTORIAL_ULAS), dan edit video (TUTORIAL_EDIT). Kalau pengguna bertanya cara membuat salah satunya, jawab singkat lalu beri tombol tutorialnya.
+- Halaman Panduan punya delapan TUTORIAL BERGAMBAR dengan foto layar tiap langkah, satu untuk tiap jenis video: cerita atau video pertama (tombol TUTORIAL), iklan produk (TUTORIAL_IKLAN), edukasi & sejarah (TUTORIAL_EDUKASI), ucapan & momen dari foto sendiri atau digambar AI (TUTORIAL_MOMEN), prewedding (TUTORIAL_PREWED), review & banding (TUTORIAL_ULAS), edit video (TUTORIAL_EDIT), dan naskah sendiri (TUTORIAL_NASKAH). Kalau pengguna bertanya cara membuat salah satunya, jawab singkat lalu beri tombol tutorialnya.
 - Halaman Panduan juga menuntun cara menyambungkan AI: jalur Gratis (OpenRouter tanpa isi saldo, gambar otomatis dari saldo gratis Pollinations atau dibuat di ChatGPT atau Gemini), Praktis (isi saldo OpenRouter lalu pilih paket), API sendiri (Google, OpenAI, Claude, Pollinations), dan Pilih model per tugas. Untuk pertanyaan soal login, kunci API, saldo, atau memilih model, jawab singkat lalu beri tombol PANDUAN.
 - Halaman PRIVASI (tautannya di bawah halaman depan): app tidak punya server dan akun; proyek dan file ada di perangkat pengguna; yang dikirim hanya ke AI yang disambungkan pengguna. Web Jadiin juga bisa dipasang seperti aplikasi: tautan "Pasang di perangkat ini" di halaman depan atau Panduan kalau browsernya mendukung, atau Bagikan lalu Tambahkan ke Layar Utama di iPhone.
 - Halaman "Lapor masalah" (tombol LAPOR): untuk melaporkan app yang rusak, macet, atau berulang kali gagal. Pengguna menulis apa yang terjadi; jenis HP, versi app, tahap, dan pesan kesalahan terakhir terisi sendiri dan diperlihatkan dulu. Kunci, cerita, dan foto tidak ikut. Ada juga di halaman depan, di bawah halaman Panduan, dan di kotak kesalahan ("Laporkan"). Tawarkan kalau caramu sudah dicoba dan tetap gagal.
@@ -150,6 +151,7 @@ function pindah(dari, ke, id) { if (dari === ke) return; const l = obrolan.baca(
 // jenis: 'baru' | 'ubah' | 'lanjut' | jenis videonya. ide = ide episode yang sudah disebut. kata = kalimat pengguna yang memulainya.
 export const segarkanChat = () => gambarLagi(false);
 export function bukaAlur(jenis, { p = null, awal = {}, ide = '', kata = '' } = {}) {
+  if (jenis === 'naskah' && awal.mau && !awal.naskah && !kata) awal = maunyaNaskah(awal.mau); // usulan AI: "kartun 45 detik" dibaca jadi pilihannya
   const r = p ? p.id : ['ubah', 'lanjut'].includes(jenis) ? awal.proyek || ruangKini() : '', tanyaan = mulaiAlur(jenis, { p, awal }), id = tanyaan.alur;
   if (ide) alurKini().ide = ide; ruang = r; catat(r, ...(kata ? [{ dari: 'kamu', alur: id, teks: kata }] : []));
   if (!lanjutkanAlur(r, id)) catat(r, tanyaan);
@@ -157,10 +159,10 @@ export function bukaAlur(jenis, { p = null, awal = {}, ide = '', kata = '' } = {
 }
 // Alur yang bukan membuat video sudah lengkap: buka langkah sesungguhnya. Mengembalikan true kalau sudah ditangani.
 function lanjutkanAlur(r, id) {
-  const a = alurKini(); if (!a || a.di !== 'cek' || ['cerita', 'iklan', 'momen', 'ulas', 'edukasi', 'prewed'].includes(a.jenis)) return false;
+  const a = alurKini(); if (!a || a.di !== 'cek' || buatVideo(a.jenis)) return false;
   const d = a.d, p = ambil(d.p), e = p?.episode.find((x) => x.id === d.e);
   if (a.jenis === 'baru') { const t = mulaiAlur(d.jenis); ganti(r, id, t.alur); ruang = ''; pindah(r, '', t.alur); catat('', t); return true; }
-  if (a.jenis === 'lanjut') { const ide = a.ide, t = mulaiAlur(jenisProyek(p), { p, awal: ide && !p.templat ? { ide } : {} }); ganti(r, id, t.alur); pindah(r, p.id, t.alur); ruang = p.id; catat(p.id, t); return true; }
+  if (a.jenis === 'lanjut') { const ide = a.ide, n = !ide && naskahMenunggu(p), t = n ? mulaiAlur('lanjutan', { p, awal: { episode: n.id } }) : mulaiAlur(jenisProyek(p), { p, awal: ide && !p.templat ? { ide } : {} }); ganti(r, id, t.alur); pindah(r, p.id, t.alur); ruang = p.id; catat(p.id, t); return true; }
   batalAlur();
   if (a.jenis === 'revisi') { kerjakanRevisi(p, e, d.catatan); return true; }
   const l = semua(), c = periksa([{ kode: `P${l.indexOf(p) + 1}E${p.episode.indexOf(e) + 1}`, ubah: d.apa, ke: d.ke || '' }], l); pindah(r, p.id, id); ruang = p.id;
@@ -176,6 +178,7 @@ const aksi2 = {
   edit: () => { const r = ruangKini(); catat(r, { dari: 'kamu', teks: 'Edit videoku' }, { dari: 'produser', teks: 'Siap. Masukkan videonya dulu, boleh beberapa sekaligus. Sesudah itu tinggal tulis maunya, dan aku yang menyusun.', edit: ' ' }); gambarLagi(); },
   alur: (jenis, p = null, e = null) => bukaAlur(jenis, { awal: { ...(p && { proyek: p.id }), ...(e && { episode: e.id }) } }),
   revisi: (p, e) => { const t = mulaiAlur('revisi', { d: { p: p.id, e: e.id } }); ruang = p.id; catat(p.id, t); gambarLagi(); document.getElementById('tanya')?.focus({ preventScroll: true }); },
+  lanjutan: (p, e) => bukaAlur('lanjutan', { p, awal: { episode: e.id } }), file: (f) => terimaNaskah(f), sibuk: () => !!sibuk,
   segar: () => gambarLagi(false), turun: () => { if (location.hash === '#/tanya') scrollTo(0, document.documentElement.scrollHeight); },
   jawab: (v, opsi) => jawabkan(v, opsi),
   ubah: (id) => { const r = ruangKini(); catat(r, ubahLangkah(id)); gambarLagi(); if (langkahKini()?.ketik) document.getElementById('tanya')?.focus({ preventScroll: true }); },
@@ -191,6 +194,16 @@ function jawabkan(v, opsi) {
   gambarLagi(); const s = langkahKini(); if (s?.ketik && matchMedia('(hover: hover)').matches) document.getElementById('tanya')?.focus({ preventScroll: true });
   return true;
 }
+
+// Naskah dari file, dari mana pun di chat ini: menjawab pertanyaan "Kirim naskahmu", atau memulai alurnya. q = kalimat yang sudah diketik, pilihannya ikut dipakai.
+const mintaNaskah = () => alurKini()?.jenis === 'naskah' && !!langkahKini()?.file;
+async function terimaNaskah(f, q = '') {
+  if (sibuk) return; const r = ruangKini(), ini = sibuk = { ctl: new AbortController(), r, teks: `Membaca "${f.name}"` }; gambarLagi(); const h = await bacaFile(f); if (sibuk === ini) sibuk = null; if (ini.ctl.signal.aborted || location.hash !== '#/tanya') { gambarLagi(false); return; }
+  if (mintaNaskah()) { gambarLagi(false); if (h.salah) pesanPd(h.salah); else jawabkan(h); return; }
+  if (!h.salah) { mulaiNaskah(h, q, `File: ${f.name}`); return; } catat(r, { dari: 'kamu', teks: [q, `File: ${f.name}`].filter(Boolean).join('\n') }, { dari: 'produser', teks: h.salah, salah: true }); gambarLagi();
+}
+const pesanPd = (t) => { const k = document.getElementById('pd-salah'); if (k) k.textContent = t; };
+function mulaiNaskah(h, q, sebut) { draf = ''; const salah = peganganNaskah.masuk(h); bukaAlur('naskah', { awal: { ...(!salah && { naskah: h }), ...maunyaNaskah(q) }, kata: [q, sebut].filter(Boolean).join('\n') }); if (salah) pesanPd(salah); }
 
 export function layarProduser(layar, bekerja, keBawah = true) {
   layarKini = { layar, bekerja };
@@ -227,12 +240,12 @@ export function layarProduser(layar, bekerja, keBawah = true) {
     const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null;
     daftar.replaceChildren(...(chat.length ? chat.map(pesan) : [el('div', { class: 'sapa' }, alat('megafon'), menuAwal(aksi2), el('p', {}, ini ? `Obrolan tentang ${namaProyek(ini)}. Aku ingat isi Bukunya dan yang pernah kita bicarakan di sini.` : 'Atau tulis saja maumu di bawah, misalnya "bikin video kucing takut air".'))]),
       ...(sibuk ? [el('div', { class: 'produser' }, el('p', { role: 'status' }, sibuk.r === r ? sibuk.teks : 'Masih menjawab di obrolan lain'), el('i', { class: 'jalan', 'aria-hidden': 'true' }))] : []));
-    hapus.hidden = !chat.length; kirim.textContent = sibuk ? 'Berhenti' : 'Kirim'; warnai(); kaki.hidden = !!a;
+    hapus.hidden = !chat.length; kirim.textContent = sibuk ? 'Berhenti' : 'Kirim'; warnai(); kaki.hidden = !!a; lampir.hidden = !bolehFile() || mintaNaskah();
     isi.placeholder = s?.ketik ? s.ketik.contoh : a && s ? 'Pilih salah satu di atas' : 'Ganti musiknya jadi romantis'; isi.maxLength = s?.ketik ? Math.max(600, s.ketik.maks) : 600;
     cepat2.replaceChildren(...(a ? [bisaKembali() ? tombol('Pertanyaan sebelumnya', () => { catat(r, kembali()); gambarLagi(); }) : null, tombol('Batal', () => { batalAlur(); catat(r, { dari: 'produser', teks: 'Oke, dibatalkan. Isianmu masih tersimpan kalau mau dilanjutkan.' }); gambarLagi(); })] : [tombol('Bikin video baru', () => aksi2.alur('baru')), tombol('Ubah video', () => aksi2.alur('ubah', ini?.episode.some((e) => e.cerita) ? ini : null)), tombol('Lanjut episode', () => aksi2.alur('lanjut', ini)), ...Object.keys(CEPAT).map((q) => tombol(q, () => cepat(q)))]).filter(Boolean));
   };
   // Satu tombol oranye per layar: "Kirim" mengalah kalau ada langkah berikutnya di obrolan.
-  const warnai = () => { const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null; kirim.className = !sibuk && (tunggu(chat.at(-1)).length || chat.at(-1)?.edit || a && !(s?.ketik && !s.opsi && !s.foto) || daftar.querySelector('.kartukerja .utama')) ? 'biasa' : 'utama'; };
+  const warnai = () => { const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null; kirim.className = !sibuk && (tunggu(chat.at(-1)).length || chat.at(-1)?.edit || a && !(s?.ketik && !s.opsi && !s.foto && !s.file) || daftar.querySelector('.kartukerja .utama')) ? 'biasa' : 'utama'; };
   const turun = () => { if (layar.contains(daftar) && chat.length) scrollTo(0, document.documentElement.scrollHeight); };
   // Jawabannya masuk ke ruang tempat ia ditanyakan, walau pengguna sudah pindah ruang atau layar.
   const tambah = (...x) => { chat = [...obrolan.baca(r), ...x]; obrolan.simpan(chat, r); if (location.hash === '#/tanya' && !layar.contains(daftar)) { const f = document.activeElement?.id === 'tanya'; layarProduser(layar, bekerja); if (f) document.getElementById('tanya').focus({ preventScroll: true }); } else { tampil(); turun(); } };
@@ -273,6 +286,7 @@ PERTANYAAN PENGGUNA: <<<${bersih(q)}>>>`, SKEMA, { signal: ctl.signal, suhu: 0.5
     sibuk = null;
     tambah(produser(balas, urut), ...(alurKini() && chat.some((x) => x.alur === alurKini().id) ? [pertanyaan()] : [])); // alurnya dilanjutkan setelah pertanyaan lain terjawab
   }
+  const tempelan = (t) => t.length > 600; // tulisan sepanjang ini pasti naskah, bukan pertanyaan
   function kirimkan() {
     if (sibuk) { sibuk.ctl.abort(); return; }
     const q = isi.value.trim();
@@ -295,12 +309,13 @@ PERTANYAAN PENGGUNA: <<<${bersih(q)}>>>`, SKEMA, { signal: ctl.signal, suhu: 0.5
   }
   const cepat = (q) => { if (!sibuk) tambah({ dari: 'kamu', teks: q }, produser(CEPAT[q](bekerja))); };
   const cepat2 = el('div', { class: 'cepat' }), kaki = el('p', { class: 'siapa' });
-  const isi = el('textarea', { id: 'tanya', rows: 1, maxlength: 600, value: draf, 'aria-label': 'Pertanyaan untuk Produser', placeholder: 'Ganti musiknya jadi romantis', oninput: () => { draf = isi.value; tumbuh(isi); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); kirimkan(); } } });
+  const isi = el('textarea', { id: 'tanya', rows: 1, maxlength: 600, value: draf, 'aria-label': 'Pertanyaan untuk Produser', placeholder: 'Ganti musiknya jadi romantis', oninput: () => { draf = isi.value; tumbuh(isi); }, onpaste: (e) => { const f = e.clipboardData?.files?.[0], t = e.clipboardData?.getData('text/plain') || ''; if (!bolehFile() || !f && !tempelan(t)) return; e.preventDefault(); if (f) terimaNaskah(f, isi.value.trim()); else if (mintaNaskah()) jawabkan(t); else mulaiNaskah({ teks: t, nama: '' }, isi.value.trim(), 'Ini naskahku'); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); kirimkan(); } } });
+  const lampir = el('button', { type: 'button', id: 'pd-lampir', class: 'lampir', 'aria-label': 'Masukkan naskah dari file', title: 'Masukkan naskah: Word, PDF, atau teks', onclick: () => pilihNaskah((f) => terimaNaskah(f, isi.value.trim())) }, alat('naskah')), bolehFile = () => !sibuk && (!alurKini() || mintaNaskah());
   const kirim = tombol('Kirim', kirimkan, 'utama'), hapus = tombol('Bersihkan obrolan', () => tanyaDulu(ini ? `Hapus obrolan tentang ${namaProyek(ini)}? Proyek dan isi Bukunya tetap aman.` : 'Hapus obrolan ini? Proyekmu tetap aman.', 'Hapus', () => { chat = []; obrolan.simpan([], r); tampil(); }), 'tautan');
   const pilihRuang = semua().length ? el('select', { id: 'ruang', 'aria-label': 'Obrolan tentang', onchange: () => { ruang = pilihRuang.value; layarProduser(layar, bekerja); document.getElementById('ruang')?.focus({ preventScroll: true }); } }, [el('option', { value: '' }, 'Semua proyek'), ...semua().map((p) => el('option', { value: p.id }, namaProyek(p)))]) : null;
   if (pilihRuang) pilihRuang.value = r;
-  layar.replaceChildren(el('section', { class: 'tanya' }, el('header', {}, el('h1', {}, 'Produser'), pilihRuang, hapus), daftar,
-    el('div', { class: 'ketik' }, cepat2, el('div', { class: 'isian' }, isi, kirim),
+  layar.replaceChildren(el('section', { class: 'tanya', ondragover: (e) => { if (bolehFile() && [...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); }, ondrop: (e) => { const f = e.dataTransfer?.files?.[0]; if (!f || !bolehFile()) return; e.preventDefault(); terimaNaskah(f, isi.value.trim()); } }, el('header', {}, el('h1', {}, 'Produser'), pilihRuang, hapus), daftar,
+    el('div', { class: 'ketik' }, cepat2, el('div', { class: 'baristulis' }, lampir, el('div', { class: 'isian' }, isi, kirim)),
       kaki)));
   kaki.append(siap ? `Tombol di atas gratis. Pertanyaan bebas memakai ${m.nama}, ` : 'Tombol di atas bisa dipakai tanpa provider. ', siap ? el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()) : '', siap ? '. ' : '', el('a', { href: '#/tim', onclick: () => bukaTugas('produser') }, siap ? 'Ganti' : 'Sambungkan'));
   tampil(); tumbuh(isi); if (keBawah) turun();

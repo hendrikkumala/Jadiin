@@ -8,7 +8,7 @@ import { diApk, versiIni, salin, sesi } from './perangkat.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
 // Kontak khusus Jadiin, terlihat oleh semua pengguna. wa = nomor dengan kode negara tanpa tanda tambah, contoh 6281234567890. Kosong = laporannya disalin.
-export const KONTAK = { wa: '', email: '' };
+export const KONTAK = { wa: '', email: 'admin.app898@gmail.com' };
 
 // ---------- Catatan kesalahan terakhir ----------
 const SIMPAN = 'jadiin.galat', DARI = 'jadiin.lapor.dari', MAKS = 5;
