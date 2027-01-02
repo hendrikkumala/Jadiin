@@ -36,7 +36,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - **Proyek = serial**: jenis, gaya, durasi, dan `tokoh` tetap; isinya banyak `episode` (`{id, ide, ideas, pilih, cerita, setuju}`). Proyek lama (satu cerita) otomatis jadi episode 1, salinannya di `jadiin.projects.v1`.
 - Ciri tokoh dikunci lewat kode (`tokohTetap` + `rapikan`), bukan hanya lewat perintah AI. Tokoh masuk `p.tokoh` saat naskah disetujui.
 - **Produser** (`#/tanya`): tombol cepat dihitung dari data (`js/status.js`), tanpa AI dan gratis. Pertanyaan bebas memakai model Penulis; AI mendapat data status + PANDUAN app.
-  AI hanya mengusulkan kode tempat (`P1E2`, `TIM`, ...) yang diperiksa `aksi()`. **Perintah lewat chat (rencana pemilik) ditambahkan di `aksi()`, dengan konfirmasi untuk yang mengubah data.**
+  AI hanya mengusulkan kode tempat (`P1E2`, `TIM`, ...) yang diperiksa `aksi()`. Yang mengubah data ada di `js/perintah.js`, lihat bagian "Perintah lewat chat Produser".
   Kalau fitur app berubah, perbarui `PANDUAN` di `js/produser.js`.
 
 ## Hasil tes model Penulis (OpenRouter, 28 Des 2026, naskah 45 detik)
@@ -336,6 +336,15 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `e.sekali = { batas, pakai, cerita, henti }`, tidak masuk cadangan. Halaman dimuat ulang = menunggu ketukan, tidak pernah melanjutkan sendiri. Pekerjaannya terus berjalan walau pengguna pindah layar, jadi `jalankan` hanya menggambar ulang kalau episodenya sedang dibuka.
 - Dijaga `tes/t48.js`. Belum dites dengan AI asli (permintaan pemilik: hemat saldo, pakai AI tiruan).
 
+## Perintah lewat chat Produser (disetujui pemilik, 2 Januari 2027)
+- `js/perintah.js`. AI hanya mengusulkan `{ kode, ubah, ke }`; `periksa()` membuang yang tidak ada di daftar `ATUR` dan `KERJA`, lalu kartunya menunjukkan perubahannya. **Tidak ada yang berubah sebelum pengguna mengetuk "Jalankan".**
+- **Menghapus tidak pernah bisa lewat chat** (proyek, episode, adegan, gambar). Jangan ditambahkan ke daftar. Wajah dan suara tokoh juga tetap di tahap Karakter.
+- Yang memakai biaya atau membuang hasil berbayar menyebutkannya di kartu. "Kerjakan sampai jadi" selalu membuka dialog batas biaya Sekali jalan.
+- Mengusulkan tidak boleh mengubah data: episode yang belum punya `e.film` dibaca dari `rancanganFilm()`, salinan yang tidak disimpan.
+- Pengaturan bisa dibatalkan, kecuali kalau sudah diubah lagi di tempat lain.
+- `tebak()` membaca perintah yang jelas tanpa AI, jadi gratis dan jalan walau AI belum tersambung. Ragu sedikit = diserahkan ke AI. Menambah kata: tambahkan contohnya di `tes/t49.js`, termasuk kalimat yang TIDAK boleh tertangkap.
+- Pengaturan video baru: tambahkan satu baris di `ATUR`. Dijaga `tes/t49.js`. Belum dites dengan AI asli.
+
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
 - Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.
@@ -362,6 +371,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
 | `js/ucap.js`, `js/kartusuara.js` | Dialog per tokoh; kartu suara, ganti model suara, penyambung dialog |
 | `js/produser.js`, `js/status.js` | Chat Produser; status proyek dari data |
+| `js/perintah.js` | Perintah lewat chat: daftar yang boleh, pemeriksaan, menjalankan, membatalkan, pembaca kalimat tanpa AI |
 | `js/tim.js` | Layar Tim & provider |
 | `js/provider.js` | Daftar provider, login, tes sambungan, daftar model + harga + kategori |
 | `js/otak.js` | Kirim pertanyaan ke model Penulis (OpenRouter, Pollinations, OpenAI, Claude); Google lewat `js/gemini.js` |

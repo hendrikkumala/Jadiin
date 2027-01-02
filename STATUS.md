@@ -9,7 +9,8 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Bagian | Keadaan |
 |---|---|
 | Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
-| Produser (chat status, usul catatan) | Jadi. Belum bisa menjalankan perintah lain |
+| Produser (chat status, usul catatan) | Jadi |
+| **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
 | Pemeriksa naskah, gambar, dan video | Jadi |
 | Gambar bergerak, semi video, full video | Jadi |
 | Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik. Pilihan kedua untuk saldo sekitar $5: HeyGen Video (31 Desember 2026) |
@@ -63,6 +64,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Perintah lewat chat dengan AI asli, terutama kalimat yang tidak langsung ("bikin lebih sedih").
 - Sekali jalan dengan AI asli, terutama apakah perkiraan biaya dan batasnya pas.
 - Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
 - Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; dan Peringkat.
@@ -93,10 +95,8 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 2. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
 3. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
 4. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
-5. Mode otomatis untuk gambar bergerak, dengan batas biaya.
-6. Perintah lewat chat Produser selain mencatat.
-7. Cari ide viral (YouTube Data API), Koleksi Jadiin.
-8. Versi PC (Windows).
+5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
+6. Versi PC (Windows).
 9. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.
 
 ## Cara melanjutkan

@@ -2,7 +2,7 @@ import { semua, ambil, simpan, buatId, episodeBaru, tim, simpanTim } from './sim
 import { GAYA, SENDIRI, labelGaya } from './gaya.js';
 import { cariIde, tulisCerita, susunGerak, tokohTetap, lama, hitungKata, naskahTeks } from './penulis.js';
 import { kolomDurasi, ukuranDurasi, detikAdegan } from './durasi.js';
-import { pasangStudio, tombolPutar, hentikan, batalRekam, atasSuara, alatSuara, siapaNarator, layarVideo } from './studio.js';
+import { pasangStudio, tombolPutar, hentikan, batalRekam, atasSuara, alatSuara, siapaNarator, layarVideo, siapkanFilm, rancanganFilm, videoJadi } from './studio.js';
 import { status, nomor, jenisOf, namaProyek, sebutan, pending, rincian, tokohLengkap, sudahGambar, bersuara } from './status.js';
 import { otomatis, fotoTokoh, perintahTokoh, potretSendiri, perintahAdegan, pakaiAwal, bergambar, hargaSatu, kiraKira, lukis } from './pelukis.js';
 import { simpanFoto, ambilFoto, hapusFoto, gambarFoto, unduhFoto, guntingPutih } from './foto.js';
@@ -21,6 +21,7 @@ import { pasangKartu, kartuSuara, kartuNarator, suaraSiap, suaraDisetujui, catat
 import { cocokkan, jejak } from './buku.js';
 import { layarBuku, catat, isiUsul } from './layarbuku.js';
 import { layarProduser, lihatDulu } from './produser.js';
+import { pasangPerintah } from './perintah.js';
 import { prewed, nyata, aksi, komposisi, tanpaWajah, NAMA_BABAK, urutanGambar, contohBaju, lamaPw } from './zaman.js';
 import { lamaFilm, lamaBabak } from './filmaksi.js';
 import { tulisZaman } from './prewed.js';
@@ -321,6 +322,12 @@ function bukaKosong(e, cek) {
 const keTahap = (e, n) => { if (n === null) lihatTahap.delete(e.id); else lihatTahap.set(e.id, n); gambarUlang(true); };
 pasangLangkah({ setujui: (p, e) => setujui(p, e), mintaCerita: (p, e) => mintaCerita(p, e), mintaIde: (p, e) => mintaIde(p, e), tombolGambar: (...x) => tombolGambar(...x), pilihFile: (...x) => pilihFile(...x), ke: keTahap, buka, segarkan: segarkanBilah, catatan: (k) => catatanGambar.get(k) || '', sekali: { info: infoSekali, jalan: sedangSekali, hentikan: hentikanSekali, bilah: bilahSekali } });
 pasangSekali({ mintaIde: (p, e) => mintaIde(p, e), mintaCerita: (p, e) => mintaCerita(p, e), gambarkan: (...x) => gambarkan(...x), sahkan: (p, e) => sahkan(p, e), segar: (p, e) => { if (location.hash === alamat(p, e)) gambarUlang(); }, galat, bekerja, batalkan: (e) => kerja.get(e.id)?.ctl.abort() });
+pasangPerintah({
+  bekerja, siapkanFilm, rancanganFilm, videoJadi,
+  revisi: (p, e, catatan) => { pergi(alamat(p, e)); mintaCerita(p, e, catatan); },
+  sekali: (p, e) => { pergi(alamat(p, e)); setTimeout(() => tanyaSekali({ p, e }), 80); },
+  mulaiIde: (p, ide) => { if (p?.templat) return keEpisodeBaru(p); pilihTujuan(p); Object.assign(draf, { poster: '', ide }); simpanDraf(); pergi('#/'); },
+});
 pasangSambung((r) => { if (r.jenis !== 'mulai') pergi(r.ke); else if (r.sekali) { pergi('#/'); setTimeout(() => layar.querySelector('#sekalijalan')?.click(), 60); } else if (mulaiIde(r.pakaiIde)) pergi('#/'); });
 pasangProyek({ bekerja, berhenti: (e) => { kerja.get(e.id)?.ctl.abort(); galat.delete(e.id); }, fotoAdegan, laguSisa, episodeBaru: keEpisodeBaru, gambarUlang: () => gambarUlang() });
 pasangRencana({ gambarUlang: () => gambarUlang(), mulai: (p, r) => mulaiRencana(p, r), siapa: siapaPenulis });

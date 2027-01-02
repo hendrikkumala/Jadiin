@@ -199,6 +199,7 @@ const teksUnggah = (e) => `${e.cerita.caption}\n${e.cerita.tagar.join(' ')}`.tri
 const videoKini = (p, e) => { const h = jadi.get(e.id); return h?.kunci === kunciVideo(p, e) ? h : null; };
 // Dipakai Sekali jalan.
 export const siapkanFilm = (p, e) => { e.film ||= filmAwal(p, e); };
+export const rancanganFilm = (p, e) => e.film || filmAwal(p, { ...e }); // tanpa menyimpannya di episode
 export const videoJadi = (p, e) => !!e.film && !!e.cerita && !!jadi.get(e.id) && !!videoKini(p, e);
 // Langkah berikutnya di tahap Video: siapkan video adegan (boleh dilewati), gabungkan, lalu simpan.
 export function langkahVideo(p, e) {
