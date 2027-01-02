@@ -180,13 +180,14 @@ function editor(layar, E, app) {
   function ukuran() { const [w, h] = ukuranPratinjau(E); main.ukuran(w, h); pasKanvas(); }
   function pasKanvas() { const a = tonton.clientWidth, b = tonton.clientHeight, s = Math.min(a / kanvas.width, b / kanvas.height); if (!(s > 0)) return; const k = tonton.firstChild; k.style.width = `${Math.floor(kanvas.width * s)}px`; k.style.height = `${Math.floor(kanvas.height * s)}px`; tandai(); }
   const terlihat = (x) => tampak(x, main.t), kotaknya = (j, x) => (j === 'atas' ? kotakAtas(E, x, kanvas.width, kanvas.height) : kotakTeks(x, kanvas.width, kanvas.height));
-  function tandai() { main.f.tetap = pil?.id || ''; const x = pil && ['atas', 'teks'].includes(pil.j) && itemOf(E, pil.j, pil.id), ya = !!x && !main.jalan && terlihat(x); bingkai.hidden = !ya; if (!ya) return; const k = kotaknya(pil.j, x), s = (n, total) => `${n / total * 100}%`; Object.assign(bingkai.style, { left: s(k.x, kanvas.width), top: s(k.y, kanvas.height), width: s(k.w, kanvas.width), height: s(k.h, kanvas.height) }); }
+  function tandai() { const x = pil && ['atas', 'teks'].includes(pil.j) && itemOf(E, pil.j, pil.id), ya = !!x && !main.jalan && terlihat(x); bingkai.hidden = !ya; if (!ya) return; const k = kotaknya(pil.j, x), s = (n, total) => `${n / total * 100}%`; Object.assign(bingkai.style, { left: s(k.x, kanvas.width), top: s(k.y, kanvas.height), width: s(k.w, kanvas.width), height: s(k.h, kanvas.height) }); }
   const jari = new Map(); let pegang = null;
   const titik = (e) => { const r = kanvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }, renggang = () => { const [a, b] = [...jari.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   tonton.addEventListener('pointerdown', (e) => {
     if (e.button) return; main.berhenti(); const p = titik(e); jari.set(e.pointerId, p); try { tonton.setPointerCapture(e.pointerId); } catch {}
     if (jari.size === 2 && pegang?.x) { pegang.cubit = renggang(); pegang.besar = pegang.x.besar; return; }
-    const ujung = e.target.closest('.ujungku'), X = p[0] * kanvas.width, Y = p[1] * kanvas.height, kena = (j) => [...E[j]].reverse().find((x) => { if (!terlihat(x)) return false; const k = kotaknya(j, x); return X > k.x - 12 && X < k.x + k.w + 12 && Y > k.y - 12 && Y < k.y + k.h + 12; });
+    // Di kotak yang kecil, titik putihnya menutupi tengah kotak: yang lebih dekat ke tengah berarti memindahkan.
+    const r = bingkai.getBoundingClientRect(), ujung = e.target.closest('.ujungku') && Math.hypot(e.clientX - r.right, e.clientY - r.bottom) < Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2), X = p[0] * kanvas.width, Y = p[1] * kanvas.height, kena = (j) => [...E[j]].reverse().find((x) => { if (!terlihat(x)) return false; const k = kotaknya(j, x); return X > k.x - 12 && X < k.x + k.w + 12 && Y > k.y - 12 && Y < k.y + k.h + 12; });
     let j = pil?.j, x = null; if (ujung) x = itemOf(E, j, pil.id); else for (const q of ['teks', 'atas']) { x = kena(q); if (x) { j = q; break; } } const baru = x && pil?.id !== x.id; if (baru) pilih(j, x.id, '');
     if (!x && pil?.j === 'utama') { x = itemOf(E, 'utama', pil.id); if (klipDi(E, main.t)?.k !== x) x = null; } pegang = { j, x, p, ujung: !!ujung, ax: x?.x, ay: x?.y, besar: x?.besar, geser: false, baru };
   });

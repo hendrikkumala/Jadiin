@@ -131,7 +131,7 @@ function lukisUtama(c, f, l, t, w, h) {
 export function kotakAtas(E, x, w, h) { const m = mediaOf(E, x), W = x.besar * w, H = x.sudut === 'lingkaran' ? W : W * (m?.h || 1) / (m?.w || 1); return { x: x.x * w - W / 2, y: x.y * h - H / 2, w: W, h: H }; }
 function lukisAtas(c, f, x, t, w, h) {
   const m = mediaOf(f.E, x), g = m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); if (!g) return;
-  const k = kotakAtas(f.E, x, w, h), u = f.tetap === x.id ? 1 : halus(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.3, x.lama / 3)), r = x.sudut === 'lingkaran' ? k.w / 2 : x.sudut === 'bulat' ? Math.min(k.w, k.h) * 0.09 : 0;
+  const k = kotakAtas(f.E, x, w, h), u = f.dijeda ? 1 : halus(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.3, x.lama / 3)), r = x.sudut === 'lingkaran' ? k.w / 2 : x.sudut === 'bulat' ? Math.min(k.w, k.h) * 0.09 : 0;
   c.save(); c.globalAlpha = x.bening * (x.masuk === 'pudar' ? u : 1); if (x.masuk === 'geser') c.translate((1 - u) * (x.x < 0.5 ? -(k.x + k.w) : w - k.x), 0);
   c.translate(k.x, k.y); if (r) { c.beginPath(); c.roundRect(0, 0, k.w, k.h, r); c.clip(); } else { c.beginPath(); c.rect(0, 0, k.w, k.h); c.clip(); }
   pasangGambar(c, g, k.w, k.h, TENANG); c.restore();
@@ -153,7 +153,7 @@ export function lukisEdit(c, f, t, w, h) {
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high'; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
   ef.reduce((isi, [, x]) => () => denganGerak(c, x, 1, t, w, h, isi), () => lukisUtama(c, f, l, t, w, h))();
   E.atas.forEach((x) => { if (tampak(x, t)) lukisAtas(c, f, x, t, w, h); });
-  for (const [x, y] of ef) lukisEfek(c, y, 1, t, w, h, KAGET.includes(x.efek) || f.tetap === x.id ? 1 : Math.max(0.02, halus(Math.min(t - x.mulai + 0.05, x.mulai + x.lama - t) / Math.min(0.5, x.lama / 3))));
+  for (const [x, y] of ef) lukisEfek(c, y, 1, t, w, h, KAGET.includes(x.efek) || f.dijeda ? 1 : Math.max(0.02, halus(Math.min(t - x.mulai + 0.05, x.mulai + x.lama - t) / Math.min(0.5, x.lama / 3))));
   E.teks.forEach((x) => { if (tampak(x, t)) lukisTeks(c, x, t, w, h); });
 }
 
@@ -230,8 +230,8 @@ export async function campur(f, dari, lama) {
 export function pemutar(E, k, kabar) {
   const c = k.getContext('2d', { alpha: false }), f = perkakas(E), elemen = new Map(); let t = 0, jalan = null, nomor = 0, ac = null, minta = 0, tutup = false;
   f.bingkai = (x) => { const e = elemen.get(x.id); return e && e.v.readyState > 1 && e.v.videoWidth ? e.v : null; };
-  // f.tetap = id layer yang sedang diatur: selama dijeda, ia tampil penuh walau baru akan muncul.
-  const lukis = () => { if (tutup) return; const diatur = f.tetap; if (jalan) f.tetap = ''; lukisEdit(c, f, t, k.width, k.height); f.tetap = diatur; }, segar = () => { if (!minta && !jalan) minta = requestAnimationFrame(() => { minta = 0; lukis(); }); };
+  // Selama dijeda, semua layer tampil penuh walau baru akan muncul, supaya tidak dikira hilang saat diatur.
+  const lukis = () => { if (tutup) return; f.dijeda = !jalan; lukisEdit(c, f, t, k.width, k.height); }, segar = () => { if (!minta && !jalan) minta = requestAnimationFrame(() => { minta = 0; lukis(); }); };
   const lepas = (e) => { e.batal = true; e.v.onseeked = e.v.onloadeddata = null; e.v.pause(); e.v.removeAttribute('src'); e.v.load(); };
   function bukaElemen(x, m) { const v = document.createElement('video'), e = { v, mau: null }; v.muted = true; v.playsInline = true; v.preload = 'auto'; elemen.set(x.id, e); v.onloadeddata = () => { if (e.mau !== null) cari(e, e.mau); segar(); }; v.onseeked = () => { if (e.lagi !== undefined) { const s = e.lagi; e.lagi = undefined; cari(e, s); } segar(); }; urlFoto(m.berkas).then((u) => { if (!e.batal && u) v.src = u; }); return e; }
   // Menggeser cepat hanya mencari tempat yang terakhir diminta.
