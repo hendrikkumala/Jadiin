@@ -4,7 +4,7 @@ Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Serah terima (2 Januari 2027)
-**Yang terbit** (`main`): web dan APK #23. **Yang belum terbit** (cabang `tampilan-baru`, sudah di-push; tes penuhnya sedang dijalankan saat ini ditulis):
+**Yang terbit** (`main`): web dan APK #23. **Yang belum terbit** (cabang `tampilan-baru`, sudah di-push; 168 dari 172 tes lulus di putaran penuh, empat sisanya lulus sesudah dibetulkan):
 1. Tiga fitur Ucapan: teks saja, foto tempat dan barang, lagu ulang tahun.
 2. Edit video: editor manual dengan garis waktu dan layer, sampai MP4.
 3. Produser yang mengedit lewat chat.
