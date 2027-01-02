@@ -7,6 +7,7 @@ import { bisaDengar, pendengar, biayaDengar, dengarkan } from './subtitle.js';
 import { HIDUP, POLA, MAKS_TITIK, keadaanDi, layerKini, jalurnya, aturLayer, titikDi, tambahTitik, buangTitik, pasangPola } from './geraklayer.js';
 import { warnaLatar } from './hijau.js';
 import { JEDA, ATUR_RAPI, rapikan, perluUcapan } from './rapikan.js';
+import { TEMPLAT, templatnya, pakaiTemplat, kurangBahan } from './templatedit.js';
 import { STIKER, ambilStiker, pasangStiker } from './stiker.js';
 import { garisWaktu, jam, NAMA_LAYER } from './garisedit.js';
 import { GAYA_TEKS, WARNA_TEKS, lukisPotong, muatTeks, warnaTeks } from './gayateks.js';
@@ -63,22 +64,27 @@ function depanEdit(layar, app) {
     if (!E) { mulai.disabled = false; pesan.className = 'salah'; pesan.textContent = salah; return; }
     if (layar.contains(mulai)) location.hash = `#/edit/${E.id}`;
   }), 'utama', { id: 'ed-mulai', disabled: !bisaBuat() });
+  const kartuTemplat = (t) => el('button', { type: 'button', 'data-templat': t.id, disabled: !bisaBuat(), onclick: () => pilihFile('video/*,image/*', true, async (files) => {
+    pesan.className = ''; const { E, salah } = await mulaiEdit(files, (x) => { pesan.textContent = x; }); if (!E) { pesan.className = 'salah'; pesan.textContent = salah; pesan.scrollIntoView({ block: 'center' }); return; } titipTemplat = { id: E.id, templat: t.id }; if (layar.contains(mulai)) location.hash = `#/edit/${E.id}`;
+  }) }, alat(t.ikon), el('span', {}, el('b', {}, t.nama), t.ket));
   const simpanFile = async (E, t) => { t.disabled = true; pesan.className = ''; try { const { blob } = await buatCadangan([], (x) => { pesan.textContent = x; }, [E]); await unduhBlob(blob, `jadiin-edit-${namaEdit(E).replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase().slice(0, 40)}.zip`); pesan.textContent = `Cadangan ${angka(blob.size / 1e6)} MB sudah dibuat${diApk ? ' di folder Download, map Jadiin' : ''}. Pulihkan dari halaman Proyek.`; } catch (x) { pesan.className = 'salah'; pesan.textContent = pesanGalat(x); } t.disabled = false; };
   layar.replaceChildren(el('section', { class: 'depanedit' }, el('header', {}, alat('rol'), el('div', {}, el('a', { class: 'balik', href: '#/' }, 'Kembali'), el('h1', {}, 'Edit video'), el('p', {}, 'Gabungkan videomu sendiri, lalu tambahkan lagu, suara, teks, dan efek. Kerjakan sendiri, atau suruh Produser lewat chat. Videonya diolah di perangkat ini, dan hanya dikirim ke AI kalau kamu yang memintanya.'), el('a', { class: 'tautan', href: '#/panduan/edit' }, 'Lihat caranya'))),
     el('div', { class: 'aksi' }, mulai), bisaBuat() ? el('p', { class: 'petunjuk' }, `Boleh beberapa file sekaligus. Hasilnya paling lama ${MAKS / 60} menit.`) : el('p', { class: 'salah' }, TIDAK_BISA), pesan,
+    el('div', { class: 'mulaitemplat' }, el('h2', {}, 'Atau mulai dari template'), el('p', {}, 'Pilih gayanya, lalu masukkan 5 sampai 10 video atau foto. Pergantiannya jatuh tepat di ketukan musik, gratis.'), el('div', { class: 'templatku' }, TEMPLAT.map(kartuTemplat))),
     daftar.length ? el('div', { class: 'daftaredit' }, el('h2', {}, 'Editanmu'), daftar.map((E) => { const c = tombol('Cadangkan', () => simpanFile(E, c), 'tautan', { 'aria-label': `Cadangkan ${namaEdit(E)}` }); return el('div', {}, barisEdit(E), el('div', { class: 'kecil' }, c, tombol('Hapus', () => tanyaDulu(`Hapus "${namaEdit(E)}" beserta salinan filenya di app? Video aslimu di galeri tidak ikut terhapus.`, 'Hapus', () => { hapusFoto(berkasEdit(E)); hapusEdit(E.id); hapusObrolanEdit(E); app.ulang(); }), 'tautan', { 'aria-label': `Hapus ${namaEdit(E)}` }))); })) : null));
 }
+let titipTemplat = null; // template yang dipilih di halaman daftar
 let titip = ''; // pesan dari halaman daftar untuk editor yang baru dibuka
 
 // ---------- Editor ----------
-const TAMBAH = [['produser', 'Produser', 'megafon'], ['rapi', 'Rapikan', 'sisir'], ['video', 'Video', 'klaper'], ['teks', 'Teks', 'huruf'], ['sub', 'Subtitle', 'takarir'], ['lagu', 'Lagu', 'piringan'], ['suara', 'Suara', 'mik'], ['atas', 'Di atas', 'bingkai'], ['stiker', 'Stiker', 'stiker'], ['efek', 'Efek', 'tongkat'], ['layar', 'Layar', 'bentuk']];
+const TAMBAH = [['produser', 'Produser', 'megafon'], ['rapi', 'Rapikan', 'sisir'], ['templat', 'Template', 'metronom'], ['video', 'Video', 'klaper'], ['teks', 'Teks', 'huruf'], ['sub', 'Subtitle', 'takarir'], ['lagu', 'Lagu', 'piringan'], ['suara', 'Suara', 'mik'], ['atas', 'Di atas', 'bingkai'], ['stiker', 'Stiker', 'stiker'], ['efek', 'Efek', 'tongkat'], ['layar', 'Layar', 'bentuk']];
 export function layarEdit(layar, id, app) { tutupEdit(); const E = id && ambilEdit(id); if (E) editor(layar, E, app); else { sapuHasil().catch(() => {}); depanEdit(layar, app); } }
 function editor(layar, E, app) {
   const kanvas = el('canvas', { role: 'img', 'aria-label': 'Pratinjau video' }), bingkai = el('div', { class: 'bingkaiku', hidden: true }, el('span', { class: 'ujungku' }), el('span', { class: 'putarku' })), jejak = el('div', { class: 'jejakku', hidden: true }), pandu = [el('i', { class: 'panduku tegak', hidden: true }), el('i', { class: 'panduku datar', hidden: true })], tonton = el('div', { class: 'tontonku' }, el('div', {}, kanvas, jejak, bingkai, pandu));
   const waktu = el('span', { class: 'waktuku' }), kabar = el('p', { class: 'kabarku', role: 'status' }), putar = tombol('Putar', () => (main.jalan ? main.berhenti() : main.putar()), 'putarvideo'); let pil = null, tab = 'video', lembar = '', cobaan = null, perekam = null, kerja = null, ctl = null, sesudah = 0, lama = 0, aktif = true, pipet = false;
   const lalu = [], nanti = []; let kini = foto(E);
   const beri = (t, salah = false) => { kabar.textContent = t; kabar.classList.toggle('salah', salah); clearTimeout(sesudah); if (t && !salah && !kerja) sesudah = setTimeout(() => { kabar.textContent = ''; }, 5000); };
-  const main = pemutar(E, kanvas, { detak: (t) => { garis.taruh(true); tulisWaktu(t); tandai(); }, berhenti: () => { putar.classList.remove('jeda'); putar.textContent = 'Putar'; tulisWaktu(main.t); garis.taruh(); tandai(); }, tunggu: (ya) => { clearTimeout(lama); if (ya) lama = setTimeout(() => beri('Menyiapkan suaranya.'), 600); else if (kabar.textContent === 'Menyiapkan suaranya.') beri(''); putar.classList.toggle('tunggu', ya); if (!ya && main) { putar.classList.add('jeda'); putar.textContent = 'Jeda'; } }, salah: (x) => { putar.classList.remove('jeda'); beri(pesanGalat(x), true); } });
+  const main = pemutar(E, kanvas, { detak: (t) => { garis.taruh(true); tulisWaktu(t); tandai(); }, berhenti: () => { putar.classList.remove('jeda'); putar.textContent = 'Putar'; tulisWaktu(main.t); garis.taruh(); tandai(); }, tunggu: (ya) => { clearTimeout(lama); if (ya) lama = setTimeout(() => { if (!kabar.textContent) beri('Menyiapkan suaranya.'); }, 600); else if (kabar.textContent === 'Menyiapkan suaranya.') beri(''); putar.classList.toggle('tunggu', ya); if (!ya && main) { putar.classList.add('jeda'); putar.textContent = 'Jeda'; } }, salah: (x) => { putar.classList.remove('jeda'); beri(pesanGalat(x), true); } });
   const tulisWaktu = (t) => { const f = Math.floor((t + 1e-4) * FPS) % FPS; waktu.replaceChildren(el('b', {}, jam(t)), el('small', {}, `f ${f}`), ` / ${jam(lamaEdit(E) + 0.02)}`); };
   const ke = (t, dariGaris = false) => { main.ke(t); tulisWaktu(main.t); if (!dariGaris) garis.taruh(); tandai(); };
   const garis = garisWaktu({ E, lebar: () => LEBAR.matches, waktu: () => main.t, ke, intip: (t) => { if (t === null) main.segar(); else { main.ke(t); tulisWaktu(t); } tandai(); }, pilihan: () => pil, pilih, selesaiUbah: () => { catat(); segarkan(true); }, berhenti: () => main.berhenti() });
@@ -121,6 +127,7 @@ function editor(layar, E, app) {
     teks: () => [el('p', {}, 'Tulisannya muncul di garis merah, lalu bisa digeser dengan jari.'), tombol('Tambah teks', tambahTulisan, 'biasa', { id: 'ek-teks' })],
     sub: isiSub,
     rapi: isiRapi,
+    templat: isiTemplat,
     stiker: () => [el('p', {}, 'Muncul di garis merah. Sesudah itu geser, besarkan, miringkan, atau beri gerak.'), el('div', { class: 'stikerku' }, STIKER.map(([v, n]) => el('button', { type: 'button', 'data-stiker': v, onclick: () => tambahStiker(v), ...sibuk() }, el('img', { src: `aset/stiker/${v}.webp`, alt: '', loading: 'lazy' }), n)))],
     lagu: () => { const x = E.lagu.find((y) => y.penuh) || E.lagu[0]; return [tombol('Masukkan lagu sendiri', () => tambahFile('audio/*', false, ([m]) => sesudahTambah('lagu', m.bunyi ? pasangLagu({ m }) : null)), 'biasa', sibuk()), daftarMedia((m) => m.jenis === 'suara' && m.detik > 8, (m) => ubah(() => sesudahTambah('lagu', pasangLagu({ m })))), el('h3', {}, 'Musik buatan app'), kisi(SUASANA, x?.musik || '', (v) => { ubah(() => sesudahTambah('lagu', pasangLagu({ musik: v }))); }), el('p', { class: 'petunjuk' }, 'Musik buatan app bebas dipakai di mana saja. Lagu orang lain bisa dibisukan oleh TikTok atau Instagram.')]; },
     suara: isiSuara,
@@ -180,6 +187,24 @@ function editor(layar, E, app) {
     try { if (perluUcapan(E, a)) { try { biaya = await dengarSemua(o); } catch (x) { gagalDengar = x.kind !== 'stop' && x.kind !== 'jaringan'; throw x; } } beri('Merapikan'); h = await rapikan(main.f, E, a, o); } catch (x) { salah = x; }
     kerja = null; if (!aktif) return; if (salah) { segarkan(true); beri(salah.kind === 'stop' ? '' : pesanGalat(salah), salah.kind !== 'stop'); return; }
     const r = await chat.usul('Rapikan videoku', h, biaya); if (!aktif) return; segarkan(true); if (r) { coba(r); beri(sebutRapi(h.rapi)); } else beri(h.rapi.ada ? 'Videonya sudah rapi, tidak ada yang perlu dibuang.' : 'Tidak terdengar orang bicara di videomu.', !h.rapi.ada);
+  }
+
+  // ---------- Template ----------
+  let templatku = { id: '', isian: {}, bunyi: false };
+  function isiTemplat() {
+    const t = templatnya(templatku.id); if (!t) return [el('p', {}, 'Semua potongannya disusun ulang dan berganti tepat di ketukan musik. Gratis, dan hasilnya kamu lihat dulu.'), el('div', { class: 'templatku' }, TEMPLAT.map((x) => el('button', { type: 'button', 'data-templat': x.id, onclick: () => { templatku = { ...templatku, id: x.id }; gambarPanel(); }, ...sibuk() }, alat(x.ikon), el('span', {}, el('b', {}, x.nama), x.ket))))];
+    const kurang = kurangBahan(E, t.id), lagu = E.lagu.find((x) => x.media), ganti = E.teks.length || E.atas.length || E.efek.length;
+    return [el('div', { class: 'judultemplat' }, el('h3', {}, t.nama), tombol('Ganti template', () => { templatku = { ...templatku, id: '' }; gambarPanel(); }, 'tautan', sibuk())),
+      t.kolom.map(([k, n, contoh]) => el('div', { class: 'kolomku' }, el('label', { for: `ek-t-${k}` }, n), el('input', { id: `ek-t-${k}`, maxlength: 80, autocomplete: 'off', value: templatku.isian[k] || '', placeholder: contoh, oninput: (e) => { templatku.isian = { ...templatku.isian, [k]: e.target.value }; }, ...sibuk() }))),
+      kurang ? el('p', {}, kurang, ' Tambahkan dulu lewat alat Video.') : null, tombol('Pasang template', templatkan, 'biasa', { id: 'ek-templat', disabled: !!kerja || !!kurang }),
+      el('label', { class: 'saklarku' }, el('input', { type: 'checkbox', checked: templatku.bunyi, onchange: (e) => { templatku.bunyi = e.target.checked; }, ...sibuk() }), el('span', {}, 'Suara asli videonya tetap terdengar')),
+      el('p', { class: 'petunjuk' }, `Kolom yang kosong tidak ditulis di layar. ${lagu ? 'Lagumu tetap dipakai, dan potongannya mengikuti iramanya.' : 'Musiknya buatan app. Mau lagu sendiri? Masukkan dulu lewat alat Lagu.'}${ganti ? ' Teks, stiker, dan efek yang sekarang dilepas, tapi bisa dikembalikan dengan Batal.' : ''}`)];
+  }
+  async function templatkan() {
+    if (cobaan) coba(null); main.berhenti(); const { id, isian, bunyi } = templatku; kerja = 'templat'; gambarPanel(); beri('Menyusun potongannya'); let h = null, salah = null;
+    try { h = await pakaiTemplat(main.f, E, id, isian, { bunyi, stiker: id === 'jualan' && isian.harga?.trim() ? await ambilStiker(E, 'persen').catch(() => null) : null }); if (aktif) await main.f.muat(); } catch (x) { salah = x; }
+    kerja = null; if (!aktif) return; if (salah || !h) { segarkan(true); beri(salah ? pesanGalat(salah) : 'Masukkan dulu video atau fotonya.', true); return; }
+    const r = await chat.usul(`Pakai template ${templatnya(id).nama}`, h); if (!aktif) return; segarkan(true); if (r) { coba(r); beri(`Template ${templatnya(id).nama}. ${h.pas ? `${h.pas} pergantiannya jatuh di ketukan.` : 'Cocok? Ketuk "Pakai ini".'}`); } else beri('Susunannya sudah seperti template ini.');
   }
 
   // Kotak untuk membetulkan kalimat. Yang diketik langsung terlihat, dan kotak lain tetap bisa diketuk setelahnya.
@@ -359,6 +384,6 @@ function editor(layar, E, app) {
   };
   document.addEventListener('keydown', tekan);
   hidup = () => { aktif = false; if (cobaan) { cobaan = null; pasangIsi(kini); } chat.tutup(); ctl?.abort(); if (perekam) { perekam = null; selesaiRekam().catch(() => {}); } clearTimeout(sesudah); clearTimeout(lama); document.removeEventListener('keydown', tekan); LEBAR.removeEventListener('change', bangun); amat.disconnect(); garis.tutup(); main.tutup(); layar.querySelectorAll('dialog.hasilku[open]').forEach((d) => { kerja = null; d.close(); }); };
-  document.title = `${namaEdit(E)} - Jadiin`; layar.replaceChildren(akar); ukuran(); bangun(); tombolRiwayat(); tulisWaktu(0); const mau = ambilTitipan(E.id); if (mau) { tab = 'produser'; if (!LEBAR.matches) lembar = 'produser'; gambarPanel(); }
+  document.title = `${namaEdit(E)} - Jadiin`; layar.replaceChildren(akar); ukuran(); bangun(); tombolRiwayat(); tulisWaktu(0); if (titipTemplat?.id === E.id) { templatku.id = titipTemplat.templat; tab = 'templat'; if (!LEBAR.matches) lembar = 'templat'; gambarPanel(); } titipTemplat = null; const mau = ambilTitipan(E.id); if (mau) { tab = 'produser'; if (!LEBAR.matches) lembar = 'produser'; gambarPanel(); }
   main.muat().then(() => { if (!aktif) return; segarkan(); if (mau?.q) chat.kirim(mau.q); }); if (titip) { beri(titip, true); titip = ''; }
 }

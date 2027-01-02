@@ -15,6 +15,7 @@ import { bisaDengar, pendengar, biayaDengar } from './subtitle.js';
 import { warnaLatar } from './hijau.js';
 import { ambilStiker } from './stiker.js';
 import { ketukanEdit } from './irama.js';
+import { TEMPLAT, mauTemplat, pakaiTemplat, kurangBahan } from './templatedit.js';
 import { mauRapi, rapikan, perluUcapan } from './rapikan.js';
 import { foto, pulih, simpanEdit, lamaUtama, lamaEdit } from './editan.js';
 import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, mauSubtitle, stikerDiminta, sebutRapi, jam } from './rancangedit.js';
@@ -127,6 +128,8 @@ PERMINTAAN PENGGUNA: <<<${rapi(q)}>>>`, SKEMA_EDIT, { ...o, suhu: 0.3, pikir: 'm
   }
   // Mengerjakan permintaannya: yang jelas tanpa AI, sisanya dengan AI. tuli = pengguna tidak mengizinkan suaranya didengarkan.
   async function lanjut(q, tuli = false) {
+    const tm = mauTemplat(q); if (tm && !tm.id) { tambah({ dari: 'produser', teks: `Ada ${TEMPLAT.length} template: ${TEMPLAT.map((t) => t.nama).join(', ')}. Tulis misalnya "pakai template liburan judul Pagi di Bromo".` }); return; }
+    if (tm) { const salah = kurangBahan(E, tm.id); if (salah) { tambah({ dari: 'produser', teks: `${salah} Tambahkan dulu lewat alat Video.` }); return; } sibukkan('Sedang kususun'); try { const { W } = bahan(), z = await pakaiTemplat(h.f, W, tm.id, tm.isian, { stiker: tm.id === 'jualan' && tm.isian.harga ? await ambilStiker(E, 'persen').catch(() => null) : null }); await rampung(W, { ...z, jawaban: kataTemplat(z), narator: [], target: 0, irama: false }, q); } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q }); } return; }
     const rp = mauRapi(q); if (rp) { await rapikanku(q, rp, tuli); return; }
     const { W, narator } = bahan(), t = tebakEdit(W, q); if (tuli && t && mauSubtitle(q) === true) { tambah({ dari: 'produser', teks: 'Oke, tidak kudengarkan. Tanpa itu subtitlenya belum bisa dibuat, tapi tulisannya bisa kamu ketik sendiri lewat alat Teks.' }); return; }
     if (t) { const biaya = dulu; dulu = 0; sibukkan('Sedang kususun'); await rampung(W, { ...t, narator }, q, biaya); return; }
@@ -144,8 +147,9 @@ PERMINTAAN PENGGUNA: <<<${rapi(q)}>>>`, SKEMA_EDIT, { ...o, suhu: 0.3, pikir: 'm
     } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: x.kind === 'key' }); }
   }
   const kataRapi = (x) => (!x.ada ? 'Tidak terdengar orang bicara di videonya.' : x.hemat < 0.05 && !x.dekat ? '' : `${sebutRapi(x)} Putar dulu, lalu pakai kalau sudah pas.`);
-  // Dari alat "Rapikan": hasilnya jadi rancangan biasa di sini. Hasil: rancangannya, atau null kalau tidak ada yang berubah.
-  async function usul(q, z, biaya) { const W = { ...E }; if (kerja) return null; tambah({ dari: 'kamu', teks: q }); sibukkan('Merapikan'); await rampung(W, { ...z, jawaban: kataRapi(z.rapi), narator: [], target: 0, irama: false }, q, biaya); const x = chat.at(-1); return x?.r && berlaku(x) ? x.r : null; }
+  const kataTemplat = (z) => `Ini template ${z.templat}${z.pas ? ', tiap pergantiannya jatuh di ketukan musik' : ''}. Tulisannya bisa diubah di alat Template, atau tulis di sini.`;
+  // Dari alat "Rapikan" dan "Template": hasilnya jadi rancangan biasa di sini. Hasil: rancangannya, atau null kalau tidak ada yang berubah.
+  async function usul(q, z, biaya = 0) { const W = { ...E }; if (kerja) return null; tambah({ dari: 'kamu', teks: q }); sibukkan('Merapikan'); await rampung(W, { ...z, jawaban: z.rapi ? kataRapi(z.rapi) : kataTemplat(z), narator: [], target: 0, irama: false }, q, biaya); const x = chat.at(-1); return x?.r && berlaku(x) ? x.r : null; }
   async function mintaIzin(q, media, biaya) {
     if (!(await bisaLihat())) { tambah({ dari: 'produser', teks: `Untuk ini aku perlu melihat isi videonya. ${TIDAK_LIHAT()} Atau sebutkan detiknya, misalnya "ambil detik 20 sampai 35 dari video kedua".`, tim: true, biaya }); return; }
     const m = modelPeran('pemeriksa'), v = media.filter((x) => x.jenis === 'video').length, s = media.length - v;
