@@ -19,6 +19,7 @@ const baca = () => { try { return JSON.parse(localStorage.getItem(TITIP)) || {};
 const tulis = (o) => { try { if (Object.keys(o).length) localStorage.setItem(TITIP, JSON.stringify(o)); else localStorage.removeItem(TITIP); } catch {} };
 export async function titipFoto(file, sisi) { const id = await simpanFoto(file, sisi); tulis({ ...baca(), [id]: Date.now() }); return id; } // disimpan ulang sebagai JPG, jadi lokasi dan data kameranya ikut hilang
 export async function titipBerkas(blob) { const id = await simpanBerkas(blob); tulis({ ...baca(), [id]: Date.now() }); return id; } // video dari pengguna, disimpan apa adanya
+export const titipkan = (ids) => { const o = baca(); ids.filter(Boolean).forEach((id) => { o[id] = Date.now(); }); tulis(o); }; // file yang sudah disimpan sendiri
 export const lunas = (ids) => { const o = baca(); ids.forEach((id) => { delete o[id]; }); tulis(o); };
 export const buangTitipan = (ids) => { lunas(ids); return hapusFoto(ids); };
 export const masihTitip = (ids) => { const o = baca(); return ids.filter((id) => o[id]); };

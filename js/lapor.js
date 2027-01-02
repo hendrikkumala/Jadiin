@@ -29,7 +29,7 @@ addEventListener('unhandledrejection', (x) => catatGalat(x.reason));
 const warn = console.warn; console.warn = (...l) => { l.forEach((x) => { if (x instanceof Error) catatGalat(x); }); warn.apply(console, l); };
 
 // ---------- Keterangan ----------
-const LAYAR = { '': 'Halaman depan', p: 'Halaman proyek', proyek: 'Daftar proyek', tim: 'Tim & provider', tanya: 'Produser', panduan: 'Panduan', sambung: 'Menyambungkan AI', contoh: 'Contoh hasil', prewed: 'Formulir Prewedding', momen: 'Formulir Ucapan & momen', iklan: 'Formulir Iklan produk', edukasi: 'Formulir Edukasi & sejarah', ulas: 'Formulir Review & banding', edit: 'Edit video', naskah: 'Naskah sendiri', privasi: 'Privasi', aturan: 'Aturan pakai', lapor: 'Lapor masalah' };
+const LAYAR = { '': 'Halaman depan', p: 'Halaman proyek', proyek: 'Daftar proyek', tim: 'Tim & provider', tanya: 'Produser', panduan: 'Panduan', sambung: 'Menyambungkan AI', contoh: 'Contoh hasil', prewed: 'Formulir Prewedding', momen: 'Formulir Ucapan & momen', iklan: 'Formulir Iklan produk', edukasi: 'Formulir Edukasi & sejarah', ulas: 'Formulir Review & banding', edit: 'Edit video', naskah: 'Naskah sendiri', ppt: 'Presentasi', privasi: 'Privasi', aturan: 'Aturan pakai', lapor: 'Lapor masalah' };
 const jenisnya = (p, e) => (prewed(e) ? `Prewedding ${aksi(e) ? 'Aksi romantis' : nyata(p) ? 'Film realistis' : 'Kartun'}${komposisi(e) ? ', Komposisi film' : ''}` : e.iklan ? 'Iklan produk' : e.edu ? 'Edukasi & sejarah' : e.ulas ? 'Review & banding' : e.momen ? p.templat === 'prewedding' ? 'Prewedding, kisah sendiri' : 'Ucapan & momen' : 'Cerita');
 // Hanya jenis video dan tahapnya. Judul dan nama tokoh tidak disebut.
 export function tempatnya(hash) {

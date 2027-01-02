@@ -10,6 +10,7 @@ import { JEDA, ATUR_RAPI, rapikan, perluUcapan } from './rapikan.js';
 import { TEMPLAT, templatnya, pakaiTemplat, kurangBahan } from './templatedit.js';
 import { LAMA_SHORT, BANYAK, MIN_SUMBER, pilihBagian, buatShort } from './shortedit.js';
 import { modelPeran } from './otak.js';
+import { bisaDiisi, namaIsi, isiBuatan } from './kartubuatan.js';
 import { STIKER, ambilStiker, pasangStiker } from './stiker.js';
 import { garisWaktu, jam, NAMA_LAYER } from './garisedit.js';
 import { GAYA_TEKS, WARNA_TEKS, lukisPotong, muatTeks, warnaTeks } from './gayateks.js';
@@ -18,10 +19,11 @@ import { SUASANA } from './musik.js';
 import { FILTER } from './filmiklan.js';
 import { KAMERA } from './kamera.js';
 import { BENTUK, ukuranPratinjau } from './bentuk.js';
-import { potongTeks, jadwalSuara, ukurSuara, bacaSuara, bisaBuat, TIDAK_BISA } from './film.js';
-import { suarakan, otomatis, pilihanSuara, mesin, mulaiRekam, selesaiRekam, suaraProyek } from './narator.js';
+import { potongTeks, bisaBuat, TIDAK_BISA } from './film.js';
+import { otomatis, mesin, mulaiRekam, selesaiRekam } from './narator.js';
+import { naratorEdit, buatSuaraEdit } from './suaraedit.js';
 import { KATEGORI, tersambung } from './provider.js';
-import { urlFoto, hapusFoto, unduhBlob, simpanBerkas } from './foto.js';
+import { urlFoto, hapusFoto, unduhBlob } from './foto.js';
 import { buatCadangan } from './cadangan.js';
 import { chatEdit, ambilTitipan, hapusObrolanEdit, sidik } from './chatedit.js';
 import { sebutRapi } from './rancangedit.js';
@@ -76,7 +78,8 @@ function depanEdit(layar, app) {
     daftar.length ? el('div', { class: 'daftaredit' }, el('h2', {}, 'Editanmu'), daftar.map((E) => { const c = tombol('Cadangkan', () => simpanFile(E, c), 'tautan', { 'aria-label': `Cadangkan ${namaEdit(E)}` }); return el('div', {}, barisEdit(E), el('div', { class: 'kecil' }, c, tombol('Hapus', () => tanyaDulu(`Hapus "${namaEdit(E)}" beserta salinan filenya di app? Video aslimu di galeri tidak ikut terhapus.`, 'Hapus', () => { hapusFoto(berkasLepas(E)); hapusEdit(E.id); hapusObrolanEdit(E); app.ulang(); }), 'tautan', { 'aria-label': `Hapus ${namaEdit(E)}` }))); })) : null));
 }
 let titipTemplat = null; // template yang dipilih di halaman daftar
-let titip = ''; // pesan dari halaman daftar untuk editor yang baru dibuka
+let titip = '', titipBaik = ''; // pesan dari halaman lain untuk editor yang baru dibuka: kesalahan, dan kabar biasa
+export const beriPesanEdit = (t) => { titipBaik = t; };
 
 // ---------- Editor ----------
 const TAMBAH = [['produser', 'Produser', 'megafon'], ['rapi', 'Rapikan', 'sisir'], ['templat', 'Template', 'metronom'], ['video', 'Video', 'klaper'], ['teks', 'Teks', 'huruf'], ['sub', 'Subtitle', 'takarir'], ['lagu', 'Lagu', 'piringan'], ['suara', 'Suara', 'mik'], ['atas', 'Di atas', 'bingkai'], ['stiker', 'Stiker', 'stiker'], ['efek', 'Efek', 'tongkat'], ['short', 'Jadi short', 'potonganrol'], ['layar', 'Layar', 'bentuk']];
@@ -121,7 +124,7 @@ function editor(layar, E, app) {
 
   // ---------- Isi tiap alat tambah ----------
   const sibuk = () => (kerja ? { disabled: true } : {});
-  const daftarMedia = (ya, f, hapus) => { const l = E.media.filter((m) => !m.stiker && ya(m)); return l.length ? el('ul', { class: 'mediaku' }, l.map((m) => { const pakai = ['utama', 'atas', 'suara', 'lagu'].some((j) => E[j].some((x) => x.media === m.id)), g = el('span', { class: m.strip ? 'cuplikku' : 'cuplikku polos' }, m.strip ? null : alat('piringan')); if (m.strip) pasangCuplik(g, m, 88, 84); return el('li', {}, el('button', { type: 'button', onclick: () => f(m), ...sibuk() }, g, el('span', {}, m.nama), el('small', {}, m.detik ? jam(m.detik) : 'Foto')), hapus && !pakai ? tombol('Hapus', () => { E.media = E.media.filter((x) => x !== m); hapusFoto(berkasLepas(E, [m.berkas, m.strip?.id])); lalu.length = nanti.length = 0; simpanEdit(E); tombolRiwayat(); segarkan(true); }, 'tautan', { 'aria-label': `Hapus ${m.nama} dari daftar` }) : null); })) : null; };
+  const daftarMedia = (ya, f, hapus) => { const l = E.media.filter((m) => !m.stiker && !m.buat && ya(m)); return l.length ? el('ul', { class: 'mediaku' }, l.map((m) => { const pakai = ['utama', 'atas', 'suara', 'lagu'].some((j) => E[j].some((x) => x.media === m.id)), g = el('span', { class: m.strip ? 'cuplikku' : 'cuplikku polos' }, m.strip ? null : alat('piringan')); if (m.strip) pasangCuplik(g, m, 88, 84); return el('li', {}, el('button', { type: 'button', onclick: () => f(m), ...sibuk() }, g, el('span', {}, m.nama), el('small', {}, m.detik ? jam(m.detik) : 'Foto')), hapus && !pakai ? tombol('Hapus', () => { E.media = E.media.filter((x) => x !== m); hapusFoto(berkasLepas(E, [m.berkas, m.strip?.id])); lalu.length = nanti.length = 0; simpanEdit(E); tombolRiwayat(); segarkan(true); }, 'tautan', { 'aria-label': `Hapus ${m.nama} dari daftar` }) : null); })) : null; };
   const ISI = {
     produser: () => [chat.akar],
     video: () => [el('p', {}, 'Ditambahkan di ujung video. Urutannya bisa diubah di garis waktu.'), tombol('Masukkan video atau foto', () => tambahFile('video/*,image/*', true, tambahVideo), 'biasa', { id: 'ek-file', ...sibuk() }), daftarMedia((m) => m.jenis !== 'suara', (m) => ubah(() => tambahVideo([m])), true), el('p', { class: 'petunjuk' }, `Filenya tetap di perangkat ini. Lama videonya ${jam(lamaUtama(E))} dari paling lama ${MAKS / 60} menit.${lamaUtama(E) > WAJAR ? ` Lebih dari ${WAJAR / 60} menit butuh HP yang kuat dan ruang kosong yang cukup.` : ''}`)],
@@ -247,7 +250,7 @@ function editor(layar, E, app) {
   }
 
   // Suara: rekam, file, atau dibacakan narator AI.
-  const naratorku = () => ({ id: E.id, nama: E.nama, jenis: 'inspiratif', tokoh: [], episode: [], suara: {}, narator: E.bicara?.narator }); let bacaan = '', tulisJuga = true;
+  const naratorku = () => naratorEdit(E); let bacaan = '', tulisJuga = true;
   function isiSuara() {
     const p = naratorku(), ai = otomatis(p), m = mesin(), t = el('textarea', { id: 'ek-baca', rows: 2, maxlength: 600, value: bacaan, placeholder: 'Malamnya, kami naik perahu ke tengah laut.', oninput: () => { bacaan = t.value; tumbuh(t); } });
     return [el('p', {}, 'Masuk mulai dari garis merah. Lagunya mengecil sendiri selama suara ini terdengar.'), el('div', { class: 'aksi' }, tombol(perekam ? 'Selesai merekam' : 'Rekam suaraku', rekam, perekam ? 'biasa rekam' : 'biasa', { id: 'ek-rekam', ...sibuk() }), tombol('Masukkan file', () => tambahFile('audio/*', false, ([x]) => sesudahTambah('suara', x.bunyi ? tambahSuara(E, x, sekarang()) : null)), 'biasa', sibuk())),
@@ -257,12 +260,7 @@ function editor(layar, E, app) {
     if (perekam) { const { t } = perekam; perekam = null; gambarPanel(); const b = await selesaiRekam(); if (!b) return; kerja = 'file'; try { const no = E.media.filter((m) => /^Rekaman \d+$/.test(m.nama)).length + 1, m = await bacaMedia(new File([b], `Rekaman ${no}.${/mp4/.test(b.type) ? 'm4a' : 'webm'}`, { type: b.type.replace('video/', 'audio/') || 'audio/webm' })); E.media.push(m); kerja = null; ubah(() => sesudahTambah('suara', tambahSuara(E, m, t))); beri('Rekamannya sudah masuk.'); } catch (x) { kerja = null; segarkan(true); beri(pesanGalat(x), true); } return; }
     main.berhenti(); try { await mulaiRekam(); perekam = { t: sekarang() }; beri('Sedang merekam. Bicara saja, lalu ketuk Selesai merekam.'); } catch (x) { beri(pesanGalat(x), true); } gambarPanel();
   }
-  // Satu kalimat jadi suara: { m: media, kata, biaya }. Suara naratornya sama di seluruh editan ini.
-  async function buatSuara(teks, { signal, kabar }) {
-    const p = naratorku(); await pilihanSuara(p); const h = await suarakan(p, teks, { signal, kabar }), m = { ...await bacaMedia(new File([h.blob], `${teks.slice(0, 40)}.${/wav/.test(h.blob.type) ? 'wav' : 'mp3'}`, { type: h.blob.type || 'audio/mpeg' })), nama: teks.slice(0, 50) }, n = suaraProyek(p); E.media.push(m);
-    n.tetap = true; if (n.butuhAcuan && !n.acuan) n.acuan = { id: await simpanBerkas(h.blob), teks }; E.bicara = { narator: n };
-    const buf = await bacaSuara(h.blob); return { m, kata: jadwalSuara(teks, h.kata, buf, ukurSuara(buf)), biaya: h.biaya || 0 };
-  }
+  const buatSuara = (teks, o) => buatSuaraEdit(E, teks, o); // satu kalimat jadi suara: { m: media, kata, biaya }. Suara naratornya sama di seluruh editan ini.
   function pasangSuara({ m, kata }, di, tulis) {
     const x = tambahSuara(E, m, di); if (tulis) potongTeks(kata).forEach((l, i, semua) => { const a = Math.max(0, l[0].dari - 0.06), z = Math.min(semua[i + 1]?.[0].dari - 0.06 || Infinity, l.at(-1).sampai + 0.35); tambahTeks(E, di + a, l.map((k) => k.teks).join(' '), { lama: z - a, kata: true, waktu: l.map((k) => [k.dari - a, k.sampai - a]), ...(E.bentuk && { y: 0.84 }) }); }); return x;
   }
@@ -305,14 +303,15 @@ function editor(layar, E, app) {
     // Gerak: siap pakai, berulang, atau dari titik ke titik. Bendanya dipindahkan di garis merah yang lain = titik baru tercatat sendiri.
     const gerak = ['gerak', 'Gerak', 'jejak', () => { const kini = titikDi(x, d()), l = x.jalur || []; return [kisi([['', 'Tanpa gerak'], ...POLA], x.jalur ? null : x.pola || '', (v) => ubah(() => pasangPola(x, v, d()))), el('h3', {}, 'Terus bergerak'), kisi(HIDUP, x.hidup || '', (v) => ubah(() => { if (v) x.hidup = v; else delete x.hidup; })), el('h3', {}, 'Titik gerak'), el('p', {}, l.length ? 'Geser garis merahnya, lalu pindahkan, besarkan, atau miringkan bendanya. Titiknya tercatat sendiri.' : 'Tandai tempatnya sekarang, geser garis merahnya, lalu pindahkan bendanya. Di antara dua titik, ia bergerak sendiri.'), l.length ? el('div', { class: 'deretitik' }, l.map((k) => tombol(`${angka(k.t)} dtk`, () => { main.berhenti(); ke(x.mulai + jepit(k.t, 0, x.lama - 0.01)); gambarPanel(); }, 'biasa', { 'aria-pressed': String(k === kini) }))) : null, el('div', { class: 'aksi' }, kini ? tombol('Hapus titik ini', () => ubah(() => buangTitik(x, d()))) : tombol('Tambah titik di sini', () => ubah(() => tambahTitik(x, d())), 'biasa', { id: 'ek-titik', disabled: l.length >= MAKS_TITIK }))]; }];
     const gayanya = ['gaya', 'Gaya', 'huruf', () => [el('div', { class: 'kisiku gayaku' }, GAYA_TEKS.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(v === x.gaya), onclick: () => ubah(() => { x.gaya = v; }) }, contohTeks(v, x.warna), n))), el('div', { class: 'warnaku', role: 'group', 'aria-label': 'Warna' }, WARNA_TEKS.map(([v, n]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(v === x.warna), onclick: () => ubah(() => { x.warna = v; }) }); b.style.backgroundColor = warnaTeks({ warnaTeks: v }); return b; }))]];
+    const isinya = bisaDiisi(m) && ['isi', namaIsi(m), { papan: 'pensil', latar: 'latar', pembawa: 'manekin' }[m.buat.apa], () => isiBuatan({ E, x, j, ubah, langsung, catat, simpan: () => { kini = foto(E); simpanEdit(E); }, layar: { w: kanvas.width, h: kanvas.height }, gambarPanel })];
     if (j === 'sub') return [['nyala', x.nyala ? 'Matikan' : 'Nyalakan', 'takarir', null, () => { ubah(() => { x.nyala = !x.nyala; }); beri(x.nyala ? 'Subtitle dinyalakan.' : 'Subtitle disembunyikan. Tulisannya tetap disimpan.'); }], gayanya, ['ukur', 'Ukuran', 'bentuk', () => [geseran('Besar tulisan', x.besar, [0.5, 2, 0.05], persen, (v) => { x.besar = v; }), geseran('Tingginya di layar', 1 - x.y, [0.06, 0.94, 0.01], persen, (v) => { x.y = 1 - v; }), x.gaya === 'satu' ? null : segmen('Kata yang diucapkan', 'katasub', [[true, 'Menyala'], [false, 'Biasa']], x.kata, (v) => { x.kata = v; }), el('p', { class: 'petunjuk' }, 'Bisa juga digeser langsung di pratinjau.')]], ['kalimat', 'Kalimat', 'pensil', isiKalimat], aksiBuang];
-    if (j === 'utama') return [aksiBelah, laju, m?.bunyi && keras,
+    if (j === 'utama') return [isinya, aksiBelah, laju, m?.bunyi && keras,
       ['letak', 'Letak', 'bingkai', () => [segmen('Tampil', 'pas', [['isi', 'Penuh layar'], ['muat', 'Utuh']], x.pas, (v) => { x.pas = v; }), geseran('Besar', x.besar, [0.5, 3, 0.05], persen, (v) => { x.besar = v; }), el('div', { class: 'aksi' }, tombol('Putar 90 derajat', () => ubah(() => { x.putar = (x.putar + 90) % 360; })), tombol('Kembalikan', () => ubah(() => Object.assign(x, { besar: 1, x: 0, y: 0, putar: 0 })))), el('p', { class: 'petunjuk' }, 'Gambarnya juga bisa digeser langsung di pratinjau.')]],
       ['filter', 'Filter', 'lensa', () => [segmen('Filter', 'filter', [['', 'Tanpa'], ...FILTER.filter(([v]) => v !== 'tanpa').map(([v, n]) => [v, n.split(' ')[0]])], x.filter, (v) => { x.filter = v; }), E.utama.length > 1 ? tombol('Pakai untuk semua video', () => ubah(() => E.utama.forEach((k) => { k.filter = x.filter; })), 'tautan') : null]],
       ['kamera', 'Kamera', 'kamera', () => [el('p', {}, 'Gerakannya ditambahkan app. Paling terasa di foto.'), kisi(KAMERA, x.kamera, (v) => ubah(() => { x.kamera = v; }))]],
       i > 0 && ['sambung', 'Sambungan', 'sambungan', () => [el('p', {}, `Dari "${mediaOf(E, E.utama[i - 1])?.nama || 'sebelumnya'}" ke "${m?.nama || 'ini'}".`), segmen('Caranya', 'sambung', SAMBUNG, x.sambung, (v) => { x.sambung = v; }), E.utama.length > 2 ? tombol('Pakai untuk semua sambungan', () => ubah(() => E.utama.slice(1).forEach((k) => { k.sambung = x.sambung; })), 'tautan') : null]],
       E.utama.length > 1 && ['urut', 'Urutan', 'rambu', () => [el('p', {}, `Urutan ${i + 1} dari ${E.utama.length}. Di garis waktu, potongan yang dipilih juga bisa ditahan dan digeser.`), el('div', { class: 'aksi' }, tombol('Lebih awal', () => { ubah(() => urutkan(E, id, i - 1)); ke(mulaiItem(E, j, x) + 0.01); }, 'biasa', { disabled: i < 1 }), tombol('Lebih akhir', () => { ubah(() => urutkan(E, id, i + 1)); ke(mulaiItem(E, j, x) + 0.01); }, 'biasa', { disabled: i >= E.utama.length - 1 }))]], aksiSalin, aksiBuang].filter(Boolean);
-    if (j === 'atas') return [['letak', 'Letak', 'bingkai', () => [geserNilai('Besar', 'besar', [0.1, 1.5, 0.01], persen), miring(), geserNilai('Kejelasan', 'bening', [0.1, 1, 0.05], persen), m?.stiker || x.hijau ? null : segmen('Sudutnya', 'sudut', SUDUT, x.sudut, (v) => { x.sudut = v; }), el('p', { class: 'petunjuk' }, 'Geser langsung di pratinjau. Titik putih di pojok membesarkan, yang di atas memiringkan.')]], gerak, m && !m.stiker && ['latar', 'Hapus latar', 'latar', () => isiLatar(x)], ['masuk', 'Masuknya', 'sambungan', () => [segmen('Muncul dan hilang', 'masuk', MASUK, x.masuk, (v) => { x.masuk = v; })]], aksiBelah, laju, m?.bunyi && keras, aksiSalin, aksiBuang].filter(Boolean);
+    if (j === 'atas') return [isinya, ['letak', 'Letak', 'bingkai', () => [geserNilai('Besar', 'besar', [0.1, 1.5, 0.01], persen), miring(), geserNilai('Kejelasan', 'bening', [0.1, 1, 0.05], persen), m?.stiker || x.hijau || isinya ? null : segmen('Sudutnya', 'sudut', SUDUT, x.sudut, (v) => { x.sudut = v; }), el('p', { class: 'petunjuk' }, 'Geser langsung di pratinjau. Titik putih di pojok membesarkan, yang di atas memiringkan.')]], gerak, m && !m.stiker && !isinya && ['latar', 'Hapus latar', 'latar', () => isiLatar(x)], ['masuk', 'Masuknya', 'sambungan', () => [segmen('Muncul dan hilang', 'masuk', MASUK, x.masuk, (v) => { x.masuk = v; })]], aksiBelah, laju, m?.bunyi && keras, aksiSalin, aksiBuang].filter(Boolean);
     if (j === 'teks') return [['tulis', 'Tulisan', 'pensil', () => { const a = el('textarea', { id: 'ek-isi', rows: 2, maxlength: 300, value: x.isi, oninput: () => { main.berhenti(); x.isi = a.value; delete x.waktu; tumbuh(a); langsung(); }, onchange: catat }); return [el('label', { for: 'ek-isi', class: 'sr' }, 'Isi tulisan'), a]; }],
       gayanya, ['ukur', 'Ukuran', 'bentuk', () => [geserNilai('Besar tulisan', 'besar', [0.5, 2.5, 0.05], persen), miring(), x.gaya === 'satu' ? null : segmen('Munculnya', 'kata', [[false, 'Sekaligus'], [true, 'Kata per kata']], x.kata, (v) => { x.kata = v; if (!v) delete x.waktu; }), el('p', { class: 'petunjuk' }, 'Geser tulisannya langsung di pratinjau.')]], gerak, aksiBelah, aksiSalin, aksiBuang];
     if (j === 'suara') return [keras, aksiBelah, ['panjang', 'Potong', 'laju', () => [potongSini()]], aksiSalin, aksiBuang];
@@ -418,5 +417,5 @@ function editor(layar, E, app) {
   document.addEventListener('keydown', tekan);
   hidup = () => { aktif = false; if (cobaan) { cobaan = null; pasangIsi(kini); } chat.tutup(); ctl?.abort(); if (perekam) { perekam = null; selesaiRekam().catch(() => {}); } clearTimeout(sesudah); clearTimeout(lama); document.removeEventListener('keydown', tekan); LEBAR.removeEventListener('change', bangun); amat.disconnect(); garis.tutup(); main.tutup(); layar.querySelectorAll('dialog.hasilku[open]').forEach((d) => { kerja = null; d.close(); }); };
   document.title = `${namaEdit(E)} - Jadiin`; layar.replaceChildren(akar); ukuran(); bangun(); tombolRiwayat(); tulisWaktu(0); if (titipTemplat?.id === E.id) { templatku.id = titipTemplat.templat; tab = 'templat'; if (!LEBAR.matches) lembar = 'templat'; gambarPanel(); } titipTemplat = null; const mau = ambilTitipan(E.id); if (mau) { tab = 'produser'; if (!LEBAR.matches) lembar = 'produser'; gambarPanel(); }
-  main.muat().then(() => { if (!aktif) return; segarkan(); if (mau?.q) chat.kirim(mau.q); }); if (titip) { beri(titip, true); titip = ''; }
+  main.muat().then(() => { if (!aktif) return; segarkan(); if (mau?.q) chat.kirim(mau.q); }); if (titip) { beri(titip, true); titip = ''; } else if (titipBaik) { beri(titipBaik); titipBaik = ''; }
 }

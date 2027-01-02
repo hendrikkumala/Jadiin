@@ -10,7 +10,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   const diam = () => p.waitForSelector('.pita-kerja', { state: 'detached' });
 
   await p.goto(U); await p.evaluate(() => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; localStorage['jadiin.tim'] = JSON.stringify({ cara: 'sendiri', pilih: { penulis: { prov: 'openrouter', id: 'nvidia/nemotron:free', nama: 'Nemotron', kat: 0, harga: '$0' }, narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' } } }); }); await p.reload();
-  ok('template dipilih lewat poster di depan', await p.$$eval('.poster b', (l) => l.map((g) => g.textContent).join()) === 'Cerita,Ucapan & momen,Review & banding,Edukasi & sejarah,Iklan produk,Prewedding,Edit video');
+  ok('template dipilih lewat poster di depan', await p.$$eval('.poster b', (l) => l.map((g) => g.textContent).join()) === 'Cerita,Ucapan & momen,Review & banding,Edukasi & sejarah,Iklan produk,Prewedding,Presentasi,Edit video');
   await p.poster('momen'); await p.click('.kotak .utama'); await p.waitForSelector('section.momen');
   ok('dibuka dari posternya', new URL(p.url()).hash === '#/momen');
   ok('tujuh acara dan Custom', await p.$$eval('.pilihmomen b', (l) => l.length) === 8);

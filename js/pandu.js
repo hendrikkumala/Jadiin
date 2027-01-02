@@ -18,6 +18,10 @@ import { peganganUlas } from './layarulas.js';
 import { peganganEdukasi } from './layaredukasi.js';
 import { peganganPrewed, TEMPLAT_PW } from './layarprewed.js';
 import { peganganNaskah } from './layarnaskah.js';
+import { peganganPpt } from './layarppt.js';
+import { MODEL } from './presentasi.js';
+import { LATAR } from './latar.js';
+import { TOKOH, NAMA_TOKOH } from './tokoh.js';
 import { naskahMenunggu } from './naskahku.js';
 import { GERAK } from './gerak.js';
 import { kiraVideo } from './tim.js';
@@ -27,7 +31,7 @@ import { namaProyek, sebutan, ringkas } from './status.js';
 import { sesi } from './perangkat.js';
 
 let app = null, menyalin = null; // app = { cerita: pegangan halaman depan (js/app.js), bekerja, segar }. menyalin = foto versi lama sedang disalin
-export const pasangPandu = (x) => { app = x; peganganNaskah.pasang(x.segar); };
+export const pasangPandu = (x) => { app = x; peganganNaskah.pasang(x.segar); peganganPpt.pasang(x.segar); };
 
 const rapi = (t) => String(t ?? '').trim().replace(/\s+/g, ' '), nama = (l, v) => l.find(([x]) => x === v)?.[1] || '', opsi = (l) => l.map(([v, n, i]) => [v, n, /^[a-z]+$/.test(i || '') ? i : '']);
 // Isian tulisan yang disimpan apa adanya.
@@ -61,6 +65,15 @@ const NASKAH = () => [
   { id: 'bahan', nama: 'Aset sendiri', tanya: 'Punya foto tokoh, lokasi, baju, atau bendanya? Masukkan supaya dicontoh. Kalau tidak ada, timmu yang mengarang.', bahan: true, isi: () => '', nilai: (d) => d.bahan.map((b) => b.nama).join(', ') || 'Dikarang timmu', ada: () => true },
   layar,
   { id: 'bagi', nama: 'Episodenya', tanya: 'Sekarang naskahmu dibagi jadi episode. Kamu cek dulu sebelum lanjut.', pecah: true, isi: (d) => (d.peta ? '' : 'Bagi dulu naskahnya.'), nilai: (d) => (d.peta ? `${nk.jumlah()} episode, mulai dari "${nk.pertama()}"` : ''), ada: (d) => !!d.peta },
+];
+// Presentasi jadi video (js/layarppt.js). "d" = draf halaman #/ppt. Hasilnya editan di Edit video, bukan proyek.
+const pt = peganganPpt, PPT = () => [
+  { id: 'ppt', nama: 'Presentasinya', tanya: 'Kirim PowerPoint (.pptx) atau PDF-nya. Filenya dibaca di perangkatmu.', fileppt: true, isi: () => (pt.ada() ? '' : 'Pilih dulu filenya.'), nilai: () => pt.sebut(), ada: () => pt.ada() },
+  { id: 'model', nama: 'Modelnya', tanya: () => `${pt.sebut() ? `${pt.sebut()} sudah kubaca. ` : ''}Mau jadi video seperti apa?`, ...pilih('model', MODEL.map(([v, n]) => [v, n]), { ikon: true }), opsi: () => [['asli', 'Slide asli', 'layar'], ['latar', 'Latar baru', 'rol'], ['tokoh', 'Dibawakan tokoh', 'manekin']] },
+  { id: 'tokoh', nama: 'Tokohnya', tanya: 'Siapa yang membawakan? Mulutnya bergerak mengikuti suara, gratis. Tokoh buatanmu sendiri bisa dipasang di halaman lengkapnya.', kalau: (d) => d.model === 'tokoh', opsi: () => TOKOH, rupa: pt.muka, isi: (d, v) => { if (v !== 'custom' && !NAMA_TOKOH[v]) return 'Pilih satu tokoh.'; d.tokoh = v; return ''; }, nilai: (d) => (d.tokoh === 'custom' ? 'Tokohmu sendiri' : NAMA_TOKOH[d.tokoh] || ''), ada: () => true },
+  { id: 'latar', nama: 'Latarnya', tanya: 'Latarnya mau di mana?', kalau: () => pt.butuhLatar(), diam: pt.d().model === 'asli', opsi: () => LATAR, rupa: pt.rupaLatar, isi: (d, v) => { if (!nama(LATAR, v)) return 'Pilih satu latar.'; pt.pilihLatar(v); return ''; }, nilai: () => nama(LATAR, pt.latar()) || 'Punyamu sendiri', ada: () => true },
+  { id: 'suara', nama: 'Suaranya', tanya: 'Dibacakan narator AI, atau cukup teks dan musik?', ...pilih('suara', [['teks', 'Teks saja'], ['ai', 'Narator AI']]), nilai: (d) => ({ teks: 'Teks saja', ai: 'Narator AI', rekam: 'Suaramu sendiri' })[d.suara] },
+  { ...layar, id: 'bentuk', diam: false, tanya: 'Bentuk layarnya?', ...pilih('bentuk', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk YouTube']]) },
 ];
 // Episode naskah yang sudah ada tapi adegannya belum disusun.
 const judulTunggu = (p, e) => `${p.episode.indexOf(e) + 1}. ${e.ideas[e.pilih]?.judul || sebutan(p, e)}`;
@@ -146,7 +159,7 @@ function PREWED(d) {
 // ---------- Bukan membuat video baru ----------
 export { naskahMenunggu };
 const proyekOpsi = (saring) => semua().filter(saring).slice(0, 12).map((p) => [p.id, namaProyek(p), '', p.episode.flatMap((e) => e.cerita?.adegan || []).find((a) => a.foto)?.foto || '', ringkas(p, app.bekerja)]);
-export const BARU = [['cerita', 'Cerita', 'lampu'], ['momen', 'Ucapan & momen', 'kado'], ['ulas', 'Review & banding', 'timbangan'], ['edukasi', 'Edukasi & sejarah', 'papan'], ['iklan', 'Iklan produk', 'botol'], ['prewed', 'Prewedding', 'cincin'], ['naskah', 'Naskahku sendiri', 'naskah']];
+export const BARU = [['cerita', 'Cerita', 'lampu'], ['momen', 'Ucapan & momen', 'kado'], ['ulas', 'Review & banding', 'timbangan'], ['edukasi', 'Edukasi & sejarah', 'papan'], ['iklan', 'Iklan produk', 'botol'], ['prewed', 'Prewedding', 'cincin'], ['naskah', 'Naskahku sendiri', 'naskah'], ['ppt', 'Presentasiku', 'layar']];
 const KHUSUS = {
   baru: () => [{ id: 'jenis', tanya: 'Mau bikin video apa? Aku tanya satu per satu, kamu tinggal jawab.', opsi: () => BARU, besar: true, isi: (d, v) => { d.jenis = v; return ''; }, nilai: (d) => nama(BARU, d.jenis) }],
   lanjut: () => [{ id: 'proyek', tanya: 'Mau melanjutkan yang mana?', opsi: () => proyekOpsi(() => true), proyek: true, isi: (d, v) => { d.p = v; return ''; }, nilai: (d) => namaProyek(ambil(d.p)) }],
@@ -157,7 +170,7 @@ const KHUSUS = {
     { id: 'nilai', tanya: () => ({ naskah: 'Apa yang mau diubah di ceritanya?', judulvideo: 'Judul barunya apa?' }[d.apa] || 'Jadi yang mana?'), kalau: () => d.apa !== 'sekali', opsi: () => (e ? opsiUbah(d.apa, p, e) : []), ...(['naskah', 'judulvideo'].includes(d.apa) && { ketik: { contoh: d.apa === 'naskah' ? 'Oyen jangan menangis, bikin lebih lucu' : 'Oyen Jadi Berani', maks: 400 } }), isi: (x, v) => { x.ke = rapi(v); return x.ke.length < 2 ? 'Tulis dulu perubahannya.' : ''; }, nilai: (x) => x.ke }]; },
   revisi: () => [{ id: 'catatan', tanya: 'Apa yang mau diubah di ceritanya? Tulis biasa saja.', ketik: { contoh: 'Bikin lebih lucu, dan Oyen jangan menangis', maks: 600 }, isi: (d, v) => { d.catatan = rapi(v); return d.catatan.length < 4 ? 'Tulis sedikit lebih jelas.' : ''; }, nilai: (d) => d.catatan }],
 };
-const LANGKAH = { cerita: CERITA, iklan: IKLAN, momen: UCAPAN, ulas: ULAS, edukasi: EDUKASI, prewed: PREWED, naskah: NASKAH, lanjutan: LANJUTAN };
+const LANGKAH = { cerita: CERITA, iklan: IKLAN, momen: UCAPAN, ulas: ULAS, edukasi: EDUKASI, prewed: PREWED, naskah: NASKAH, ppt: PPT, lanjutan: LANJUTAN };
 export const buatVideo = (jenis) => Object.hasOwn(LANGKAH, jenis);
 const TEMPLAT = { momen: 'momen', iklan: 'iklan', edukasi: 'edukasi', ulasan: 'ulas', prewedding: 'prewed' };
 export const jenisProyek = (p) => TEMPLAT[p?.templat] || 'cerita';
@@ -169,7 +182,7 @@ let alur = null; try { alur = JSON.parse(sesi.getItem(KUNCI)); } catch {}
 const catat = () => { try { if (alur) sesi.setItem(KUNCI, JSON.stringify(alur)); else sesi.removeItem(KUNCI); } catch {} };
 export const alurKini = () => alur;
 export const batalAlur = () => { alur = null; catat(); };
-export const pegangan = (jenis = alur?.jenis) => ({ cerita: app.cerita, iklan: peganganIklan, momen: peganganMomen, ulas: peganganUlas, edukasi: peganganEdukasi, prewed: peganganPrewed, naskah: peganganNaskah, lanjutan: peganganLanjutan }[jenis] || { d: () => alur.d, simpan: catat });
+export const pegangan = (jenis = alur?.jenis) => ({ cerita: app.cerita, iklan: peganganIklan, momen: peganganMomen, ulas: peganganUlas, edukasi: peganganEdukasi, prewed: peganganPrewed, naskah: peganganNaskah, ppt: peganganPpt, lanjutan: peganganLanjutan }[jenis] || { d: () => alur.d, simpan: catat });
 const nilai = (f, d) => (typeof f === 'function' ? f(d) : f);
 export function langkahnya() { if (!alur) return []; const d = pegangan().d(); return (LANGKAH[alur.jenis] || KHUSUS[alur.jenis])(d).filter((x) => !x.kalau || x.kalau(d)).map((x) => ({ ...x, tanya: nilai(x.tanya, d), lewati: nilai(x.lewati, d) })); }
 export const langkahKini = () => langkahnya().find((x) => x.id === alur?.di) || null;
@@ -230,8 +243,16 @@ export function maunyaNaskah(teks) {
   const mau = t.split(/\s*[,;\n]+\s*|(?<=[.!])\s+/).filter((x) => sisa(x) >= 2 && !DIFILE.test(x.toLowerCase()) && !TULISAN.test(x.toLowerCase()) && !/\b(?:enaknya|diapain|diapakan|gimana|bagaimana)\b/i.test(x)).join(', '); // per potongan kalimat: "kartun 45 detik, latarnya desa di gunung" → "Latarnya desa di gunung"
   return { ...hasil, ...(mau && { mau: (mau.charAt(0).toUpperCase() + mau.slice(1)).slice(0, 500) }) };
 }
+// "ppt-ku jadiin video, dibawakan kapibara, latarnya sawah": pengguna punya presentasinya. Menambah kata: tambahkan contohnya di tes/t68.js.
+const PRESENTASI = /\b(ppt|pptx|power ?point|presentasi(?:ku|nya)?|slide(?:ku|nya|s)?|pitch ?deck|canva|google slides?)\b/;
+export const punyaPpt = (teks) => { const q = rapi(teks).toLowerCase(); return PRESENTASI.test(q) && /\b(video|jadiin|jadikan|ubah|masukin|masukkan|upload|unggah|punya|pakai|pake|kirim|bikinin|animasi)\b/.test(q) && !/^(berapa|kenapa|mengapa|gimana|bagaimana|apa|kapan|di ?mana|siapa)\b/.test(q) && !/\?$/.test(q) && !/\b(bikin|buat|buatin|buatkan)\w*\s+(ppt|power ?point|presentasi|slide)\b(?!.*\bvideo\b)/.test(q); };
+const SEBUT_LATAR = [['kotagunung', /kota\s+(?:di\s+)?(?:pe)?gunung\w*|pegunungan kota/], ['gunung', /gunung|pegunungan/], ['kota', /kota|gedung/], ['pantai', /pantai|laut|senja/], ['sawah', /sawah|desa/], ['awan', /langit|awan/], ['angkasa', /angkasa|luar angkasa|galaksi|bintang/], ['kelas', /kelas|papan tulis|sekolah/], ['studio', /studio|panggung/], ['gelombang', /gelombang|abstrak/]], SEBUT_TOKOH = [['buguru', /\b(bu|ibu) guru\b|guru (perempuan|wanita|berhijab)|hijab/], ['burunghantu', /burung hantu/], ['kapibara', /kapibara|capybara|kapybara/], ['wisuda', /wisuda\w*|sarjana/], ['tukang', /tukang|kuli|pekerja/], ['robot-biru', /robot biru/], ['robot-hijau', /robot hijau/], ['robot-oranye', /robot/], ['guru', /guru|dosen/]];
+export function maunyaPpt(teks) {
+  const q = rapi(teks).toLowerCase(), tk = SEBUT_TOKOH.find(([, r]) => r.test(q))?.[0] || TOKOH.find(([v]) => !v.startsWith('robot') && new RegExp(`\\b${v}\\b`).test(q))?.[0], lt = /\b(latar\w*|background|backgroundnya|di|suasana)\b/.test(q) && SEBUT_LATAR.find(([, r]) => new RegExp(`\\b(?:latar\\w*|background\\w*|di|suasana)\\s+(?:[a-z]+\\s+){0,2}?(?:${r.source})`).test(q))?.[0];
+  return { ...(tk || /\b(tokoh|karakter|dibawain|dibawakan|pembawa acara|presenter)\b/.test(q) ? { model: 'tokoh' } : lt ? { model: 'latar' } : /\b(apa adanya|slide asli\w*|jangan (di)?(ubah|ganti))\b/.test(q) ? { model: 'asli' } : {}), ...(tk && { tokoh: tk }), ...(lt && { latar: lt }), ...(/\b(tanpa (suara|narator)|teks (saja|aja|doang))\b/.test(q) ? { suara: 'teks' } : /\b(narator|dibacain|dibacakan|suara (ai|narator)|pakai suara|pake suara)\b/.test(q) ? { suara: 'ai' } : {}), ...(/\b(mendatar|landscape|horizontal|youtube(?!\s*short)|16:9)\b/.test(q) ? { bentuk: 'datar' } : {}) };
+}
 export function tebakBaru(teks) {
-  const t = rapi(teks), q = t.toLowerCase(); if (punyaNaskah(t)) return { jenis: 'naskah', awal: maunyaNaskah(t) }; if (/\?$/.test(t) || !/^(tolong |coba |bro,? |aku |gue |gw |saya |mau |pengen |ingin |bisa )*(bikin|bikinin|buat|buatin|buatkan|bikinkan)\b/.test(q)) return null;
+  const t = rapi(teks), q = t.toLowerCase(); if (punyaPpt(t)) return { jenis: 'ppt', awal: maunyaPpt(t) }; if (punyaNaskah(t)) return { jenis: 'naskah', awal: maunyaNaskah(t) }; if (/\?$/.test(t) || !/^(tolong |coba |bro,? |aku |gue |gw |saya |mau |pengen |ingin |bisa )*(bikin|bikinin|buat|buatin|buatkan|bikinkan)\b/.test(q)) return null;
   const isi = rapi(t.replace(/^.*?\b(bikin|bikinin|buat|buatin|buatkan|bikinkan)(kan|in)?\b\s*/i, '').replace(/^(aku |gue |saya |dong |sebuah |satu |1 )+/i, '')), detik = /\b(\d{2})\s*(detik|dtk|s)\b/i.exec(isi)?.[1], lama = detik && durasiSah(detik) ? { durasi: detik } : {};
   if (/\b(iklan|promosi|jualan)\b/.test(q)) { const n = rapi(isi.replace(/\b(video|iklan|promosi|jualan|untuk|buat|produk|\d{2}\s*(detik|dtk))\b/gi, ' ')); return { jenis: 'iklan', awal: { ...(n.length > 2 && n.length <= 40 && /^[A-Z]/.test(n) && { nama: n }), ...lama } }; }
   if (/\b(prewed|prewedding|pra-?nikah)\b/.test(q)) return { jenis: 'prewed', awal: {} };

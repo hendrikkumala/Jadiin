@@ -15,7 +15,7 @@ import { punyaKamera, kameraAdegan } from './kamera.js';
 export { bidikWajah };
 
 const API = 'https://openrouter.ai/api/v1/videos', HZ = 48000;
-const mesinAksi = async () => { const m = (await daftar('openrouter', 'video')).find((x) => x.id === tim().pilih.video.id); if (!m) throw gagal('model', `${tim().pilih.video.nama} sudah tidak ada di OpenRouter. Pilih model lain.`); return m; };
+export const mesinAksi = async () => { const m = (await daftar('openrouter', 'video')).find((x) => x.id === tim().pilih.video.id); if (!m) throw gagal('model', `${tim().pilih.video.nama} sudah tidak ada di OpenRouter. Pilih model lain.`); return m; };
 
 // ---------- Adegan bicara ----------
 // Potongan suara yang dikirim: hanya ucapan tokohnya, ditambah hening di tepi supaya ia sempat diam sebelum dan sesudah bicara.
@@ -51,7 +51,7 @@ async function gambarDekat(p, e, a, siapa, o) {
 
 // ---------- Biaya ----------
 // { cara, detik, biaya, siapa }. biaya null = harganya tidak diketahui, jadi tombolnya tidak dibuka.
-const lamaBibir = (m, d) => m.detik.find((x) => x >= d - 0.05) || m.detik.at(-1);
+export const lamaBibir = (m, d) => m.detik.find((x) => x >= d - 0.05) || m.detik.at(-1);
 export async function hargaKlip(e, a) {
   if (caraVideo(a) === 'bicara') { const b = potongBicara(e, a), m = await mesinBibir(tim().bibirRingan), detik = m?.detik ? lamaBibir(m, b.detik) : b.detik; return { cara: 'bicara', siapa: b.siapa, detik, biaya: m?.biaya ? m.biaya * detik : null }; }
   const m = await mesinAksi(), { pilih } = lamaVideo(a, m.detik);
@@ -59,7 +59,7 @@ export async function hargaKlip(e, a) {
 }
 
 // ---------- Pesan, tunggu, ambil ----------
-const gambarUrl = async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } });
+export const gambarUrl = async (b) => ({ type: 'image_url', image_url: { url: await keB64(b) } });
 async function pesanan(p, e, a, o) {
   if (caraVideo(a) === 'bicara') {
     const ringan = tim().bibirRingan, m = await mesinBibir(ringan), b = potongBicara(e, a), k = e.cerita.karakter.find((x) => x.nama === b.siapa);
@@ -80,9 +80,15 @@ const putus = () => gagal('jaringan', 'Tidak bisa menghubungi OpenRouter. Cek in
 export const adaTugas = (a) => !!a.tugas && a.tugas.foto === a.foto && (a.tugas.cara !== 'bicara' || a.tugas.nada === a.suara?.detik);
 
 async function kirim(p, e, a, o) {
-  const { tugas, isi } = await pesanan(p, e, a, o), badan = JSON.stringify(isi);
+  const { tugas, isi } = await pesanan(p, e, a, o), id = await pesanVideo(isi, { ...o, dari: e.id, ke: a.ke || 0, bicara: tugas.cara === 'bicara' });
+  a.tugas = { ...tugas, id, foto: a.foto, waktu: Date.now() };
+  simpan(p, e);
+}
+// Memesan satu video. Hasil: nomor pesanannya. dari + ke = pembeda pesanan yang isinya sama tapi memang mau dibuat ulang.
+export async function pesanVideo(isi, { signal, kabar, dari = '', ke = 0, bicara = false }) {
+  const o = { signal, kabar }, badan = JSON.stringify(isi);
   // Kunci yang sama untuk isi yang sama: kalau jawabannya hilang di jalan lalu diulang, OpenRouter mengembalikan pesanan pertama, bukan membuat dan menagih yang kedua.
-  const kunci = `jadiin-${await sidik(e.id + badan)}-${a.ke || 0}`;
+  const kunci = `jadiin-${await sidik(dari + badan)}-${ke}`;
   let r, tahan = 0;
   for (let i = 0; ; i++) {
     if (o.signal.aborted) throw gagal('stop', 'Dihentikan.');
@@ -91,17 +97,18 @@ async function kirim(p, e, a, o) {
     // Selama video lain dibuat, OpenRouter menahan saldo lebih besar dari harganya, lalu melepasnya lagi. Itu bukan saldo habis.
     if (r?.status === 402 && /in-flight/i.test(r.info) && tahan++ < 10) { i--; o.kabar('Menunggu OpenRouter melepas saldo yang ditahan'); await jeda(12000, o.signal); continue; }
     // Satu video ini saja jaminannya sudah melebihi yang boleh ditahan dari saldonya. Mengulang tidak menolong.
-    if (r?.status === 402 && /weight_exceeds_budget/.test(r.info) && tugas.cara === 'bicara' && !tim().bibirRingan) throw gagal('jaminan', 'Saldomu belum habis. Untuk video bibir model ini, OpenRouter menahan saldo jauh lebih besar dari harganya selama videonya dibuat, dan sisa saldomu belum cukup untuk ditahan. Pakai HeyGen Video yang ditahannya kecil, atau isi saldo.');
-    if (r && r.status < 500 && r.status !== 429 && r.status !== 409 || i >= 2) { const x = r ? masalah('openrouter', r.status, r.info, 'video') : putus(); throw x.kind === 'model' && tugas.cara === 'bicara' ? gagal('rusak', 'Model gerak bibirnya menolak adegan ini. Coba lagi, atau ganti adegannya ke Aksi.') : x; }
+    if (r?.status === 402 && /weight_exceeds_budget/.test(r.info) && bicara && !tim().bibirRingan) throw gagal('jaminan', 'Saldomu belum habis. Untuk video bibir model ini, OpenRouter menahan saldo jauh lebih besar dari harganya selama videonya dibuat, dan sisa saldomu belum cukup untuk ditahan. Pakai HeyGen Video yang ditahannya kecil, atau isi saldo.');
+    if (r && r.status < 500 && r.status !== 429 && r.status !== 409 || i >= 2) { const x = r ? masalah('openrouter', r.status, r.info, 'video') : putus(); throw x.kind === 'model' && bicara ? gagal('rusak', 'Model gerak bibirnya menolak adegan ini. Coba lagi, atau ganti adegannya ke Aksi.') : x; }
     o.kabar('OpenRouter sedang penuh. Mencoba lagi sebentar');
     await jeda([4000, 10000][i], o.signal);
   }
-  a.tugas = { ...tugas, id: r.d.id, foto: a.foto, waktu: Date.now() };
-  simpan(p, e);
+  return r.d.id;
 }
 const TUNGGU = 12 * 60000;
-async function tunggu(p, e, a, o) {
-  const t = a.tugas, url = `${API}/${encodeURIComponent(t.id)}`, lepas = () => { delete a.tugas; a.ke = (a.ke || 0) + 1; simpan(p, e); };
+const tunggu = (p, e, a, o) => tungguVideo(a.tugas.id, o, () => { delete a.tugas; a.ke = (a.ke || 0) + 1; simpan(p, e); });
+// Hasil: biayanya. lepas = dipanggil kalau pesanannya gagal atau sudah tidak ada.
+export async function tungguVideo(id, o, lepas = () => {}) {
+  const url = `${API}/${encodeURIComponent(id)}`;
   const berhenti = () => gagal('stop', 'Dihentikan. Video yang sudah dipesan tetap dibuat dan dibayar. Ketuk "Ambil videonya" nanti.');
   let putusnya = 0;
   for (const mulai = Date.now(); ;) {
@@ -118,9 +125,9 @@ async function tunggu(p, e, a, o) {
     await jeda(5000, o.signal);
   }
 }
-async function ambilHasil(a, o) {
+export async function unduhVideo(id, o) {
   for (let i = 0; ; i++) {
-    try { const r = await fetch(`${API}/${encodeURIComponent(a.tugas.id)}/content?index=0`, { headers: kepala('openrouter'), signal: o.signal }); if (r.ok) return new Blob([await r.arrayBuffer()], { type: 'video/mp4' }); } catch {}
+    try { const r = await fetch(`${API}/${encodeURIComponent(id)}/content?index=0`, { headers: kepala('openrouter'), signal: o.signal }); if (r.ok) return new Blob([await r.arrayBuffer()], { type: 'video/mp4' }); } catch {}
     if (o.signal.aborted || i >= 2) throw gagal('jaringan', 'Videonya sudah jadi, tapi gagal diunduh. Ketuk "Ambil videonya" untuk mencoba lagi, tanpa biaya tambahan.');
     await jeda(3000, o.signal);
   }
@@ -128,7 +135,7 @@ async function ambilHasil(a, o) {
 // Satu adegan dari awal sampai tersimpan. Pesanan yang masih berjalan diteruskan, bukan dipesan lagi.
 export async function buatKlip(p, e, a, o) {
   if (!adaTugas(a)) { delete a.tugas; await kirim(p, e, a, o); }
-  const biaya = await tunggu(p, e, a, o), blob = await ambilHasil(a, o), { detik } = await ukurVideo(blob), t = a.tugas, lama = a.video, id = await simpanBerkas(blob);
+  const biaya = await tunggu(p, e, a, o), blob = await unduhVideo(a.tugas.id, o), { detik } = await ukurVideo(blob), t = a.tugas, lama = a.video, id = await simpanBerkas(blob);
   a.video = { id, detik, foto: a.foto, ...(t.cara === 'bicara' && { di: t.di, nada: t.nada }), ...(t.kamera !== undefined && { kamera: t.kamera }) };
   delete a.tugas; a.ke = (a.ke || 0) + 1; e.videoOk = 0;
   if (!simpan(p, e)) { a.video = lama; a.tugas = t; hapusFoto([id]); throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi videonya belum tersimpan. Hapus proyek lama, lalu ketuk "Ambil videonya".'); }

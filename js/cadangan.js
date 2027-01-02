@@ -210,7 +210,7 @@ export async function pulihkan(file, kabar = () => {}) {
       if (!simpan(p)) throw gagal('Ruang penyimpanan perangkat penuh, jadi cadangannya belum dipulihkan.');
     }
     for (const E of edit) { // file yang hilang dari cadangannya ikut mengeluarkan potongan yang memakainya
-      E.media = E.media.filter((m) => { m.berkas = peta.get(m.berkas) || ''; if (m.strip) { m.strip.id = peta.get(m.strip.id) || ''; if (!m.strip.id) delete m.strip; } return m.berkas; });
+      E.media = E.media.filter((m) => { m.berkas = peta.get(m.berkas) || ''; if (m.strip) { m.strip.id = peta.get(m.strip.id) || ''; if (!m.strip.id) delete m.strip; } if (m.buat?.gambar) m.buat.gambar = peta.get(m.buat.gambar) || ''; return m.berkas; });
       for (const j of ['utama', 'atas', 'suara', 'lagu']) E[j] = E[j].filter((x) => x.musik || E.media.some((m) => m.id === x.media));
       const a = E.bicara?.narator?.acuan; if (a) { a.id = peta.get(a.id) || ''; if (!a.id) delete E.bicara; }
       if (ambilEdit(E.id)) { E.id = buatId(); E.nama = `${E.nama || 'Editan'}`.slice(0, 49) + ' (salinan)'; }

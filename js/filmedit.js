@@ -14,6 +14,7 @@ import { buatId } from './simpan.js';
 import { layerKini } from './geraklayer.js';
 import { tanpaLatar } from './hijau.js';
 import { subKini } from './takarir.js';
+import { muatBuatan, lukisLatarUtama, lukisBuatan, gerakTokoh } from './buatan.js';
 import { FPS, LONGGAR, diDalam, posisi, lamaEdit, lamaItem, mediaOf } from './editan.js';
 
 export const HZ = 48000, MAKS_FILE = 1.5e9;
@@ -85,8 +86,8 @@ export function perkakas(E) {
     },
     // Foto dan cuplikan dibaca sekali. Yang hilang dibiarkan kosong, supaya editannya tetap bisa dibuka.
     async muat() {
-      await Promise.all(E.media.flatMap((m) => [m.jenis === 'foto' && !foto.has(m.id) && ambilFoto(m.berkas).then(async (b) => { if (b) foto.set(m.id, await bacaGambar(b)); }), m.strip && !strip.has(m.id) && ambilFoto(m.strip.id).then(async (b) => { if (b) strip.set(m.id, await bacaGambar(b)); })].filter(Boolean)).map((x) => x.catch(() => {})));
-      await muatTeks(); if (E.efek.some((x) => ['percik', 'tetes', 'embun'].includes(x.efek))) await muatEfek();
+      await Promise.all(E.media.flatMap((m) => [m.jenis === 'foto' && !(m.buat && m.buat.apa !== 'tokoh') && !foto.has(m.id) && ambilFoto(m.berkas).then(async (b) => { if (b) foto.set(m.id, await bacaGambar(b)); }), m.strip && !strip.has(m.id) && ambilFoto(m.strip.id).then(async (b) => { if (b) strip.set(m.id, await bacaGambar(b)); })].filter(Boolean)).map((x) => x.catch(() => {})));
+      await Promise.all(E.media.filter((m) => m.buat).map((m) => muatBuatan(f, m).catch((x) => console.warn(x)))); await muatTeks(); if (E.efek.some((x) => ['percik', 'tetes', 'embun'].includes(x.efek))) await muatEfek();
     },
     tutup() { sumber.forEach((x) => x.then((y) => y.masuk.dispose()).catch(() => {})); foto.forEach((b) => b.close()); strip.forEach((b) => b.close()); [sumber, foto, strip, simpanan].forEach((m) => m.clear()); },
   };
@@ -110,7 +111,8 @@ function cuplikan(f, m, s) {
 export const gambarLayer = (f, x, t) => { const m = mediaOf(f.E, x); return m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); }; // untuk membaca warna latarnya
 const gambarnya = (f, x, m, s) => (m.jenis === 'foto' ? f.foto.get(m.id) : f.bingkai(x, m, s) || cuplikan(f, m, s));
 function lukisKlip(c, f, p, t, w, h) {
-  const { k } = p, m = mediaOf(f.E, k), g = m && gambarnya(f, k, m, detikFile(k, m, p.mulai, Math.min(t, p.akhir - 0.02))); if (!g) return;
+  const { k } = p, m = mediaOf(f.E, k); if (m?.buat?.apa === 'latar') { const q = k.kamera ? kameraGambar(k.kamera, { mulai: p.mulai, lama: p.lama }, Math.min(t, p.akhir)) : TENANG; denganKamera(c, q, w, h, () => { c.save(); c.translate(w / 2 + k.x * w, h / 2 + k.y * h); c.scale(q.z * k.besar, q.z * k.besar); c.translate(-w / 2, -h / 2); lukisLatarUtama(c, f, m, t, w, h); c.restore(); }); return; }
+  const g = m && gambarnya(f, k, m, detikFile(k, m, p.mulai, Math.min(t, p.akhir - 0.02))); if (!g) return;
   const kam = k.kamera ? kameraGambar(k.kamera, { mulai: p.mulai, lama: p.lama }, Math.min(t, p.akhir)) : TENANG, miring = k.putar % 180 !== 0, W = miring ? h : w, H = miring ? w : h;
   if (k.pas === 'muat') { c.imageSmoothingQuality = 'low'; c.drawImage(kabur(g, w, h), 0, 0, w, h); c.imageSmoothingQuality = 'high'; }
   denganKamera(c, kam, w, h, () => {
@@ -134,11 +136,11 @@ function lukisUtama(c, f, l, t, w, h) {
 // Kotak layer di atas video: { x, y, w, h } dalam titik layar. Dipakai juga untuk menyentuh dan menggesernya.
 export function kotakAtas(E, x, w, h) { const m = mediaOf(E, x), W = x.besar * w, H = x.sudut === 'lingkaran' ? W : W * (m?.h || 1) / (m?.w || 1); return { x: x.x * w - W / 2, y: x.y * h - H / 2, w: W, h: H }; }
 function lukisAtas(c, f, x, t, w, h) {
-  const m = mediaOf(f.E, x); let g = m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); if (!g) return; const y = layerKini(x, t);
+  const m = mediaOf(f.E, x), buat = m?.buat && m.buat.apa !== 'tokoh'; let g = m && !buat && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); if (!g && !buat) return; let y = layerKini(x, t); if (m.buat?.apa === 'tokoh' && !f.dijeda) { const q = gerakTokoh(f, t); y = { ...y, y: y.y + q.y, besar: y.besar * q.besar, putar: (y.putar || 0) + q.putar }; }
   const k = kotakAtas(f.E, y, w, h), u = f.dijeda ? 1 : halus(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.3, x.lama / 3)), r = x.sudut === 'lingkaran' ? k.w / 2 : x.sudut === 'bulat' ? Math.min(k.w, k.h) * 0.09 : 0;
   if (x.hijau?.warna && f.polos !== x.id) g = tanpaLatar(f.alat, g, x.hijau, k.w);
   c.save(); c.globalAlpha = jepit(y.bening) * (x.masuk === 'pudar' ? u : 1); if (x.masuk === 'geser') c.translate((1 - u) * (y.x < 0.5 ? -(k.x + k.w) : w - k.x), 0);
-  c.translate(k.x + k.w / 2, k.y + k.h / 2); if (y.putar) c.rotate(y.putar * Math.PI / 180); if (x.masuk === 'pop' && !f.dijeda) { const v = jepit(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.34, x.lama / 3)) - 1, s = Math.max(0.01, 1 + 1.7 * v ** 3 + 0.7 * v ** 2); c.scale(s, s); } c.translate(-k.w / 2, -k.h / 2); if (r) { c.beginPath(); c.roundRect(0, 0, k.w, k.h, r); c.clip(); } else { c.beginPath(); c.rect(0, 0, k.w, k.h); c.clip(); }
+  c.translate(k.x + k.w / 2, k.y + k.h / 2); if (y.putar) c.rotate(y.putar * Math.PI / 180); if (x.masuk === 'pop' && !f.dijeda) { const v = jepit(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.34, x.lama / 3)) - 1, s = Math.max(0.01, 1 + 1.7 * v ** 3 + 0.7 * v ** 2); c.scale(s, s); } c.translate(-k.w / 2, -k.h / 2); if (buat) { lukisBuatan(c, f, m, { t, lokal: t - x.mulai + (x.dari || 0), lama: x.lama + (x.dari || 0), k }); c.restore(); return; } if (r) { c.beginPath(); c.roundRect(0, 0, k.w, k.h, r); c.clip(); } else { c.beginPath(); c.rect(0, 0, k.w, k.h); c.clip(); }
   pasangGambar(c, g, k.w, k.h, TENANG); c.restore();
 }
 const hurufTeks = (x, w, h) => (w <= h ? w * 0.078 : h * 0.074) * x.besar, lebarTeks = (w, h) => w * (w <= h ? 0.88 : 0.8);
@@ -175,7 +177,7 @@ export function lukisEdit(c, f, t, w, h) {
 export async function lembarCuplikan(f, m) {
   const r = m.w / m.h, T = r < 1 ? 300 : 190, W = Math.round(T * jepit(r, 0.4, 2.4)), n = m.jenis === 'foto' ? 1 : Math.round(jepit(m.detik / 10, 3, 9)), kolom = Math.min(n, r < 1 ? 5 : 3), k = kanvas(W * kolom, T * Math.ceil(n / kolom)), c = k.getContext('2d'), detik = Array.from({ length: n }, (_, i) => Math.round((i + 0.5) / n * m.detik * 10) / 10); let i = 0;
   const taruh = (g) => { const x = i % kolom * W, y = Math.floor(i / kolom) * T; if (g) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, W, T); c.clip(); pasangGambar(c, g, W, T, TENANG); c.restore(); } c.fillStyle = '#000'; c.fillRect(x, y, 34, 34); c.fillStyle = '#fff'; c.font = '700 24px Archivo, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), x + 17, y + 18); i++; };
-  if (m.jenis === 'foto') { await f.muat(); taruh(f.foto.get(m.id)); } else { const { M, v, nol } = await f.sumber(m); for await (const x of new M.CanvasSink(v, { width: W, height: T, fit: 'cover', poolSize: 1 }).canvasesAtTimestamps(detik.map((d) => nol + d))) taruh(x?.canvas); }
+  if (m.jenis === 'foto') { await f.muat(); const g = f.foto.get(m.id) || await ambilFoto(m.berkas).then((b) => b && bacaGambar(b)); taruh(g); } else { const { M, v, nol } = await f.sumber(m); for await (const x of new M.CanvasSink(v, { width: W, height: T, fit: 'cover', poolSize: 1 }).canvasesAtTimestamps(detik.map((d) => nol + d))) taruh(x?.canvas); }
   return { data: k.toDataURL('image/jpeg', 0.72), detik };
 }
 

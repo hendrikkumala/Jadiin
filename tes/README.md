@@ -68,6 +68,9 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t59 | Rapikan: jeda dan gumaman hilang, semua kata utuh, layer dan subtitle ikut bergeser, lewat alat dan chat |
 | t60 | Template Edit video: pergantian di ketukan untuk semua template dan susunan file, tulisan tidak bertumpuk, lagu sendiri |
 | t61 | Jadi short: bagian dari AI diperiksa, dipotong di tempat sunyi, file dipakai bersama dan tidak ikut terhapus |
+| t66 | Presentasi jadi video: file PowerPoint dan PDF, ketiga model, latar, tokoh siap pakai dan Custom, suara, adegan, draf, jadi editan, diubah lagi di Edit video |
+| t67 | Aturan susunan presentasi, kalimat chat, semua tokoh dan latar, lalu file MP4-nya diperiksa dengan ffmpeg (mulut mengikuti suara) |
+| t68 | Presentasi lewat chat Produser, dengan dan tanpa AI |
 | t65 | Naskah lewat chat Produser: file atau tempelan, kalimatnya dibaca, dibagi jadi episode, sampai MP4 lalu episode berikutnya |
 | t64 | Naskah sendiri: Word, PDF, teks dibaca di perangkat; dipecah jadi episode dan adegan; kata-katanya tidak berubah walau jawaban AI ngawur |
 | t63 | Pratinjau tautan, ikon pemasangan, terbuka tanpa internet, Privasi menyebut semua tujuan kiriman |

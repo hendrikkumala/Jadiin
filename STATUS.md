@@ -8,6 +8,10 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 1. **Naskah lewat chat Produser** (tahap 2 dari 3, pemilik: "gas tahap 2"): kirim file atau tempel naskahnya di chat, sebut maunya, Produser menanyakan sisanya lalu mengerjakan sampai videonya jadi, episode demi episode. Dites dengan AI gratis asli sampai ceritanya; sampai MP4 baru dengan AI tiruan.
 2. Kotak **"Maunya seperti apa?"** di halaman Naskah sendiri, dan tombol "Bagi tanpa AI" kalau AI-nya gagal.
 3. **Email Jadiin** dari pemilik terpasang di tombol Lapor masalah dan halaman Privasi.
+4. **Presentasi jadi video** (tahap 3 dari 3, pemilik: "kerjakan semua bro yang lengkap yang bagus tanpa error atau bugs"): poster baru di halaman depan, halaman `#/ppt`, dan chat Produser. PowerPoint atau PDF jadi video dengan tiga model: slide asli, latar bergerak (10), atau dibawakan tokoh 3D (30 siap pakai, atau Custom). Semuanya bisa tanpa AI. Hasilnya terbuka di Edit video.
+   - Tokohnya dirender ulang setelah pemilik menilai versi pertama jelek: bulu dan kain yang halus, wajah yang lebih manis.
+   - Dites dengan AI gratis asli ($0): kalimat narator dari Nemotron, suara Fish, sampai MP4. Contoh videonya di halaman Contoh hasil berasal dari sana.
+   - **Belum dites dengan AI berbayar**: gambar tokoh Custom dan adegan (±$0,01 per gambar), video adegan (±$0,10 per 5 detik), dan bibir sungguhan (±$0,45 per klip 9 detik). Kabari pemilik dulu sebelum mengetesnya.
 
 Suite penuh: 199 dari 200 lulus. Yang satu (`t56`, sambungan musik di Edit video) ternyata kesalahan tesnya: ambangnya terlalu ketat untuk lagu acak, dan tempat yang diperiksa keliru sehingga sambungan yang sengaja diputus pun lolos. Tesnya dibetulkan dan dibuktikan dua arah; kode appnya tidak berubah.
 
@@ -20,8 +24,6 @@ Suite penuh: 199 dari 200 lulus. Yang satu (`t56`, sambungan musik di Edit video
 5. **Kelihatan profesional**: gambar pratinjau tautan, web yang bisa dipasang dan dibuka tanpa internet, Privasi, dan Aturan pakai. Isi dua halaman itu perlu dibaca pemilik.
 6. **Naskah sendiri** (tahap 1 dari 3, "Gas naskah dulu"): Word, PDF, atau teks dipecah jadi episode dan adegan, kata-katanya tidak berubah. Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan video.
 
-**Lanjutan ide naskah dari pemilik, belum di-gas:** tahap 3, PPT jadi video, tiap slide satu adegan dan catatan pembicaranya dibacakan.
-
 ### Terbit sebelumnya
 Yang baru di #24:
 1. Tiga fitur Ucapan: teks saja, foto tempat dan barang, lagu ulang tahun.
@@ -30,7 +32,7 @@ Yang baru di #24:
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
 
 **Menunggu pemilik:** mencoba Naskah sendiri dan Edit video di HP asli, dan membaca Privasi dan Aturan pakai. WhatsApp khusus Jadiin boleh menyusul (`KONTAK` di `js/lapor.js`).
-**Berikutnya, tiap nomor menunggu "gas":** (a) PPT jadi video; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
+**Berikutnya, sudah diminta pemilik:** memperkaya Edit video mendekati CapCut: lebih banyak filter, emoticon, ikon, dan lainnya. Menunggu "gas": hapus latar yang ramai.
 **Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ## Sekarang sampai mana
@@ -78,6 +80,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
 | **Subtitle otomatis, gerak, hapus latar, stiker** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan pendengar dan Produser gratis yang asli ($0) sampai MP4; belum dicoba di HP asli dan dengan rekaman orang sungguhan |
 | **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan saja |
+| **Presentasi jadi video** (2 Januari 2027): PowerPoint dan PDF, slide asli, latar bergerak, 30 tokoh 3D, Custom, narator atau rekaman, adegan per slide, lewat halaman dan chat | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis asli sampai MP4 ($0); yang berbayar dan HP asli belum |
 | **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan suara AI dan pendengar gratis yang asli ($0): semua gumaman di 8 rekaman pendek hilang dan tidak ada kata yang hilang; di gabungan 77 detik masih terdengar "eh" di dua tempat |
 | **Template** di Edit video (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Tanpa AI |
 | **Jadi short** (2 Januari 2027) | Terbit di web dan APK #25 (2 Januari 2027). Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |

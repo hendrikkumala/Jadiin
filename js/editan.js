@@ -1,6 +1,7 @@
 // Edit video: data satu editan dan semua aturannya. Tanpa tampilan dan tanpa membuka file, jadi mudah dites. (Permintaan pemilik, 2 Januari 2027)
 // Editan: { id, nama, dibuat, diubah, bentuk: '' | 'datar', media: [], utama: [], atas: [], teks: [], suara: [], lagu: [], efek: [], bicara }
 //   media  = { id, jenis: 'video' | 'foto' | 'suara', nama, berkas, detik, w, h, bunyi, strip: { id, n, w, h }, bentuk }. berkas & strip.id = id di js/foto.js. strip = cuplikan kecil berjajar, bentuk = tinggi gelombang suara (0-9), isi = [[detik, yang terlihat]] dari AI, kalau pengguna mengizinkan (js/chatedit.js).
+//   media juga bisa punya buat (latar bergerak, papan isi, robot: js/buatan.js) dan mulut (keras suaranya tiap 1/20 detik).
 //   utama  = video utama, urut dan tanpa celah: { id, media, dari, sampai, laju, keras, pas: 'isi' | 'muat', besar, x, y, putar, filter, kamera, sambung }. dari & sampai = detik di filenya.
 //   atas   = video atau foto di atasnya:        { id, media, mulai, lama, dari, laju, keras, x, y, besar, bening, sudut, masuk }. x, y = titik tengah (0-1), besar = bagian lebar layar. Bisa ditambah putar, pola, jalur, hidup (js/geraklayer.js) dan hijau (js/hijau.js).
 //   teks   = { id, isi, mulai, lama, x, y, besar, gaya, warna, kata: bool, waktu: [[dari, sampai]] per kata, kalau dari narator }
@@ -14,6 +15,7 @@ import { NAMA_EFEK } from './efek.js';
 import { GAYA_TEKS, WARNA_TEKS } from './gayateks.js';
 import { sahKamera } from './kamera.js';
 import { SUASANA } from './musik.js';
+import { sahBuat } from './buatan.js';
 import { belahJalur, geserJalur, skalaJalur, sahGerak } from './geraklayer.js';
 
 export const FPS = 30, MAKS = 600, WAJAR = 360, MIN = 0.1, LAMA_FOTO = 4, MAKS_FOTO = 60, MAKS_ISI = 60, MAKS_POTONG = 600; // WAJAR = yang sudah diuji; lebih dari itu butuh HP yang kuat
@@ -34,7 +36,7 @@ export function hapusEdit(id) { daftar = daftar.filter((E) => E.id !== id); retu
 globalThis.addEventListener?.('storage', (e) => { if (e.key === KUNCI) daftar = baca(e.newValue); });
 export const editBaru = (nama = '') => ({ id: buatId(), nama, dibuat: Date.now(), diubah: Date.now(), bentuk: '', media: [], utama: [], atas: [], teks: [], suara: [], lagu: [], efek: [] });
 export const namaEdit = (E) => E.nama || 'Editan tanpa nama';
-export const berkasEdit = (E) => [...E.media.flatMap((m) => [m.berkas, m.strip?.id]), E.bicara?.narator?.acuan?.id].filter(Boolean);
+export const berkasEdit = (E) => [...E.media.flatMap((m) => [m.berkas, m.strip?.id, m.buat?.gambar]), E.bicara?.narator?.acuan?.id].filter(Boolean);
 
 // Yang boleh dihapus bersama editan ini: file yang tidak dipakai editan lain (beberapa short memakai file yang sama, js/shortedit.js).
 export const berkasLepas = (E, l = berkasEdit(E)) => { const lain = new Set(daftar.filter((x) => x.id !== E.id).flatMap(berkasEdit)); return l.filter((id) => id && !lain.has(id)); };
@@ -100,7 +102,7 @@ export function belah(E, j, id, t) {
   const y = { ...structuredClone(x), id: buatId() }; belahJalur(x, y, d);
   if (j === 'utama') { const s = bulat(x.dari + d * x.laju); x.sampai = s; y.dari = s; y.sambung = ''; if (mediaOf(E, x)?.jenis === 'foto') { y.sampai = bulat(y.sampai - s); y.dari = 0; } E.utama.splice(E.utama.indexOf(x) + 1, 0, y); return y.id; }
   x.lama = bulat(d); delete x.penuh; y.mulai = bulat(t); y.lama = bulat(lama - d);
-  if ('dari' in x && !x.musik && punyaFile(E, x)) y.dari = bulat(x.dari + d * (x.laju || 1));
+  if ('dari' in x && !x.musik && (punyaFile(E, x) || mediaOf(E, x)?.buat)) y.dari = bulat(x.dari + d * (x.laju || 1)); // papan dan tokoh juga melanjutkan geraknya
   E[j].push(y); return y.id;
 }
 // Menggeser ujung potongan sejauh d detik di garis waktu. sisi = 'kiri' | 'kanan'.
@@ -144,13 +146,13 @@ export function pulih(E, s) { JSON.parse(s).forEach((v, i) => { E[ISI[i]] = v; }
 const T = (v, n = 200) => (typeof v === 'string' ? v.slice(0, n) : ''), N = (v, a, z, b = a) => (Number.isFinite(v) ? jepit(v, a, z) : b), L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []).filter((x) => x && typeof x === 'object'), ID = (v) => (typeof v === 'string' && /^[\w-]{1,60}$/.test(v) ? v : ''), ada = (l, v) => l.some(([x]) => x === v);
 export function sahEdit(E, narator = null) {
   if (!E || typeof E !== 'object') return null;
-  const media = L(E.media, 200).map((m) => ({ id: ID(m.id), jenis: ['video', 'foto', 'suara'].includes(m.jenis) ? m.jenis : '', nama: T(m.nama, 80), berkas: ID(m.berkas), detik: N(m.detik, 0, 36000), w: N(m.w, 0, 20000), h: N(m.h, 0, 20000), bunyi: m.bunyi === true, ...(ID(m.strip?.id) && { strip: { id: m.strip.id, n: Math.round(N(m.strip.n, 1, 60)), w: N(m.strip.w, 1, 2000), h: N(m.strip.h, 1, 2000) } }), ...(/^\d{1,4000}$/.test(m.bentuk) && { bentuk: m.bentuk }), ...(typeof m.stiker === 'string' && /^[a-z]{2,20}$/.test(m.stiker) && { stiker: m.stiker }), ...(Array.isArray(m.isi) && { isi: m.isi.slice(0, 12).filter(Array.isArray).map(([t, k]) => [N(t, 0, 36000), T(k, 160)]) }) })).filter((m) => m.id && m.jenis && m.berkas);
+  const media = L(E.media, 400).map((m) => ({ id: ID(m.id), jenis: ['video', 'foto', 'suara'].includes(m.jenis) ? m.jenis : '', nama: T(m.nama, 80), berkas: ID(m.berkas), detik: N(m.detik, 0, 36000), w: N(m.w, 0, 20000), h: N(m.h, 0, 20000), bunyi: m.bunyi === true, ...(ID(m.strip?.id) && { strip: { id: m.strip.id, n: Math.round(N(m.strip.n, 1, 60)), w: N(m.strip.w, 1, 2000), h: N(m.strip.h, 1, 2000) } }), ...(/^\d{1,4000}$/.test(m.bentuk) && { bentuk: m.bentuk }), ...(/^\d{1,20000}$/.test(m.mulut) && { mulut: m.mulut }), ...(m.jenis === 'foto' && sahBuat(m.buat) && { buat: sahBuat(m.buat) }), ...(typeof m.stiker === 'string' && /^[a-z]{2,20}$/.test(m.stiker) && { stiker: m.stiker }), ...(Array.isArray(m.isi) && { isi: m.isi.slice(0, 12).filter(Array.isArray).map(([t, k]) => [N(t, 0, 36000), T(k, 160)]) }) })).filter((m) => m.id && m.jenis && m.berkas);
   const s = E.sub && typeof E.sub === 'object' ? E.sub : null, ucap = Object.fromEntries(media.map((m) => [m.id, E.ucap && Object.hasOwn(E.ucap, m.id) ? E.ucap[m.id] : null]).filter(([, u]) => u && Array.isArray(u.kata)).map(([id, u]) => [id, { dari: N(u.dari, 0, 36000), sampai: N(u.sampai, 0, 36000), kata: u.kata.slice(0, 20000).filter(Array.isArray).map((k) => [T(k[0], 60), N(k[1], 0, 36000), N(k[2], 0, 36000)]).filter((k) => k[0]) }]));
   const punya = (x, ...jenis) => media.some((m) => m.id === x.media && jenis.includes(m.jenis)), dasar = (x) => ({ id: ID(x.id) || buatId() }), waktu = (x) => ({ mulai: N(x.mulai, 0, MAKS), lama: N(x.lama, MIN, MAKS, 3) });
   return {
     id: ID(E.id) || buatId(), nama: T(E.nama, 60), dibuat: N(E.dibuat, 0, 1e15), diubah: Date.now(), bentuk: E.bentuk === 'datar' ? 'datar' : '', media,
     utama: L(E.utama, MAKS_POTONG).filter((x) => punya(x, 'video', 'foto')).map((x) => { const m = media.find((y) => y.id === x.media), habis = m.jenis === 'foto' ? MAKS_FOTO : Math.max(MIN, m.detik), dari = N(x.dari, 0, habis - MIN); return { ...dasar(x), media: x.media, dari, sampai: Math.max(dari + MIN, N(x.sampai, 0, habis, habis)), laju: N(x.laju, 0.25, 4, 1), keras: N(x.keras, 0, 2, 1), pas: x.pas === 'muat' ? 'muat' : 'isi', besar: N(x.besar, 0.2, 4, 1), x: N(x.x, -1, 1, 0), y: N(x.y, -1, 1, 0), putar: [0, 90, 180, 270].includes(x.putar) ? x.putar : 0, filter: ['film', 'dingin', 'hangat'].includes(x.filter) ? x.filter : '', kamera: sahKamera(x.kamera), sambung: ada(SAMBUNG, x.sambung) ? x.sambung : '' }; }),
-    atas: L(E.atas, MAKS_ISI).filter((x) => punya(x, 'video', 'foto')).map((x) => ({ ...dasar(x), media: x.media, ...waktu(x), dari: N(x.dari, 0, 36000), laju: N(x.laju, 0.25, 4, 1), keras: N(x.keras, 0, 2, 1), x: N(x.x, 0, 1, 0.5), y: N(x.y, 0, 1, 0.5), besar: N(x.besar, 0.08, 1.5, 0.38), bening: N(x.bening, 0.05, 1, 1), sudut: ada(SUDUT, x.sudut) ? x.sudut : '', masuk: ada(MASUK, x.masuk) ? x.masuk : '', ...sahGerak(x), ...(/^#[0-9a-f]{6}$/i.test(x.hijau?.warna) && { hijau: { warna: x.hijau.warna, kuat: N(x.hijau.kuat, 0, 1, 0.45) } }) })),
+    atas: L(E.atas, MAKS_ISI * 4).filter((x) => punya(x, 'video', 'foto')).map((x) => ({ ...dasar(x), media: x.media, ...waktu(x), dari: N(x.dari, 0, 36000), laju: N(x.laju, 0.25, 4, 1), keras: N(x.keras, 0, 2, 1), x: N(x.x, 0, 1, 0.5), y: N(x.y, 0, 1, 0.5), besar: N(x.besar, 0.08, 1.5, 0.38), bening: N(x.bening, 0.05, 1, 1), sudut: ada(SUDUT, x.sudut) ? x.sudut : '', masuk: ada(MASUK, x.masuk) ? x.masuk : '', ...sahGerak(x), ...(/^#[0-9a-f]{6}$/i.test(x.hijau?.warna) && { hijau: { warna: x.hijau.warna, kuat: N(x.hijau.kuat, 0, 1, 0.45) } }) })),
     teks: L(E.teks, MAKS_ISI * 5).map((x) => ({ ...dasar(x), isi: T(x.isi, 300), ...waktu(x), x: N(x.x, 0, 1, 0.5), y: N(x.y, 0, 1, 0.76), besar: N(x.besar, 0.4, 3, 1), gaya: ada(GAYA_TEKS, x.gaya) ? x.gaya : 'tebal', warna: ada(WARNA_TEKS, x.warna) ? x.warna : 'kuning', kata: x.kata === true, ...(Array.isArray(x.waktu) && { waktu: x.waktu.slice(0, 60).map((w) => [N(w?.[0], 0, MAKS), N(w?.[1], 0, MAKS)]) }), ...sahGerak(x) })),
     suara: L(E.suara, MAKS_ISI * 2).filter((x) => punya(x, 'suara', 'video')).map((x) => ({ ...dasar(x), media: x.media, ...waktu(x), dari: N(x.dari, 0, 36000), keras: N(x.keras, 0, 2, 1) })),
     lagu: L(E.lagu, MAKS_ISI).filter((x) => punya(x, 'suara', 'video') || ada(SUASANA, x.musik)).map((x) => ({ ...dasar(x), ...(ada(SUASANA, x.musik) ? { musik: x.musik } : { media: x.media }), ...waktu(x), dari: N(x.dari, 0, 36000), keras: N(x.keras, 0, 2, 0.5), ...(x.penuh === true && { penuh: true }), redup: x.redup !== false })),

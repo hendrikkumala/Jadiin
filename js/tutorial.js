@@ -116,6 +116,20 @@ export const TUTORIAL = {
       ['Cek kartu skor, lalu simpan', ['Di tahap Video, buka "Teks", lalu "Kartu penutup" untuk melihat skor dan kesimpulannya. Setelah pas, ketuk "Buat video" dan simpan.'], 'Dibayar atau diberi barang gratis? Tulis itu di caption. Penonton lebih percaya, dan banyak platform mewajibkannya.'],
     ],
   },
+  ppt: {
+    ikon: 'layar', judul: 'Presentasi', ket: 'PowerPoint atau PDF jadi video', lama: '±5 menit', biaya: '$0',
+    buka: 'Masukkan presentasimu. Slidenya jadi video dengan musik, pindah ke latar bergerak, atau dibawakan tokoh 3D yang mulutnya mengikuti suara. Semuanya bisa tanpa AI.',
+    ke: ['#/ppt', 'Masukkan presentasiku'], film: 'contoh-ppt', bahan: ['File PowerPoint (.pptx) atau PDF. Dari Google Slides dan Canva, unduh dulu', 'Catatan pembicara di tiap slide, kalau ada. Itu yang dibacakan narator', 'Foto atau video untuk latar, kalau mau memakai punyamu'],
+    langkah: [
+      ['Masukkan filenya', ['Di menu Buat, ketuk poster "Presentasi", lalu "Masukkan presentasi". Filenya dibaca di perangkatmu dan tidak dikirim ke mana pun.'], 'Punya PowerPoint dan PDF-nya? Pilih dua-duanya sekaligus. Gambar slidenya jadi persis seperti aslinya.'],
+      ['Pilih modelnya', ['"Slide asli" menampilkan slidemu apa adanya. "Latar baru" memindahkan isinya ke atas latar bergerak. "Dibawakan tokoh" menambah tokoh yang menjelaskan.'], 'Pratinjaunya langsung berubah. Ketuk "Putar" untuk melihatnya bergerak.'],
+      ['Pilih tokohnya', ['Ada 30 tokoh siap pakai: hewan, orang, dan robot. Mulutnya bergerak mengikuti suara, gratis. Mau tokoh sendiri? Ketuk "Custom", lalu tulis rupanya atau masukkan gambarmu.'], 'Gambar sendiri paling rapi kalau latarnya tembus pandang atau satu warna polos.'],
+      ['Pilih latarnya', ['Ketuk salah satu latar, misalnya "Kota di pegunungan". "Foto atau videoku" memakai punyamu sendiri. Nyalakan "Berganti tiap slide" kalau mau bergantian.']],
+      ['Cek tiap slide', ['Ketuk slide di deretan bawah pratinjau. Judul dan isinya bisa diubah. Matikan "Dipakai" untuk melewatinya.'], 'Satu poin yang pendek lebih enak dibaca di HP daripada satu paragraf.'],
+      ['Pilih suaranya', ['"Teks saja" cukup tulisan dan musik. "Narator AI" membacakan catatanmu, ada yang gratis. "Suaraku" untuk merekam sendiri per slide. "Rapikan kalimatnya" membuat kalimatnya lebih enak didengar tanpa menambah fakta.']],
+      ['Jadikan video, lalu simpan', ['Ketuk "Jadikan video". Hasilnya terbuka di Edit video, jadi teks, musik, dan urutannya masih bisa diubah. Terakhir, ketuk "Simpan video".'], 'Presentasi yang lebih dari 10 menit otomatis dibagi jadi beberapa video.'],
+    ],
+  },
   edit: {
     ikon: 'rol', judul: 'Edit video', ket: 'Gabungkan videomu sendiri', lama: '±10 menit', biaya: '$0',
     buka: 'Gabungkan beberapa video dari galeri, lalu tambahkan subtitle otomatis, lagu, suara, teks, stiker, dan efek. Kerjakan sendiri, atau suruh Produser lewat chat. Videonya diolah di perangkatmu, dan hanya dikirim ke AI kalau kamu yang memintanya.',

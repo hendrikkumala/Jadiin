@@ -11,6 +11,8 @@ import { tersambung, uang, KATEGORI } from './provider.js';
 import { sambungDulu } from './sambung.js';
 import { tulisan } from './ucap.js';
 import { peganganNaskah as nk } from './layarnaskah.js';
+import { peganganPpt as pt } from './layarppt.js';
+import { JENIS_PPT } from './bacappt.js';
 import { berikutNaskah } from './naskahku.js';
 import { JENIS_FILE } from './bacafile.js';
 import { el, alat, tombol } from './ui.js';
@@ -18,7 +20,7 @@ import { el, alat, tombol } from './ui.js';
 const SISI = 1920;
 let sibuk = 0, mencari = '', gagalCari = ['', ''], salah = ''; // foto yang sedang disiapkan, topik yang sedang dicari, dan pesan kesalahannya
 
-export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')], ['naskah', 'Pakai naskahku', 'Word, PDF, atau teks dipecah jadi episode', () => aksi.alur('naskah')], ['gunting', 'Edit videoku', 'Masukkan videomu sendiri, aku yang menyusun', () => aksi.edit()]]
+export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')], ['naskah', 'Pakai naskahku', 'Word, PDF, atau teks dipecah jadi episode', () => aksi.alur('naskah')], ['layar', 'Presentasi jadi video', 'PowerPoint atau PDF, bisa dibawakan tokoh 3D', () => aksi.alur('ppt')], ['gunting', 'Edit videoku', 'Masukkan videomu sendiri, aku yang menyusun', () => aksi.edit()]]
   .map(([ikon, nama, ket, f]) => el('button', { type: 'button', onclick: f }, alat(ikon), el('span', {}, el('b', {}, nama), el('small', {}, ket)))));
 
 // Tombol dan isian untuk pertanyaan yang sedang berjalan. aksi = { jawab(v, opsi), ubah(id), mulai(s), segar() }
@@ -27,7 +29,7 @@ export function isiLangkah(aksi) {
   const pilihan = s.opsi?.(d) || [], berikon = s.besar || pilihan.length > 1 && pilihan.every((x) => x[2]), lanjut = (teks, utama, mati = false) => tombol(teks, () => aksi.jawab(''), utama ? 'utama' : 'biasa', { id: 'pd-lanjut', disabled: mati });
   const isi = [];
   if (pilihan.length) isi.push(s.proyek ? el('div', { class: 'opsiproyek' }, pilihan.map(([v, n, , foto, ket]) => el('button', { type: 'button', onclick: () => aksi.jawab(v) }, foto ? gambarFoto(foto) : alat('rol'), el('span', {}, el('b', {}, n), ket ? el('small', {}, ket) : null))))
-    : el('div', { class: berikon ? 'opsi berikon' : 'opsi' }, pilihan.map(([v, n, ikon]) => el('button', { type: 'button', class: 'biasa', onclick: () => aksi.jawab(v) }, berikon ? alat(ikon) : null, el('span', {}, n)))));
+    : el('div', { class: s.rupa ? 'opsi berupa' : berikon ? 'opsi berikon' : 'opsi' }, pilihan.map(([v, n, ikon]) => el('button', { type: 'button', class: 'biasa', 'data-v': v, onclick: () => aksi.jawab(v) }, s.rupa ? s.rupa(v) : berikon ? alat(ikon) : null, el('span', {}, n)))));
   else if (s.opsi && s.proyek) isi.push(el('p', {}, 'Belum ada proyek yang bisa dipilih.'), tombol('Bikin video baru', () => aksi.alur('baru'), 'utama'));
   if (s.foto) {
     const ada = masihTitip(s.foto.ids(d)), ids = s.foto.ids(d); ids.filter((x) => !ada.includes(x)).forEach((x) => s.foto.buang(d, x));
@@ -39,11 +41,13 @@ export function isiLangkah(aksi) {
   if (s.artikel) isi.push(...artikel(s, d, aksi));
   if (s.file) isi.push(el('div', { class: 'aksi' }, tombol('Pilih file naskah', () => pilihNaskah(aksi.file), aksi.sibuk() ? 'biasa' : 'utama', { id: 'pd-file', disabled: aksi.sibuk() }), nk.adaTeks() ? tombol(`Pakai yang tadi: ${nk.sebut()}`, () => aksi.jawab({ teks: d.teks, nama: d.nama }), 'biasa', { id: 'pd-tadi' }) : null));
   if (s.pecah) isi.push(...bagian(d, aksi));
+  if (s.fileppt) isi.push(pt.kerja() ? el('p', { role: 'status', id: 'pp-kerja' }, pt.kerja()) : null, pt.gagal() ? el('p', { class: 'salah', role: 'alert' }, pt.gagal()) : null, el('div', { class: 'aksi' }, tombol('Pilih PowerPoint atau PDF', () => pilihPpt(aksi.fileppt), aksi.sibuk() || pt.kerja() ? 'biasa' : 'utama', { id: 'pd-fileppt', disabled: aksi.sibuk() || !!pt.kerja() }), pt.ada() && !pt.kerja() ? tombol(`Pakai yang tadi: ${pt.sebut()}`, () => aksi.jawab(''), 'biasa', { id: 'pd-tadi' }) : null));
   const kecil = [s.lewati ? tombol(s.lewati, () => aksi.jawab('', { lewat: true }), s.ketik && !pilihan.length ? 'biasa' : 'tautan', { id: 'pd-lewati' }) : null, s.semua ? tombol(s.semua, () => aksi.jawab('', { lewat: true, semua: true }), 'tautan') : null].filter(Boolean);
   if (kecil.length) isi.push(el('div', { class: 'aksi' }, kecil));
   return el('div', { class: 'langkahchat' }, isi);
 }
-export function pilihNaskah(f) { const x = el('input', { type: 'file', accept: JENIS_FILE }); x.onchange = () => { if (x.files[0]) f(x.files[0]); }; x.click(); }
+export function pilihPpt(f) { const x = el('input', { type: 'file', accept: JENIS_PPT, multiple: true }); x.onchange = () => { if (x.files.length) f([...x.files]); }; x.click(); }
+export function pilihNaskah(f) { const x = el('input', { type: 'file', accept: `${JENIS_FILE},${JENIS_PPT}` }); x.onchange = () => { if (x.files[0]) f(x.files[0]); }; x.click(); }
 // Naskah dibagi jadi episode. Isinya sama dengan halaman #/naskah, termasuk mengganti judul, menggabung, membelah, dan melewati kalimat.
 let semuaEpisode = false; const SEBAGIAN = 5;
 function bagian(d, aksi) {
@@ -74,7 +78,14 @@ function artikel(s, d, aksi) {
   const ya = tombol('Pakai yang dicentang', () => aksi.jawab(''), 'utama', { id: 'pd-lanjut', disabled: !d.hasil.some((x) => x.pilih) });
   return [el('div', { class: 'artikelchat' }, d.hasil.map((x, i) => el('label', {}, el('input', { type: 'checkbox', id: `pd-as${i}`, checked: x.pilih, onchange: (y) => { if (y.target.checked && d.hasil.filter((z) => z.pilih).length >= 3) { y.target.checked = false; return; } x.pilih = y.target.checked; pegangan().simpan(); ya.disabled = !d.hasil.some((z) => z.pilih); } }), el('span', {}, el('b', {}, x.judul), el('small', {}, x.ringkas))))), el('div', { class: 'aksi' }, ya)];
 }
+// Ringkasan presentasi: tanpa batas biaya Sekali jalan, karena yang bisa berbayar hanya suaranya dan harganya sudah tertulis.
+function ringkasPpt(aksi) {
+  if (!pt.terbuka() && !pt.kerja()) { pt.bukaLagi().then((ada) => { if (!ada) aksi.ubah('ppt'); else aksi.segar(); }, () => aksi.ubah('ppt')); return el('div', { class: 'langkahchat' }, el('p', { role: 'status' }, 'Membuka presentasimu lagi.')); }
+  const kerja = pt.kerja(); return el('div', { class: 'langkahchat' }, el('dl', { class: 'ringkaschat' }, ringkasan().map(([id, nama, nilai]) => el('div', {}, el('dt', {}, nama), el('dd', {}, nilai), kerja ? null : tombol('Ubah', () => aksi.ubah(id), 'tautan', { 'aria-label': `Ubah ${nama}` })))), el('p', { class: 'petunjuk' }, pt.ringkas()),
+    kerja ? [el('p', { role: 'status', id: 'pp-kerja' }, kerja), el('i', { class: 'jalan', 'aria-hidden': 'true' }), el('div', { class: 'aksi' }, tombol('Berhenti', pt.henti))] : [pt.gagal() ? el('p', { class: 'salah', role: 'alert' }, pt.gagal()) : null, el('div', { class: 'aksi' }, tombol('Jadikan video', aksi.jadippt, 'utama', { id: 'pd-jadippt' }), el('a', { class: 'biasa', href: '#/ppt' }, 'Lihat dan atur tiap slide'))]);
+}
 function ringkas(aksi, a) {
+  if (a.jenis === 'ppt') return ringkasPpt(aksi);
   const h = pegangan(), siap = tersambung(tim().pilih.penulis.prov), pesan = el('p', { role: 'status', class: 'salah' }, salah); salah = '';
   return el('div', { class: 'langkahchat' }, el('dl', { class: 'ringkaschat' }, ringkasan().map(([id, nama, nilai]) => el('div', {}, el('dt', {}, nama), el('dd', {}, nilai), tombol('Ubah', () => aksi.ubah(id), 'tautan', { 'aria-label': `Ubah ${nama}` })))),
     a.jenis === 'prewed' && h.d().hasil !== 'kartun' ? el('p', {}, 'Pemerannya orang rekaan. Mau memakai wajah kalian sendiri? Itu perlu persetujuan, jadi diisi di ', el('a', { href: alamatFormulir(), onclick: () => batalAlur() }, 'formulirnya'), '.') : null,

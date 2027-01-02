@@ -14,6 +14,7 @@ export const POSTER = [
   ['edukasi', 'Edukasi & sejarah', 'contoh-edukasi', awalEdukasi],
   ['iklan', 'Iklan produk', 'contoh-iklan', awalIklan],
   ['prewed', 'Prewedding', 'contoh-prewed', awalPrewed],
+  ['ppt', 'Presentasi', 'contoh-ppt', () => ({ teks: 'Buka Presentasi', isi: [el('p', {}, 'Punya PowerPoint atau PDF? Slidenya jadi video: tampil apa adanya, pindah ke latar bergerak, atau dibawakan tokoh 3D. Bisa tanpa AI, jadi gratis.')] })],
   ['edit', 'Edit video', 'contoh-edit', () => ({ teks: 'Buka Edit video', isi: [el('p', {}, 'Punya video sendiri? Gabungkan jadi satu, lalu tambahkan lagu, teks, dan efek. Kerjakan sendiri, atau tulis maumu ke Produser. Filenya tetap di perangkatmu.')] })],
 ];
 export const posterOf = (id) => POSTER.find(([v]) => v === id) || POSTER[0];

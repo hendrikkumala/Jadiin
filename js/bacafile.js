@@ -6,17 +6,17 @@ export const JENIS_FILE = '.docx,.pdf,.odt,.txt,.md,.markdown,.rtf,application/p
 const rapi = (t) => t.replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g, '').replace(/[ \t]+/g, ' ').trim();
 
 // ---------- ZIP (isi .docx dan .odt) ----------
-async function isiZip(buf, mau) {
-  const d = new DataView(buf), u = new Uint8Array(buf), nama = new TextDecoder(); let i = buf.byteLength - 22; while (i >= 0 && i > buf.byteLength - 65600 && d.getUint32(i, true) !== 0x06054b50) i--; if (i < 0 || d.getUint32(i, true) !== 0x06054b50) return null;
-  for (let n = d.getUint16(i + 10, true), o = d.getUint32(i + 16, true); n > 0 && o + 46 <= buf.byteLength; n--) {
-    const cara = d.getUint16(o + 10, true), kecil = d.getUint32(o + 20, true), besar = d.getUint32(o + 24, true), pn = d.getUint16(o + 28, true), h = d.getUint32(o + 42, true); if (nama.decode(u.subarray(o + 46, o + 46 + pn)) === mau) {
-      if (besar > MAKS_ISI) throw gagal('Isi filenya terlalu besar. Simpan naskahnya saja, tanpa gambar, lalu coba lagi.'); const a = h + 30 + d.getUint16(h + 26, true) + d.getUint16(h + 28, true), isi = u.subarray(a, a + kecil); if (cara === 0) return nama.decode(isi);
-      if (typeof DecompressionStream === 'undefined') throw gagal('Browser ini belum bisa membuka file Word. Salin isinya, lalu tempel di kotak naskah.'); return new Response(new Blob([isi]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-    }
-    o += 46 + pn + d.getUint16(o + 30, true) + d.getUint16(o + 32, true);
-  }
-  return '';
+// Hasil: { ada(nama), teks(nama), bita(nama) } atau null kalau bukan ZIP.
+export function bukaZip(buf) {
+  const d = new DataView(buf), u = new Uint8Array(buf), nama = new TextDecoder(), daftar = new Map(); let i = buf.byteLength - 22; while (i >= 0 && i > buf.byteLength - 65600 && d.getUint32(i, true) !== 0x06054b50) i--; if (i < 0 || d.getUint32(i, true) !== 0x06054b50) return null;
+  for (let n = d.getUint16(i + 10, true), o = d.getUint32(i + 16, true); n > 0 && o + 46 <= buf.byteLength; n--) { const pn = d.getUint16(o + 28, true); daftar.set(nama.decode(u.subarray(o + 46, o + 46 + pn)), { cara: d.getUint16(o + 10, true), kecil: d.getUint32(o + 20, true), besar: d.getUint32(o + 24, true), h: d.getUint32(o + 42, true) }); o += 46 + pn + d.getUint16(o + 30, true) + d.getUint16(o + 32, true); }
+  const isi = (n) => {
+    const { cara, kecil, besar, h } = daftar.get(n); if (besar > MAKS_ISI) throw gagal('Isi filenya terlalu besar. Kecilkan gambar di dalamnya, lalu coba lagi.'); const a = h + 30 + d.getUint16(h + 26, true) + d.getUint16(h + 28, true), x = u.subarray(a, a + kecil); if (cara === 0) return new Response(x);
+    if (typeof DecompressionStream === 'undefined') throw gagal('Browser ini belum bisa membuka file Word atau PowerPoint. Pakai Chrome atau Safari versi terbaru.'); return new Response(new Blob([x]).stream().pipeThrough(new DecompressionStream('deflate-raw')));
+  };
+  return { ada: (n) => daftar.has(n), teks: async (n) => (daftar.has(n) ? isi(n).text() : ''), bita: async (n) => (daftar.has(n) ? isi(n).arrayBuffer() : null) };
 }
+const isiZip = async (buf, mau) => { const z = bukaZip(buf); return z ? z.teks(mau) : null; };
 const xml = (t) => { const d = new DOMParser().parseFromString(t, 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw gagal('Filenya rusak. Buka di Word, simpan ulang, lalu coba lagi.'); return d; }, anak = (e, n) => [...e.childNodes].filter((x) => x.localName === n);
 
 // ---------- Word ----------
@@ -73,11 +73,16 @@ export function tabelPdf(potong, kolom = null) {
   const sel = (l) => { const b = []; l.forEach((a) => { const z = b.at(-1); if (z && Math.abs(z.y - a.y) < a.t * 0.5) z.teks += (a.x - z.ujung > a.t * 0.16 && !/\s$/.test(z.teks) ? ' ' : '') + a.teks, z.ujung = a.ujung; else b.push({ ...a }); }); return b.reduce((t, x) => t + (!t ? '' : /^[\p{L}][\p{L}\p{N} .'’-]{0,28}(?:\([^)]*\))?\s*:\s/u.test(x.teks) ? '\n' : ' ') + x.teks.trim(), ''); };
   const hasil = tabel([kolom.map((k) => k.nama), ...rows.map((r) => r.map(sel))]).filter(Boolean).map((teks, i) => ({ teks, x: 0, y: (y0 < 0 ? 0 : y0) + i * 0.001, tinggi: kepala?.t || dalam[0]?.t || 10, ujung: 0, utuh: true })); return { baris: hasil, sisa: potong.filter((a) => a.y < y0 - 1 || a.y >= batas), kolom: lintas ? null : kolom };
 }
-async function bacaPdf(buf) {
+// PDF-nya dibuka, dengan pesan yang jelas kalau terkunci atau terlalu panjang.
+export async function bukaPdf(buf, maks = MAKS_HALAMAN) {
   const P = await import('../pustaka/pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = new URL('../pustaka/pdf.worker.min.mjs', import.meta.url).href;
   const d = await P.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise.catch((x) => { throw gagal(/password/i.test(x?.name + x?.message) ? 'PDF-nya dikunci kata sandi. Simpan ulang tanpa kata sandi, lalu coba lagi.' : 'PDF-nya tidak bisa dibuka. Simpan ulang dari aplikasi asalnya, lalu coba lagi.'); });
+  if (d.numPages > maks) { d.destroy?.(); throw gagal(`PDF-nya ${d.numPages} halaman. Paling banyak ${maks} halaman sekali masuk, jadi bagi dulu filenya.`); } return d;
+}
+async function bacaPdf(buf) {
+  const d = await bukaPdf(buf);
   try {
-    if (d.numPages > MAKS_HALAMAN) throw gagal(`PDF-nya ${d.numPages} halaman. Paling banyak ${MAKS_HALAMAN} halaman sekali masuk, jadi bagi dulu filenya.`); const halaman = []; let kolom = null;
+    const halaman = []; let kolom = null;
     for (let i = 1; i <= d.numPages; i++) {
       const h = await d.getPage(i), tinggi = h.getViewport({ scale: 1 }).height, potong = (await h.getTextContent()).items.filter((x) => typeof x.str === 'string' && x.str.trim()).map((x) => ({ teks: x.str, x: x.transform[4], y: tinggi - x.transform[5], t: Math.hypot(x.transform[2], x.transform[3]) || x.height, ujung: x.transform[4] + x.width })), T = tabelPdf(potong, kolom), baris = []; kolom = T.kolom;
       for (const x of T.sisa) { const l = baris.at(-1); if (l && Math.abs(l.y - x.y) < x.t * 0.5) { l.teks += (x.x - l.ujung > x.t * 0.16 && !/\s$/.test(l.teks) && !/^\s/.test(x.teks) ? ' ' : '') + x.teks; l.ujung = x.ujung; l.tinggi = Math.max(l.tinggi, x.t); } else baris.push({ teks: x.teks, x: x.x, y: x.y, tinggi: x.t, ujung: x.ujung }); } baris.push(...T.baris);
@@ -92,7 +97,7 @@ export async function bacaDokumen(f) {
   const nama = String(f.name || '').replace(/\.[a-z0-9]{2,8}$/i, '').slice(0, 60), ujung = /\.([a-z0-9]+)$/i.exec(f.name || '')?.[1]?.toLowerCase() || ''; if (f.size > MAKS_FILE) throw gagal('Filenya terlalu besar. Paling besar 25 MB.'); if (!f.size) throw gagal('Filenya kosong.');
   const buf = await f.arrayBuffer(), awal = new Uint8Array(buf, 0, Math.min(8, buf.byteLength)), pk = awal[0] === 0x50 && awal[1] === 0x4b, pdf = new TextDecoder().decode(awal).startsWith('%PDF'); let teks = '';
   if (pdf) teks = await bacaPdf(buf);
-  else if (pk) { const w = await isiZip(buf, 'word/document.xml'); if (w) teks = bacaDocx(w); else if (await isiZip(buf, 'ppt/presentation.xml')) throw gagal('Ini file PowerPoint. Untuk sekarang yang bisa baru Word, PDF, dan teks. Simpan dulu sebagai PDF, lalu masukkan lagi.'); else { const o = await isiZip(buf, 'content.xml'); if (!o) throw gagal('File ini belum bisa dibaca. Pakai Word (.docx), PDF, atau teks.'); teks = bacaOdt(o); } }
+  else if (pk) { const w = await isiZip(buf, 'word/document.xml'); if (w) teks = bacaDocx(w); else if (await isiZip(buf, 'ppt/presentation.xml')) throw gagal('Ini file PowerPoint. Masukkan lewat poster Presentasi di menu Buat, supaya slidenya jadi video.'); else { const o = await isiZip(buf, 'content.xml'); if (!o) throw gagal('File ini belum bisa dibaca. Pakai Word (.docx), PDF, atau teks.'); teks = bacaOdt(o); } }
   else if (ujung === 'doc' || awal[0] === 0xd0 && awal[1] === 0xcf) throw gagal('Ini format Word lama (.doc). Buka di Word atau Google Docs, simpan sebagai .docx, lalu masukkan lagi.');
   else { const b = new Uint8Array(buf); teks = b[0] === 0xff && b[1] === 0xfe ? new TextDecoder('utf-16le').decode(buf) : b[0] === 0xfe && b[1] === 0xff ? new TextDecoder('utf-16be').decode(buf) : (() => { try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); } })(); if (/[\u0000-\u0008\u000e-\u001a]/.test(teks.slice(0, 4000))) throw gagal('File ini bukan dokumen teks. Pakai Word (.docx), PDF, atau teks.'); if (/^\s*\{\\rtf/.test(teks)) teks = bacaRtf(teks); }
   teks = teks.replace(/\r\n?/g, '\n').split('\n').map(rapi).join('\n').replace(/\n{3,}/g, '\n\n').trim(); if ((teks.match(/\p{L}/gu) || []).length < 20) throw gagal(pdf ? 'PDF ini berisi gambar hasil pindai, jadi tulisannya tidak terbaca. Salin teksnya dari aplikasi lain, lalu tempel di kotak naskah.' : 'Hampir tidak ada tulisan di file ini.'); return { nama, teks };
