@@ -9,6 +9,7 @@ export const CONTOH = [
   { file: 'contoh-iklan', judul: 'Kebun Pagi', jenis: 'Iklan produk', ket: 'Dari foto botol jadi iklan dengan air memercik. Satu label yang miring dirapikan sendiri.', ke: '#/iklan' },
   { file: 'contoh-banding', judul: 'Kereta lawan bus malam', jenis: 'Review & banding', ket: 'Layar terbagi dua, poin, dan kartu skor. Gambarnya ilustrasi AI.', ke: '#/ulas' },
   { file: 'contoh-momen', judul: 'Ulang tahun Kirana', jenis: 'Ucapan & momen', ket: 'Ucapan dari orang tua, digambar AI, lengkap dengan kartu penutup.', ke: '#/momen' },
+  { file: 'contoh-edit', judul: 'Liburan ke Mercusuar', jenis: 'Edit video', ket: 'Tiga video disambung di editor, lalu diberi lagu, teks, video kecil, dan efek hujan.', ke: '#/edit' },
   { file: 'contoh-aksi', judul: 'Pita Merah', jenis: 'Aksi romantis', ket: 'Film laga lintas zaman. Kedua pemerannya orang rekaan.', ke: '#/prewed' },
   { file: 'contoh-prewed', judul: 'Nadia dan Bima', jenis: 'Prewedding kartun', ket: 'Bertemu lagi di setiap kehidupan, sampai menikah.', ke: '#/prewed' },
 ];

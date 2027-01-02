@@ -183,7 +183,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
 - Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
 - Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
-- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|edukasi|momen|prewed|ulas>`. **Tiap jenis video di halaman depan wajib punya tutorial dan contoh video** (permintaan pemilik 1 Januari 2027, dijaga `tes/t36.js`); tautan "Lihat caranya" ada di tiap formulirnya. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|edukasi|momen|prewed|ulas]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
+- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|edukasi|momen|prewed|ulas|edit>`. **Tiap jenis video di halaman depan wajib punya tutorial dan contoh video** (permintaan pemilik 1 Januari 2027, dijaga `tes/t36.js`); tautan "Lihat caranya" ada di tiap formulirnya. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|edukasi|momen|prewed|ulas|edit]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
 - Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
 
 ## Alur & folder proyek (28 Des 2026, keluhan pemilik: "flow nya agak ngebingungin, karena bisa bolak balik")
@@ -378,6 +378,18 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Yang dibetulkan karena tes itu: AI diberi tahu persis episode mana yang dimaksud (`sasaran()`), "lanjutin" = episode baru, pilihan yang tidak persis ada = usulkan yang terdekat, dan jawaban yang menyuruh "ketuk Jalankan" tanpa mengirim perintah diberi petunjuk.
 - Biaya asli DeepSeek ±3x daftar harganya: daftar OpenRouter menulis tempat termurah, sedangkan permintaannya dibagi ke puluhan tempat. Dijaga `tes/t50.js`.
 
+## Edit video (permintaan pemilik, 2 Januari 2027: "fitur edit manual yang tiap frame dan layer bisa dimasukin ... minta produser ai yang kerjain edit")
+- Dikerjakan tiga bagian, tiap bagian dicoba pemilik dulu: (1) **editor manual** (sudah dibuat), (2) Produser AI mengedit lewat chat, (3) video pengguna jadi aset di Cerita, Ucapan, dan Iklan. Rancangannya lewat sketsa yang disetujui pemilik. Tampilannya rancangan sendiri, tidak meniru app lain.
+- **Editan bukan proyek**: disimpan terpisah di `jadiin.edit` (`js/editan.js`), karena semua kode proyek mengira ada episode dan naskah. Filenya di `js/foto.js` seperti yang lain. Poster terakhir di halaman depan, alamat `#/edit` dan `#/edit/<id>`.
+- **Data** (`js/editan.js`, tanpa tampilan): `utama` urut tanpa celah, layer lain (`efek`, `teks`, `atas`, `suara`, `lagu`) punya `mulai` dan `lama`. Semua perubahan lewat fungsinya (`belah`, `tarik`, `urutkan`, `denganIkut`, ...), dan bagian 2 nanti harus memakai fungsi yang sama. `denganIkut` = layer tetap menempel ke gambarnya saat video sebelumnya dipotong atau dipindah; lagu tidak ikut. Data baru wajib ditambahkan di `sahEdit`, kalau tidak hilang saat dipulihkan.
+- Waktu dibulatkan ke 0,001 detik, jadi "sudah mulai" selalu lewat `diDalam()` (kelonggaran 0,002). Tanpa ini layer yang baru ditambahkan di garis merah tidak tampil.
+- **Mesin** (`js/filmedit.js`): `lukisEdit()` dan `campur()` dipakai pratinjau dan file akhir, jadi hasilnya sama. Suara dicampur per potong (4 detik di pratinjau, 10 detik di file) dan MP4 ditulis langsung ke penyimpanan (OPFS, nama `edit-*`), supaya video beberapa menit tidak memenuhi memori. Hasil sebelumnya dibuang begitu membuat yang baru. Waktunya mengikuti jam suara (`AudioContext`), gambarnya yang menyesuaikan.
+- Dipercepat atau diperlambat tanpa mengubah nada: `regangkan()`. Musik app yang panjang dibuat sekali 64 detik, lalu diulang tepat di ketukannya.
+- **Layar** (`js/layaredit.js`, `js/garisedit.js`, `css/edit.css`): di HP garis merahnya diam di tengah dan isinya yang digulung; di 900 titik ke atas garisnya yang berjalan. Di HP sentuhan pertama memilih, baru sesudah itu menggeser, supaya menggulung tidak memindahkan apa pun. Lembar pengaturan muncul di atas deretan alat, jadi alatnya tetap bisa diganti.
+- Batas 10 menit (`MAKS`), yang sudah diuji 6 menit (`WAJAR`). Belum dicoba di HP asli.
+- File pengguna tidak dikirim ke mana pun. Yang dikirim hanya kalimat untuk narator AI.
+- Dijaga `tes/t55.js` (layar) dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
+
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
 - Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.
@@ -433,6 +445,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/poster.js` | Poster jenis video di halaman depan dan isian awalnya |
 | `js/sekali.js` | Sekali jalan: langkah berikutnya, penjaga batas biaya, dialog dan kabarnya |
 | `js/lapor.js` | Lapor masalah: catatan kesalahan, keterangan perangkat, sensor, layarnya, dan kontak Jadiin |
+| `js/editan.js`, `js/filmedit.js`, `js/layaredit.js`, `js/garisedit.js`, `css/edit.css` | Edit video: data dan aturannya, mesin (baca file, lukis, suara, MP4), layar, garis waktu |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |

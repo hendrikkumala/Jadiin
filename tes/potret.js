@@ -41,6 +41,14 @@ async function siap(buka) {
 }
 
 const TUTORIAL = {
+  async edit({ p, m, foto, bersih, file }) {
+    const ke = (d) => p.evaluate((d) => { const [a, b] = [...document.querySelectorAll('.pot.l-utama')].map((e) => parseFloat(e.style.left)); document.querySelector('.jalanku').scrollLeft = d * (b - a) / 6; }, d).then(() => p.waitForTimeout(700)), pot = (q, n = 0) => p.evaluate(([q, n]) => document.querySelectorAll(q)[n].click(), [q, n]).then(() => p.waitForTimeout(250)), alat = (k) => p.click(`.alatku [data-alat=${k}]`).then(() => p.waitForTimeout(300)), tutup = () => p.click('.kepalalembar .tautan'), selesai = async () => { if (await p.$('.selesaiku')) await p.click('.selesaiku'); };
+    await bersih(); await p.poster('edit'); await p.evaluate(() => { document.querySelector('.poster').scrollLeft = 9999; }); await foto('edit-1', '.poster [data-v=edit]'); await p.goto(`${U}#/edit`); await p.waitForSelector('#ed-mulai'); await foto('edit-2', '#ed-mulai', 40);
+    await file('#ed-mulai', ['Mercusuar.mp4', 'Perahu malam.mp4', 'Pantai pagi.mp4']); await p.waitForSelector('.pot.l-utama'); await p.fill('#ek-nama', 'Liburan ke Mercusuar'); await p.waitForTimeout(600); await ke(3);
+    await pot('.pot.l-utama'); await foto('edit-4', '.pot.dipilih', 60); await selesai(); await ke(1); await alat('teks'); await p.fill('#ek-isi', 'Liburan ke Mercusuar'); await alat('gaya'); await p.click('.gayaku button:has-text("Kotak")'); await tutup(); await foto('edit-5', '.bingkaiku', 60);
+    await selesai(); await alat('lagu'); await p.click('.kisiku button:has-text("Hangat")'); await selesai(); await alat('suara'); await p.fill('#ek-baca', 'Malamnya, kami naik perahu ke tengah laut.'); await foto('edit-6', '.lembarku'); await tutup();
+    await ke(8); await alat('efek'); await p.click('.lembarku button:text-is("Hujan")'); await tutup(); await pot('.sambungku'); await p.click('.lembarku .segmen span:has-text("Memudar")'); await p.waitForTimeout(300); await foto('edit-7', '.lembarku .segmen', -60); await tutup(); await selesai(); await ke(9); await foto('edit-8', '#ek-simpan'); await ke(7); await foto('edit-3', '.garisku', -60);
+  },
   async mulai({ p, foto, bersih, contoh, tahap, diam, tab, atasi }) {
     const ide = 'Gajah kecil yang bersinnya terlalu kencang, tapi hari ini bersinnya justru dibutuhkan orang sekampung';
     await bersih(false); await p.fill('#ide', ide); await foto('mulai-1', '#ide', 40);

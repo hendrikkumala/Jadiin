@@ -15,6 +15,7 @@ import { MOMEN, NADA, BATAS_FOTO } from './momen.js';
 import { GAYA_TEKS, WARNA_TEKS, UKURAN_TEKS, LETAK_TEKS, LETAK_MIN, LETAK_MAKS } from './gayateks.js';
 import { GAYA_SAMPUL, LETAK } from './sampul.js';
 import { HIAS } from './salam.js';
+import { ambilEdit, simpanEdit, hapusEdit, sahEdit, berkasEdit } from './editan.js';
 import { BAGIAN } from './lagu.js';
 import { SUASANA_IKLAN, BATAS_PRODUK } from './iklan.js';
 import { FILTER, HIAS_IKLAN } from './filmiklan.js';
@@ -76,9 +77,9 @@ async function bacaZip(file) {
 
 // ---------- Simpan ----------
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
-export async function buatCadangan(proyek, kabar = () => {}) {
+export async function buatCadangan(proyek, kabar = () => {}, edit = []) {
   const id = new Set(), jenis = {}, isi = [];
-  proyek.forEach((p) => berkas(p, (x) => { id.add(x); return x; }));
+  proyek.forEach((p) => berkas(p, (x) => { id.add(x); return x; })); edit.forEach((E) => berkasEdit(E).forEach((x) => id.add(x)));
   let hilang = 0, n = 0;
   for (const x of id) {
     const b = await ambilFoto(x);
@@ -87,7 +88,7 @@ export async function buatCadangan(proyek, kabar = () => {}) {
     jenis[x] = b.type;
     isi.push([`berkas/${x}.${EXT[b.type.split(';')[0]] || 'bin'}`, b]);
   }
-  isi.unshift(['proyek.json', new Blob([JSON.stringify({ app: 'jadiin', versi: 1, dibuat: Date.now(), jenis, proyek })])]);
+  isi.unshift(['proyek.json', new Blob([JSON.stringify({ app: 'jadiin', versi: 1, dibuat: Date.now(), jenis, proyek, ...(edit.length && { edit }) })])]);
   return { blob: await buatZip(isi), hilang };
 }
 
@@ -98,6 +99,7 @@ const teksL = (v, n = 20) => L(v, n).map((x) => T(x)).filter(Boolean);
 const tokoh = (k) => ({ nama: T(k.nama, 80), ciri: T(k.ciri), ciri_en: T(k.ciri_en), kunci_en: T(k.kunci_en), tinggi: N(k.tinggi, 0, 100), ...(T(k.sifat) && { sifat: T(k.sifat, 300) }), ...(T(k.cara) && { cara: T(k.cara, 300) }), ...(T(k.suara) && { suara: T(k.suara, 200) }), ...(k.dari && { dari: ID(k.dari) }) });
 const mesinS = (m) => ({ prov: T(m.prov, 20), id: T(m.id, 120), nama: T(m.nama, 120), kat: N(m.kat, 0, 2), ...(m.biaya >= 0 && { biaya: N(m.biaya, 0, 100) }) });
 const kartuS = (n) => ({ ...(T(n.arah) && { arah: T(n.arah, 200) }), ...(T(n.suara) && { suara: T(n.suara, 120) }), ...(ID(O(n.acuan).id) && { acuan: { id: n.acuan.id, teks: T(n.acuan.teks) } }), ...(typeof n.ok === 'boolean' && { ok: n.ok }) });
+const naratorS = (n) => ({ model: T(n.model, 120), ...kartuS(n), ...(n.tetap === true && { tetap: true }), ...(O(n.m).id && { m: mesinS(O(n.m)) }) });
 const nama2 = (o, f, n = 40) => Object.fromEntries(Object.entries(O(o)).slice(0, n).map(([k, v]) => [T(k, 80), f(O(v))]));
 const butir = (l, n) => L(l, n).map(O).map((x) => ({ id: ID(x.id) || buatId(), teks: T(x.teks, 400) })).filter((x) => x.teks);
 function bukuS(b) {
@@ -174,15 +176,15 @@ function proyek(p) {
     ...(MODE(p.gerak) && { gerak: p.gerak }), ...(pasangan.length === 2 && { templat: 'prewedding', pasangan }), ...(p.templat === 'iklan' && { templat: 'iklan' }), ...(p.templat === 'edukasi' && { templat: 'edukasi' }), ...(p.templat === 'ulasan' && { templat: 'ulasan', ...(p.album === true && { album: true }) }), ...(p.templat === 'momen' && { templat: 'momen', ...(p.album === true && { album: true }) }), ...(p.bentuk === 'datar' && { bentuk: 'datar' }), ...(rencana.length && { rencana }), ...wajahS(p), ...(Array.isArray(p.bahan) && { bahan: bahanS(p) }), tokoh: L(p.tokoh, 40).map(O).map(tokoh).filter((k) => k.nama),
     tinggi: Object.fromEntries(Object.entries(O(p.tinggi)).slice(0, 40).filter(([, v]) => Number.isFinite(v)).map(([k, v]) => [T(k, 80), N(v, 5, 100)])),
     foto: Object.fromEntries(Object.entries(O(p.foto)).slice(0, 40).filter(([, f]) => ID(O(f).id)).map(([k, f]) => [T(k, 80), { id: f.id, dari: ID(f.dari) }])),
-    ...(n.model && { narator: { model: T(n.model, 120), ...kartuS(n), ...(n.tetap === true && { tetap: true }), ...(O(n.m).id && { m: mesinS(O(n.m)) }) } }), ...(typeof p.ucap === 'boolean' && { ucap: p.ucap }), ...(p.suara && { suara: nama2(p.suara, kartuS) }), ...(p.buku && { buku: bukuS(O(p.buku)) }), episode: L(p.episode, 300).map(O).map(episode) };
+    ...(n.model && { narator: naratorS(n) }), ...(typeof p.ucap === 'boolean' && { ucap: p.ucap }), ...(p.suara && { suara: nama2(p.suara, kartuS) }), ...(p.buku && { buku: bukuS(O(p.buku)) }), episode: L(p.episode, 300).map(O).map(episode) };
 }
 export async function pulihkan(file, kabar = () => {}) {
   const zip = await bacaZip(file);
   let d;
   try { d = JSON.parse(await zip.get('proyek.json').blob.text()); if (d.app !== 'jadiin' || !Array.isArray(d.proyek)) throw 0; } catch { throw gagal('File ini bukan cadangan Jadiin, atau filenya rusak.'); }
   if (d.versi > 1) throw gagal('Cadangan ini dibuat Jadiin versi lebih baru. Muat ulang halaman, lalu coba lagi.');
-  const l = d.proyek.slice(0, 500).map(O).map(proyek), peta = new Map(), masuk = [], jenis = O(d.jenis);
-  if (!l.length) throw gagal('Cadangan ini kosong.');
+  const l = d.proyek.slice(0, 500).map(O).map(proyek), edit = L(d.edit, 100).map((E) => sahEdit(E, T(O(O(E).bicara).narator?.model) ? naratorS(O(E.bicara.narator)) : null)).filter(Boolean), peta = new Map(), masuk = [], jenis = O(d.jenis); masuk.edit = [];
+  if (!l.length && !edit.length) throw gagal('Cadangan ini kosong.');
   try {
     let n = 0;
     const isi = [...zip].filter(([k]) => k.startsWith('berkas/'));
@@ -207,6 +209,13 @@ export async function pulihkan(file, kabar = () => {}) {
       masuk.push(p);
       if (!simpan(p)) throw gagal('Ruang penyimpanan perangkat penuh, jadi cadangannya belum dipulihkan.');
     }
-  } catch (x) { masuk.forEach((p) => hapus(p.id)); hapusFoto([...peta.values()]); throw x; }
+    for (const E of edit) { // file yang hilang dari cadangannya ikut mengeluarkan potongan yang memakainya
+      E.media = E.media.filter((m) => { m.berkas = peta.get(m.berkas) || ''; if (m.strip) { m.strip.id = peta.get(m.strip.id) || ''; if (!m.strip.id) delete m.strip; } return m.berkas; });
+      for (const j of ['utama', 'atas', 'suara', 'lagu']) E[j] = E[j].filter((x) => x.musik || E.media.some((m) => m.id === x.media));
+      const a = E.bicara?.narator?.acuan; if (a) { a.id = peta.get(a.id) || ''; if (!a.id) delete E.bicara; }
+      if (ambilEdit(E.id)) { E.id = buatId(); E.nama = `${E.nama || 'Editan'}`.slice(0, 49) + ' (salinan)'; }
+      masuk.edit.push(E); if (!simpanEdit(E)) throw gagal('Ruang penyimpanan perangkat penuh, jadi cadangannya belum dipulihkan.');
+    }
+  } catch (x) { masuk.forEach((p) => hapus(p.id)); masuk.edit.forEach((E) => hapusEdit(E.id)); hapusFoto([...peta.values()]); throw x; }
   return masuk;
 }

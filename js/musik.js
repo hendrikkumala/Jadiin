@@ -24,6 +24,7 @@ const AWALAN = [[7, 0.75], [7, 0.25]], G7 = [0, 4, 7, 10];
 const ULTAH = [[9, 1], [7, 1], [12, 1], [11, 2], ...AWALAN, [9, 1], [7, 1], [14, 1], [12, 2], ...AWALAN, [19, 1], [16, 1], [12, 1], [11, 1], [9, 1], [17, 0.75], [17, 0.25], [16, 1], [12, 1], [14, 1], [12, 2]];
 const IRINGAN = [[0, 3, 0, M], [3, 3, 7, G7], [6, 3, 7, G7], [9, 3, 0, M], [12, 3, 0, M], [15, 3, 5, M], [18, 2, 0, M], [20, 1, 7, G7], [21, 3, 0, M]]; // [ketuk, lama, dasar, akor]
 export const KETUK_ENERGIK = 60 / LAGU.energik.bpm; // iklan memotong adegannya tepat di ketukan ini
+export const lamaBar = (suasana) => 240 / (LAGU[suasana] || LAGU.ceria).bpm;
 const hz = (n) => 261.626 * 2 ** (n / 12);
 export function acakan(benih) {
   let a = 2166136261;

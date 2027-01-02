@@ -44,6 +44,7 @@ import { layarIklan } from './layariklan.js';
 import { ulasan, raguUlas } from './ulas.js';
 import { tulisUlas } from './naskahulas.js';
 import { layarUlas } from './layarulas.js';
+import { layarEdit, tutupEdit } from './layaredit.js';
 import { panelUlas, ringkasUlas } from './kartuulas.js';
 import { LAMA_ULAS } from './filmulas.js';
 import { LAMA_TUTUP } from './filmiklan.js';
@@ -731,9 +732,9 @@ function kartuTeks(p, e) {
 // ---------- Pindah layar ----------
 const ISIAN = { prewed: layarPrewed, momen: layarMomen, iklan: layarIklan, edukasi: layarEdukasi, ulas: layarUlas };
 function gambarUlang(keAtas = false) {
-  hentikan(); batalRekam();
+  hentikan(); batalRekam(); tutupEdit();
   const [, l1, id, eid] = location.hash.split('/'), p = l1 === 'p' && ambil(id), e = p && p.episode.find((x) => x.id === eid);
-  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'contoh', 'lapor'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
+  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'edit', 'contoh', 'lapor'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
   if (!['depan', 'tim', 'sambung'].includes(l)) aturBuka = false; // panelnya hanya diingat selama pergi menyambungkan tim
   if (l === 'sambung' && !adaTujuan()) { location.replace('#/'); return; }
   if (l === 'sambung') layarSambung(layar, () => { if (location.hash === '#/sambung') gambarUlang(); });
@@ -741,11 +742,12 @@ function gambarUlang(keAtas = false) {
   else if (l === 'panduan') layarPanduan(layar, id, () => { if (location.hash.startsWith('#/panduan')) gambarUlang(); });
   else if (l === 'tanya') layarProduser(layar, bekerja);
   else if (ISIAN[l]) ISIAN[l](layar, id, { ulang: () => { if (location.hash.startsWith(`#/${l}`)) { const y = scrollY; gambarUlang(); scrollTo(0, y); } }, mulai: (p, e, sendiri) => { pergi(alamat(p, e)); if (!sendiri) mintaCerita(p, e); } });
+  else if (l === 'edit') layarEdit(layar, id, { ulang: () => { if (location.hash === '#/edit') gambarUlang(); } });
   else if (l === 'contoh') layarContoh(layar, pakaiContoh);
   else if (l === 'lapor') layarLapor(layar);
   else if (p && eid === 'buku') { lihatDulu(p); layarBuku(layar, p, () => gambarUlang()); } else if (e) episode(p, e); else if (p) { lihatDulu(p); satuProyek(layar, p); } else if (l === 'proyek') semuaProyek(layar); else depan();
-  document.body.classList.toggle('fokus', !!e && eid !== 'buku'); // di dalam episode, menu utama berganti jadi tahapnya
-  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === (['sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'contoh'].includes(l) ? 'depan' : l)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.body.classList.toggle('fokus', !!e && eid !== 'buku' || !!layar.querySelector('.editku')); // di dalam episode, menu utama berganti jadi tahapnya
+  document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === (['sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'edit', 'contoh'].includes(l) ? 'depan' : l)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (keAtas) { if (l !== 'tanya') scrollTo(0, 0); layar.focus({ preventScroll: true }); }
 }
 addEventListener('hashchange', (x) => {

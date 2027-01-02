@@ -48,9 +48,9 @@ const GAYA = {
     const l = baris(c, kata.map((k) => k.teks), maks - px), T = px * 1.52;
     l.forEach((r, j) => { c.fillStyle = 'rgba(20,18,18,.88)'; kotak(c, -r.lebar / 2 - px * 0.46, letak(l, j, T) - px * 1.08, r.lebar + px * 0.92, T + (j < l.length - 1 ? px * 0.2 : 0), px * 0.3); });
     tiap(l, T, ({ k, i, w }, X, Y) => {
-      const a = aktif(kata, i, t), m = a ? 0.9 + 0.1 * pantul((t - kata[i].dari + 0.03) / 0.12) : 1;
+      const a = !kata.semua && aktif(kata, i, t), m = a ? 0.9 + 0.1 * pantul((t - kata[i].dari + 0.03) / 0.12) : 1;
       if (a) { c.fillStyle = warna; const W = (w + px * 0.36) * m; kotak(c, X + w / 2 - W / 2, Y - px * 0.93, W, px * 1.22, px * 0.22); }
-      c.fillStyle = a ? GELAP : '#fff'; c.fillText(k, X, Y);
+      c.fillStyle = a ? GELAP : kata.semua ? warna : '#fff'; c.fillText(k, X, Y);
     });
   },
   // Stabilo menyapu dari kiri ke kanan mengikuti kata yang diucapkan, dan tetap di sana.
@@ -91,8 +91,9 @@ const GAYA = {
 const skala = (c) => Math.abs(c.getTransform().a) || 1; // bayangan kanvas tidak ikut membesar, jadi dihitung sendiri
 const letak = (l, j, T) => (j - (l.length - 1) / 2) * T;
 const tiap = (l, T, f) => l.forEach((r, j) => r.forEach((x, n) => f(x, x.x - r.lebar / 2, letak(l, j, T), r, n)));
-const aktif = (kata, i, t) => t >= kata[i].dari - 0.03 && t < (kata[i + 1]?.dari ?? kata[i].sampai + 0.2) - 0.03;
-const lewat = (kata, i, t) => jepit((t - kata[i].dari + 0.03) / Math.max(0.08, kata[i].sampai - kata[i].dari));
+// kata.semua = seluruh tulisannya tampil sekaligus, tanpa mengikuti suara (js/filmedit.js).
+const aktif = (kata, i, t) => kata.semua || t >= kata[i].dari - 0.03 && t < (kata[i + 1]?.dari ?? kata[i].sampai + 0.2) - 0.03;
+const lewat = (kata, i, t) => (kata.semua ? 1 : jepit((t - kata[i].dari + 0.03) / Math.max(0.08, kata[i].sampai - kata[i].dari)));
 
 export function lukisPotong(c, atur, kata, t, x, y, px, maks) {
   const gaya = gayaTeks(atur), masuk = gaya === 'elegan' || gaya === 'satu' ? 1 : 0.86 + 0.14 * pantul((t - kata[0].dari + 0.06) / 0.16);

@@ -587,7 +587,64 @@ def pedang(m):
     for arah, pj in ((1, 1.75), (.55, 1.35)): o.append(kain([(.06 + u * pj * .86, -.14 - .12 * math.sin(u * 7), -.98 + .2 * math.sin(u * 6.5 + arah) * u + u * pj * (.62 * arah - .2), 1.75 + .25 * math.sin(u * 6)) for u in [i / 40 for i in range(41)]], .13))
     o += [cyl(pita, .14, .16, (0, 0, -.98), b=.03), ell(pita, (.13, .1, .12), (.06, -.12, -.98))]
     group(o, (-.5, 0, -.36), (0, 42, 0)); return (0, -8, 1.6), 3.9
-ICON = dict(amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+# ---------- Alat di Edit video ----------
+def keping(m, titik, tebal, loc=(0, 0, 0), rot=(0, 0, 0), bevel=.02):
+    # Lempeng dari titik-titik (x, z), setebal `tebal` ke arah Y.
+    n = len(titik); me = D.meshes.new('kp'); me.from_pydata([(x, y, z) for y in (-tebal / 2, tebal / 2) for x, z in titik], [], [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = put(me, m, False, loc, rot)
+    if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = 3
+    return o
+def gunting(m):
+    # Gunting: dua bilah baja menyilang, gagang oranye.
+    a = []
+    for s in (-1, 1):
+        g = [keping(m['steel'], [(-.17, -.5), (.13, -.5), (.17, .2), (.1, 1.2), (-.05, 1.95), (-.13, 1.2), (-.17, .2)], .09, bevel=.025)]
+        g.append(pipe(m['orange'], [(.06 + .4 * math.sin(t), 0, -1.12 + .58 * math.cos(t)) for t in [2 * math.pi * i / 40 for i in range(41)]], .125))
+        a.append(group(g, (0, -.07 * s, 0), (0, s * 21, 0)))
+        if s < 0:
+            for o in g: o.scale.x = -1
+    a += [cyl(m['brass'], .14, .34, (0, 0, .06), (90, 0, 0), .03)]
+    group(a, (0, 0, -.2), (0, 24, 12)); return (0, -8, 1.4), 4.0
+def laju(m):
+    # Penunjuk kecepatan: cincin baja, muka gelap, jarum oranye.
+    muka = mat('mukal', (.03, .034, .04), .35, coat=.5); o = [lathe(m['steel'], [(0, -.22), (1.42, -.22), (1.55, -.1), (1.55, .1), (1.45, .2), (1.34, .2), (1.3, .08), (0, .08)], n=160), cyl(muka, 1.31, .04, (0, 0, .09), b=.005, n=128)]
+    for i in range(11):
+        t = math.radians(225 - i * 27); r = 1.1; panjang = .3 if i % 5 == 0 else .18
+        o.append(box(m['orange'] if i > 7 else m['white'], (panjang, .07 if i % 5 == 0 else .045, .03), ((r - panjang / 2) * math.cos(t), (r - panjang / 2) * math.sin(t), .125), (0, 0, math.degrees(t)), .008))
+    t = math.radians(38); o += [box(m['orange'], (1.05, .1, .06), (.38 * math.cos(t), .38 * math.sin(t), .2), (0, 0, 38), .025), cyl(m['brass'], .2, .16, (0, 0, .2), b=.04)]
+    group(o, (0, 0, 0), (70, 0, 16)); return (0, -8, 1), 3.5
+def pelantang(m):
+    # Pengeras suara: kotak hitam, dua kerucut, cincin oranye.
+    o = [box(m['black'], (1.75, 1.3, 2.75), bevel=.12)]
+    for z, r in ((-.5, .68), (.82, .34)):
+        o += [lathe(m['orange'], [(r, 0), (r + .07, 0), (r + .07, .07), (r, .09)], (0, -.65, z), (90, 0, 0)), lathe(m['rubber'], [(r * .98, .05), (r * .86, .09), (r * .76, .03), (r * .3, -.16), (0, -.17)], (0, -.65, z), (90, 0, 0)), ell(m['steel'], (r * .3, r * .16, r * .3), (0, -.55, z))]
+    group(o, (0, 0, 0), (0, 0, -24)); return (0, -8, 2.0), 3.9
+def lensa(m):
+    # Filter kamera: dua kaca berwarna yang bertumpuk, berbingkai baja.
+    a = []
+    for x, y, z, w, n in ((-.42, .3, .26, (.06, .32, .6), 'b'), (.4, -.25, -.24, (1, .3, .04), 'o')):
+        kaca = mat('kaca' + n, w, .04, glass=.72, coat=1, emit=.12); o = [lathe(m['steel'], [(1.0, -.13), (1.16, -.13), (1.2, -.09), (1.2, .09), (1.16, .13), (1.0, .13), (.97, .08), (.97, -.08), (1.0, -.13)], n=128), cyl(kaca, .99, .05, b=.01, n=128)]
+        for i in range(30): t = i * math.pi / 15; o.append(box(m['dark'], (.05, .07, .16), (1.2 * math.cos(t), 1.2 * math.sin(t), 0), (0, 0, math.degrees(t)), .01))
+        a.append(group(o, (x, y, z), (74, 0, 16)))
+    group(a); return (0, -8, 1), 3.9
+def sambungan(m):
+    # Dua keping yang saling mengunci.
+    k = 1.42; o = [box(m['orange'], (k, .42, k), (-.72, -.02, 0), bevel=.05), cyl(m['orange'], .31, .42, (-.72 + k / 2 + .1, -.02, 0), (90, 0, 0), .04)]
+    lekuk = [(-k / 2 + .1 + .345 * math.cos(t) - .0, .345 * math.sin(t)) for t in [math.radians(142 - i * 284 / 24) for i in range(25)]]
+    o.append(keping(m['white'], [(-k / 2, k / 2), (-k / 2, lekuk[0][1])] + lekuk + [(-k / 2, lekuk[-1][1]), (-k / 2, -k / 2), (k / 2, -k / 2), (k / 2, k / 2)], .42, (.76, .02, 0), bevel=.05))
+    group(o, (0, 0, 0), (0, -9, 20)); return (0, -8, 2.2), 3.7
+def salinan(m):
+    # Dua lembar gambar yang sama, bertumpuk.
+    langit = mat('langits', (1, .42, .12), .4, emit=.25); bukit = mat('bukits', (.12, .2, .28), .5); a = []
+    for x, y, z in ((.38, .32, .34), (-.3, -.22, -.26)): a.append(group([box(m['white'], (2.0, .12, 2.0), bevel=.05), box(langit, (1.7, .03, 1.4), (0, -.065, .13), bevel=.01), keping(bukit, [(-.84, -.56), (.84, -.56), (.84, -.1), (.4, .26), (.05, -.06), (-.35, .34), (-.84, -.14)], .03, (0, -.085, 0), bevel=.005), ell(m['glow'], (.15, .03, .15), (.42, -.085, .5))], (x, y, z)))
+    group(a, (0, 0, 0), (0, 0, 16)); return (0, -8, 1.8), 3.7
+def sampah(m):
+    # Tempat sampah baja beralur dengan pegangan oranye.
+    o = [lathe(m['steel'], [(0, -1.3), (.78, -1.3), (.82, -1.24), (1.0, .72), (1.06, .74), (1.06, .84), (.96, .84), (.78, -1.1), (0, -1.1)], n=128)]
+    for i in range(20): t = i * math.pi / 10; o.append(box(m['dark'], (.05, .08, 1.6), (.915 * math.cos(t), .915 * math.sin(t), -.26), (0, 5.3, math.degrees(t)), .02))
+    o.append(group([lathe(m['steel'], [(0, 0), (1.1, 0), (1.14, .04), (1.12, .12), (.6, .27), (0, .31)], n=128), pipe(m['orange'], [(-.34, 0, .24), (-.3, 0, .5), (-.18, 0, .6), (.18, 0, .6), (.3, 0, .5), (.34, 0, .24)], .075)], (.08, 0, .95), (0, 10, 0)))
+    group(o, (0, 0, -.02)); return (0, -8, 2.6), 3.7
+ICON = dict(gunting=gunting, laju=laju, pelantang=pelantang, lensa=lensa, sambungan=sambungan, salinan=salinan, sampah=sampah, amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

@@ -238,11 +238,13 @@ async function campur(f, suara, bunyi = []) {
 function musikJadiin(c, f, g) {
   const [l, r] = buatMusik(f.atur.musik, f.durasi, HZ, f.e.id, f.laga ? tenagaAksi(f) : f.jual && f.salam ? tenagaIklan(f) : null), m = c.createBuffer(2, l.length, HZ), s = c.createBufferSource();
   m.getChannelData(0).set(l); m.getChannelData(1).set(r); s.buffer = m;
+  gemakan(c, s, g, f.atur.musik); s.start(0);
+}
+export function gemakan(c, s, g, suasana) {
   const redup = c.createBiquadFilter(), lekuk = c.createBiquadFilter(), gema = c.createConvolver(), basah = c.createGain(), ekor = c.createBuffer(2, HZ * 1.5, HZ), derau = acakan('gema');
-  redup.type = 'lowpass'; redup.frequency.value = f.atur.musik === 'energik' ? 9500 : 5200; lekuk.type = 'peaking'; lekuk.frequency.value = 2100; lekuk.Q.value = 0.8; lekuk.gain.value = -5; basah.gain.value = 0.55;
+  redup.type = 'lowpass'; redup.frequency.value = suasana === 'energik' ? 9500 : 5200; lekuk.type = 'peaking'; lekuk.frequency.value = 2100; lekuk.Q.value = 0.8; lekuk.gain.value = -5; basah.gain.value = 0.55;
   for (let k = 0; k < 2; k++) { const d = ekor.getChannelData(k); let l = 0; for (let i = 0; i < d.length; i++) { l += 0.35 * (derau() * 2 - 1 - l); d[i] = l * Math.exp(-i / HZ * 4.2); } }
   gema.buffer = ekor; s.connect(redup).connect(lekuk).connect(g); lekuk.connect(gema).connect(basah).connect(g);
-  s.start(0);
 }
 // Lagu pengguna diputar apa adanya, hanya disamakan kerasnya. Yang lebih pendek dari filmnya diulang dengan sambungan yang halus.
 function laguSendiri(c, f, { buf, keras }, g) {
@@ -370,20 +372,22 @@ function lukisAksi(c, f, i, t, w, h) {
 // ---------- File MP4 ----------
 export const TIDAK_BISA = diApk ? 'HP ini belum bisa membuat video. Perbarui "Android System WebView" di Play Store, lalu buka Jadiin lagi.' : 'Browser ini belum bisa membuat video. Buka Jadiin di Chrome atau Safari versi terbaru.';
 export const bisaBuat = () => 'VideoEncoder' in window;
-export async function buatVideo(f, { signal, kabar }) {
+// Pembuat MP4 dan ukuran paling tajam yang sanggup dibuat perangkat ini: { M, w, h, laju, codec }.
+export async function pembuatMp4(atur) {
   if (!bisaBuat()) throw gagal('browser', TIDAK_BISA);
   const M = await import('../pustaka/mediabunny.min.mjs');
   if (!(await M.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: HZ }).catch(() => false))) {
     globalThis[Symbol.for('@mediabunny/aac-encoder:workerUrl')] = new URL('../pustaka/aac-encoder.worker.js', import.meta.url).href;
     (await import('../pustaka/aac-encoder.min.mjs')).registerAacEncoder();
   }
-  let ukuran = null, codec = null;
-  for (const [w, h, laju] of ukuranFilm(f.atur)) {
-    codec = await M.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9'], { width: w, height: h, quality: new M.Quality({ bitrate: laju }) }).catch(() => null);
-    if (codec) { ukuran = { w, h, laju }; break; }
+  for (const [w, h, laju] of ukuranFilm(atur)) {
+    const codec = await M.getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9'], { width: w, height: h, quality: new M.Quality({ bitrate: laju }) }).catch(() => null);
+    if (codec) return { M, w, h, laju, codec };
   }
-  if (!codec) throw gagal('browser', TIDAK_BISA);
-  const { w, h, laju } = ukuran, k = document.createElement('canvas'), FPS = 30;
+  throw gagal('browser', TIDAK_BISA);
+}
+export async function buatVideo(f, { signal, kabar }) {
+  const { M, w, h, laju, codec } = await pembuatMp4(f.atur), k = document.createElement('canvas'), FPS = 30;
   k.width = w; k.height = h;
   const c = k.getContext('2d', { alpha: false }), target = new M.BufferTarget(), out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target });
   const gambar = new M.CanvasSource(k, { codec, quality: new M.Quality({ bitrate: laju }), keyFrameInterval: 2 }), suara = new M.AudioBufferSource({ codec: 'aac', quality: new M.Quality({ bitrate: 160000 }) });
