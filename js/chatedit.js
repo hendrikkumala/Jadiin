@@ -16,6 +16,7 @@ import { warnaLatar } from './hijau.js';
 import { ambilStiker } from './stiker.js';
 import { ketukanEdit } from './irama.js';
 import { TEMPLAT, mauTemplat, pakaiTemplat, kurangBahan } from './templatedit.js';
+import { mauShort } from './shortedit.js';
 import { mauRapi, rapikan, perluUcapan } from './rapikan.js';
 import { foto, pulih, simpanEdit, lamaUtama, lamaEdit } from './editan.js';
 import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, mauSubtitle, stikerDiminta, sebutRapi, jam } from './rancangedit.js';
@@ -166,6 +167,7 @@ Untuk tiap file, tulis apa yang terlihat di tiap nomor: tempatnya, siapa atau ap
   async function kirim(q) {
     q = String(q || '').trim(); if (!q || kerja || h.sibuk()) return; h.coba(null); tambah({ dari: 'kamu', teks: q });
     if (!E.media.length) { tambah({ dari: 'produser', teks: 'Belum ada filenya. Masukkan dulu video atau fotonya lewat alat "Video".' }); return; }
+    const sh = mauShort(q); if (sh !== null) { tambah({ dari: 'produser', teks: 'Kubukakan alat "Jadi short". Di sana aku memilih bagian yang paling menarik, dan kamu memutuskan mana yang dibuat.' }); h.bukaShort(sh); return; }
     if (perluDengar(q)) { await mintaDengar(q); return; } await lanjut(q);
   }
   function kirimkan() { if (kerja) { kerja.ctl.abort(); return; } const q = isi.value.trim(); if (!q) { isi.focus(); return; } isi.value = ''; tumbuh(isi); kirim(q); }

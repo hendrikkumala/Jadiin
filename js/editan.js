@@ -36,6 +36,9 @@ export const editBaru = (nama = '') => ({ id: buatId(), nama, dibuat: Date.now()
 export const namaEdit = (E) => E.nama || 'Editan tanpa nama';
 export const berkasEdit = (E) => [...E.media.flatMap((m) => [m.berkas, m.strip?.id]), E.bicara?.narator?.acuan?.id].filter(Boolean);
 
+// Yang boleh dihapus bersama editan ini: file yang tidak dipakai editan lain (beberapa short memakai file yang sama, js/shortedit.js).
+export const berkasLepas = (E, l = berkasEdit(E)) => { const lain = new Set(daftar.filter((x) => x.id !== E.id).flatMap(berkasEdit)); return l.filter((id) => id && !lain.has(id)); };
+
 // ---------- Membaca ----------
 export const mediaOf = (E, x) => E.media.find((m) => m.id === x?.media) || null;
 export const lamaKlip = (k) => (k.sampai - k.dari) / k.laju;

@@ -53,6 +53,12 @@ async function suara16(f, m, a, z) { const b = await ambilSuara(f, m, a, z); ret
 // Satu file: kerasnya dari detik `dari` sampai `sampai`, dibaca semenit-semenit supaya memori HP lega.
 async function bacaKeras(f, m, dari, sampai, { signal, kabar }) { const l = []; for (let t = dari; t < sampai - 0.02; t += 60) { henti(signal); kabar?.((t - dari) / (sampai - dari)); const z = Math.min(sampai, t + 60), e = kerasnya(await suara16(f, m, t, z)), n = Math.round((z - t) / DT), isi = new Float32Array(n).fill(-90); isi.set(e.subarray(0, n)); l.push(isi); } const e = new Float32Array(l.reduce((n, x) => n + x.length, 0)); let i = 0; l.forEach((x) => { e.set(x, i); i += x.length; }); return e; }
 
+// Tempat sunyi terpanjang di sekitar detik t garis waktu: [dari, sampai], atau null kalau tidak ada. Dipakai untuk memotong di antara dua kalimat tanpa memotong kata.
+export async function sunyiDekat(f, E, t, jauh = 0.7) {
+  const p = klipDi(E, t), m = p && mediaOf(E, p.k); if (!m?.bunyi || !(p.k.keras > 0)) return null; const x = p.k.dari + (t - p.mulai) * p.k.laju, a = Math.max(p.k.dari, x - 5), z = Math.min(p.k.sampai, x + 5); if (z - a < 1) return null; const e = kerasnya(await suara16(f, m, a, z)), b = ambang(e); if (b === null) return null;
+  const l = sunyi(e, b, 0.08).map(([q, r]) => [q + a, r + a]).filter(([q, r]) => r > x - jauh && q < x + jauh).sort((q, r) => r[1] - r[0] - q[1] + q[0])[0]; return l ? l.map((y) => p.mulai + (y - p.k.dari) / p.k.laju) : null;
+}
+
 // ---------- Menentukan yang dibuang ----------
 // Waktu kata dirapatkan ke bunyinya, supaya subtitlenya tidak ikut hilang bersama jeda yang tertelan. bunyi = [[dari, sampai]] yang benar-benar bersuara.
 export function rapatkan(kata, bunyi) {

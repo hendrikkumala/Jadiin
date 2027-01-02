@@ -1,18 +1,12 @@
 // Rapikan otomatis di Edit video: jeda dan gumaman dibuang, gambar mendekat, subtitle tetap pas; di editor dan lewat Produser. node tes/t59.js [lebarxtinggi]
-const { mulai, S, U, KATALOG } = require('./mock.js'), { spawnSync } = require('child_process'), fs = require('fs');
+const { mulai, S, U, KATALOG } = require('./mock.js'), { rekaman } = require('./rekam.js');
 const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.split('x').map(Number), lebar = width >= 900;
-// Rekaman buatan: "kata" bunyinya berubah-ubah seperti orang bicara, gumaman bunyinya rata. Waktu aslinya diketahui pasti.
+// Waktu asli tiap kata (k) dan gumaman (g) di rekamannya, diketahui pasti.
 const ISI = [[0.6, 1.0, 'k'], [1.0, 1.6, 'k'], [2.8, 3.4, 'g'], [3.9, 4.4, 'k'], [4.4, 4.7, 'k'], [4.7, 5.3, 'k'], [6.5, 7.0, 'g'], [7.0, 7.6, 'k'], [7.6, 8.1, 'k'], [9.5, 10, 'k']], LAMA = 11;
 // Yang ditulis pendengar: waktunya kasar seperti pendengar gratis yang asli, dan "penting" menelan jeda sesudahnya.
 const UCAP = [['Halo', 0.5, 1.0], ['semuanya.', 1.0, 1.7], ['Emm,', 2.9, 3.2], ['hari', 3.7, 4.4], ['ini', 4.4, 4.7], ['penting!', 4.7, 6.3], ['Eh,', 6.4, 6.5], ['jangan', 6.7, 7.6], ['lupa', 7.6, 8.1], ['ya.', 9.4, 10]];
-function rekaman(file, { riuh = 0.0004, musik = 0 } = {}) {
-  const hz = 16000, d = new Float32Array(LAMA * hz); let a = 7; const acak = () => (a = a * 16807 % 2147483647) / 2147483647;
-  ISI.forEach(([p, q, j]) => { let nada = [1, 1, 1, 1, 1, 1]; for (let i = Math.round(p * hz); i < q * hz; i++) { const t = i / hz; if (j === 'k' && i % 800 === 0) nada = nada.map(() => acak() ** 3 * 2); const tepi = Math.min(1, (t - p) / 0.02, (q - t) / 0.03); let v = 0; [1, 3, 6, 11, 19, 30].forEach((h, k) => { v += Math.sin(2 * Math.PI * 140 * h * t) * (j === 'g' ? [1, 0.8, 0.5, 0.3, 0.1, 0.05][k] : nada[k]); }); d[i] += v * 0.1 * Math.max(0, tepi); } });
-  for (let i = 0; i < d.length; i++) d[i] += (acak() - 0.5) * 2 * riuh + musik * Math.sin(2 * Math.PI * 330 * i / hz) * (1 + 0.3 * Math.sin(i / 3000));
-  const pcm = Buffer.alloc(d.length * 2); d.forEach((v, i) => pcm.writeInt16LE(Math.round(Math.max(-1, Math.min(1, v)) * 32000), i * 2)); const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', String(hz), '-ac', '1', '-i', '-', '-f', 'lavfi', '-i', `testsrc2=size=180x320:rate=30:duration=${LAMA}`, '-map', '1:v', '-map', '0:a', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '15', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', file], { input: pcm }); if (r.status) throw new Error(String(r.stderr));
-}
 (async () => {
-  const F = `${S}/rapi-${ukuran}.mp4`, R = `${S}/rapi-riuh-${ukuran}.mp4`; rekaman(F);
+  const F = `${S}/rapi-${ukuran}.mp4`, R = `${S}/rapi-riuh-${ukuran}.mp4`; rekaman(F, ISI, LAMA);
   const x = await mulai({ lipatan: true, viewport: { width, height }, hasTouch: !lebar, isMobile: !lebar, acceptDownloads: true }), { p, m, ok, selesai } = x; m.katalog = KATALOG; m.saldo = { total_credits: 10, total_usage: 2 }; m.ucapan = () => UCAP; p.setDefaultTimeout(15000); let n = 0;
   await p.goto(U); await p.waitForSelector('.poster');
 
@@ -61,7 +55,7 @@ function rekaman(file, { riuh = 0.0004, musik = 0 } = {}) {
 
   if (ukuran === '390x844') {
     // Musik di latar rekamannya: diakui tidak jelas, bukan dipotong asal
-    rekaman(R, { musik: 0.25 }); await p.goto(`${U}#/edit`); await file(() => p.click('#ed-mulai'), [R]); await p.waitForSelector('.pot.l-utama'); await p.waitForTimeout(400); await alat('rapi'); await p.waitForSelector('#ek-rapi:not([disabled])'); await p.click('#ek-rapi'); await p.waitForSelector('.editku.mencoba', { timeout: 30000 }); ok('ada musik di latarnya: jedanya dibiarkan dan dikatakan', /tidak ada jeda/i.test(await kabar()), await kabar()); await p.click('.mencoba .alatku .biasa'); await p.waitForTimeout(200); ok('sebabnya tertulis di kartunya', /musik atau suara ramai/.test(await akhir()), await akhir());
+    rekaman(R, ISI, LAMA, { musik: 0.25 }); await p.goto(`${U}#/edit`); await file(() => p.click('#ed-mulai'), [R]); await p.waitForSelector('.pot.l-utama'); await p.waitForTimeout(400); await alat('rapi'); await p.waitForSelector('#ek-rapi:not([disabled])'); await p.click('#ek-rapi'); await p.waitForSelector('.editku.mencoba', { timeout: 30000 }); ok('ada musik di latarnya: jedanya dibiarkan dan dikatakan', /tidak ada jeda/i.test(await kabar()), await kabar()); await p.click('.mencoba .alatku .biasa'); await p.waitForTimeout(200); ok('sebabnya tertulis di kartunya', /musik atau suara ramai/.test(await akhir()), await akhir());
   }
   await selesai();
 })().catch((e) => { console.log('ERR', e.stack); process.exit(1); });
