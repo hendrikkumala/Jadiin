@@ -35,7 +35,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.click('.segmen label:has-text("Digambar AI")'); ok('digambar AI: bahan sendiri muncul', !!await p.$('.momen .bahan'));
   await p.fill('#mo-untuk', 'Bengkel Maju Jaya'); await p.fill('#mo-dari', 'Keluarga Sari'); await p.fill('#mo-angka', '12'); await p.fill('#mo-cerita', 'Bengkel mobil kami merayakan hari jadinya. Semoga makin besar.');
   await p.click('summary:has-text("Kartu penutup")'); const terpilih = (q) => p.$eval(q, (e) => e.selectedOptions[0].textContent);
-  ok('lagunya tetap lagu ulang tahun walau ceritanya ditulis', await terpilih('#mo-musik') === 'Bawaan (Ulang tahun)' && await terpilih('#mo-hias') === 'Ikut ceritanya', `${await terpilih('#mo-musik')} / ${await terpilih('#mo-hias')}`);
+  ok('lagunya tetap lagu ulang tahun walau ceritanya ditulis', await terpilih('#mo-musik') === 'Bawaan (Ultah)' && await terpilih('#mo-hias') === 'Ikut ceritanya', `${await terpilih('#mo-musik')} / ${await terpilih('#mo-hias')}`);
   await p.click('[name=mo-suara][value=teks] + span'); await p.waitForSelector('[name=mo-suara][value=teks]:checked');
   await p.click('.momen .bahan summary'); await p.waitForSelector('.rupa'); await aset('Lokasi', 'Bengkel Maju Jaya', 'Bengkel mobil luas beratap seng, tiang biru, lantai keramik'); await aset('Benda', 'Sedan hitam', 'Mobil sedan hitam beratap landai');
   await p.reload(); await p.waitForSelector('section.momen');
