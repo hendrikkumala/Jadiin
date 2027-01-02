@@ -13,7 +13,7 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
    - Dites dengan AI gratis asli ($0): kalimat narator dari Nemotron, suara Fish, sampai MP4. Contoh videonya di halaman Contoh hasil berasal dari sana.
    - **Belum dites dengan AI berbayar**: gambar tokoh Custom dan adegan (±$0,01 per gambar), video adegan (±$0,10 per 5 detik), dan bibir sungguhan (±$0,45 per klip 9 detik). Kabari pemilik dulu sebelum mengetesnya.
 
-Suite penuh: 199 dari 200 lulus. Yang satu (`t56`, sambungan musik di Edit video) ternyata kesalahan tesnya: ambangnya terlalu ketat untuk lagu acak, dan tempat yang diperiksa keliru sehingga sambungan yang sengaja diputus pun lolos. Tesnya dibetulkan dan dibuktikan dua arah; kode appnya tidak berubah.
+Suite penuh, 2 Januari 2027 malam, dengan semua yang di atas: **209 dari 209 lulus**. Semuanya dengan AI tiruan, ditambah tes AI gratis asli yang disebut di atas. Belum dicoba di HP asli.
 
 ### Terbit di #25
 **Enam fitur baru sudah terbit**: web dan APK #25 (2 Januari 2027, pemilik: "Ya tayangkan bro"). Suite penuh waktu itu: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Web yang tayang dicek: semua file sama, naskah Word dan PDF terbaca. APK lulus di HP tiruan. Yang baru di #25:
