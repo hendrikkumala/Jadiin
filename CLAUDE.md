@@ -126,7 +126,8 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/kartupandu.js`: pilihan, foto, panel Bahan sendiri, artikel, ringkasan (`isiSekali()`), dan **kartu kerja** yang mengikuti Sekali jalan (`keadaan()`, diperiksa tiap 0,6 detik, diganti hanya kalau berubah). Pekerjaannya tetap `js/sekali.js`, jadi batas biaya dan semua alasan berhenti sama.
 - Wajah asli dan rekaman sendiri **tidak lewat chat**: persetujuannya ada di formulir, jadi dari chat pemerannya selalu rekaan.
 - Alur yang sedang berjalan disimpan di `jadiin.alur` (sesi), jadi tetap ada setelah login atau dimuat ulang. Pesannya pindah ke ruang proyeknya begitu dimulai.
-- "bikin video ..." dibaca `tebakBaru()` tanpa AI; usulan AI memakai `ALUR` di `js/perintah.js`. Dijaga `tes/t52.js`. Belum dites dengan AI asli.
+- "bikin video ..." dibaca `tebakBaru()` tanpa AI; usulan AI memakai `ALUR` di `js/perintah.js`. Dijaga `tes/t52.js`.
+- **Tes AI asli, 2 Januari 2027** (satu kalimat di chat, 15 detik, paket Hemat): cerita 38 dtk, sampai MP4 2 menit, $0,0413, hitungan app sama dengan tagihannya. "Minta diubah" dipatuhi tanpa mengubah bagian lain. Kekurangannya di gambar: lampu yang harusnya mati tetap digambar menyala dan Pemeriksa melihatnya tanpa menandai, dan kunang-kunangnya tanpa sayap karena cirinya tidak menyebut sayap.
 
 ## Ingatan proyek (2 Januari 2027, permintaan pemilik: "Harus ada memory setiap project jadi AI-nya inget")
 - **Tercatat sendiri** setelah naskah disetujui: yang terjadi, tempat dan benda, dan sifat tokoh yang masih kosong (`catatEpisode()`, `terima(..., true)`). Yang menunggu ketukan pengguna: ide lanjutan dan aturan. **Wajah, suara, dan aturan tidak pernah diubah AI.**

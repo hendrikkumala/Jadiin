@@ -78,11 +78,11 @@ export function keadaan(p, e) {
   return [e.sekali ? 'putus' : e.videoOk ? 'dulu' : e.cerita ? 'biasa' : 'kosong', ''];
 }
 export function kartuKerja(p, e, aksi) {
-  const [k, teks] = keadaan(p, e), s = e.sekali, buka = (t = 'Buka episodenya', kelas = 'tautan') => el('a', { class: kelas, href: `#/p/${p.id}/${e.id}` }, t), lagi = () => { jalan(p, e); aksi.segar(); }, biaya = s?.batas ? el('p', { class: 'petunjuk', 'data-biaya': '' }, `Sudah memakai ${uang(s.pakai) || '$0'} dari batas ${uang(s.batas)}.`) : null, kotak = (...isi) => el('div', { class: `kartukerja ${k.slice(0, 5)}`, 'data-k': k }, isi);
-  if (k === 'jalan') return kotak(el('p', { role: 'status', 'data-teks': '' }, teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), biaya, el('div', { class: 'aksi' }, tombol('Berhenti', () => { hentikanSekali(e); aksi.segar(); }), buka('Lihat episodenya')), el('p', { class: 'petunjuk' }, 'Kamu boleh pindah halaman, asal Jadiin tetap terbuka.'));
+  const [k, teks] = keadaan(p, e), s = e.sekali, buka = (t = 'Buka episodenya', kelas = 'tautan') => el('a', { class: kelas, href: `#/p/${p.id}/${e.id}` }, t), lagi = () => { jalan(p, e); aksi.segar(); aksi.turun(); }, biaya = s?.batas ? el('p', { class: 'petunjuk', 'data-biaya': '' }, `Sudah memakai ${uang(s.pakai) || '$0'} dari batas ${uang(s.batas)}.`) : null, kotak = (...isi) => el('div', { class: `kartukerja k-${k.startsWith('galat') ? 'galat' : k}`, /* awalan k-: nama keadaannya sama dengan nama gaya lain */ 'data-k': k }, isi);
+  if (k === 'jalan') return kotak(el('p', { role: 'status', 'data-teks': '' }, teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }), biaya, el('div', { class: 'aksi' }, tombol('Berhenti', () => { hentikanSekali(e); aksi.segar(); aksi.turun(); }), buka('Lihat episodenya')), el('p', { class: 'petunjuk' }, 'Kamu boleh pindah halaman, asal Jadiin tetap terbuka.'));
   if (k === 'jadi') {
     const l = langkahVideo(p, e); // tombol simpan dan bagikannya sama dengan tahap Video, termasuk galeri di Android
-    return kotak(el('video', { src: alamatVideo(e), controls: true, playsinline: true, preload: 'metadata', 'aria-label': `Video ${e.cerita.judul}` }), el('p', {}, el('b', {}, 'Videomu sudah jadi. '), l.teks),
+    return kotak(el('video', { src: alamatVideo(e), controls: true, playsinline: true, preload: 'metadata', 'aria-label': `Video ${e.cerita.judul}`, onloadedmetadata: () => aksi.turun() }), el('p', {}, el('b', {}, 'Videomu sudah jadi. '), l.teks),
       el('div', { class: 'aksi' }, l.tombol.slice(0, -1), tombol('Ubah videonya', () => aksi.alur('ubah', p, e)), tombol(p.templat ? 'Versi baru' : 'Lanjut episode', () => aksi.alur('lanjut', p))));
   }
   if (k === 'cerita') {

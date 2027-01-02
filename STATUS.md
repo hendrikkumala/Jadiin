@@ -67,7 +67,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
-- Chat terpandu dengan AI asli, dan dipakai orang awam yang belum pernah membuka Jadiin.
+- Chat terpandu dipakai orang awam yang belum pernah membuka Jadiin. Dengan AI asli baru dites untuk Cerita (2 Januari 2027, $0,041).
 - Ingatan proyek dengan AI asli: apakah episode dan versi berikutnya memang terasa baru dan mematuhi aturan.
 - Sekali jalan dengan AI asli, terutama apakah perkiraan biaya dan batasnya pas.
 - Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
