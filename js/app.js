@@ -8,6 +8,8 @@ import { status, nomor, jenisOf, namaProyek, sebutan, pending, rincian, tokohLen
 import { otomatis, fotoTokoh, perintahTokoh, potretSendiri, perintahAdegan, pakaiAwal, bergambar, hargaSatu, kiraKira, lukis } from './pelukis.js';
 import { simpanFoto, ambilFoto, hapusFoto, gambarFoto, unduhFoto, guntingPutih } from './foto.js';
 import { GERAK, modeGerak, jadiVideo, adaRencana, sudahDipilih } from './gerak.js';
+import { layarAturan } from './privasi.js';
+import { tautanPasang } from './pasang.js';
 import { pasangKlip, pilihGerak, tandaVideo, tombolRekam, tombolMilik, tombolLepas } from './klip.js';
 import { pasangLangkah, bilah, tahapKini, tahapnya } from './langkah.js';
 import { pasangSambung, sambungDulu, pasangLaluLanjut, layarSambung, adaRencana as adaTujuan, keAsal } from './sambung.js';
@@ -242,7 +244,7 @@ function depan() {
     p ? (foto.length ? el('div', { class: 'cuplikan', 'aria-hidden': 'true' }, foto.map((a) => gambarFoto(a.foto))) : null) : barisPoster(draf.poster, ganti),
     kotak, pesan,
     el('div', { class: 'kaki' }, awal ? null : [siapaPenulis(), kiraBiaya(p ? p.durasi : draf.durasi, p ? 0 : 2)],
-      el('nav', { class: 'pintas', 'aria-label': 'Pintasan' }, p ? null : tombol('Bikin lewat chat', () => bukaAlur('baru'), 'tautan'), el('a', { href: '#/panduan' }, 'Panduan'), awal ? null : tombol('Rencana seminggu', () => { pesan.textContent = rencanaDepan(); if (pesan.textContent) pesan.scrollIntoView({ block: 'center' }); }, 'tautan'), el('a', { href: '#/contoh' }, 'Contoh hasil'), tautanLapor('Lapor masalah', ''), p ? tombol('Bikin proyek baru', () => { pilihTujuan(null); gambarUlang(); }, 'tautan') : null)), panel));
+      el('nav', { class: 'pintas', 'aria-label': 'Pintasan' }, p ? null : tombol('Bikin lewat chat', () => bukaAlur('baru'), 'tautan'), el('a', { href: '#/panduan' }, 'Panduan'), awal ? null : tombol('Rencana seminggu', () => { pesan.textContent = rencanaDepan(); if (pesan.textContent) pesan.scrollIntoView({ block: 'center' }); }, 'tautan'), el('a', { href: '#/contoh' }, 'Contoh hasil'), tautanLapor('Lapor masalah', ''), p ? tombol('Bikin proyek baru', () => { pilihTujuan(null); gambarUlang(); }, 'tautan') : tautanPasang()), p ? null : el('p', { class: 'kecilkaki' }, el('a', { href: '#/privasi' }, 'Privasi'), el('a', { href: '#/aturan' }, 'Aturan pakai'))), panel));
   layar.querySelectorAll('.kotak textarea').forEach(tumbuh);
   const b = layar.querySelector('.poster'), t = b?.querySelector('[aria-pressed=true]');
   if (t) b.scrollLeft = t.offsetLeft - (b.clientWidth - t.offsetWidth) / 2;
@@ -738,7 +740,7 @@ const ISIAN = { prewed: layarPrewed, momen: layarMomen, iklan: layarIklan, eduka
 function gambarUlang(keAtas = false) {
   hentikan(); batalRekam(); tutupEdit();
   const [, l1, id, eid] = location.hash.split('/'), p = l1 === 'p' && ambil(id), e = p && p.episode.find((x) => x.id === eid);
-  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'edit', 'contoh', 'lapor'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
+  const l = ['tim', 'tanya', 'panduan', 'sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'edit', 'contoh', 'lapor', 'privasi', 'aturan'].includes(l1) ? l1 : ['p', 'proyek', 'papan'].includes(l1) ? 'proyek' : 'depan';
   if (!['depan', 'tim', 'sambung'].includes(l)) aturBuka = false; // panelnya hanya diingat selama pergi menyambungkan tim
   if (l === 'sambung' && !adaTujuan()) { location.replace('#/'); return; }
   if (l === 'sambung') layarSambung(layar, () => { if (location.hash === '#/sambung') gambarUlang(); });
@@ -749,6 +751,7 @@ function gambarUlang(keAtas = false) {
   else if (l === 'edit') layarEdit(layar, id, { ulang: () => { if (location.hash === '#/edit') gambarUlang(); } });
   else if (l === 'contoh') layarContoh(layar, pakaiContoh);
   else if (l === 'lapor') layarLapor(layar);
+  else if (l === 'privasi' || l === 'aturan') layarAturan(layar, l);
   else if (p && eid === 'buku') { lihatDulu(p); layarBuku(layar, p, () => gambarUlang()); } else if (e) episode(p, e); else if (p) { lihatDulu(p); satuProyek(layar, p); } else if (l === 'proyek') semuaProyek(layar); else depan();
   document.body.classList.toggle('fokus', !!e && eid !== 'buku' || !!layar.querySelector('.editku')); // di dalam episode, menu utama berganti jadi tahapnya
   document.querySelectorAll('.nav a').forEach((a) => { if (a.dataset.l === (['sambung', 'prewed', 'momen', 'iklan', 'edukasi', 'ulas', 'edit', 'contoh'].includes(l) ? 'depan' : l)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

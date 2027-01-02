@@ -5,6 +5,7 @@ import { beriKabar, bukaTugas, kerjakan, pesan, sambungan, statusProv, pilihPake
 import { HADIAH } from './gratis.js';
 import { TUTORIAL, layarTutorial, pilihTutorial } from './tutorial.js';
 import { diApk, tempat as wadah, rilisTerbaru, versiIni, APK } from './perangkat.js';
+import { caraPasang } from './pasang.js';
 import { el, alat, tombol } from './ui.js';
 
 const JALUR = { gratis: ['Gratis', '$0. Gambarnya otomatis atau kamu buat sendiri'], praktis: ['Praktis', 'Isi saldo sekali, semuanya otomatis'], api: ['API sendiri', 'Google, OpenAI, Claude, atau lainnya'], model: ['Pilih model', 'Kamu tentukan AI untuk tiap tugas'] };
@@ -133,6 +134,6 @@ export function layarPanduan(layar, jalur, ulang) {
     el('div', { class: 'carapakai' },
       el('div', {}, el('h2', {}, 'Dari ide sampai video'), el('ol', { class: 'enam' }, TAHAP.map(([ikon, nama, ket]) => el('li', {}, alat(ikon), el('p', {}, el('b', {}, nama), ket)))), el('p', {}, 'Punya tokoh, tempat, baju, atau benda sendiri? Buka "Bahan sendiri" di menu Buat, lalu masukkan foto atau tulis cirinya. Yang tidak diisi dikarang timmu.'), el('p', {}, 'Mau video untuk pasangan? Pilih ', el('a', { href: '#/prewed' }, 'Prewedding lintas zaman'), '. Pilih kartun yang mirip kalian, film realistis, atau aksi romantis dengan narator dan efek. Di dua yang terakhir, pemerannya bisa orang rekaan atau wajah kalian sendiri dari foto. Lalu ikuti tombol yang sama.')),
       el('div', {}, el('h2', {}, 'Kalau macet'), MACET.map(([a, b]) => el('details', { class: 'macet', open: buka.includes(a) }, el('summary', {}, a), el('p', {}, b))),
-        pasangAndroid(), el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '. Ada yang rusak? ', el('a', { href: '#/lapor' }, 'Lapor masalah'), '.')))));
+        pasangAndroid(), caraPasang(), el('p', {}, 'Masih bingung? ', el('a', { href: '#/tanya' }, 'Tanya Produser'), '. Ada yang rusak? ', el('a', { href: '#/lapor' }, 'Lapor masalah'), '. Apa yang disimpan dan dikirim? Baca ', el('a', { href: '#/privasi' }, 'Privasi'), '.')))));
   kembalikanFokus();
 }

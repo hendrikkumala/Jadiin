@@ -3,15 +3,25 @@
 Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
-## Serah terima (2 Januari 2027)
-**Semua yang sudah jadi sudah terbit**: web dan APK #24, dari `main`. Cabang kerja `tampilan-baru` isinya sama. Yang baru di #24:
+## Serah terima (2 Januari 2027, sore)
+**Lima fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Semua tes lulus. Menunggu pemilik bilang ya untuk menerbitkan:
+1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
+2. **Template** di Edit video: enam gaya, pergantiannya di ketukan musik.
+3. **Jadi short**: video panjang jadi beberapa video pendek.
+4. **Pakai videoku** di Cerita, Ucapan, dan Iklan, dan "Buka di Edit video" untuk hasil Jadiin.
+5. **Kelihatan profesional**: gambar pratinjau tautan, web yang bisa dipasang dan dibuka tanpa internet, Privasi, dan Aturan pakai. Isi dua halaman itu perlu dibaca pemilik.
+
+**Ide baru dari pemilik (2 Januari 2027), belum disetujui untuk dibangun:** naskah sendiri (Word, teks, PDF) diunggah lalu dipecah jadi episode dan adegan, juga lewat chat Produser, dan PPT jadi video. Saran: bertahap, (a) naskah jadi cerita, kata-katanya tidak diubah; (b) lewat Produser; (c) PPT, tiap slide satu adegan.
+
+### Yang sudah terbit
+**Yang di bawah ini sudah terbit**: web dan APK #24, dari `main`. Yang baru di #24:
 1. Tiga fitur Ucapan: teks saja, foto tempat dan barang, lagu ulang tahun.
 2. Edit video: editor manual dengan garis waktu dan layer, sampai MP4.
 3. Produser yang mengedit lewat chat.
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
 
 **Menunggu pemilik:** mencoba Edit video di HP asli dengan videonya sendiri, dan email atau WhatsApp khusus Jadiin untuk `KONTAK` di `js/lapor.js`.
-**Berikutnya, tiap nomor menunggu "gas":** (a) bagian 3 Edit video: video pengguna jadi aset di Cerita, Ucapan, dan Iklan, dan video buatan Jadiin bisa dibuka di editor; (b) membuang jeda diam otomatis dari ucapan yang sudah didengarkan; (c) hapus latar yang ramai; (d) lebih banyak stiker dan template gerak.
+**Berikutnya, tiap nomor menunggu "gas":** (a) ide naskah dan PPT di atas; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
 **Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ## Sekarang sampai mana
@@ -59,6 +69,11 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Produser mengedit lewat chat** (2 Januari 2027), bagian 2 dari 3: rancangan, lihat dulu, pakai, koreksi, ikut irama, melihat isi video dengan izin | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan dan model gratis asli ($0); model paket Hemat belum. Berikutnya: video pengguna jadi aset |
 | **Subtitle otomatis, gerak, hapus latar, stiker** di Edit video (2 Januari 2027), juga lewat Produser | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan pendengar dan Produser gratis yang asli ($0) sampai MP4; belum dicoba di HP asli dan dengan rekaman orang sungguhan |
 | **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Terbit di web dan APK #24 (2 Januari 2027). Dites dengan AI tiruan saja |
+| **Rapikan** di Edit video (2 Januari 2027), juga lewat Produser | Di `tampilan-baru`, belum terbit. Dites dengan suara AI dan pendengar gratis yang asli ($0): 22 dari 22 gumaman hilang, tidak ada kata yang hilang |
+| **Template** di Edit video (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Tanpa AI |
+| **Jadi short** (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI gratis yang asli ($0) dari obrolan 91 detik sampai MP4 |
+| **Video sendiri** di Cerita, Ucapan, dan Iklan (2 Januari 2027) | Di `tampilan-baru`, belum terbit. Dites dengan AI tiruan |
+| **Pratinjau tautan, web yang dipasang, Privasi, Aturan pakai** (2 Januari 2027) | Di `tampilan-baru`, belum terbit |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #24, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 
@@ -83,6 +98,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Rapikan dan Jadi short dengan rekaman orang sungguhan, terutama yang ramai, bergema, atau dua orang, dan kelancarannya di HP dengan puluhan potongan. Pratinjau tautan di WhatsApp dan pemasangan web di HP baru bisa dicek setelah terbit.
 - Edit video di HP asli: kelancaran, video besar dari kamera, dan lama membuat MP4. Subtitle dengan rekaman orang sungguhan (ramai, dua orang, bahasa daerah); baru dites dengan suara AI. Hapus latar dengan kain hijau sungguhan yang kusut atau tidak rata.
 - Chat terpandu dipakai orang awam yang belum pernah membuka Jadiin. Dengan AI asli baru dites untuk Cerita (2 Januari 2027, $0,041).
 - Ingatan proyek dengan AI asli: apakah episode dan versi berikutnya memang terasa baru dan mematuhi aturan.
@@ -115,7 +131,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 1. Komposisi film: pendapat pemilik setelah mencobanya di HP. Yang belum dites asli ada di atas (total biaya tesnya $1,83).
 2. Perbaiki temuan pemilik setelah mencoba tampilan baru, gerak kamera, dan cahaya di HP asli, dan pendapatnya tentang iklan air minum, video "Otakmu Lembur", dan tutorial (1 Januari 2027).
 3. **Sedang berjalan:** 5 sampai 10 orang mencoba lewat web dulu (keputusan pemilik, 29 Desember 2026). Catat HP yang dipakai, di mana mereka berhenti, dan apakah mau membayar supaya tidak perlu mengurus API.
-4. **Supaya terlihat profesional** (diusulkan 31 Desember 2026, belum disetujui): halaman Privasi dan Aturan pakai, logo dan pratinjau saat tautannya dibagikan, web yang bisa dipasang seperti aplikasi, dan pengingat menyimpan cadangan. Juga: domain sendiri.
+4. Supaya terlihat profesional: sisanya pengingat menyimpan cadangan dan domain sendiri. Yang lain sudah jadi, lihat "Serah terima".
 5. Cari ide viral (YouTube Data API), Koleksi Jadiin.
 6. Versi PC (Windows).
 9. Ide menghasilkan uang, belum disetujui untuk dibangun: **Saldo Jadiin**. Pengguna membayar rupiah lewat QRIS lalu langsung membuat video tanpa mengurus API; yang memakai API sendiri tetap gratis. Butuh login, server kecil, pembayaran, batas pemakaian, aturan refund, kebijakan privasi, dan izin penyedia AI untuk dijual ulang. Dibangun hanya kalau minimal 3 pencoba bilang mau membayar. Lisensi APK dan login wajib di web: tidak dulu.

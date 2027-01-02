@@ -422,6 +422,12 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Suara aslinya (`video.bunyi`) pelan di bawah narator, jelas kalau tanpa narator. Bawaannya nyala di album, mati di tempat lain.
 - "Buka di Edit video" setelah videonya jadi: hasil Jadiin masuk editor sebagai satu potongan, jadi teksnya sudah menyatu. Dijaga `tes/t62.js`.
 
+## Pratinjau tautan, web yang dipasang, dan Privasi (disetujui pemilik, 2 Januari 2027)
+- `aset/logo/` dibuat `tes/logo.js` dari ikon klaper yang dirender besar (`Q=2 python aset/studio.py <folder> klaper`). `pratinjau.jpg` harus di bawah 300 KB, supaya WhatsApp menampilkannya.
+- `manifest.webmanifest` dan `js/pasang.js`: tautan "Pasang di perangkat ini" hanya muncul kalau browsernya menawarkan. Di iPhone caranya ditulis di Panduan.
+- `sw.js` **selalu mengambil dari jaringan dulu**; salinannya hanya dipakai saat tanpa internet, jadi versi lama tidak pernah menyangkut. Simpanannya wajib berawalan `jadiin-web-`, karena alamatnya dipakai bersama Gaby. Video besar dan `?code=` login tidak disimpan. Tidak dipakai di APK dan di localhost.
+- `js/privasi.js`: Privasi (`#/privasi`) dan Aturan pakai (`#/aturan`). **Alamat baru di `connect-src` wajib ditambahkan di `TUJUAN`**, dan perubahan soal apa yang dikirim wajib ditulis di sana. Isinya ditulis dari cara kerja app, belum dibaca ahli hukum. Dijaga `tes/t63.js`.
+
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
 - Yang ikut: jenis video dan tahapnya, versi, perangkat, kemampuan membuat video, model yang dipakai, dan lima pesan kesalahan terakhir (`jadiin.galat`). **Semuanya diperlihatkan dulu dan bisa dimatikan.** Tidak pernah ikut: kunci, judul, naskah, gambar, foto, video. Pesan kesalahan lewat `sensor()`. Dijaga `tes/t47.js`.
@@ -480,6 +486,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/editan.js`, `js/filmedit.js`, `js/layaredit.js`, `js/garisedit.js`, `css/edit.css` | Edit video: data dan aturannya, mesin (baca file, lukis, suara, MP4), layar, garis waktu |
 | `js/chatedit.js`, `js/rancangedit.js`, `js/irama.js` | Produser yang mengedit: obrolannya, rancangan dan pemeriksaannya, ketukan lagu |
 | `js/subtitle.js`, `js/takarir.js`, `js/geraklayer.js`, `js/hijau.js`, `js/stiker.js` | Edit video: mendengarkan ucapan, menyusun subtitle, gerak layer, hapus latar polos, stiker |
+| `js/privasi.js`, `js/pasang.js`, `sw.js`, `manifest.webmanifest`, `aset/logo/`, `tes/logo.js` | Privasi dan Aturan pakai; memasang web seperti aplikasi dan membukanya tanpa internet; ikon dan gambar pratinjau tautan |
 | `js/rapikan.js`, `js/templatedit.js`, `js/shortedit.js` | Edit video: membuang jeda dan gumaman; template yang mengikuti ketukan; video panjang jadi beberapa short |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
