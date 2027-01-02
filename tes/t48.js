@@ -1,5 +1,5 @@
 // Sekali jalan: dari ide sampai video, batas biaya yang tidak pernah terlewati, dan semua keadaan yang membuatnya berhenti. node tes/t48.js [lebarxtinggi]
-const { mulai, S, U, KATALOG } = require('./mock.js');
+const { mulai, S, U, KATALOG, sampaiJadi } = require('./mock.js');
 const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.split('x').map(Number);
 (async () => {
   const x = await mulai({ lipatan: true, viewport: { width, height } }), { p, m, ok, selesai } = x; let n = 0; m.katalog = KATALOG; m.saldo = { total_credits: 10, total_usage: 2 }; p.setDefaultTimeout(25000);
@@ -9,8 +9,6 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   };
   const paket = async (id) => { await p.goto(U); await p.evaluate(async (id) => { for (const k of Object.keys(localStorage)) if (k.startsWith('jadiin.')) localStorage.removeItem(k); sessionStorage.clear(); localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; await (await import('/js/tim.js')).pasangPaket(id); }, id); await p.reload(); await p.waitForSelector('#sekalijalan'); m.lukis = []; m.calls.length = 0; m.suara = []; };
   const ep = () => p.evaluate(() => JSON.parse(localStorage['jadiin.projects'])[0].episode[0]), bilah = () => p.innerText('.bilah'), tunggu = (r) => p.waitForFunction((r) => new RegExp(r).test(document.querySelector('.bilah')?.innerText || ''), r.source, { timeout: 40000 });
-  // Membuat MP4 lambat kalau komputernya penuh (25 detik sendirian, 80 detik bersama lima tes lain), jadi yang dijaga kemajuannya: gagal kalau tulisannya tidak berubah 25 detik.
-  const jalanTerus = async (r) => { for (let lama = '', t = Date.now(); ;) { const b = await bilah().catch(() => ''); if (r.test(b)) return; if (b !== lama) { lama = b; t = Date.now(); } else if (Date.now() - t > 25000) throw new Error(`macet di: ${b.slice(0, 120)}`); await p.waitForTimeout(150); } };
   const buka = async (ide = 'Kucing takut air harus menyeberang') => { await p.fill('#ide', ide); await p.click('#sekalijalan'); await p.waitForSelector('#sekali[open]'); await p.waitForFunction(() => !/Menghitung/.test(document.querySelector('.totalsekali').textContent)); };
   const angka = async (s) => Number(/\$([\d.,]+)/.exec(await p.innerText(s))[1].replace(',', '.'));
 
@@ -41,7 +39,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   // ---------- Halaman tertutup di tengah jalan ----------
   await p.waitForFunction(() => /Editor|Videomu/.test(document.querySelector('.bilah')?.innerText || ''), null, { timeout: 30000 }); await p.reload(); await p.waitForSelector('.tahap'); const panggil = m.calls.length + m.lukis.length + m.suara.length; await p.waitForTimeout(900); e = await ep(); ok('dibuka lagi: tidak jalan sendiri, menunggu pengguna', m.calls.length + m.lukis.length + m.suara.length === panggil && /sempat tertutup/.test(await bilah()) && e.suaraOk); await cek('dibuka lagi');
   ok(`terpakai $${e.sekali.pakai.toFixed(3)}, tidak pernah melewati batas $${e.sekali.batas.toFixed(3)}`, e.sekali.pakai <= e.sekali.batas && Math.abs(e.sekali.pakai - e.biaya) < 0.02);
-  if (ukuran === '390x844') { await p.click('#lanjutsekali'); await jalanTerus(/Simpan video/); ok('videonya jadi, biayanya disebut', /Videomu sudah jadi, biayanya \$0,/.test(await bilah()) && !(await ep()).sekali); await cek('selesai'); }
+  if (ukuran === '390x844') { await p.click('#lanjutsekali'); await sampaiJadi(p); ok('videonya jadi, biayanya disebut', /Videomu sudah jadi, biayanya \$0,/.test(await bilah()) && !(await ep()).sekali); await cek('selesai'); }
   else { await p.click('.bilah >> text=Per tahap saja'); await p.waitForTimeout(200); ok('"Per tahap saja" kembali seperti biasa', !(await ep()).sekali && /Buat video/.test(await bilah())); }
 
   // ---------- Langsung sampai jadi, lalu dihentikan pengguna ----------

@@ -343,13 +343,15 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Mengusulkan tidak boleh mengubah data: episode yang belum punya `e.film` dibaca dari `rancanganFilm()`, salinan yang tidak disimpan.
 - Pengaturan bisa dibatalkan, kecuali kalau sudah diubah lagi di tempat lain.
 - `tebak()` membaca perintah yang jelas tanpa AI, jadi gratis dan jalan walau AI belum tersambung. Ragu sedikit = diserahkan ke AI. Menambah kata: tambahkan contohnya di `tes/t49.js`, termasuk kalimat yang TIDAK boleh tertangkap.
-- Pengaturan video baru: tambahkan satu baris di `ATUR`. Dijaga `tes/t49.js`. Belum dites dengan AI asli.
+- Pengaturan video baru: tambahkan satu baris di `ATUR`. Dijaga `tes/t49.js`. Hasil tes dengan AI asli ada di bagian "Model Produser".
 
 ## Model Produser (permintaan pemilik, 2 Januari 2027)
 - Produser = tugas keenam di `TUGAS` (`js/provider.js`), bawaannya "Ikut Penulis". `modelPeran('produser')` di `js/otak.js` menentukan modelnya. Provider yang terputus = diberi tahu, tidak pernah pindah sendiri.
 - Memilih model Produser **tidak melepas paket** dan tidak dihitung di biaya video. Paket Gratis mengembalikannya ke "Ikut Penulis" kalau pilihannya berbayar.
 - Harganya per pertanyaan (±10.000 token dibaca karena `PANDUAN` ikut dikirim, ±300 ditulis). `PANDUAN` bertambah panjang = biaya naik.
-- Belum ada model yang diberi tanda "Saran Jadiin" untuk chat, karena belum diadu dengan AI asli (`untukChat()`). Dijaga `tes/t50.js`.
+- **Adu dengan AI asli, 2 Januari 2027** (10 kalimat orang biasa, total $0,041, izin pemilik paling banyak $0,05): DeepSeek V4.1 Flash 10 dari 10, rata-rata 2 dtk, $0,001. Claude Haiku 5.5 9 dari 10, 3,7 dtk, $0,0017 (mengubah semua episode padahal diminta satu). Nemotron 3.5 gratis 6 sampai 9 dari 10, 1,3 dtk. Hasilnya di `TES_CHAT` (`js/provider.js`).
+- Yang dibetulkan karena tes itu: AI diberi tahu persis episode mana yang dimaksud (`sasaran()`), "lanjutin" = episode baru, pilihan yang tidak persis ada = usulkan yang terdekat, dan jawaban yang menyuruh "ketuk Jalankan" tanpa mengirim perintah diberi petunjuk.
+- Biaya asli DeepSeek ±3x daftar harganya: daftar OpenRouter menulis tempat termurah, sedangkan permintaannya dibagi ke puluhan tempat. Dijaga `tes/t50.js`.
 
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.

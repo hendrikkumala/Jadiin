@@ -158,7 +158,7 @@ const TES_SUARA = { [SUARA_GRATIS]: 'Suara gratis terbaik di tes Jadiin', 'googl
 // Tidak bisa bahasa Indonesia, atau berlogat berat di tes.
 const BUKAN_INDONESIA = /deepgram|orpheus|csm-1b|kokoro|chatterbox|mai-voice-2(-flash)?$|eleven-(turbo|flash)-v2$|s2\.1-pro-free/;
 // Pilihan Jadiin untuk tiap tugas, urut dari yang paling disarankan. Semuanya sudah kami tes sendiri. Naikkan versi kalau isinya berubah: tim Praktis ikut memakai yang baru.
-export const SARAN = { versi: 2, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS], video: ['tbc/mischief-2', 'heygen/heygen-video-1'] }, bibir: ['heygen/heygen-avatar-6-turbo', 'heygen/heygen-avatar-6'] };
+export const SARAN = { versi: 2, model: { penulis: ['deepseek/deepseek-v4.1-flash-1214', 'qwen/qwen4-35b-a3b'], pemeriksa: ['openai/gpt-6-luna', 'anthropic/claude-haiku-5.5'], produser: ['deepseek/deepseek-v4.1-flash-1214', 'anthropic/claude-haiku-5.5'], pelukis: ['black-forest-labs/flux-3-image-klein', 'microsoft/mai-image-2.7-flash'], narator: [SUARA_GRATIS], video: ['tbc/mischief-2', 'heygen/heygen-video-1'] }, bibir: ['heygen/heygen-avatar-6-turbo', 'heygen/heygen-avatar-6'] };
 // Hasil adu video kita sendiri, 28 Des 2026: adegan yang sama untuk semua model.
 const TES_VIDEO = { 'tbc/mischief-2': 'Paling hidup dan paling hemat di tes Jadiin', 'heygen/heygen-video-1': 'Gerakannya bagus di tes Jadiin', 'google/veo-3.1-lite': 'Rapi, tapi gerakannya kecil di tes Jadiin', 'x-ai/grok-imagine-video-1.5-lite': 'Bentuk tokohnya sempat berubah di tes Jadiin', 'alibaba/wan-3.0': 'Pakaian tokohnya sempat berubah di tes Jadiin' };
 // Video AI yang bisa kita pakai: mulai dari gambar kita, bentuk 9:16 dan 16:9, dan panjang 4–10 detik. Harga = per detik di 720p, tanpa suara kalau bisa.
@@ -287,16 +287,23 @@ const BACA = {
     return l;
   },
 };
-// Chat Produser belum kami tes per model, jadi tidak ada yang diberi tanda "Saran Jadiin". Yang ringan ditaruh di atas, karena tugasnya pendek.
-const RINGAN = [/^deepseek\/deepseek-v4\.1-flash-1214$/, /^auto$/, /haiku-[5-9]/, /gpt-[6-9]\S*-(luna|mini)/, /haiku|luna|-mini\b/];
-function untukChat(l) {
-  const atas = RINGAN.map((r) => l.find((m) => r.test(m.id) && (m.biaya || 0) < 0.003)).filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 3);
+// Adu chat Produser dengan AI asli, 2 Januari 2027: 10 kalimat orang biasa, termasuk yang tidak langsung ("bikin lebih sedih"). Angka = biaya asli per pertanyaan.
+// Biaya asli DeepSeek lebih tinggi dari daftar harganya, karena daftar itu menulis tempat termurah sedangkan OpenRouter membaginya ke banyak tempat.
+const TES_CHAT = { 'deepseek/deepseek-v4.1-flash-1214': [0.001, 'Paling paham dan paling hemat di tes Jadiin'], 'anthropic/claude-haiku-5.5': [0.0017, 'Paham, tapi lebih lambat di tes Jadiin'], 'nvidia/nemotron-3.5-super-vl:free': [0, 'Cepat, tapi kadang tidak menangkap kalimat yang tidak langsung'] };
+// Di provider lain belum kami tes: yang ringan ditaruh di atas, karena tugasnya pendek.
+const RINGAN = [/^auto$/, /haiku-[5-9]/, /gpt-[6-9]\S*-(luna|mini)/, /haiku|luna|-mini\b/];
+function untukChat(l, or) {
+  if (or) {
+    const id = SARAN.model.produser.find((x) => l.some((m) => m.id === x)), urut = Object.keys(TES_CHAT), ke = (m) => urut.indexOf(m.id) + 1 || 99;
+    return l.map((m) => { const [biaya, tanda] = TES_CHAT[m.id] || []; return { ...m, tanda, ...(biaya && m.kat > 0 && { biaya, harga: `±${uang(biaya)} / tanya` }), saran: m.id === id, dites: !!tanda }; }).sort((a, b) => ke(a) - ke(b));
+  }
+  const atas = RINGAN.map((r) => l.find((m) => r.test(m.id) && (m.biaya || 0) < 0.003)).filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 2);
   return [...atas, ...l.filter((m) => !atas.includes(m))].map((m) => ({ ...m, saran: false, dites: undefined, ket: m.ket || (atas.includes(m) ? 'Model ringan, cukup untuk chat' : undefined) }));
 }
 export async function daftar(prov, tugas) {
   if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket, harga = '$0']) => ({ id, nama, ket, harga, kat: 0, bawaan: true }));
   const l = await daftarMentah(prov, tugas);
-  if (tugas === 'produser') return untukChat(l);
+  if (tugas === 'produser') return untukChat(l, prov === 'openrouter');
   if (prov !== 'openrouter') return l;
   // Di OpenRouter kami punya hasil tes sendiri: satu yang disarankan di paling atas, sisanya ditandai sudah atau belum dites.
   const id = (SARAN.model[tugas] || []).find((x) => l.some((m) => m.id === x));

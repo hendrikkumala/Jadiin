@@ -99,3 +99,5 @@ exports.mulai=async({lipatan,halaman,awal,...opt}={})=>{const b=halaman?{close()
  let bad=0;const ok=(n,v,k)=>{if(!v&&k)n+=" → "+k;console.log(v?'ok  ':'FAIL',n);if(!v)bad++};
  const selesai=async()=>{ok('kunci tak pernah di alamat',!m.bocor);ok('tanpa error halaman '+m.errs.join('|'),!m.errs.length);console.log('GAGAL',bad);await b.close()};
  return{b,c,p,m,ok,selesai}};
+// Membuat MP4 lambat kalau komputernya penuh (25 detik sendirian, 80 detik bersama lima tes lain), jadi yang dijaga kemajuannya: gagal kalau tulisan di bilah tidak berubah 25 detik.
+exports.sampaiJadi=async(p,r=/Simpan video/,diam=25000)=>{for(let lama='',t=Date.now();;){const b=await p.innerText('.bilah',{timeout:2000}).catch(()=>'');if(r.test(b))return;if(b!==lama){lama=b;t=Date.now()}else if(Date.now()-t>diam)throw new Error(`macet di: ${b.slice(0,120)}`);await p.waitForTimeout(150)}};

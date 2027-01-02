@@ -91,7 +91,7 @@ function model() {
   return [el('p', {}, 'Aturan gampangnya: ikuti saran kami dulu, lalu ganti satu tugas saja kalau hasilnya kurang cocok. Dengan begitu kamu tahu model mana yang berpengaruh.'),
     el('div', { class: 'perTugas' }, Object.entries(TUGAS).map(([t, x]) => {
       const nol = el('dd', {}, TIPS[t][1] ? `${TIPS[t][1]}, $0` : 'Memuat'), saran = el('dd', {}, 'Memuat'), tulis = (m) => (m ? `${m.nama}, ${m.harga}` : 'Lihat di daftar');
-      daftar('openrouter', t).then((l) => { if (!TIPS[t][1]) nol.textContent = tulis(l.find((m) => m.gratisan) || l.find((m) => m.saran && m.kat === 0) || l.find((m) => m.kat === 0) || (t === 'pemeriksa' ? { nama: 'Ikut Penulis', harga: '$0' } : null)); saran.textContent = t === 'produser' ? 'Ikut Penulis' : tulis(l.find((m) => m.saran)); }).catch(() => { if (!TIPS[t][1]) nol.textContent = 'Daftarnya belum bisa dibaca'; saran.textContent = 'Daftarnya belum bisa dibaca'; });
+      daftar('openrouter', t).then((l) => { if (!TIPS[t][1]) nol.textContent = tulis(l.find((m) => m.gratisan) || l.find((m) => m.saran && m.kat === 0) || l.find((m) => m.kat === 0) || (t === 'pemeriksa' ? { nama: 'Ikut Penulis', harga: '$0' } : null)); saran.textContent = tulis(l.find((m) => m.saran)); }).catch(() => { if (!TIPS[t][1]) nol.textContent = 'Daftarnya belum bisa dibaca'; saran.textContent = 'Daftarnya belum bisa dibaca'; });
       return el('article', {}, alat(x.ikon), el('div', {}, el('h3', {}, x.nama), p(TIPS[t][0]), el('dl', {}, el('dt', {}, 'Gratis'), nol, el('dt', {}, 'Saran kami'), saran), el('a', { class: 'biasa', href: '#/tim', onclick: () => buka(t) }, `Pilih model ${x.nama}`)));
     })),
     el('h2', {}, 'Arti tanda di daftar model'),

@@ -11,7 +11,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
 | Produser (chat status, usul catatan) | Jadi |
 | **Model Produser** (2 Januari 2027): dipilih sendiri di Tim, bawaannya ikut Penulis | Jadi di cabang `tampilan-baru`, **belum terbit** |
-| **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
+| **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli: DeepSeek paham 10 dari 10 kalimat |
 | Pemeriksa naskah, gambar, dan video | Jadi |
 | Gambar bergerak, semi video, full video | Jadi |
 | Tombol "Jadikan video": aksi (Mischief 2), bicara (HeyGen Avatar 6 Turbo) | Jadi, disetujui pemilik. Pilihan kedua untuk saldo sekitar $5: HeyGen Video (31 Desember 2026) |
@@ -65,8 +65,6 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
-- Model mana yang paling pas untuk Produser: adu DeepSeek, Haiku, dan Nemotron dengan 10 kalimat (paling banyak $0,05), menunggu izin pemilik.
-- Perintah lewat chat dengan AI asli, terutama kalimat yang tidak langsung ("bikin lebih sedih").
 - Sekali jalan dengan AI asli, terutama apakah perkiraan biaya dan batasnya pas.
 - Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.
 - Template baru: videonya untuk iklan Custom, prewedding "Kisah kalian bertemu" dan Custom, dan cerita Custom (baru naskahnya); review dengan foto sendiri; dan Peringkat.

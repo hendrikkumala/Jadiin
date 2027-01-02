@@ -116,7 +116,7 @@ export function batalkan(c) {
 }
 
 // ---------- Untuk AI ----------
-export const daftarPerintah = () => `${Object.entries(ATUR).map(([k, a]) => `"${k}" (${a.nama.toLowerCase()}): ${a.bebas ? 'tulisan barunya' : a.opsi().map(([, n]) => n).join(', ')}`).join('; ')}; "naskah": catatan perubahan untuk Penulis; "sekali": kerjakan semua tahap sampai video jadi, "ke" kosong; "namaproyek": nama barunya; "episodebaru": ide episodenya; "proyekbaru": ide videonya, "kode" kosong`;
+export const daftarPerintah = () => `${Object.entries(ATUR).map(([k, a]) => `"${k}" (${a.nama.toLowerCase()}): ${a.bebas ? 'tulisan barunya' : a.opsi().map(([, n]) => n).join(', ')}`).join('; ')}; "naskah": catatan untuk memperbaiki cerita yang sudah ada; "sekali": kerjakan semua tahap sampai video jadi, "ke" kosong; "namaproyek": nama barunya; "episodebaru": ide episodenya, dipakai kalau pengguna minta lanjutan atau sambungan cerita ("lanjutin", "terus sekarang dia ke ..."), bukan "naskah"; "proyekbaru": ide videonya, "kode" kosong`;
 export function pengaturanKini(p, urut) {
   const l = p.episode.filter((e) => e.cerita && e.film).slice(-4); if (!l.length) return '';
   return l.map((e) => `P${urut.indexOf(p) + 1}E${nomor(p, e)}: ${Object.entries(ATUR).filter(([k, a]) => k !== 'judulvideo' && !a.tolak?.(p, e)).map(([, a]) => `${a.nama.toLowerCase()} ${namaNilai(a, p, e, a.baca(p, e))}`).join(', ')}`).join('\n');
