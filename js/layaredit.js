@@ -6,6 +6,7 @@ import { SUB, belumDidengar, kalimatSub, ubahKalimat } from './takarir.js';
 import { bisaDengar, pendengar, biayaDengar, dengarkan } from './subtitle.js';
 import { HIDUP, POLA, MAKS_TITIK, keadaanDi, layerKini, jalurnya, aturLayer, titikDi, tambahTitik, buangTitik, pasangPola } from './geraklayer.js';
 import { warnaLatar } from './hijau.js';
+import { JEDA, ATUR_RAPI, rapikan, perluUcapan } from './rapikan.js';
 import { STIKER, ambilStiker, pasangStiker } from './stiker.js';
 import { garisWaktu, jam, NAMA_LAYER } from './garisedit.js';
 import { GAYA_TEKS, WARNA_TEKS, lukisPotong, muatTeks, warnaTeks } from './gayateks.js';
@@ -20,6 +21,7 @@ import { KATEGORI } from './provider.js';
 import { urlFoto, hapusFoto, unduhBlob, simpanBerkas } from './foto.js';
 import { buatCadangan } from './cadangan.js';
 import { chatEdit, ambilTitipan, hapusObrolanEdit, sidik } from './chatedit.js';
+import { sebutRapi } from './rancangedit.js';
 import { diApk, simpanKeHp, bagikan } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
 
@@ -69,7 +71,7 @@ function depanEdit(layar, app) {
 let titip = ''; // pesan dari halaman daftar untuk editor yang baru dibuka
 
 // ---------- Editor ----------
-const TAMBAH = [['produser', 'Produser', 'megafon'], ['video', 'Video', 'klaper'], ['teks', 'Teks', 'huruf'], ['sub', 'Subtitle', 'takarir'], ['lagu', 'Lagu', 'piringan'], ['suara', 'Suara', 'mik'], ['atas', 'Di atas', 'bingkai'], ['stiker', 'Stiker', 'stiker'], ['efek', 'Efek', 'tongkat'], ['layar', 'Layar', 'bentuk']];
+const TAMBAH = [['produser', 'Produser', 'megafon'], ['rapi', 'Rapikan', 'sisir'], ['video', 'Video', 'klaper'], ['teks', 'Teks', 'huruf'], ['sub', 'Subtitle', 'takarir'], ['lagu', 'Lagu', 'piringan'], ['suara', 'Suara', 'mik'], ['atas', 'Di atas', 'bingkai'], ['stiker', 'Stiker', 'stiker'], ['efek', 'Efek', 'tongkat'], ['layar', 'Layar', 'bentuk']];
 export function layarEdit(layar, id, app) { tutupEdit(); const E = id && ambilEdit(id); if (E) editor(layar, E, app); else { sapuHasil().catch(() => {}); depanEdit(layar, app); } }
 function editor(layar, E, app) {
   const kanvas = el('canvas', { role: 'img', 'aria-label': 'Pratinjau video' }), bingkai = el('div', { class: 'bingkaiku', hidden: true }, el('span', { class: 'ujungku' }), el('span', { class: 'putarku' })), jejak = el('div', { class: 'jejakku', hidden: true }), pandu = [el('i', { class: 'panduku tegak', hidden: true }), el('i', { class: 'panduku datar', hidden: true })], tonton = el('div', { class: 'tontonku' }, el('div', {}, kanvas, jejak, bingkai, pandu));
@@ -118,6 +120,7 @@ function editor(layar, E, app) {
     atas: () => [el('p', {}, 'Video atau foto kecil di atas video utama, mulai dari garis merah. Logo tembus pandang juga bisa.'), tombol('Pilih file', () => tambahFile('video/*,image/*', false, ([m]) => sesudahTambah('atas', m.jenis === 'suara' ? null : tambahAtas(E, m, sekarang()), 'letak')), 'biasa', sibuk()), daftarMedia((m) => m.jenis !== 'suara', (m) => ubah(() => sesudahTambah('atas', tambahAtas(E, m, sekarang()), 'letak')))],
     teks: () => [el('p', {}, 'Tulisannya muncul di garis merah, lalu bisa digeser dengan jari.'), tombol('Tambah teks', tambahTulisan, 'biasa', { id: 'ek-teks' })],
     sub: isiSub,
+    rapi: isiRapi,
     stiker: () => [el('p', {}, 'Muncul di garis merah. Sesudah itu geser, besarkan, miringkan, atau beri gerak.'), el('div', { class: 'stikerku' }, STIKER.map(([v, n]) => el('button', { type: 'button', 'data-stiker': v, onclick: () => tambahStiker(v), ...sibuk() }, el('img', { src: `aset/stiker/${v}.webp`, alt: '', loading: 'lazy' }), n)))],
     lagu: () => { const x = E.lagu.find((y) => y.penuh) || E.lagu[0]; return [tombol('Masukkan lagu sendiri', () => tambahFile('audio/*', false, ([m]) => sesudahTambah('lagu', m.bunyi ? pasangLagu({ m }) : null)), 'biasa', sibuk()), daftarMedia((m) => m.jenis === 'suara' && m.detik > 8, (m) => ubah(() => sesudahTambah('lagu', pasangLagu({ m })))), el('h3', {}, 'Musik buatan app'), kisi(SUASANA, x?.musik || '', (v) => { ubah(() => sesudahTambah('lagu', pasangLagu({ musik: v }))); }), el('p', { class: 'petunjuk' }, 'Musik buatan app bebas dipakai di mana saja. Lagu orang lain bisa dibisukan oleh TikTok atau Instagram.')]; },
     suara: isiSuara,
@@ -130,7 +133,7 @@ function editor(layar, E, app) {
   // ---------- Subtitle otomatis ----------
   // Ucapan yang sudah didengarkan disimpan terpisah dari tampilannya, jadi dimatikan, dihapus, atau dibatalkan pun tidak perlu didengarkan lagi.
   let telinga = null, pakaiCadangan = false; const telingaKini = () => telinga?.[pakaiCadangan ? 1 : 0] || null, detikBaru = (l) => l.reduce((n, y) => n + y.sampai - y.dari, 0);
-  const cariTelinga = () => { if (telinga) return; telinga = []; pendengar().then((l) => { telinga = l.length ? l : null; if (aktif && (tab === 'sub' || lembar === 'sub')) gambarPanel(); }); };
+  const cariTelinga = () => { if (telinga) return; telinga = []; pendengar().then((l) => { telinga = l.length ? l : null; if (aktif && (['sub', 'rapi'].includes(LEBAR.matches ? tab : lembar))) gambarPanel(); }); };
   function isiSub() {
     const baru = belumDidengar(E), detik = detikBaru(baru), ada = E.sub ? kalimatSub(E).length : 0, sudah = !!E.ucap && !baru.length; if (!E.sub && !sudah && !baru.length) return [el('p', {}, 'Tulisannya dibuat dari suara orang di videomu. Masukkan dulu videonya.')];
     const atur = E.sub ? [saklar('Tampilkan subtitle', E.sub.nyala, (v) => { E.sub.nyala = v; }), el('p', {}, `${ada} kalimat. ${E.sub.nyala ? 'Kalau dimatikan, tulisannya disimpan dan bisa dinyalakan lagi.' : 'Sedang disembunyikan, termasuk di video yang kamu simpan.'}`), tombol('Ubah kalimat dan gayanya', () => pilih('sub', 'sub', 'kalimat'), 'biasa', { id: 'ek-atursub' })] : [el('p', {}, 'App mendengarkan suaranya, lalu menulis kalimatnya pas saat diucapkan.')];
@@ -157,6 +160,28 @@ function editor(layar, E, app) {
     main.berhenti(); kerja = 'dengar'; ctl = new AbortController(); gagalDengar = false; gambarPanel(); simpanT.disabled = true;
     try { const biaya = await dengarSemua({ signal: ctl.signal, kabar: beri }); kerja = null; if (aktif) pasangSub(biaya); } catch (x) { kerja = null; if (!aktif) return; gagalDengar = x.kind !== 'stop' && x.kind !== 'jaringan'; segarkan(true); beri(x.kind === 'stop' ? '' : pesanGalat(x), x.kind !== 'stop'); }
   }
+  // ---------- Rapikan otomatis ----------
+  // Sekali ketuk: didengarkan kalau perlu, dirapikan di perangkat, lalu langsung diputar sebagai rancangan. Videonya belum berubah sebelum "Pakai ini".
+  let rapiku = { ...ATUR_RAPI };
+  const bersuara = () => E.utama.some((k) => k.keras > 0 && mediaOf(E, k)?.bunyi && mediaOf(E, k).jenis === 'video');
+  function isiRapi() {
+    if (!bersuara()) return [el('p', {}, 'Untuk video yang ada orang bicaranya. Masukkan dulu videonya.')];
+    const sambung = bisaDengar(), tahu = !belumDidengar(E).length, a = sambung || tahu ? rapiku : { jeda: rapiku.jeda || 'pas' }, baru = belumDidengar(E), detik = detikBaru(baru), dengar = perluUcapan(E, a), p = telingaKini(), cadang = telinga?.[1], jalan = kerja === 'rapi';
+    const atur = (k, v) => { rapiku = { ...rapiku, [k]: v }; gambarPanel(); }, pilihan = (k, teks) => el('label', { class: 'saklarku' }, el('input', { type: 'checkbox', 'data-rapi': k, checked: rapiku[k], onchange: (e) => { atur(k, e.target.checked); layar.querySelector(`[data-rapi="${k}"]`)?.focus({ preventScroll: true }); }, ...sibuk() }), el('span', {}, teks)); if (dengar) cariTelinga();
+    return [el('p', {}, 'Untuk video orang bicara. Jeda dan "eee" dibuang sekali ketuk, dan hasilnya kamu lihat dulu.'),
+      tombol(jalan ? 'Hentikan' : 'Rapikan', () => (jalan ? ctl?.abort() : rapikanku(a)), 'biasa', { id: 'ek-rapi', disabled: !jalan && (!!kerja || dengar && !p || !Object.values(a).some(Boolean)) }),
+      el('p', { class: 'petunjuk' }, !dengar ? 'Dikerjakan di perangkat ini, gratis.' : p ? `Hanya suaranya (${jam(detik)}) yang dikirim ke ${p.nama} di OpenRouter, ${biayaDengar(p, detik)}. Gambarnya tidak ikut. Sisanya dikerjakan di perangkat ini.` : telinga ? 'Mengecek harganya.' : 'Daftar pendengarnya belum bisa dibuka. Cek internet, lalu buka lagi alat ini.'),
+      dengar && cadang && gagalDengar && !pakaiCadangan ? tombol(`Pakai ${cadang.nama} (${biayaDengar(cadang, detik)})`, () => { pakaiCadangan = true; rapikanku(a); }, 'tautan', sibuk()) : null,
+      el('fieldset', { class: 'pilihgerak' }, el('legend', {}, 'Jeda diam'), el('div', { class: 'segmen' }, JEDA.map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'ek-jeda', value: v, checked: v === rapiku.jeda, onchange: () => { atur('jeda', v); layar.querySelector('[name="ek-jeda"]:checked')?.focus({ preventScroll: true }); }, ...sibuk() }), el('span', {}, n))))),
+      sambung || tahu ? el('div', {}, pilihan('gumam', 'Buang "eee" dan "emm"'), pilihan('dekat', 'Gambar mendekat di kalimat penting'), E.sub?.nyala ? null : pilihan('sub', 'Nyalakan subtitle'), E.lagu.length ? null : pilihan('musik', 'Tambahkan musik pelan')) : el('p', {}, 'Tanpa AI, yang dibuang hanya jeda diamnya. Untuk "eee", subtitle, dan gambar mendekat, sambungkan OpenRouter dulu di ', el('a', { href: '#/tim' }, 'Tim & provider'), '. Ada yang gratis.')];
+  }
+  async function rapikanku(a) {
+    if (cobaan) coba(null); main.berhenti(); kerja = 'rapi'; ctl = new AbortController(); const o = { signal: ctl.signal, kabar: beri }; gagalDengar = false; gambarPanel(); simpanT.disabled = true; let biaya = 0, h = null, salah = null;
+    try { if (perluUcapan(E, a)) { try { biaya = await dengarSemua(o); } catch (x) { gagalDengar = x.kind !== 'stop' && x.kind !== 'jaringan'; throw x; } } beri('Merapikan'); h = await rapikan(main.f, E, a, o); } catch (x) { salah = x; }
+    kerja = null; if (!aktif) return; if (salah) { segarkan(true); beri(salah.kind === 'stop' ? '' : pesanGalat(salah), salah.kind !== 'stop'); return; }
+    const r = await chat.usul('Rapikan videoku', h, biaya); if (!aktif) return; segarkan(true); if (r) { coba(r); beri(sebutRapi(h.rapi)); } else beri(h.rapi.ada ? 'Videonya sudah rapi, tidak ada yang perlu dibuang.' : 'Tidak terdengar orang bicara di videomu.', !h.rapi.ada);
+  }
+
   // Kotak untuk membetulkan kalimat. Yang diketik langsung terlihat, dan kotak lain tetap bisa diketuk setelahnya.
   function isiKalimat() {
     const l = kalimatSub(E), cari = (y) => kalimatSub(E).find((k) => k.media === y.media && Math.abs(k.dari - y.dari) < 0.06);

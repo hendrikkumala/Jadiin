@@ -17,9 +17,11 @@ const SELESAI = /[.!?…]["”']?$/;
 // Kalimat di garis waktu: [{ dari, sampai, teks, media, a, b, kata: [{ teks, dari, sampai }] }]. a..b = nomor katanya di E.ucap.
 export function kalimatSub(E) {
   const hasil = [], penuh = E.teks.filter((x) => x.waktu).map((x) => [x.mulai, x.mulai + x.lama]); // kalimat narator yang sudah ditulis di layar tidak diulang
-  for (const s of sumber(E)) {
-    const u = E.ucap?.[s.m.id]?.kata, laju = s.x.laju || 1; if (!u?.length) continue; let l = null; const baru = [];
-    u.forEach(([teks, p, q], i) => { const tengah = (p + q) / 2; if (tengah < s.a || tengah > s.z) { l = null; return; } const k = { teks, dari: s.mulai + Math.max(0, p - s.a) / laju, sampai: s.mulai + Math.min(s.lama, (q - s.a) / laju) }; if (!l || k.dari - l.sampai > 1.1 || SELESAI.test(l.kata.at(-1).teks) || l.kata.length >= 24) { l = { media: s.m.id, a: i, b: i, dari: k.dari, sampai: k.sampai, kata: [] }; baru.push(l); } l.kata.push(k); l.b = i; l.sampai = k.sampai; });
+  // Potongan yang bersebelahan dari file yang sama dibaca sebagai satu rangkaian, jadi kalimat yang jedanya dibuang tetap satu kalimat.
+  const rangkai = []; for (const s of sumber(E)) { const r = rangkai.at(-1), y = r?.at(-1); if (y && y.m === s.m && Math.abs(y.mulai + y.lama - s.mulai) < 0.01 && s.a >= y.z - 0.01) r.push(s); else rangkai.push([s]); }
+  for (const r of rangkai) {
+    const u = E.ucap?.[r[0].m.id]?.kata; if (!u?.length) continue; let l = null; const baru = [];
+    for (const s of r) { const laju = s.x.laju || 1; u.forEach(([teks, p, q], i) => { const tengah = (p + q) / 2; if (tengah < s.a || tengah > s.z || l && i <= l.b) return; const k = { teks, dari: s.mulai + Math.max(0, p - s.a) / laju, sampai: s.mulai + Math.min(s.lama, (q - s.a) / laju) }; if (!l || l.b !== i - 1 || k.dari - l.sampai > 1.1 || SELESAI.test(l.kata.at(-1).teks) || l.kata.length >= 24) { l = { media: s.m.id, a: i, b: i, dari: k.dari, sampai: k.sampai, kata: [] }; baru.push(l); } l.kata.push(k); l.b = i; l.sampai = k.sampai; }); }
     baru.forEach((y) => { if (!penuh.some(([p, q]) => Math.min(q, y.sampai) - Math.max(p, y.dari) > 0.2)) hasil.push({ ...y, teks: y.kata.map((k) => k.teks).join(' ') }); }); baru.forEach((y) => penuh.push([y.dari, y.sampai]));
   }
   return hasil.sort((p, q) => p.dari - q.dari);

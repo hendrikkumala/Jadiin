@@ -21,7 +21,7 @@ export const biayaDengar = (p, detik) => (p.harga ? `±\u2060${uang(p.harga * de
 const bersih = (t) => String(t || '').replace(/<\|[^|]*\|>/g, ' ').replace(/\[[^\]]{0,40}\]|\((?:musik|music|tepuk tangan|applause|tertawa|laughter)[^)]*\)/gi, ' ').replace(/\s+/g, ' ').trim();
 
 // Jadi satu kanal 16 kHz: cukup untuk didengarkan dan jauh lebih kecil untuk dikirim.
-async function kecilkan(buf) { const K = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new K(1, Math.max(1, Math.ceil(buf.duration * HZ)), HZ), s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); }
+export async function kecilkan(buf) { const K = window.OfflineAudioContext || window.webkitOfflineAudioContext, c = new K(1, Math.max(1, Math.ceil(buf.duration * HZ)), HZ), s = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); }
 // Tempat paling sunyi di 20 detik terakhir, supaya jendelanya tidak memotong kata.
 function celah(d) { const n = Math.round(HZ * 0.25), dari = Math.max(0, d.length - HZ * 20); let baik = d.length, kecil = Infinity; for (let i = dari; i + n <= d.length; i += n >> 1) { let s = 0; for (let j = i; j < i + n; j += 4) s += d[j] * d[j]; if (s < kecil) { kecil = s; baik = i + (n >> 1); } } return baik; }
 async function kirim(d, p, signal) {

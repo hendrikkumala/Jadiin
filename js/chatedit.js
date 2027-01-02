@@ -15,8 +15,9 @@ import { bisaDengar, pendengar, biayaDengar } from './subtitle.js';
 import { warnaLatar } from './hijau.js';
 import { ambilStiker } from './stiker.js';
 import { ketukanEdit } from './irama.js';
+import { mauRapi, rapikan, perluUcapan } from './rapikan.js';
 import { foto, pulih, simpanEdit, lamaUtama, lamaEdit } from './editan.js';
-import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, mauSubtitle, stikerDiminta, jam } from './rancangedit.js';
+import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, mauSubtitle, stikerDiminta, sebutRapi, jam } from './rancangedit.js';
 import { urlFoto } from './foto.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
@@ -65,7 +66,7 @@ export function chatEdit(h) {
   function tampil(turun = false) {
     if (!hidup) return; const m = modelPeran('produser');
     daftar.replaceChildren(...(chat.length ? chat.map(pesan) : [el('div', { class: 'sapaku' }, alat('megafon'), el('p', {}, 'Tulis maunya, aku yang menyusun. Videomu tidak berubah sampai kamu setuju.'))]), ...(kerja ? [el('div', { class: 'produser' }, el('p', { role: 'status' }, kerja.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }))] : []));
-    const l = []; if (!E.sub && (E.ucap ? Object.values(E.ucap).some((u) => u.kata.length) : belumDidengar(E).length)) l.push('Kasih subtitle'); if (lamaUtama(E) > 40) l.push('Jadi 30 detik'); if (!E.lagu.length) l.push('Musik hangat'); else if (E.utama.length > 1) l.push('Ikuti irama lagunya'); if (E.utama.length > 1 && E.utama.length < 6 && lamaUtama(E) > 15) l.push('Pecah jadi 12 potongan'); if (E.utama.length > 1 && E.utama.slice(1).some((k) => !k.sambung)) l.push('Sambungan memudar');
+    const l = []; if (E.utama.length < 9 && E.utama.some((k) => k.keras > 0 && E.media.some((y) => y.id === k.media && y.jenis === 'video' && y.bunyi))) l.push('Rapikan videoku'); if (!E.sub && (E.ucap ? Object.values(E.ucap).some((u) => u.kata.length) : belumDidengar(E).length)) l.push('Kasih subtitle'); if (lamaUtama(E) > 40) l.push('Jadi 30 detik'); if (!E.lagu.length) l.push('Musik hangat'); else if (E.utama.length > 1) l.push('Ikuti irama lagunya'); if (E.utama.length > 1 && E.utama.length < 6 && lamaUtama(E) > 15) l.push('Pecah jadi 12 potongan'); if (E.utama.length > 1 && E.utama.slice(1).some((k) => !k.sambung)) l.push('Sambungan memudar');
     const jawab = kerja || menunggu() && chat.at(-1)?.kartu || chat.at(-1)?.izin; cepat.replaceChildren(...(jawab ? [] : l.map((q) => tombol(q, () => kirim(q))))); cepat.hidden = !cepat.children.length; kaki.hidden = !!jawab; kirimT.textContent = kerja ? 'Berhenti' : 'Kirim';
     kaki.replaceChildren(...(siap() ? [`Tombol di atas gratis. Permintaan bebas memakai ${m.nama}, `, el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()), tim().pilih.produser.prov !== 'jadiin' && m.harga && m.kat ? ` (${m.harga}). ` : '. '] : ['Tombol di atas gratis, tanpa AI. Untuk permintaan bebas, sambungkan AI dulu. ']), el('a', { href: '#/tim', onclick: () => bukaTugas('produser') }, siap() ? 'Ganti' : 'Sambungkan'));
     h.berubah(); if (turun) gulung();
@@ -88,11 +89,11 @@ export function chatEdit(h) {
     const Z = { ...E }; pulih(Z, a.baru); const n = a.narator.length, m = mesin(); delete a.jawaban;
     tambah({ dari: 'produser', teks: out.jawaban || 'Ini rancangannya.', biaya, q, r: a, kartu: { judul: `Jadi ${jam(lamaEdit(Z))}, ${isiBaru.length} perubahan`, daftar: isiBaru, garis: ringkasGaris(E, a), tolak: a.tolak, narator: n ? `Suara naratornya dibuat setelah kamu memakainya: ${m.nama}, ${m.kat ? m.harga : 'gratis'}.` : '' } });
   }
-  async function pikir(q, { buta = false, lihat = null, jelas = false, lupa = null } = {}) {
+  async function pikir(q, { buta = false, lihat = null, jelas = false, lupa = null, sisir = null } = {}) { // sisir = hasil Rapikan yang jadi dasarnya
     const k = sibukkan('Sedang kususun'); let biaya = 0; const o = { signal: k.ctl.signal, tagih: (n) => { biaya += n; }, kabar: (t) => sibukkan(t) };
     try {
       if (lihat) await tonton(lihat.map((id) => E.media.find((m) => m.id === id)).filter(Boolean), o);
-      sibukkan('Sedang kususun'); const { W, narator, lanjutan } = bahan(), lalu = chat.slice(-9, -1).filter((x) => x.teks && !x.salah).map((x) => `${x.dari === 'kamu' ? 'PENGGUNA' : 'KAMU'}: ${rapi(x.teks).slice(0, 300)}${x.kartu ? ` [rancangan: ${x.kartu.daftar.map((y) => y.judul).join('; ').slice(0, 300)}${x.sudah ? '; SUDAH dipakai' : ''}]` : ''}`).join('\n'), bisaNarator = otomatis({ episode: [], narator: E.bicara?.narator });
+      sibukkan('Sedang kususun'); const { W, narator, lanjutan } = bahan(); if (sisir) pulih(W, sisir.baru); const lalu = chat.slice(-9, -1).filter((x) => x.teks && !x.salah).map((x) => `${x.dari === 'kamu' ? 'PENGGUNA' : 'KAMU'}: ${rapi(x.teks).slice(0, 300)}${x.kartu ? ` [rancangan: ${x.kartu.daftar.map((y) => y.judul).join('; ').slice(0, 300)}${x.sudah ? '; SUDAH dipakai' : ''}]` : ''}`).join('\n'), bisaNarator = otomatis({ episode: [], narator: E.bicara?.narator });
       const out = await tanya(`Kamu PRODUSER di app Jadiin. Sekarang kamu membantu pengguna mengedit video miliknya sendiri di layar "Edit video". Kamu menyusun RANCANGAN EDIT; pengguna melihatnya dulu, lalu memutuskan.
 
 DATA EDITAN (dihitung app, selalu benar)
@@ -100,37 +101,51 @@ DATA EDITAN (dihitung app, selalu benar)
 
 ATURAN
 ${aturanEdit(bisaNarator, q)}${buta ? '\n- Pengguna TIDAK mengizinkan isi videonya dilihat. "perlu_lihat" selalu false. Kerjakan yang bisa dari nama file dan panjangnya, lalu katakan terus terang apa yang kamu tebak.' : jelas ? '\n- Nama filenya sudah cukup jelas untuk permintaan ini. "perlu_lihat" selalu false; susun rancangannya sekarang.' : lihat || !belumDilihat(E).length ? '\n- Isi videonya sudah dilihat dan tertulis di DATA. "perlu_lihat" selalu false. Kalau yang dicari tidak ada di keterangannya, katakan.' : ''}
-${lupa ? `\nJAWABANMU BARUSAN BELUM MENGISI: ${lupa.join(', ')}, padahal diminta pengguna. Isi sekarang bersama semua permintaan lainnya.\n` : ''}${lalu ? `\nOBROLAN SEBELUMNYA\n<<<${lalu}>>>\n` : ''}
+${sisir ? '\n- Jeda diam dan gumamannya SUDAH dibuang app, dan DATA sudah memuat hasilnya. Jangan mengubah "video"; kerjakan permintaan lainnya saja.' : ''}${lupa ? `\nJAWABANMU BARUSAN BELUM MENGISI: ${lupa.join(', ')}, padahal diminta pengguna. Isi sekarang bersama semua permintaan lainnya.\n` : ''}${lalu ? `\nOBROLAN SEBELUMNYA\n<<<${lalu}>>>\n` : ''}
 PERMINTAAN PENGGUNA: <<<${rapi(q)}>>>`, SKEMA_EDIT, { ...o, suhu: 0.3, pikir: 'mati', peran: 'produser', jatah: 14000 });
       if (!hidup) return; const perlu = belumDilihat(E); for (const x of Array.isArray(out.atas) ? out.atas : []) { const s = /^sti[ck]+er[:\s]+([a-z]+)/i.exec(String(x?.media ?? '').trim())?.[1]; if (s) await ambilStiker(E, s.toLowerCase()).catch(() => null); }
-      const r1 = susunRancangan(W, out, q, narator);
+      if (sisir) { out.video = []; out.ubah = (Array.isArray(out.ubah) ? out.ubah : []).filter((x) => x !== 'video'); } const r1 = Object.assign(susunRancangan(W, out, q, narator), sisir && { rapi: sisir.rapi }); if (sisir) r1.tolak.push(...sisir.tolak);
       if (out.perlu_lihat === true && !buta && !lihat && !jelas && perlu.length) {
-        if (perluIsi(E, q)) { selesai(); await mintaIzin(q, perlu, biaya); return; }
-        if (!adaPerubahan(W, { ...r1, narator: r1.narator === narator ? [] : r1.narator })) { await pikir(q, { jelas: true }); return; }
+        if (perluIsi(E, q) && !sisir) { selesai(); await mintaIzin(q, perlu, biaya); return; }
+        if (!adaPerubahan(W, { ...r1, narator: r1.narator === narator ? [] : r1.narator })) { await pikir(q, { jelas: true, sisir }); return; }
       }
-      if (r1.kurang.length && !lupa && !/\?\s*$/.test(q)) { dulu += biaya; await pikir(q, { buta, jelas: jelas || !!lihat, lupa: r1.kurang }); return; } // ditanyakan sekali lagi, lalu jujur kalau tetap tidak ada
+      if (r1.kurang.length && !lupa && !/\?\s*$/.test(q)) { dulu += biaya; await pikir(q, { buta, jelas: jelas || !!lihat, lupa: r1.kurang, sisir }); return; } // ditanyakan sekali lagi, lalu jujur kalau tetap tidak ada
       if (r1.kurang.length && adaPerubahan(W, r1)) r1.tolak.push(`Yang belum berhasil kususun: ${r1.kurang.join(', ')}. Tulis lagi lebih lengkap, atau tambahkan sendiri di editornya.`);
       biaya += dulu; dulu = 0; await rampung(W, r1, q, biaya);
     } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: ['key', 'model', 'lama'].includes(x.kind), lagi: buta ? 'buta' : lihat ? 'lihat' : 'biasa', ...(lihat && { media: lihat }) }); }
   }
   // ---------- Mendengarkan suaranya ----------
   // "ambil bagian waktu aku bahas harga" baru bisa dikerjakan kalau ucapannya diketahui.
-  const soalUcapan = (q) => /\b(ngomong\w*|bicara\w*|bilang|ngucap\w*|diucap\w*|mengucap\w*|omongan\w*|kalimat\w*|ngebahas|membahas|bahas\w*|ngejelasin|jelasin|menjelaskan)\b/i.test(q) && !/\b(narator|bacakan|bacain)\b/i.test(q), perluDengar = (q) => belumDidengar(E).length > 0 && (mauSubtitle(q) === true && !E.sub || soalUcapan(q));
+  const soalUcapan = (q) => /\b(ngomong\w*|bicara\w*|bilang|ngucap\w*|diucap\w*|mengucap\w*|omongan\w*|kalimat\w*|ngebahas|membahas|bahas\w*|ngejelasin|jelasin|menjelaskan)\b/i.test(q) && !/\b(narator|bacakan|bacain)\b/i.test(q), perluDengar = (q) => belumDidengar(E).length > 0 && (mauSubtitle(q) === true && !E.sub || soalUcapan(q) || !!mauRapi(q) && bisaDengar() && perluUcapan(E, mauRapi(q).atur));
   async function mintaDengar(q) {
-    const sub = mauSubtitle(q) === true, l = belumDidengar(E), s = l.reduce((n, y) => n + y.sampai - y.dari, 0); if (!bisaDengar()) { tambah({ dari: 'produser', teks: `${sub ? 'Untuk subtitle' : 'Untuk ini'} aku perlu mendengarkan suaranya lewat OpenRouter. Sambungkan dulu, ada yang gratis.`, tim: true }); return; }
+    const rp = !!mauRapi(q), sub = !rp && mauSubtitle(q) === true, l = belumDidengar(E), s = l.reduce((n, y) => n + y.sampai - y.dari, 0); if (!bisaDengar()) { tambah({ dari: 'produser', teks: `${sub ? 'Untuk subtitle' : 'Untuk ini'} aku perlu mendengarkan suaranya lewat OpenRouter. Sambungkan dulu, ada yang gratis.`, tim: true }); return; }
     sibukkan('Mengecek harganya'); const [p] = await pendengar(); selesai(); if (!hidup) return; if (!p) { tambah({ dari: 'produser', teks: 'Daftar pendengarnya belum bisa dibuka. Cek internet, lalu tulis lagi.', salah: true }); return; }
-    tambah({ dari: 'produser', teks: sub ? 'Untuk subtitle aku perlu mendengarkan suaranya dulu.' : 'Untuk memilih bagiannya aku perlu tahu apa yang diucapkan.', q, izin: { dengar: true, ket: `Hanya suaranya (${jam(s)}) yang dikirim ke ${p.nama} di OpenRouter, ${biayaDengar(p, s)}. Gambarnya tidak ikut. Kalimat yang terdengar nanti juga dibaca ${modelPeran('produser').nama}, model yang menyusun rancangannya. Cukup sekali, sesudah itu kuingat.` } });
+    tambah({ dari: 'produser', teks: rp ? 'Untuk merapikannya aku perlu mendengarkan suaranya dulu.' : sub ? 'Untuk subtitle aku perlu mendengarkan suaranya dulu.' : 'Untuk memilih bagiannya aku perlu tahu apa yang diucapkan.', q, izin: { dengar: true, ket: `Hanya suaranya (${jam(s)}) yang dikirim ke ${p.nama} di OpenRouter, ${biayaDengar(p, s)}. Gambarnya tidak ikut. ${rp && !mauRapi(q).sisa ? '' : `Kalimat yang terdengar nanti juga dibaca ${modelPeran('produser').nama}, model yang menyusun rancangannya. `}Cukup sekali, sesudah itu kuingat.` } });
   }
   async function dengarDulu(q) {
     const k = sibukkan('Mendengarkan suaranya'); try { const [p] = await pendengar(); if (!p) throw Object.assign(new Error('Daftar pendengarnya belum bisa dibuka. Cek internet, lalu coba lagi.'), { kind: 'jaringan' }); const biaya = await h.dengar({ signal: k.ctl.signal, kabar: (t) => sibukkan(t), p }); selesai(); if (!hidup) return; dulu += biaya; await lanjut(q); } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: ['key', 'model'].includes(x.kind), lagi: 'dengar' }); }
   }
   // Mengerjakan permintaannya: yang jelas tanpa AI, sisanya dengan AI. tuli = pengguna tidak mengizinkan suaranya didengarkan.
   async function lanjut(q, tuli = false) {
+    const rp = mauRapi(q); if (rp) { await rapikanku(q, rp, tuli); return; }
     const { W, narator } = bahan(), t = tebakEdit(W, q); if (tuli && t && mauSubtitle(q) === true) { tambah({ dari: 'produser', teks: 'Oke, tidak kudengarkan. Tanpa itu subtitlenya belum bisa dibuat, tapi tulisannya bisa kamu ketik sendiri lewat alat Teks.' }); return; }
     if (t) { const biaya = dulu; dulu = 0; sibukkan('Sedang kususun'); await rampung(W, { ...t, narator }, q, biaya); return; }
     if (!siap()) { tambah({ dari: 'produser', teks: 'Untuk permintaan bebas aku butuh AI. Sambungkan dulu satu, ada yang gratis. Tombol di bawah tetap bisa dipakai tanpa AI.', tim: true, q }); return; }
     for (const id of stikerDiminta(q)) await ambilStiker(E, id).catch(() => null); await pikir(q, { jelas: !tuli && !!E.ucap && soalUcapan(q) }); // ucapannya sudah cukup, tidak perlu melihat gambarnya juga
   }
+  // Jeda dan gumaman dibuang di perangkat ini, tanpa AI. Permintaan lain di kalimat yang sama dikerjakan Produser sesudahnya.
+  async function rapikanku(q, { atur, sisa }, tuli) {
+    const { W, narator } = bahan(), buta = tuli || belumDidengar(E).length > 0 && !bisaDengar(), a = buta ? { jeda: atur.jeda || (atur.gumam && !atur.sub ? '' : 'pas') } : atur, k = sibukkan('Merapikan');
+    try {
+      if (buta && !a.jeda) throw Object.assign(new Error('Untuk menemukan "eee" aku perlu mendengarkan suaranya lewat OpenRouter. Sambungkan dulu, ada yang gratis.'), { kind: 'key' });
+      const z = await rapikan(h.f, W, a, { signal: k.ctl.signal, kabar: (t) => sibukkan(t) }); if (!hidup) return; if (buta) z.tolak.push('Suaranya tidak kudengarkan, jadi hanya jeda diamnya yang kubuang. "Eee"-nya belum.');
+      if (sisa && siap()) { for (const id of stikerDiminta(q)) await ambilStiker(E, id).catch(() => null); await pikir(q, { jelas: true, sisir: z }); return; } if (sisa) z.tolak.push('Permintaan lainnya butuh AI. Sambungkan dulu satu di Tim & provider, ada yang gratis.');
+      const biaya = dulu; dulu = 0; await rampung(W, { ...z, jawaban: kataRapi(z.rapi), narator, target: 0, irama: false }, q, biaya);
+    } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: x.kind === 'key' }); }
+  }
+  const kataRapi = (x) => (!x.ada ? 'Tidak terdengar orang bicara di videonya.' : x.hemat < 0.05 && !x.dekat ? '' : `${sebutRapi(x)} Putar dulu, lalu pakai kalau sudah pas.`);
+  // Dari alat "Rapikan": hasilnya jadi rancangan biasa di sini. Hasil: rancangannya, atau null kalau tidak ada yang berubah.
+  async function usul(q, z, biaya) { const W = { ...E }; if (kerja) return null; tambah({ dari: 'kamu', teks: q }); sibukkan('Merapikan'); await rampung(W, { ...z, jawaban: kataRapi(z.rapi), narator: [], target: 0, irama: false }, q, biaya); const x = chat.at(-1); return x?.r && berlaku(x) ? x.r : null; }
   async function mintaIzin(q, media, biaya) {
     if (!(await bisaLihat())) { tambah({ dari: 'produser', teks: `Untuk ini aku perlu melihat isi videonya. ${TIDAK_LIHAT()} Atau sebutkan detiknya, misalnya "ambil detik 20 sampai 35 dari video kedua".`, tim: true, biaya }); return; }
     const m = modelPeran('pemeriksa'), v = media.filter((x) => x.jenis === 'video').length, s = media.length - v;
@@ -156,5 +171,5 @@ Untuk tiap file, tulis apa yang terlihat di tiap nomor: tempatnya, siapa atau ap
     const x = menunggu(); if (!x || kerja || h.sibuk()) return; const sebelum = sidik(h.isi()), k = x.r.narator.length ? sibukkan('Narator sedang membaca') : null;
     try { const ket = await h.pakai(x.r, { signal: k?.ctl.signal, kabar: (t) => k && sibukkan(t) }); selesai(); x.sudah = true; jejak.set(x.id, [sebelum, sidik(h.isi())]); simpan(); tampil(true); if (ket) h.beri(ket); } catch (e) { selesai(); if (!hidup) return; if (!e.kind) console.warn(e); tampil(); h.beri(e.kind === 'stop' ? 'Dihentikan. Videomu belum berubah.' : `${e.kind ? e.message : 'Ada yang salah.'} Videomu belum berubah.`, e.kind !== 'stop'); }
   }
-  return { akar, tampil, gulung, kirim, pakai, menunggu: () => !!menunggu() || !!chat.at(-1)?.izin && !kerja, kerja: () => !!kerja, tutup() { hidup = false; kerja?.ctl.abort(); } };
+  return { akar, tampil, gulung, kirim, pakai, usul, menunggu: () => !!menunggu() || !!chat.at(-1)?.izin && !kerja, kerja: () => !!kerja, tutup() { hidup = false; kerja?.ctl.abort(); } };
 }

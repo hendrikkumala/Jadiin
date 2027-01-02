@@ -214,6 +214,9 @@ export function susunRancangan(E, out, q = '', naratorLama = []) {
 }
 export const adaPerubahan = (E, r) => r.baru !== foto(E) || r.narator.length > 0;
 
+// Hasil Rapikan (js/rapikan.js) dalam satu kalimat: "1:32 jadi 0:58. 14 jeda dan 6 gumaman dibuang."
+const yangDibuang = (x) => [x.jeda && `${x.jeda} jeda`, x.gumam && `${x.gumam} gumaman`].filter(Boolean).join(' dan ');
+export const sebutRapi = (x) => `${x.hemat > 0.05 ? `${LAMA(x.awal)} jadi ${LAMA(x.awal - x.hemat)}. ${yangDibuang(x).replace(/^./, (c) => c.toUpperCase())} dibuang.` : 'Tidak ada jeda yang perlu dibuang.'}${x.dekat ? ` Gambarnya mendekat ${x.dekat} kali.` : ''}`;
 // ---------- Daftar perubahan untuk dibaca pengguna ----------
 // [{ t: '2:02' | 'Semua', judul, ket }], dihitung dari isi sebelum dan sesudahnya, bukan dari kata-kata AI.
 export function bedakan(E, r) {
@@ -221,7 +224,7 @@ export function bedakan(E, r) {
   if (E.bentuk !== W.bentuk) tulis('Semua', W.bentuk ? 'Layar jadi mendatar' : 'Layar jadi tegak');
   if (beda('utama')) {
     const inti = (k) => [k.media, k.dari, k.sampai, k.laju].join(), susunan = (l) => l.map(inti).join('|'), nm = (k) => mediaOf(E, k)?.nama || 'File', sebut = W.utama.map((k) => `${nm(k)}${mediaOf(E, k)?.jenis === 'video' && lamaKlip(k) * k.laju < mediaOf(E, k).detik - 0.1 ? ` ${jam(k.dari)} sampai ${jam(k.sampai)}` : ''}${k.laju !== 1 ? ` (${k.laju.toLocaleString('id-ID')}x)` : ''}`);
-    if (susunan(E.utama) !== susunan(W.utama)) tulis('0:00', `${W.utama.length} potongan video, jadi ${LAMA(lamaUtama(W))}`, `${sebut.slice(0, 5).join(', ')}${sebut.length > 5 ? `, dan ${sebut.length - 5} lagi` : ''}`);
+    if (r.rapi) { if (r.rapi.hemat > 0.05) tulis('Semua', `${yangDibuang(r.rapi)} dibuang`.replace(/^./, (c) => c.toUpperCase()), `${LAMA(r.rapi.awal)} jadi ${LAMA(r.rapi.awal - r.rapi.hemat)}`); if (r.rapi.dekat) tulis('Semua', `Gambar mendekat ${r.rapi.dekat} kali`, 'Di kalimat penting dan bekas potongan'); } else if (susunan(E.utama) !== susunan(W.utama)) tulis('0:00', `${W.utama.length} potongan video, jadi ${LAMA(lamaUtama(W))}`, `${sebut.slice(0, 5).join(', ')}${sebut.length > 5 ? `, dan ${sebut.length - 5} lagi` : ''}`);
     const ganti = (k, opsi, judul) => { const l = W.utama.filter((x) => { const a = E.utama.find((y) => y.id === x.id); return (a ? a[k] : opsi[0][0]) !== x[k]; }); if (l.length) tulis(l.length === 1 ? jam(posisi(W).find((p) => p.k === l[0]).mulai) : 'Semua', `${judul} ${[...new Set(l.map((x) => nama(opsi, x[k])))].join(', ').toLowerCase()}`, l.length === W.utama.length ? '' : `Di ${l.length === 1 ? nm(l[0]) : `${l.length} potongan`}`); };
     ganti('sambung', SAMBUNG, 'Sambungan'); ganti('filter', FILTERKU, 'Filter'); ganti('kamera', KAMERA, 'Kamera'); const keras = W.utama.filter((x) => { const a = E.utama.find((y) => y.id === x.id); return (a ? a.keras : 1) !== x.keras; }); if (keras.length) tulis(keras.length === 1 ? jam(posisi(W).find((p) => p.k === keras[0]).mulai) : 'Semua', keras.every((x) => !x.keras) ? 'Suara videonya dimatikan' : 'Volume video diubah', keras.length === W.utama.length ? '' : `Di ${keras.length === 1 ? nm(keras[0]) : `${keras.length} potongan`}`);
   }

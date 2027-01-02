@@ -1,6 +1,6 @@
 """Alat studio realistis (ikon) dan cuplikan film contoh, dirender Blender Cycles.
 Pakai: python aset/studio.py <folder keluaran> <nama ...>
-Ikon: tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun papan lampion pohon pensil timbangan piala amplop   Film: f1 f2 f3 f4 f5 f6"""
+Ikon: sisir metronom potonganrol tongkat lentera kado kalender bingkai huruf piringan percik bentuk rambu buku lup kamera mik klaper lampu naskah manekin rol megafon cincin lokasi baju benda botol tetesan cangkir daun papan lampion pohon pensil timbangan piala amplop   Film: f1 f2 f3 f4 f5 f6"""
 import bpy, bmesh, sys, math, os, random
 from mathutils import Vector, noise
 OUT, NAMES = sys.argv[1], sys.argv[2:]
@@ -667,6 +667,27 @@ def latar(m):
     for x in (-1.3, 1.3): o += [pipe(m['dark'], [(x, .5, 1.36), (x, .5, -1.15)], .05), pipe(m['dark'], [(x, .5, -.8), (x - .28, .3, -1.2)], .04), pipe(m['dark'], [(x, .5, -.8), (x + .28, .3, -1.2)], .04)]
     o += [lathe(m['orange'], [(0, -.58), (.36, -.58), (.4, -.5), (.27, .18), (.14, .3), (0, .32)], (0, -.15, 0)), ell(m['wood'], (.25, .25, .28), (0, -.15, .55))]; group(o, (0, 0, .05), (0, 0, 16)); return (0, -8, 2.2), 3.9
 
+def sisir(m):
+    # Sisir: punggung oranye, gigi baja yang rapat di satu sisi.
+    o = [box(m['orange'], (3.1, .34, .62), (0, 0, .78), bevel=.14), box(m['dark'], (2.75, .3, .12), (0, 0, .44), bevel=.03)]
+    for i in range(10): o.append(box(m['steel'], (.12, .17, 1.5), (-1.17 + i * .26, 0, -.32), bevel=.05))
+    for x in (-1.45, 1.45): o.append(box(m['orange'], (.2, .3, 2.02), (x, 0, -.05), bevel=.08))
+    group(o, (0, 0, -.1), (0, 24, 16)); return (0, -8, 2.0), 4.1
+def metronom(m):
+    # Metronom kayu dengan jarum baja dan pemberat oranye.
+    o = [lathe(m['wood'], [(0, -1.45), (1.38, -1.45), (1.42, -1.38), (1.3, -1.05), (.62, 1.35), (.5, 1.5), (0, 1.5)], rot=(0, 0, 45), n=4, sharp=30), box(m['ink'], (.62, .05, 1.9), (0, -.66, .1), (-16, 0, 0), .02)]
+    for i in range(7): o.append(box(m['white'], (.26 if i % 2 else .4, .03, .035), (0, -.9 + i * .085, -.62 + i * .27), (-16, 0, 0), .005))
+    o += [group([box(m['steel'], (.07, .05, 2.5), (0, 0, .95), bevel=.01), box(m['orange'], (.42, .2, .34), (0, -.02, 1.55), bevel=.06)], (0, -1.08, -.95), (-10, 24, 0)), box(m['wood'], (2.3, .2, .42), (0, -.98, -1.2), bevel=.04), ell(m['brass'], (.1, .1, .1), (0, -1.12, -1.2))]
+    group(o, (0, 0, -.1), (0, 0, 14)); return (0, -8, 2.0), 4.1
+def potonganrol(m):
+    # Satu pita film panjang yang sudah dipotong jadi tiga bagian tegak.
+    langit = [mat('pr%d' % i, w, .4, emit=.3) for i, w in enumerate([(1, .36, .08), (.1, .3, .5), (.85, .62, .2)])]; o = []
+    for i, (x, z, r) in enumerate([(-1.15, -.12, -7), (0, .14, 0), (1.15, -.12, 7)]):
+        a = [box(m['black'], (1.0, .12, 2.5), bevel=.04), box(langit[i], (.62, .03, 1.1), (0, -.07, .52), bevel=.02), box(langit[i], (.62, .03, 1.0), (0, -.07, -.62), bevel=.02)]
+        for s in (-1, 1): a += [box(m['white'], (.1, .03, .15), (s * .405, -.066, -1.05 + j * .35), bevel=.02) for j in range(7)]
+        o.append(group(a, (x, 0, z), (0, r, 0)))
+    group(o, (0, 0, 0), (0, 0, 14)); return (0, -8, 1.6), 4.1
+
 # ---------- Stiker ----------
 def permen(n, w, coat=.8, emit=0): return mat('st' + n, w, .28, coat=coat, emit=emit)
 def huruf3d(mm, teks, besar, tebal=.16, loc=(0, 0, 0)):
@@ -697,7 +718,7 @@ def st_baru(m): group([keping(permen('b', (1, .6, .02)), letusan(12, 1.55, 1.2),
 def st_sorot(m):
     w = permen('r', (.85, .03, .03)); pts = [(1.35 * math.cos(t) * (1 + .035 * math.sin(3 * t)), -.02 * t, .98 * math.sin(t) * (1 + .03 * math.cos(2 * t)) + .03 * t) for t in [math.radians(70 + i * 3) for i in range(132)]]; group([pipe(w, pts, .1)], (0, 0, -.1)); return (0, -8, .6), 3.3
 STIKER = ['hati', 'panah', 'centang', 'silang', 'seru', 'tanya', 'petir', 'api', 'mahkota', 'obrolan', 'persen', 'baru', 'sorot']
-ICON = dict({'stiker-' + n: globals()['st_' + n] for n in STIKER}, takarir=takarir, stiker=stiker, jejak=jejak, latar=latar, gunting=gunting, laju=laju, pelantang=pelantang, lensa=lensa, sambungan=sambungan, salinan=salinan, sampah=sampah, amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+ICON = dict({'stiker-' + n: globals()['st_' + n] for n in STIKER}, sisir=sisir, metronom=metronom, potonganrol=potonganrol, takarir=takarir, stiker=stiker, jejak=jejak, latar=latar, gunting=gunting, laju=laju, pelantang=pelantang, lensa=lensa, sambungan=sambungan, salinan=salinan, sampah=sampah, amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4
