@@ -99,17 +99,21 @@ export function awalMomen(ulang) {
   acara.value = d.jenis;
   return { teks: 'Lanjut isi ucapannya', isi: [el('div', {}, el('label', { for: 'mo-acaranya' }, 'Acaranya'), acara), el('div', {}, el('label', { for: 'mo-untuk' }, 'Untuk siapa'), untuk)] };
 }
+// Draf kosong, atau isian episode terakhir kalau membuat versi baru dari proyek p.
+function muat(p, ulang = () => {}) {
+  const m = p?.episode.findLast((e) => e.momen)?.momen;
+  if (d.foto.length) buangTitipan(d.foto.map((f) => f.id));
+  d = { ...awal(), proyek: p?.id || '', ...(m && { jenis: m.jenis === 'ucapan' ? 'bebas' : m.jenis, untuk: m.untuk, dari: m.dari, angka: m.angka, tahun: m.tahun ? String(m.tahun) : '', acara: m.acara, cerita: m.cerita, besar: m.besar || '', kecil: m.kecil || '', hias: m.hias === undefined || m.ikut?.hias ? null : m.hias, musik: m.hias === undefined || m.ikut?.musik ? null : m.musik, ciri: m.ciri, nada: m.nada }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
+  simpanDraf(); lupakanIde('momen');
+  // Versi baru memakai salinan fotonya, jadi menghapus versi lama tidak menghapus yang ini.
+  if (p?.album && m?.foto) return (async () => { for (const f of m.foto) { const b = await ambilFoto(f.id).catch(() => null); if (!b || d.proyek !== p.id) continue; d.foto.push({ id: await titipFoto(b, SISI), ket: f.ket }); } simpanDraf(); ulang(); })();
+}
+// Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
+export const peganganMomen = { muat, d: () => d, simpan: simpanDraf, kurang: () => kurang(false), mulai: (app, pesan) => mulai(app, pesan, false), kira: () => (album() ? kiraAlbum() : kiraVideo(d.durasi, d.proyek ? 0 : 1)) };
 // app = { mulai(p, e, sendiri), ulang() }
 export function layarMomen(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'momen' ? lama : null, ulang = app.ulang;
-  if ((d.proyek || '') !== (p?.id || '')) {
-    const m = p?.episode.findLast((e) => e.momen)?.momen;
-    if (d.foto.length) buangTitipan(d.foto.map((f) => f.id));
-    d = { ...awal(), proyek: p?.id || '', ...(m && { jenis: m.jenis === 'ucapan' ? 'bebas' : m.jenis, untuk: m.untuk, dari: m.dari, angka: m.angka, tahun: m.tahun ? String(m.tahun) : '', acara: m.acara, cerita: m.cerita, besar: m.besar || '', kecil: m.kecil || '', hias: m.hias === undefined || m.ikut?.hias ? null : m.hias, musik: m.hias === undefined || m.ikut?.musik ? null : m.musik, ciri: m.ciri, nada: m.nada }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
-    simpanDraf(); lupakanIde('momen');
-    // Versi baru memakai salinan fotonya, jadi menghapus versi lama tidak menghapus yang ini.
-    if (p?.album && m?.foto) (async () => { for (const f of m.foto) { const b = await ambilFoto(f.id).catch(() => null); if (!b || d.proyek !== p.id) continue; d.foto.push({ id: await titipFoto(b, SISI), ket: f.ket }); } simpanDraf(); ulang(); })();
-  }
+  if ((d.proyek || '') !== (p?.id || '')) muat(p, ulang);
   const ada = masihTitip(d.foto.map((f) => f.id)); d.foto = d.foto.filter((f) => ada.includes(f.id));
   document.title = 'Ucapan & momen - Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' });

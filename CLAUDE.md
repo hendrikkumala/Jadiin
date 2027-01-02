@@ -120,6 +120,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `a.video.mulai` (detik), `besar` (1–1,5), `potong` ('rata' | 'bawah' | 'atas'). Dipakai pratinjau, file akhir, dan Pemeriksa lewat `bingkai()`/`pasangGambar()` di `js/film.js`.
 - `js/cadangan.js`: ZIP tanpa kompresi (`proyek.json` + `berkas/`), CRC dicek, isi disaring dengan daftar putih, id berkas diganti baru, proyek kembar jadi "(salinan)". **Kunci provider tidak pernah ikut.** Data adegan baru harus ditambahkan ke daftar putihnya, kalau tidak akan hilang saat dipulihkan.
 
+## Chat terpandu (2 Januari 2027, permintaan pemilik: "User tinggal ikutin proses diminta masukin aset ... jadi ada prosesnya via chat")
+- Di Produser: **Bikin video baru**, **Ubah video**, **Lanjut episode**. Semua jenis video, pertanyaannya satu per satu, asetnya diminta di chat, lalu ringkasan + batas biaya, cerita, kemajuan, dan videonya tampil di obrolan yang sama. Semua pertanyaannya tanpa AI, jadi gratis dan jalan walau AI belum tersambung.
+- **Tidak ada jalur kedua**: `js/pandu.js` mengisi draf yang sama dengan formulirnya lewat "pegangan" (`peganganIklan` dst. di `js/layar*.js`, `peganganCerita` di `js/app.js`), lalu memakai `kurang()` dan `mulai()` milik formulir itu. Aturan baru di formulir otomatis berlaku di chat. Isian baru: tambahkan satu langkah di `LANGKAH`. Template baru: tambahkan pegangannya, langkahnya, dan `BARU`.
+- `js/kartupandu.js`: pilihan, foto, panel Bahan sendiri, artikel, ringkasan (`isiSekali()`), dan **kartu kerja** yang mengikuti Sekali jalan (`keadaan()`, diperiksa tiap 0,6 detik, diganti hanya kalau berubah). Pekerjaannya tetap `js/sekali.js`, jadi batas biaya dan semua alasan berhenti sama.
+- Wajah asli dan rekaman sendiri **tidak lewat chat**: persetujuannya ada di formulir, jadi dari chat pemerannya selalu rekaan.
+- Alur yang sedang berjalan disimpan di `jadiin.alur` (sesi), jadi tetap ada setelah login atau dimuat ulang. Pesannya pindah ke ruang proyeknya begitu dimulai.
+- "bikin video ..." dibaca `tebakBaru()` tanpa AI; usulan AI memakai `ALUR` di `js/perintah.js`. Dijaga `tes/t52.js`. Belum dites dengan AI asli.
+
 ## Ingatan proyek (2 Januari 2027, permintaan pemilik: "Harus ada memory setiap project jadi AI-nya inget")
 - **Tercatat sendiri** setelah naskah disetujui: yang terjadi, tempat dan benda, dan sifat tokoh yang masih kosong (`catatEpisode()`, `terima(..., true)`). Yang menunggu ketukan pengguna: ide lanjutan dan aturan. **Wajah, suara, dan aturan tidak pernah diubah AI.**
 - **Milik pengguna tidak pernah ditimpa**: ingatan yang ditulis tangan (`tangan`) hanya dapat usulan, yang dihapus (`buku.buang`) tidak dicatat lagi, dan tempat otomatis (`oto`) hanya diganti kalau naskah episode itu berubah.
@@ -384,6 +392,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/durasi.js` | Pilihan durasi dan Custom, jumlah adegan dan kata untuk tiap durasi |
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
+| `js/pandu.js`, `js/kartupandu.js` | Chat terpandu: pertanyaan tiap jenis video; tampilan dan kartu kerjanya |
 | `js/ingatan.js` | Ingatan tanpa AI: template, selera yang berulang, obrolan lama yang nyambung |
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
 | `js/ucap.js`, `js/kartusuara.js` | Dialog per tokoh; kartu suara, ganti model suara, penyambung dialog |

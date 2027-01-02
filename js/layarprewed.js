@@ -157,10 +157,15 @@ function lanjutan(p) {
   const e = p.episode.at(-1), m = e?.momen, pw = e?.pw;
   return { templat: m ? m.jenis : p.episode.some(aksi) ? 'aksi' : 'zaman', cerita: (m || pw)?.cerita || '', tanggal: (m || pw)?.tanggal || '', ...(m && { nada: m.nada }), ...(pw && { komposisi: pw.komposisi ? 'film' : '', suasana: pw.suasana, suasanaTeks: pw.suasanaTeks || '', ...(pw.gaun && { gaun: pw.gaun }), gaunTeks: pw.gaunTeks || '' }) };
 }
+// Draf kosong, atau isian episode terakhir kalau membuat versi baru dari proyek p.
+function muat(p) { d = { ...awal(), untuk: p?.id || '', ...(p && { orang: p.pasangan.map((o) => ({ ...o })), gaya: p.gaya, layar: p.bentuk || '', durasi: p.durasi, hasil: p.gaya === 'nyata' ? 'nyata' : !nyata(p) ? 'kartun' : p.episode.some(aksi) ? 'aksi' : 'film', ...lanjutan(p) }) }; d.zaman = d.zaman || zamanAwal(d.hasil); lupakanIde('prewed'); if (laga()) { d.zaman = zamanAwal('aksi'); d.rekam = false; const x = p.episode.findLast(aksi).pw; d.benda = x.benda; d.bendaTeks = x.bendaTeks || ''; } setuju = false; simpanDraf(); }
+// Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
+// Wajah asli dan rekaman sendiri butuh persetujuan di formulirnya, jadi dari chat selalu orang rekaan.
+export const peganganPrewed = { muat, d: () => d, simpan: simpanDraf, kurang, mulai, ganti: gantiTemplat, kira: () => (berdua() ? kiraVideo(d.durasi, d.untuk ? 0 : 2, gerakKini()) : kiraPrewed(d.zaman.length, gerakKini(), d.untuk ? 0 : 2, direkam(), laga(), luas())) };
 // app = { mulai(p, e), ulang() }
 export function layarPrewed(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'prewedding' ? lama : null, ulang = app.ulang;
-  if ((d.untuk || '') !== (p?.id || '')) { d = { ...awal(), untuk: p?.id || '', ...(p && { orang: p.pasangan.map((o) => ({ ...o })), gaya: p.gaya, layar: p.bentuk || '', durasi: p.durasi, hasil: p.gaya === 'nyata' ? 'nyata' : !nyata(p) ? 'kartun' : p.episode.some(aksi) ? 'aksi' : 'film', ...lanjutan(p) }) }; d.zaman = d.zaman || zamanAwal(d.hasil); lupakanIde('prewed'); if (laga()) { d.zaman = zamanAwal('aksi'); d.rekam = false; const x = p.episode.findLast(aksi).pw; d.benda = x.benda; d.bendaTeks = x.bendaTeks || ''; } setuju = false; simpanDraf(); }
+  if ((d.untuk || '') !== (p?.id || '')) muat(p);
   d.orang.forEach((o) => { if (o.foto) o.foto = masihTitip(o.foto); });
   document.title = 'Prewedding - Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa', id: 'kirapw' });

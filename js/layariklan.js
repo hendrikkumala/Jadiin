@@ -53,16 +53,20 @@ export function awalIklan(ulang) {
     el('div', { class: 'barisfoto' }, d.foto.map((f, i) => el('figure', {}, gambarFoto(f.id, `Foto produk ${i + 1}`))), d.foto.length < BATAS_PRODUK ? el('button', { type: 'button', id: 'ik-foto', class: 'tambahfoto', disabled: sibuk > 0, onclick: () => pilihFoto((l) => tambah(l, ulang), true) }, alat('kamera'), sibuk ? 'Menyiapkan' : d.foto.length ? 'Tambah' : 'Foto produk') : null),
     el('div', {}, el('label', { for: 'ik-nama' }, 'Nama produknya'), nama, el('p', { id: 'ik-kabar', role: 'status' }))] };
 }
+// Draf kosong, atau isian episode terakhir kalau membuat versi baru dari proyek p.
+function muat(p, ulang = () => {}) {
+  const e = p?.episode.findLast((x) => x.iklan), m = e?.iklan;
+  if (d.foto.length) buangTitipan(d.foto.map((f) => f.id));
+  d = { ...awal(), proyek: p?.id || '', ...(m && { suasana: m.suasana, nama: m.nama, apa: m.apa, unggul: m.unggul, mau: m.mau || '', slogan: m.slogan, ajakan: m.ajakan, orang: m.orang ? 'ya' : 'tidak', lama: String(m.lama), gerak: e.gerak || 'semi' }), ...(p && { layar: p.bentuk || '' }) };
+  simpanDraf(); lupakanIde('iklan');
+  if (m) return (async () => { for (const f of m.foto) { const b = await ambilFoto(f).catch(() => null); if (!b || d.proyek !== p.id) continue; d.foto.push({ id: await titipFoto(b, SISI) }); } simpanDraf(); ulang(); })();
+}
+// Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
+export const peganganIklan = { muat, d: () => d, simpan: simpanDraf, kurang, mulai, kira: () => kiraIklan(ukuranIklanDetik(Number(d.lama)).adegan, d.gerak) };
 // app = { mulai(p, e), ulang() }
 export function layarIklan(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'iklan' ? lama : null, ulang = app.ulang;
-  if ((d.proyek || '') !== (p?.id || '')) {
-    const e = p?.episode.findLast((x) => x.iklan), m = e?.iklan;
-    if (d.foto.length) buangTitipan(d.foto.map((f) => f.id));
-    d = { ...awal(), proyek: p?.id || '', ...(m && { suasana: m.suasana, nama: m.nama, apa: m.apa, unggul: m.unggul, mau: m.mau || '', slogan: m.slogan, ajakan: m.ajakan, orang: m.orang ? 'ya' : 'tidak', lama: String(m.lama), gerak: e.gerak || 'semi' }), ...(p && { layar: p.bentuk || '' }) };
-    simpanDraf(); lupakanIde('iklan');
-    if (m) (async () => { for (const f of m.foto) { const b = await ambilFoto(f).catch(() => null); if (!b || d.proyek !== p.id) continue; d.foto.push({ id: await titipFoto(b, SISI) }); } simpanDraf(); ulang(); })();
-  }
+  if ((d.proyek || '') !== (p?.id || '')) muat(p, ulang);
   const ada = masihTitip(d.foto.map((f) => f.id)); d.foto = d.foto.filter((f) => ada.includes(f.id));
   document.title = 'Iklan produk - Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' }), awas = el('p', { class: 'petunjuk awas', role: 'status' });

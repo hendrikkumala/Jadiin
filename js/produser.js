@@ -7,6 +7,11 @@ import { tulisan } from './ucap.js';
 import { KATEGORI, PROV, tersambung } from './provider.js';
 import { tanya, modelPeran } from './otak.js';
 import { bukaTugas } from './tim.js';
+import { alurKini, batalAlur, mulaiAlur, pertanyaan, jawab, ubahLangkah, bisaKembali, kembali, jadikan, langkahKini, pegangan, tebakBaru, jenisProyek } from './pandu.js';
+import { menuAwal, isiLangkah, kartuKerja, segarkanKerja, pesanSalah } from './kartupandu.js';
+import { jalan as jalanSekali, ulangCerita } from './sekali.js';
+import { catatSelera, tawaranSelera } from './ingatan.js';
+import { gambarFoto } from './foto.js';
 import { namaProyek, sebutan, nomor, status, pending, ringkas, rincian } from './status.js';
 import { diApk } from './perangkat.js';
 import { el, alat, tombol, tanyaDulu, tumbuh } from './ui.js';
@@ -33,6 +38,7 @@ const PANDUAN = `CARA KERJA JADIIN
 - BUKU PROYEK ada di halaman proyek: sifat dan cara bicara tokoh, tempat dan benda tetap, ingatan cerita tiap episode, aturan pengguna, catatan, dan riwayat keputusan. Setelah naskah disetujui, yang terjadi dan tempatnya tercatat SENDIRI, di semua jenis video, dan bisa diubah atau dihapus di sana. Ide lanjutan dan selera yang berulang menunggu pengguna menerima atau membuangnya. Semua AI membaca buku ini, dan Pemeriksa menandai naskah yang bertentangan dengannya.
 - Di dalam episode, tahapnya ada di sisi kiri layar lebar atau garis kemajuan di atas layar HP; tahap yang sudah lewat bisa diketuk lagi, dan "Keluar" kembali ke proyeknya. Di tahap Cerita: ketuk satu adegan untuk mengubah kalimatnya, "Minta tulis ulang" untuk adegan itu, "Mau diubah Penulis?" untuk seluruh cerita, "Salin naskah", "Ganti ide", lalu "Ceritanya oke" di bawah layar. Di tahap Gambar dan Suara, semua adegan berderet di bawah; yang bertanda "Cek lagi" ditandai Pemeriksa. Model yang dipakai, biaya, gerakan, dan hasil Pemeriksa ada di lipatan "Detail dan pengaturan".
 - Tahap Karakter: tiap tokoh digambar sekali dulu, disetujui, lalu dipakai sebagai contoh di semua adegan dan episode supaya wajahnya tetap sama. Kalau tokohnya bicara, di sini juga dibuat contoh suaranya: dengarkan, lalu setujui. Sesudah itu suaranya terkunci untuk semua episode dan hanya bisa diganti pengguna.
+- BIKIN VIDEO LEWAT CHAT: di halaman Produser ini ada tombol "Bikin video baru", "Ubah video", dan "Lanjut episode". Semua jenis video bisa. Pengguna ditanya satu per satu, termasuk asetnya (foto produk, foto keluarga, tokoh, lokasi, baju, benda), lalu melihat ringkasan dengan perkiraan dan batas biaya. Setelah ketuk Mulai, ceritanya, perkembangannya, dan videonya tampil di chat yang sama. Jawaban bisa diubah dari ringkasan, dan pertanyaan boleh dilewati. Wajah asli tetap diisi di formulirnya karena perlu persetujuan. Bisa juga langsung menulis "bikin video kucing takut air, 30 detik".
 - PERINTAH LEWAT CHAT: di halaman Produser ini pengguna bisa meminta perubahan dengan kalimat biasa, misalnya "ganti musik episode 2 jadi romantis" atau "besarkan subtitlenya". Perubahannya ditunjukkan dulu dan baru terjadi setelah diketuk Jalankan. Pengaturan video gratis dan bisa dibatalkan. Mengubah naskah memakai Penulis. Menghapus tidak bisa lewat chat.
 - SEKALI JALAN: tombol "Sekali jalan" di halaman depan (menu Buat, poster Cerita) atau tautan "Sekali jalan saja" di bilah bawah episode mana pun, termasuk semua template. Timnya mengerjakan semua tahap sendiri sampai videonya jadi. Sebelum mulai tampil perkiraan biaya dan batas biaya yang bisa diubah; app tidak memesan apa pun yang melewati batas itu. Bawaannya ceritanya ditunjukkan dulu. Berhenti sendiri kalau batasnya habis, ada yang gagal, Pemeriksa masih menandai gambar, fakta belum cocok dengan sumbernya, memakai wajah asli, atau suara dan gambarnya dibuat sendiri. Hasil tiap tahap tersimpan, tinggal ketuk "Lanjutkan sekali jalan". Halamannya harus tetap terbuka.
 - Tahap Gambar: satu gambar per adegan. Bisa "Gambar semua", "Gambar ulang" dengan catatan, atau "Masukkan gambar" dari perangkat.
@@ -128,11 +134,66 @@ const CEPAT = {
   'Cara pakai Jadiin': () => ({ teks: 'Tulis ide di menu Buat, lalu pilih satu dari tiga cerita. Setelah itu ikuti tombol oranye di bawah layar: setujui naskah, tokoh, gambar, dan suaranya, lalu buat videonya.\nSatu proyek itu seperti folder. Isinya banyak episode dengan tokoh dan suara yang sama. Buka menu Proyek untuk melanjutkan atau menambah episode.', tombol: ['BUAT', 'TIM'] }),
 };
 
-export function layarProduser(layar, bekerja) {
+// ---------- Chat terpandu ----------
+// Pertanyaannya dari js/pandu.js, tampilannya dari js/kartupandu.js. Di sini hanya: pesannya masuk ruang mana, dan apa yang terjadi setelah lengkap.
+let layarKini = null; // { layar, bekerja } yang terakhir digambar
+const gambarLagi = (bawah = true) => { if (location.hash !== '#/tanya' || !layarKini) return; layarProduser(layarKini.layar, layarKini.bekerja, bawah); };
+const catat = (r, ...x) => obrolan.simpan([...obrolan.baca(r), ...x], r);
+// Pesan alur ini ikut pindah ke ruang proyeknya.
+function pindah(dari, ke, id) { if (dari === ke) return; const l = obrolan.baca(dari), ikut = l.filter((x) => x.alur === id); obrolan.simpan(l.filter((x) => x.alur !== id), dari); catat(ke, ...ikut); }
+// jenis: 'baru' | 'ubah' | 'lanjut' | jenis videonya. ide = ide episode yang sudah disebut. kata = kalimat pengguna yang memulainya.
+export const segarkanChat = () => gambarLagi(false);
+export function bukaAlur(jenis, { p = null, awal = {}, ide = '', kata = '' } = {}) {
+  const r = p ? p.id : ['ubah', 'lanjut'].includes(jenis) ? awal.proyek || ruangKini() : '', tanyaan = mulaiAlur(jenis, { p, awal }), id = tanyaan.alur;
+  if (ide) alurKini().ide = ide; ruang = r; catat(r, ...(kata ? [{ dari: 'kamu', alur: id, teks: kata }] : []));
+  if (!lanjutkanAlur(r, id)) catat(r, tanyaan);
+  if (location.hash !== '#/tanya') location.hash = '#/tanya'; else gambarLagi();
+}
+// Alur yang bukan membuat video sudah lengkap: buka langkah sesungguhnya. Mengembalikan true kalau sudah ditangani.
+function lanjutkanAlur(r, id) {
+  const a = alurKini(); if (!a || a.di !== 'cek' || ['cerita', 'iklan', 'momen', 'ulas', 'edukasi', 'prewed'].includes(a.jenis)) return false;
+  const d = a.d, p = ambil(d.p), e = p?.episode.find((x) => x.id === d.e);
+  if (a.jenis === 'baru') { const t = mulaiAlur(d.jenis); ganti(r, id, t.alur); ruang = ''; pindah(r, '', t.alur); catat('', t); return true; }
+  if (a.jenis === 'lanjut') { const ide = a.ide, t = mulaiAlur(jenisProyek(p), { p, awal: ide && !p.templat ? { ide } : {} }); ganti(r, id, t.alur); pindah(r, p.id, t.alur); ruang = p.id; catat(p.id, t); return true; }
+  batalAlur();
+  if (a.jenis === 'revisi') { kerjakanRevisi(p, e, d.catatan); return true; }
+  const l = semua(), c = periksa([{ kode: `P${l.indexOf(p) + 1}E${p.episode.indexOf(e) + 1}`, ubah: d.apa, ke: d.ke || '' }], l); pindah(r, p.id, id); ruang = p.id;
+  catat(p.id, { dari: 'produser', teks: c.siap.length ? 'Siap. Cek dulu, lalu ketuk Jalankan.' : c.tolak.join(' '), ...(c.siap.length && { perintah: c.siap }) }); return true;
+}
+function ganti(r, lama, baru) { obrolan.simpan(obrolan.baca(r).map((x) => (x.alur === lama ? { ...x, alur: baru } : x)), r); }
+function kerjakanRevisi(p, e, catatan) {
+  catatSelera(p, e, catatan); simpan(p); if (!e.sekali) e.sekali = { batas: 0, pakai: 0, cerita: true, henti: { kenapa: 'cerita', teks: '' } };
+  catat(p.id, { dari: 'produser', teks: 'Penulis memperbaiki ceritanya.', kerja: `${p.id}/${e.id}` });
+  ulangCerita(p, e, catatan).then(() => { const u = tawaranSelera(p); if (u) { catat(p.id, { dari: 'produser', teks: `Kamu sudah beberapa kali minta "${u.teks}". Mau kuingat terus untuk proyek ini?`, catat: [{ ...u, p: p.id }] }, { dari: 'produser', teks: 'Ini ceritanya sekarang.', kerja: `${p.id}/${e.id}` }); gambarLagi(); } });
+}
+const aksi2 = {
+  alur: (jenis, p = null, e = null) => bukaAlur(jenis, { awal: { ...(p && { proyek: p.id }), ...(e && { episode: e.id }) } }),
+  revisi: (p, e) => { const t = mulaiAlur('revisi', { d: { p: p.id, e: e.id } }); ruang = p.id; catat(p.id, t); gambarLagi(); document.getElementById('tanya')?.focus({ preventScroll: true }); },
+  segar: () => gambarLagi(false), turun: () => { if (location.hash === '#/tanya') scrollTo(0, document.documentElement.scrollHeight); },
+  jawab: (v, opsi) => jawabkan(v, opsi),
+  ubah: (id) => { const r = ruangKini(); catat(r, ubahLangkah(id)); gambarLagi(); if (langkahKini()?.ketik) document.getElementById('tanya')?.focus({ preventScroll: true }); },
+  mulai: async (s) => {
+    const a = alurKini(), r = ruangKini(), h = await jadikan(); if (h.salah) { pesanSalah(h.salah); gambarLagi(false); return; }
+    const { p, e } = h; e.sekali = s; simpan(p, e); pindah(r, p.id, a.id); lihatDulu(p, e); ruang = p.id;
+    catat(p.id, { dari: 'kamu', teks: 'Mulai' }, { dari: 'produser', teks: 'Siap, timmu mulai bekerja. Perkembangannya muncul di sini.', kerja: `${p.id}/${e.id}` }); jalanSekali(p, e); gambarLagi();
+  },
+};
+function jawabkan(v, opsi) {
+  const r = ruangKini(), id = alurKini().id, h = jawab(v, opsi); if (h.salah) { const k = document.getElementById('pd-salah'); if (k) k.textContent = h.salah; return false; }
+  draf = ''; catat(r, { dari: 'kamu', alur: id, teks: h.label, ...(h.foto && { foto: h.foto }) }); if (!lanjutkanAlur(r, id)) catat(r, pertanyaan());
+  gambarLagi(); const s = langkahKini(); if (s?.ketik && matchMedia('(hover: hover)').matches) document.getElementById('tanya')?.focus({ preventScroll: true });
+  return true;
+}
+
+export function layarProduser(layar, bekerja, keBawah = true) {
+  layarKini = { layar, bekerja };
   document.title = 'Produser - Jadiin';
   const r = ruangKini(), ini = r ? ambil(r) : null; let chat = obrolan.baca(r);
   const daftar = el('div', { class: 'obrolan', role: 'log', 'aria-label': 'Obrolan dengan Produser' }), m = modelPeran('produser'), ikut = tim().pilih.produser.prov === 'jadiin', siap = tersambung(m.prov);
-  const pesan = (x) => el('div', { class: x.dari }, el('p', { class: x.salah ? 'salah' : undefined }, String(x.teks)), x.tombol?.length ? el('div', { class: 'aksi' }, x.tombol.map((t) => el('a', { class: 'biasa', href: t[1] }, t[0]))) : null,
+  // Pertanyaan yang sedang berjalan hanya yang paling bawah. Kartu kerja: yang terakhir untuk tiap episode.
+  const aktif = (x) => { const a = alurKini(); return !!a && x === chat.at(-1) && x.alur === a.id && x.langkah === a.di; }, kerjaAkhir = (x) => x.kerja && x === chat.findLast((y) => y.kerja === x.kerja);
+  const kartu = (x) => { const [pid, eid] = x.kerja.split('/'), p = ambil(pid), e = p?.episode.find((y) => y.id === eid); return el('div', e ? { 'data-kerja': x.kerja } : {}, e ? kartuKerja(p, e, aksi2) : el('p', { class: 'petunjuk' }, 'Episode ini sudah dihapus.')); };
+  const pesan = (x) => el('div', { class: x.dari }, x.ke && aktif(x) ? el('p', { class: 'keberapa' }, `Pertanyaan ${x.ke[0]} dari ${x.ke[1]}`) : null, el('p', { class: x.salah ? 'salah' : undefined }, String(x.teks)), x.foto?.length ? el('div', { class: 'fotochat' }, x.foto.map((id) => gambarFoto(id))) : null, aktif(x) ? [isiLangkah(aksi2), el('p', { id: 'pd-salah', class: 'salah', role: 'alert' })] : null, kerjaAkhir(x) ? kartu(x) : null, x.tombol?.length ? el('div', { class: 'aksi' }, x.tombol.map((t) => el('a', { class: 'biasa', href: t[1] }, t[0]))) : null,
     x.catat?.map((c) => { const p = ambil(c.p); return !p ? null : el('div', { class: 'tawar' }, el('p', {}, el('b', {}, `${USULAN[c.jenis]}, ${namaProyek(p)}`), el('br'), c.nama ? `${c.nama}: ${c.ket}` : c.teks), c.sudah ? el('span', { class: 'k0' }, 'Tersimpan') : tombol('Simpan ke buku', () => simpanCatat(x, c), 'utama')); }),
     x.perintah ? usulan(x) : null);
   // Satu tombol oranye: usulan terbaru yang belum dijalankan. Lebih dari satu pengaturan = "Jalankan semuanya".
@@ -151,10 +212,15 @@ export function layarProduser(layar, bekerja) {
   // Obrolan tersimpan sebagai teks; usulannya dicari lagi dari isinya supaya tombolnya tetap jalan setelah pindah layar.
   const simpanCatat = (x, c) => { const p = ambil(c.p); if (!p) return; terima(p, c); simpan(p); c.sudah = true; obrolan.simpan(chat, r); tampil(); };
   const tampil = () => {
-    daftar.replaceChildren(...(chat.length ? chat.map(pesan) : [el('div', { class: 'sapa' }, alat('megafon'), el('p', {}, ini ? `Obrolan tentang ${namaProyek(ini)}. Aku ingat isi Bukunya dan yang pernah kita bicarakan di sini. Tulis maumu, misalnya "ganti musiknya jadi romantis", atau tanya sudah sampai mana.` : 'Tanya apa saja soal proyekmu: sudah episode berapa, berhenti di mana, atau apa langkah berikutnya. Aku juga bisa mencatat hal penting ke Buku proyek, dan mengubah videomu: coba tulis "ganti musiknya jadi romantis" atau "besarkan subtitlenya".'))]),
+    const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null;
+    daftar.replaceChildren(...(chat.length ? chat.map(pesan) : [el('div', { class: 'sapa' }, alat('megafon'), menuAwal(aksi2), el('p', {}, ini ? `Obrolan tentang ${namaProyek(ini)}. Aku ingat isi Bukunya dan yang pernah kita bicarakan di sini.` : 'Atau tulis saja maumu di bawah, misalnya "bikin video kucing takut air".'))]),
       ...(sibuk ? [el('div', { class: 'produser' }, el('p', { role: 'status' }, sibuk.r === r ? sibuk.teks : 'Masih menjawab di obrolan lain'), el('i', { class: 'jalan', 'aria-hidden': 'true' }))] : []));
-    hapus.hidden = !chat.length; kirim.textContent = sibuk ? 'Berhenti' : 'Kirim'; kirim.className = !sibuk && tunggu(chat.at(-1)).length ? 'biasa' : 'utama';
+    hapus.hidden = !chat.length; kirim.textContent = sibuk ? 'Berhenti' : 'Kirim'; warnai(); kaki.hidden = !!a;
+    isi.placeholder = s?.ketik ? s.ketik.contoh : a && s ? 'Pilih salah satu di atas' : 'Ganti musiknya jadi romantis'; isi.maxLength = s?.ketik ? Math.max(600, s.ketik.maks) : 600;
+    cepat2.replaceChildren(...(a ? [bisaKembali() ? tombol('Pertanyaan sebelumnya', () => { catat(r, kembali()); gambarLagi(); }) : null, tombol('Batal', () => { batalAlur(); catat(r, { dari: 'produser', teks: 'Oke, dibatalkan. Isianmu masih tersimpan kalau mau dilanjutkan.' }); gambarLagi(); })] : [tombol('Bikin video baru', () => aksi2.alur('baru')), tombol('Ubah video', () => aksi2.alur('ubah', ini?.episode.some((e) => e.cerita) ? ini : null)), tombol('Lanjut episode', () => aksi2.alur('lanjut', ini)), ...Object.keys(CEPAT).map((q) => tombol(q, () => cepat(q)))]).filter(Boolean));
   };
+  // Satu tombol oranye per layar: "Kirim" mengalah kalau ada langkah berikutnya di obrolan.
+  const warnai = () => { const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null; kirim.className = !sibuk && (tunggu(chat.at(-1)).length || a && !(s?.ketik && !s.opsi && !s.foto) || daftar.querySelector('.kartukerja .utama')) ? 'biasa' : 'utama'; };
   const turun = () => { if (layar.contains(daftar) && chat.length) scrollTo(0, document.documentElement.scrollHeight); };
   // Jawabannya masuk ke ruang tempat ia ditanyakan, walau pengguna sudah pindah ruang atau layar.
   const tambah = (...x) => { chat = [...obrolan.baca(r), ...x]; obrolan.simpan(chat, r); if (location.hash === '#/tanya' && !layar.contains(daftar)) { const f = document.activeElement?.id === 'tanya'; layarProduser(layar, bekerja); if (f) document.getElementById('tanya').focus({ preventScroll: true }); } else { tampil(); turun(); } };
@@ -165,7 +231,7 @@ export function layarProduser(layar, bekerja) {
     const ctl = new AbortController(), urut = semua(), bahas = proyekDibahas(q); // urutan proyek bisa berubah selama AI menjawab
     sibuk = { ctl, r, teks: 'Sedang kucek' };
     tambah({ dari: 'kamu', teks: q });
-    let jawab;
+    let balas;
     try {
       const out = await tanya(`Kamu PRODUSER di app Jadiin. Kamu tahu status semua proyek pengguna dan cara memakai app ini.
 ${PANDUAN}
@@ -190,29 +256,41 @@ PERTANYAAN PENGGUNA: <<<${bersih(q)}>>>`, SKEMA, { signal: ctl.signal, suhu: 0.5
       const ubah = periksa(out.perintah, urut, maunya);
       // Model ringan kadang menyuruh mengetuk "Jalankan" tanpa mengirim perintahnya, jadi tombolnya tidak ada.
       const kosong = !ubah.siap.length && !ubah.tolak.length && /\bketuk\b[^.]{0,20}\bjalankan\b/i.test(teks) ? ['Tombolnya belum muncul, karena perintahnya belum jelas buatku. Tulis lebih langsung, misalnya "ganti musiknya jadi romantis" atau "lanjutkan ceritanya".'] : [];
-      jawab = teks ? { teks: ubah.tolak.length && !ubah.siap.length ? ubah.tolak.join(' ') : [teks, ...ubah.tolak, ...kosong].join('\n'), perintah: ubah.siap, tombol: (Array.isArray(out.tombol) ? out.tombol : []).map((x) => String(x).trim().toUpperCase()), catat: usulCatat(out.catat, urut) } : { teks: 'Jawabannya kosong. Coba tanya lagi.', salah: true };
-    } catch (e) { jawab = { teks: e.kind ? e.message : 'Ada yang salah. Coba lagi.', salah: true, tombol: ['key', 'model', 'lama'].includes(e.kind) ? ['TIM'] : [] }; }
+      balas = teks ? { teks: ubah.tolak.length && !ubah.siap.length ? ubah.tolak.join(' ') : [teks, ...ubah.tolak, ...kosong].join('\n'), perintah: ubah.siap, tombol: (Array.isArray(out.tombol) ? out.tombol : []).map((x) => String(x).trim().toUpperCase()), catat: usulCatat(out.catat, urut) } : { teks: 'Jawabannya kosong. Coba tanya lagi.', salah: true };
+    } catch (e) { balas = { teks: e.kind ? e.message : 'Ada yang salah. Coba lagi.', salah: true, tombol: ['key', 'model', 'lama'].includes(e.kind) ? ['TIM'] : [] }; }
     sibuk = null;
-    tambah(produser(jawab, urut));
+    tambah(produser(balas, urut), ...(alurKini() && chat.some((x) => x.alur === alurKini().id) ? [pertanyaan()] : [])); // alurnya dilanjutkan setelah pertanyaan lain terjawab
   }
   function kirimkan() {
     if (sibuk) { sibuk.ctl.abort(); return; }
     const q = isi.value.trim();
     if (!q) { isi.focus(); return; }
+    const a = alurKini(), s = a && chat.at(-1)?.alur === a.id ? langkahKini() : null;
+    if (s && !(/\?$/.test(q) && !s.ketik)) { // jawaban untuk pertanyaan yang sedang berjalan
+      const o = s.opsi?.(pegangan().d()).filter(([, n]) => n) || [], k = q.toLowerCase(), cocok = o.find(([, n]) => n.toLowerCase() === k) || (k.length > 2 && !s.ketik ? o.find(([, n]) => n.toLowerCase().includes(k)) : null);
+      if (!cocok && !s.ketik) { const t = document.getElementById('pd-salah'); if (t) t.textContent = 'Pilih salah satu di atas dulu, atau ketuk Batal.'; return undefined; }
+      if (jawabkan(cocok ? cocok[0] : q)) { draf = ''; const t = document.getElementById('tanya'); if (t) { t.value = ''; tumbuh(t); } }
+      return undefined;
+    }
     isi.value = draf = ''; tumbuh(isi);
     if (CEPAT[q]) return cepat(q);
     const l = semua(), langsung = periksa(tebak(q, l, maksud()), l); // perintah yang jelas tidak perlu AI
     if (langsung.siap.length || langsung.tolak.length) return tambah({ dari: 'kamu', teks: q }, produser({ teks: langsung.siap.length ? 'Siap. Cek dulu, lalu ketuk Jalankan.' : langsung.tolak.join(' '), perintah: langsung.siap }, l));
+    const baru = !a && tebakBaru(q); if (baru) return bukaAlur(baru.jenis, { awal: baru.awal, kata: q }); // "bikin video ..." langsung ditanyai, tanpa AI
     if (!siap) return tambah({ dari: 'kamu', teks: q }, produser({ teks: ikut ? 'Untuk pertanyaan bebas aku butuh provider AI. Sambungkan dulu satu. Tombol di atas kolom tulis tetap bisa dipakai tanpa AI.' : `${PROV[m.prov].nama} belum tersambung, padahal modelku ${m.nama} dari sana. Sambungkan lagi, atau pilih model lain untuk Produser.`, tombol: ['TIM'] }));
     tanyaAi(q);
   }
   const cepat = (q) => { if (!sibuk) tambah({ dari: 'kamu', teks: q }, produser(CEPAT[q](bekerja))); };
+  const cepat2 = el('div', { class: 'cepat' }), kaki = el('p', { class: 'siapa' });
   const isi = el('textarea', { id: 'tanya', rows: 1, maxlength: 600, value: draf, 'aria-label': 'Pertanyaan untuk Produser', placeholder: 'Ganti musiknya jadi romantis', oninput: () => { draf = isi.value; tumbuh(isi); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) { e.preventDefault(); kirimkan(); } } });
   const kirim = tombol('Kirim', kirimkan, 'utama'), hapus = tombol('Bersihkan obrolan', () => tanyaDulu(ini ? `Hapus obrolan tentang ${namaProyek(ini)}? Proyek dan isi Bukunya tetap aman.` : 'Hapus obrolan ini? Proyekmu tetap aman.', 'Hapus', () => { chat = []; obrolan.simpan([], r); tampil(); }), 'tautan');
   const pilihRuang = semua().length ? el('select', { id: 'ruang', 'aria-label': 'Obrolan tentang', onchange: () => { ruang = pilihRuang.value; layarProduser(layar, bekerja); document.getElementById('ruang')?.focus({ preventScroll: true }); } }, [el('option', { value: '' }, 'Semua proyek'), ...semua().map((p) => el('option', { value: p.id }, namaProyek(p)))]) : null;
   if (pilihRuang) pilihRuang.value = r;
   layar.replaceChildren(el('section', { class: 'tanya' }, el('header', {}, el('h1', {}, 'Produser'), pilihRuang, hapus), daftar,
-    el('div', { class: 'ketik' }, el('div', { class: 'cepat' }, Object.keys(CEPAT).map((q) => tombol(q, () => cepat(q)))), el('div', { class: 'isian' }, isi, kirim),
-      el('p', { class: 'siapa' }, siap ? `Tombol di atas gratis. Pertanyaan bebas memakai ${m.nama}, ` : 'Tombol di atas bisa dipakai tanpa provider. ', siap ? el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()) : null, siap ? '. ' : null, el('a', { href: '#/tim', onclick: () => bukaTugas('produser') }, siap ? 'Ganti' : 'Sambungkan')))));
-  tampil(); tumbuh(isi); turun();
+    el('div', { class: 'ketik' }, cepat2, el('div', { class: 'isian' }, isi, kirim),
+      kaki)));
+  kaki.append(siap ? `Tombol di atas gratis. Pertanyaan bebas memakai ${m.nama}, ` : 'Tombol di atas bisa dipakai tanpa provider. ', siap ? el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()) : '', siap ? '. ' : '', el('a', { href: '#/tim', onclick: () => bukaTugas('produser') }, siap ? 'Ganti' : 'Sambungkan'));
+  tampil(); tumbuh(isi); if (keBawah) turun();
+  // Kartu kerja mengikuti timnya selama layar ini terbuka.
+  const jaga = setInterval(() => { if (!layar.contains(daftar)) { clearInterval(jaga); return; } segarkanKerja(daftar, aksi2); warnai(); }, 600);
 }

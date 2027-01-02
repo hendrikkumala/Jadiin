@@ -151,6 +151,14 @@ const semuaLapor = () => Object.values(tim().pilih).every((m) => m.prov === 'ope
 export function hentikanSekali(e) { const k = aktif.get(e.id); if (k) k.henti = true; app.batalkan(e); }
 
 // ---------- Di layar episode ----------
+// Dari chat: naskahnya diperbaiki Penulis, biayanya dihitung, lalu ceritanya ditunjukkan lagi.
+export async function ulangCerita(p, e, catatan) {
+  const s = e.sekali, dulu = e.biaya || 0; if (!s || app.bekerja(e.id)) return;
+  s.henti = null; simpan(p, e);
+  await app.mintaCerita(p, e, catatan);
+  const gagal = app.galat.has(e.id); s.pakai += Math.max(0, (e.biaya || 0) - dulu) || (gagal || semuaLapor() ? 0 : harga(tim().pilih.penulis) || 0);
+  s.cerita = true; s.henti = gagal ? { kenapa: 'galat', teks: '' } : { kenapa: 'cerita', teks: '' }; simpan(p, e); app.segar(p, e);
+}
 const dolar = (n) => (n >= 0.01 || !n ? `$${n.toFixed(2).replace('.', ',')}` : uang(n)), biayanya = (s) => (s.batas ? `Sudah memakai ${dolar(s.pakai)} dari batas ${dolar(s.batas)}.` : 'Tanpa biaya.');
 export const infoSekali = (e) => (aktif.has(e.id) && e.sekali ? el('p', { class: 'infosekali' }, el('b', {}, 'Sekali jalan. '), biayanya(e.sekali)) : null);
 // Mengubah bilah langkah berikutnya: l = { teks, tombol } dari tahapnya, lihat = tahap yang dibuka, kini = tahap sekarang.
@@ -169,36 +177,41 @@ export function bilahSekali(p, e, l, lihat, kini) {
   return { ...l, teks: [h.teks ? [el('b', {}, batas ? 'Berhenti di batas biaya. ' : 'Sekali jalan berhenti. '), h.teks, ' '] : [l.teks, ' '], lanjut, ' ', tombol('Per tahap saja', lepas, 'tautan')] };
 }
 
-// ---------- Dialog sebelum mulai ----------
-// Dari halaman depan: { kira: () => kiraVideo(...), mulai: (s) => ... }. Dari episode: { p, e }.
-export async function tanyaSekali({ p = null, e = null, durasi = '45', tokohBaru = 2, gerak = 'gambar', bicara = false, mulai = null }) {
+// ---------- Biaya dan batasnya, sebelum mulai ----------
+// Yang baru: { durasi, ..., mulai: (s) => ... } atau { kira: () => Promise<dolar>, mulai }. Dari episode: { p, e }.
+export function tanyaSekali(opsi) {
   document.getElementById('sekali')?.remove();
-  const baru = !e, tutup = () => d.close(), rinci = el('p', { class: 'petunjuk' }), total = el('p', { class: 'totalsekali', role: 'status' }, 'Menghitung perkiraannya.'), awas = el('ul', { class: 'awassekali' }), pesan = el('p', { role: 'status', class: 'salah' });
+  const tutup = () => d.close(), d = el('dialog', { id: 'sekali', 'aria-labelledby': 'sekali-judul', onclose: () => d.remove(), onclick: (x) => { if (x.target === d) tutup(); } });
+  d.append(isiSekali({ ...opsi, tutup })); document.body.append(d); d.showModal();
+}
+// tutup = ditampilkan sebagai dialog. Tanpa itu, isinya ditaruh langsung di chat Produser.
+export function isiSekali({ p = null, e = null, durasi = '45', tokohBaru = 2, gerak = 'gambar', bicara = false, kira = null, mulai = null, tutup = null, dihitung = () => {} }) {
+  const baru = !e, rinci = el('p', { class: 'petunjuk' }), total = el('p', { class: 'totalsekali', role: 'status' }, 'Menghitung perkiraannya.'), awas = el('ul', { class: 'awassekali' }), pesan = el('p', { role: 'status', class: 'salah' });
   const batas = el('input', { id: 'batassekali', class: 'isi', type: 'number', inputmode: 'decimal', min: 0.01, max: 50, step: 'any', autocomplete: 'off', oninput: () => periksa() }), kotak = el('div', { class: 'bataskotak', hidden: true }, el('label', { for: 'batassekali' }, baru ? 'Batas biaya, dalam dolar' : 'Batas biaya untuk sisanya, dalam dolar'), batas, el('p', { class: 'petunjuk' }, 'Timmu berhenti sebelum batas ini terlewati.'));
   let cerita = true, biasa = 0, siap = false;
   const ya = tombol('Mulai', () => {
     const n = Number(String(batas.value).replace(',', '.')); if (biasa > 0 && !(n >= 0.01 && n <= 50)) { pesan.textContent = 'Isi batas biayanya antara $0,01 dan $50.'; batas.focus(); return; }
-    const s = { batas: biasa > 0 ? n + (e?.sekali?.pakai || 0) : 0, pakai: e?.sekali?.pakai || 0, cerita: baru && cerita, henti: null }; tutup();
+    const s = { batas: biasa > 0 ? n + (e?.sekali?.pakai || 0) : 0, pakai: e?.sekali?.pakai || 0, cerita: baru && cerita, henti: null }; tutup?.();
     if (baru) mulai(s); else { e.sekali = s; jalan(p, e); }
   }, 'utama', { id: 'yasekali', disabled: true });
   const periksa = () => { const n = Number(String(batas.value).replace(',', '.')); pesan.textContent = siap && biasa > 0 && n > 0 && n < biasa ? 'Batas ini di bawah perkiraannya, jadi timmu mungkin berhenti sebelum selesai.' : ''; };
   const segmen = baru ? el('fieldset', { class: 'pilihgerak' }, el('legend', {}, 'Setelah ceritanya selesai ditulis'), el('div', { class: 'segmen' }, [[true, 'Tunjukkan dulu'], [false, 'Langsung sampai jadi']].map(([v, n]) => el('label', {}, el('input', { type: 'radio', name: 'ceritasekali', value: String(v), checked: cerita === v, onchange: () => { cerita = v; } }), el('span', {}, n)))), el('p', {}, 'Naskah hampir gratis, gambar dan video tidak. Jadi lebih aman membaca ceritanya dulu.')) : null;
-  const d = el('dialog', { id: 'sekali', 'aria-labelledby': 'sekali-judul', onclose: () => d.remove(), onclick: (x) => { if (x.target === d) tutup(); } }, el('div', { class: 'isisekali' },
-    el('h2', { id: 'sekali-judul' }, 'Sekali jalan'), el('p', {}, baru ? 'Timmu mengerjakan semuanya berurutan, dari cerita sampai videonya jadi. Biarkan Jadiin tetap terbuka.' : 'Timmu mengerjakan sisanya berurutan sampai videonya jadi. Biarkan Jadiin tetap terbuka.'),
-    el('div', { class: 'duasekali' }, el('div', {}, total, rinci, kotak, pesan), el('div', {}, segmen, awas)), el('div', { class: 'aksi' }, tombol('Batal', tutup), ya)));
-  document.body.append(d); d.showModal();
+  const d = el('div', { class: tutup ? 'isisekali' : 'isisekali dichat' },
+    tutup ? el('h2', { id: 'sekali-judul' }, 'Sekali jalan') : null, el('p', {}, baru ? 'Timmu mengerjakan semuanya berurutan, dari cerita sampai videonya jadi. Biarkan Jadiin tetap terbuka.' : 'Timmu mengerjakan sisanya berurutan sampai videonya jadi. Biarkan Jadiin tetap terbuka.'),
+    el('div', { class: 'duasekali' }, el('div', {}, total, rinci, kotak, pesan), el('div', {}, segmen, awas)), el('div', { class: 'aksi' }, tutup ? tombol('Batal', tutup) : null, ya));
   const hitung = async () => {
     siap = false; ya.disabled = true;
-    const h = await hargaGambar(), l = baru ? [['', await kiraVideo(durasi, tokohBaru, gerak, bicara), 0]] : await kiraSisa(p, e).catch(() => [['', null, null]]);
-    if (!d.isConnected) return;
+    const h = await hargaGambar(), l = baru ? [['', kira ? await kira().catch(() => null) : await kiraVideo(durasi, tokohBaru, gerak, bicara), 0]] : await kiraSisa(p, e).catch(() => [['', null, null]]);
+    if (tutup && !d.isConnected) return;
     const n = jumlah(0, ...l.map(([, b]) => b)), paling = baru ? (n === null ? null : n * 1.1 + (tim().perbaiki ? kali(h, ULANG) : 0)) : jumlah(0, ...l.map(([, , b]) => b));
     awas.replaceChildren(...halangan(p, e, hitung).map((x) => el('li', {}, x)));
     if (n === null || paling === null) { total.textContent = 'Harga salah satu modelmu tidak diketahui, jadi biayanya tidak bisa dijaga. Pilih model lain di Tim & provider, atau kerjakan per tahap.'; kotak.hidden = true; return; }
     biasa = n; siap = true; ya.disabled = false; total.textContent = n ? `Perkiraannya ±${uang(n)}` : 'Timmu gratis, jadi tidak ada biaya.'; rinci.textContent = baru ? '' : l.filter(([t]) => t).map(([t, b]) => `${t} ${b ? `±${uang(b)}` : '$0'}`).join(', '); rinci.hidden = !rinci.textContent;
     kotak.hidden = !n; if (n && !batas.value) batas.value = String(bulat(paling)); periksa();
-    if (n && Object.values(tim().pilih).some((m) => m.prov === 'openrouter' && m.kat === 2)) akun().then((a) => { if (a.saldo !== null && a.saldo < n && d.isConnected) awas.prepend(el('li', {}, `Saldo OpenRouter-mu ${uang(Math.max(0, a.saldo))}, kurang dari perkiraannya. Isi dulu supaya tidak berhenti di tengah.`)); }).catch(() => {});
+    if (n && Object.values(tim().pilih).some((m) => m.prov === 'openrouter' && m.kat === 2)) akun().then((a) => { if (a.saldo !== null && a.saldo < n ) awas.prepend(el('li', {}, `Saldo OpenRouter-mu ${uang(Math.max(0, a.saldo))}, kurang dari perkiraannya. Isi dulu supaya tidak berhenti di tengah.`)); }).catch(() => {});
   };
-  hitung();
+  hitung().finally(dihitung);
+  return d;
 }
 // Yang pasti membuatnya berhenti di tengah, diberi tahu sebelum mulai.
 function halangan(p, e, hitung) {

@@ -200,6 +200,7 @@ const videoKini = (p, e) => { const h = jadi.get(e.id); return h?.kunci === kunc
 // Dipakai Sekali jalan.
 export const siapkanFilm = (p, e) => { e.film ||= filmAwal(p, e); };
 export const rancanganFilm = (p, e) => e.film || filmAwal(p, { ...e }); // tanpa menyimpannya di episode
+export const alamatVideo = (e) => jadi.get(e.id)?.url || ''; // untuk ditonton di chat Produser
 export const videoJadi = (p, e) => !!e.film && !!e.cerita && !!jadi.get(e.id) && !!videoKini(p, e);
 // Langkah berikutnya di tahap Video: siapkan video adegan (boleh dilewati), gabungkan, lalu simpan.
 export function langkahVideo(p, e) {

@@ -18,7 +18,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   await p.goto(`${U}#/contoh`); await p.waitForSelector('.gridcontoh'); const lebar = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok('halaman contoh tidak melebar', lebar); await p.screenshot({ path: `${S}/cek/rencana-${ukuran}-contoh.png`, fullPage: true });
 
   // ---------- Rencana seminggu ----------
-  await siapkan(); await p.goto(U); await p.reload(); await p.fill('#ide', 'Kucing penjelajah yang takut air'); m.mode = 'hold'; await p.click('.pintas button'); await p.waitForSelector('.rencana .pita-kerja');
+  await siapkan(); await p.goto(U); await p.reload(); await p.fill('#ide', 'Kucing penjelajah yang takut air'); m.mode = 'hold'; await p.click('.pintas >> text=Rencana seminggu'); await p.waitForSelector('.rencana .pita-kerja');
   ok('langsung bekerja di halaman proyek', /^#\/p\/[\w-]+$/.test(new URL(p.url()).hash) && /tujuh ide/.test(await p.textContent('.rencana')));
   await foto('rencana disusun').catch(() => {}); m.mode = 'ok'; m.hold(); await p.waitForSelector('.rencana ol'); const d1 = (await data())[0];
   ok('tujuh ide, topiknya dibaca', d1.rencana.length === 7 && d1.episode.length === 0 && d1.nama === 'Petualangan Oyen' && /takut air/.test(m.calls[0].t) && await p.$$eval('.rencana li', (l) => l.length) === 7 && !await p.$('.rencana li h3 b'));

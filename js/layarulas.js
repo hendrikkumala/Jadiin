@@ -73,16 +73,20 @@ export function awalUlas(ulang) {
   const kotak = (id, judul, x) => el('div', {}, el('label', { for: id }, judul), x), bentuk = kotak('ul-bentuknya', 'Bentuknya', b);
   return { teks: 'Lanjut isi ulasannya', isi: d.bentuk === 'banding' ? [bentuk, kotak('ul-nama0', 'Yang pertama', nama(0, CONTOH.banding[0][0])), kotak('ul-nama1', 'Lawannya', nama(1, CONTOH.banding[1][0]))] : d.bentuk === 'review' ? [bentuk, kotak('ul-nama0', 'Yang direview', nama(0, CONTOH.review[0]))] : [bentuk, kotak('ul-topik', d.bentuk === 'peringkat' ? 'Peringkat apa' : 'Membahas apa', isi('ul-topik', d.topik, CONTOH[d.bentuk][0], (v) => { d.topik = v; }))] };
 }
+// Draf kosong, atau isian episode terakhir kalau membuat versi baru dari proyek p.
+function muat(p, ulang = () => {}) {
+  const m = p?.episode.findLast((e) => e.ulas)?.ulas; if (semuaFoto().length) buangTitipan(semuaFoto());
+  d = { ...awal(), proyek: p?.id || '', ...(m && { bentuk: m.bentuk, topik: m.topik, mau: m.mau, jumlah: String(m.benda.length > 3 ? 5 : 3), poin: m.poin, nilai: m.nilai, pemenang: m.pemenang, data: m.data, asal: m.asal }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
+  m?.benda.forEach((b, i) => { d.benda[i] = { nama: b.nama, suka: b.suka, kurang: b.kurang, foto: [] }; }); simpanDraf(); lupakanIde('ulas');
+  // Versi baru memakai salinan fotonya, jadi menghapus versi lama tidak menghapus yang ini.
+  if (p?.album && m) return (async () => { for (const [i, b] of m.benda.entries()) for (const f of b.foto) { const x = await ambilFoto(f).catch(() => null); if (!x || d.proyek !== p.id) continue; d.benda[i].foto.push({ id: await titipFoto(x, SISI) }); } simpanDraf(); ulang(); })();
+}
+// Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
+export const peganganUlas = { muat, d: () => d, simpan: simpanDraf, kurang, mulai, kira: () => { const m = dataUlas(); return album() ? kiraAlbum() : kiraIklan((kerangka(m, ukuranDurasi(d.durasi).adegan) || { length: ukuranDurasi(d.durasi).adegan }).length, 'gambar'); } };
 // app = { mulai(p, e), ulang() }
 export function layarUlas(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'ulasan' ? lama : null, ulang = app.ulang;
-  if ((d.proyek || '') !== (p?.id || '')) {
-    const m = p?.episode.findLast((e) => e.ulas)?.ulas; if (semuaFoto().length) buangTitipan(semuaFoto());
-    d = { ...awal(), proyek: p?.id || '', ...(m && { bentuk: m.bentuk, topik: m.topik, mau: m.mau, jumlah: String(m.benda.length > 3 ? 5 : 3), poin: m.poin, nilai: m.nilai, pemenang: m.pemenang, data: m.data, asal: m.asal }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
-    m?.benda.forEach((b, i) => { d.benda[i] = { nama: b.nama, suka: b.suka, kurang: b.kurang, foto: [] }; }); simpanDraf(); lupakanIde('ulas');
-    // Versi baru memakai salinan fotonya, jadi menghapus versi lama tidak menghapus yang ini.
-    if (p?.album && m) (async () => { for (const [i, b] of m.benda.entries()) for (const f of b.foto) { const x = await ambilFoto(f).catch(() => null); if (!x || d.proyek !== p.id) continue; d.benda[i].foto.push({ id: await titipFoto(x, SISI) }); } simpanDraf(); ulang(); })();
-  }
+  if ((d.proyek || '') !== (p?.id || '')) muat(p, ulang);
   const ada = masihTitip(semuaFoto()); d.benda.forEach((b) => { b.foto = b.foto.filter((f) => ada.includes(f.id)); });
   document.title = 'Review & banding - Jadiin';
   const pesan = el('p', { role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' }), awas = el('p', { class: 'petunjuk awas', role: 'status' });

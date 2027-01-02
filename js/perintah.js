@@ -11,7 +11,7 @@ import { duaSisi } from './ulas.js';
 import { KATEGORI } from './provider.js';
 import { sebutan, namaProyek, nomor } from './status.js';
 
-let app = null; // { bekerja, siapkanFilm, rancanganFilm, videoJadi, revisi, sekali, mulaiIde }
+let app = null; // { bekerja, siapkanFilm, rancanganFilm, videoJadi, revisi, sekali, alur }
 export const pasangPerintah = (x) => { app = x; };
 
 const NYALA = [[true, 'Nyala'], [false, 'Mati']], rapi = (t, maks = 300) => String(t ?? '').replace(/<<<|>>>/g, '').replace(/\s+/g, ' ').trim().slice(0, maks);
@@ -38,7 +38,12 @@ const ATUR = {
   judulvideo: { nama: 'Judul video', bebas: 60, tolak: (p, e) => (prewed(e) ? 'Judul Prewedding mengikuti nama kalian.' : ''), baca: (p, e) => e.cerita.judul, isi: (p, e, v) => { e.cerita.judul = v; } },
 };
 // Yang membuka layar atau memanggil tim. Tidak ada yang menghapus.
-const KERJA = { naskah: 'Ubah naskah', sekali: 'Kerjakan sampai jadi', episodebaru: 'Episode baru', proyekbaru: 'Proyek baru', namaproyek: 'Nama proyek' };
+const KERJA = { naskah: 'Ubah naskah', sekali: 'Kerjakan sampai jadi', episodebaru: 'Episode baru', proyekbaru: 'Video cerita baru', iklanbaru: 'Iklan baru', ucapanbaru: 'Video ucapan baru', reviewbaru: 'Review baru', edukasibaru: 'Video edukasi baru', preweddingbaru: 'Prewedding baru', namaproyek: 'Nama proyek' };
+// Video baru dibuat lewat tanya jawab di chat (js/pandu.js): [jenisnya, pertanyaan yang sudah terjawab oleh "ke"].
+const ALUR = { proyekbaru: ['cerita', 'ide'], iklanbaru: ['iklan', 'nama'], ucapanbaru: ['momen', 'untuk'], reviewbaru: ['ulas', 'nama0'], edukasibaru: ['edukasi', 'topik'], preweddingbaru: ['prewed', 'nama'] };
+// Untuk "Ubah video" di chat: yang berlaku di episode itu, lalu pilihannya.
+export const pilihanUbah = (p, e) => { const x = intip(p, e); return [['naskah', 'Ceritanya'], ...Object.entries(ATUR).filter(([, a]) => !a.tolak?.(p, x)).map(([k, a]) => [k, a.nama]), ['sekali', KERJA.sekali]]; };
+export const opsiUbah = (k, p, e) => (Object.hasOwn(ATUR, k) && ATUR[k].opsi ? ATUR[k].opsi(p, intip(p, e)).map(([, n]) => [n, n]) : []);
 export const KODE = [...Object.keys(ATUR), ...Object.keys(KERJA)];
 
 // Kata yang dipakai orang, selain nama pilihannya sendiri.
@@ -63,11 +68,11 @@ export function periksa(l, urut, konteks) {
   return { siap, tolak };
 }
 function satu(ubah, p, e, ke, sebutEpisode) {
-  if (ubah === 'proyekbaru') return ke.length >= 5 ? { ubah, ke, judul: KERJA[ubah], teks: `Ide "${ke}" diisikan di halaman Buat. Belum ada yang dikerjakan sampai kamu ketuk Jadiin.`, e: [] } : 'Sebutkan dulu idenya untuk proyek baru.';
+  if (Object.hasOwn(ALUR, ubah)) return { ubah, ke, judul: KERJA[ubah], teks: `${ke.length > 2 ? `"${ke}". ` : ''}Aku tanya sisanya satu per satu di sini. Belum ada biaya sampai kamu ketuk Mulai.`, e: [] };
   if (!p) return 'Proyeknya tidak ketemu. Sebut nama proyeknya.';
   if (sebutEpisode && !e) return `Episode itu tidak ada di ${namaProyek(p)}.`;
   if (ubah === 'namaproyek') { const baru = ke.slice(0, 60); return !baru ? 'Sebutkan nama barunya.' : baru === namaProyek(p) ? 'Nama proyeknya memang sudah itu.' : { ubah, p: p.id, e: [], ke: baru, judul: KERJA[ubah], teks: `"${namaProyek(p)}" jadi "${baru}".` }; }
-  if (ubah === 'episodebaru') return p.templat ? { ubah, p: p.id, e: [], ke: '', judul: `${KERJA[ubah]}, ${namaProyek(p)}`, teks: 'Formulirnya dibuka untuk proyek ini. Belum ada yang dikerjakan.' } : { ubah, p: p.id, e: [], ke, judul: `${KERJA[ubah]}, ${namaProyek(p)}`, teks: ke ? `Ide "${ke}" diisikan di halaman Buat. Belum ada yang dikerjakan sampai kamu ketuk Jadiin.` : 'Halaman Buat dibuka untuk proyek ini.' };
+  if (ubah === 'episodebaru') return p.templat ? { ubah, p: p.id, e: [], ke: '', judul: `${KERJA[ubah]}, ${namaProyek(p)}`, teks: 'Versi baru dari proyek ini. Belum ada biaya sampai kamu ketuk Mulai.' } : { ubah, p: p.id, e: [], ke, judul: `${KERJA[ubah]}, ${namaProyek(p)}`, teks: `${ke ? `"${ke}". ` : ''}Tokoh dan suaranya tetap sama. Belum ada biaya sampai kamu ketuk Mulai.` };
   if (ubah === 'naskah' || ubah === 'sekali') {
     e ||= p.episode.at(-1); if (!e?.cerita) return 'Ceritanya belum ditulis, jadi belum bisa dikerjakan lewat sini.';
     const di = tempat(p, [e]);
@@ -94,9 +99,9 @@ export const pengaturan = (c) => Object.hasOwn(ATUR, c.ubah) || c.ubah === 'nama
 const milik = (c) => { const p = ambil(c.p); return [p, p ? c.e.map((id) => p.episode.find((x) => x.id === id)).filter(Boolean) : []]; };
 // Hasil: kalimat untuk pengguna kalau gagal, kosong kalau berhasil.
 export function jalankan(c) {
-  if (c.ubah === 'proyekbaru') { app.mulaiIde(null, c.ke); return ''; }
+  if (Object.hasOwn(ALUR, c.ubah)) { const [jenis, k] = ALUR[c.ubah]; app.alur(jenis, { awal: c.ke.length > 2 ? { [k]: c.ke } : {} }); return ''; }
   const [p, l] = milik(c); if (!p || c.e.length && !l.length) return 'Proyek atau episodenya sudah tidak ada.';
-  if (c.ubah === 'episodebaru') { app.mulaiIde(p, c.ke); return ''; }
+  if (c.ubah === 'episodebaru') { app.alur('lanjut', { awal: { proyek: p.id }, ide: c.ke }); return ''; }
   if (l.some((e) => app.bekerja(e.id))) return 'Timnya sedang bekerja di episode itu. Tunggu selesai, lalu coba lagi.';
   if (c.ubah === 'naskah') { app.revisi(p, l[0], c.ke); return ''; }
   if (c.ubah === 'sekali') { app.sekali(p, l[0]); return ''; }
@@ -116,7 +121,7 @@ export function batalkan(c) {
 }
 
 // ---------- Untuk AI ----------
-export const daftarPerintah = () => `${Object.entries(ATUR).map(([k, a]) => `"${k}" (${a.nama.toLowerCase()}): ${a.bebas ? 'tulisan barunya' : a.opsi().map(([, n]) => n).join(', ')}`).join('; ')}; "naskah": catatan untuk memperbaiki cerita yang sudah ada; "sekali": kerjakan semua tahap sampai video jadi, "ke" kosong; "namaproyek": nama barunya; "episodebaru": ide episodenya, dipakai kalau pengguna minta lanjutan atau sambungan cerita ("lanjutin", "terus sekarang dia ke ..."), bukan "naskah"; "proyekbaru": ide videonya, "kode" kosong`;
+export const daftarPerintah = () => `${Object.entries(ATUR).map(([k, a]) => `"${k}" (${a.nama.toLowerCase()}): ${a.bebas ? 'tulisan barunya' : a.opsi().map(([, n]) => n).join(', ')}`).join('; ')}; "naskah": catatan untuk memperbaiki cerita yang sudah ada; "sekali": kerjakan semua tahap sampai video jadi, "ke" kosong; "namaproyek": nama barunya; untuk video BARU, "kode" kosong: "proyekbaru" (cerita) ide videonya, "iklanbaru" nama produknya, "ucapanbaru" untuk siapa, "reviewbaru" yang direview, "edukasibaru" topiknya, "preweddingbaru" nama pasangannya; "episodebaru": ide episodenya, dipakai kalau pengguna minta lanjutan atau sambungan cerita ("lanjutin", "terus sekarang dia ke ..."), bukan "naskah"`;
 export function pengaturanKini(p, urut) {
   const l = p.episode.filter((e) => e.cerita && e.film).slice(-4); if (!l.length) return '';
   return l.map((e) => `P${urut.indexOf(p) + 1}E${nomor(p, e)}: ${Object.entries(ATUR).filter(([k, a]) => k !== 'judulvideo' && !a.tolak?.(p, e)).map(([, a]) => `${a.nama.toLowerCase()} ${namaNilai(a, p, e, a.baca(p, e))}`).join(', ')}`).join('\n');

@@ -10,6 +10,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 |---|---|
 | Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
 | Produser (chat status, usul catatan) | Jadi |
+| **Chat terpandu** (2 Januari 2027): bikin semua jenis video, ubah, dan lanjut episode dari obrolan Produser, sampai videonya jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
 | **Ingatan proyek** (2 Januari 2027): tercatat sendiri di semua jenis video, selera yang berulang jadi aturan, satu obrolan Produser per proyek | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
 | **Model Produser** (2 Januari 2027): dipilih sendiri di Tim, bawaannya ikut Penulis | Jadi di cabang `tampilan-baru`, **belum terbit** |
 | **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli: DeepSeek paham 10 dari 10 kalimat |
@@ -66,6 +67,7 @@ Perkiraan biaya satu video 45 detik dengan dua tokoh baru: Gratis $0, Hemat ±$0
 - Di HP Android oleh pemilik, sampai jadi video (alur lama). Hasilnya jalan, tapi alurnya dinilai membingungkan karena bolak-balik. Itu alasan alur baru.
 
 ## Belum dites
+- Chat terpandu dengan AI asli, dan dipakai orang awam yang belum pernah membuka Jadiin.
 - Ingatan proyek dengan AI asli: apakah episode dan versi berikutnya memang terasa baru dan mematuhi aturan.
 - Sekali jalan dengan AI asli, terutama apakah perkiraan biaya dan batasnya pas.
 - Komposisi film: video versi tegak dan kartun (gambarnya sudah), tokoh berhijab, naskah dengan aturan terakhir (Penulis gratisnya penuh saat dicoba), dan dua kalimat video yang baru dibetulkan.

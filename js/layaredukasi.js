@@ -41,7 +41,7 @@ async function denganWiki(teks, ulang, f) {
   let salah = '';
   try { await f(AbortSignal.any ? AbortSignal.any([ini.ctl.signal, AbortSignal.timeout(30000)]) : ini.ctl.signal); } catch (x) { salah = x.kind ? x.message : 'Ada yang salah. Coba lagi.'; if (!x.kind) console.warn(x); }
   if (sibuk !== ini) return false; // sudah dihentikan atau pindah halaman
-  sibuk = null; simpanDraf(); ulang();
+  sibuk = null; simpanDraf(); ulang(); gagalWiki = salah;
   if (salah) { const s = document.getElementById('ed-kabar'); if (s) s.textContent = salah; }
   return !salah;
 }
@@ -77,15 +77,21 @@ export function awalEdukasi() {
   tulis();
   return { teks: lanjut, isi: [topik], ket: 'Faktanya diambil dari Wikipedia atau materimu sendiri', kurang: () => (rapi(d.topik).length < 3 ? ['Tulis dulu topiknya, misalnya Fungsi vitamin C.', 'ed-topik'] : null), pergi: () => { langsungCari = perluCari(); } };
 }
+// Draf kosong, atau isian episode terakhir kalau membuat versi baru dari proyek p.
+function muat(p, ulang = () => {}) {
+  const m = p?.episode.findLast((e) => e.edu)?.edu;
+  sibuk?.ctl.abort(); sibuk = null;
+  d = { ...awal(), proyek: p?.id || '', ...(m && { bentuk: m.bentuk, ...(m.bentuk === 'bebas' && { cerita: m.cerita }), untuk: m.untuk, cara: m.sendiri ? 'sendiri' : 'wiki', ...(m.sendiri && { dari: m.sumber[0].judul }) }), ...(p && { gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '', gerak: p.gerak || '', bicara: tokohBicara(p) ? 'tokoh' : 'narator' }) };
+  simpanDraf(); lupakanIde('edukasi');
+}
+// Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
+let gagalWiki = ''; // kesalahan Wikipedia terakhir, karena chat tidak punya tempat pesan formulir
+async function cariSumber() { const topik = rapi(d.topik); d.hasil = await cariArtikel(topik, AbortSignal.timeout(30000)); d.dicari = topik; simpanDraf(); return d.hasil; }
+export const peganganEdukasi = { muat, d: () => d, simpan: simpanDraf, kurang, mulai, cari: cariSumber, galat: () => gagalWiki, kira: () => kiraVideo(d.durasi, d.proyek ? 0 : 2, gerakan(), d.bicara === 'tokoh') };
 // app = { mulai(p, e), ulang() }
 export function layarEdukasi(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'edukasi' ? lama : null, ulang = app.ulang;
-  if ((d.proyek || '') !== (p?.id || '')) {
-    const m = p?.episode.findLast((e) => e.edu)?.edu;
-    sibuk?.ctl.abort(); sibuk = null;
-    d = { ...awal(), proyek: p?.id || '', ...(m && { bentuk: m.bentuk, ...(m.bentuk === 'bebas' && { cerita: m.cerita }), untuk: m.untuk, cara: m.sendiri ? 'sendiri' : 'wiki', ...(m.sendiri && { dari: m.sumber[0].judul }) }), ...(p && { gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '', gerak: p.gerak || '', bicara: tokohBicara(p) ? 'tokoh' : 'narator' }) };
-    simpanDraf(); lupakanIde('edukasi');
-  }
+  if ((d.proyek || '') !== (p?.id || '')) muat(p, ulang);
   document.title = 'Edukasi & sejarah - Jadiin';
   const pesan = el('p', { id: 'ed-kabar', role: 'status', class: 'salah' }), kira = el('p', { class: 'siapa' }), tunggu = !!sibuk;
   const utama = tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: tunggu });
