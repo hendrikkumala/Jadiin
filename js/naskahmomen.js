@@ -1,7 +1,7 @@
 // Penulis untuk Ucapan & momen. Yang digambar AI memakai penulis cerita biasa dengan arahan tambahan; yang memakai foto sendiri hanya butuh satu kalimat per foto.
 import { ingatProyek } from './ingatan.js';
 import { tanya } from './otak.js';
-import { momenOf, berdua, NADA, HIAS, namaMomen, salamMomen, album, bertahun, shio, salahTahun } from './momen.js';
+import { momenOf, berdua, NADA, HIAS, namaMomen, salamMomen, album, bertahun, shio, salahTahun, rayaUltah } from './momen.js';
 import { NAMA_HIAS } from './salam.js';
 import { SUASANA } from './musik.js';
 import { aturanMau, larangan, masihAda } from './mau.js';
@@ -22,15 +22,17 @@ const sapaan = `- Sapaannya mengikuti "Untuk": satu orang = "kamu" atau panggila
 
 // ---------- Kartu penutup: tulisannya ikut cerita ----------
 // Yang sudah diisi pengguna tidak diminta ke AI. Hiasan dan musik hanya dipilihkan kalau pengguna membiarkannya ikut cerita.
+// Lagu ulang tahun hanya untuk acara ulang tahun, dan untuk acara itu tidak ditukar dengan musik lain.
+const musikBoleh = (m) => SUASANA.filter(([v]) => (v === 'ultah') === rayaUltah(m));
 const hiasBoleh = (m) => ['tanpa', ...HIAS.filter((h) => !larangan(m.cerita).hias.includes(h))];
-export const kartuMomen = (e) => { const m = e.momen; return { ...(!m.besar && { kartu_besar: S }), ...(!m.kecil && !berdua(m) && { kartu_kecil: S }), ...(m.ikut?.hias && { kartu_hias: { type: 'string', enum: hiasBoleh(m) } }), ...(m.ikut?.musik && { musik: { type: 'string', enum: SUASANA.map(([v]) => v) } }) }; };
+export const kartuMomen = (e) => { const m = e.momen; return { ...(!m.besar && { kartu_besar: S }), ...(!m.kecil && !berdua(m) && { kartu_kecil: S }), ...(m.ikut?.hias && { kartu_hias: { type: 'string', enum: hiasBoleh(m) } }), ...(m.ikut?.musik && { musik: { type: 'string', enum: musikBoleh(m).map(([v]) => v) } }) }; };
 const aturanKartu = (m) => [!m.besar && berdua(m) && `- "kartu_besar": kalimat penutup di kartu terakhir, khas untuk kisah ini, paling banyak 6 kata dan 45 huruf, tanpa nama dan tanpa tanggal, karena keduanya ditulis app di bawahnya.`, !m.besar && !berdua(m) && `- "kartu_besar": ucapan di kartu penutup, khas untuk cerita ini dan jelas acaranya, paling banyak 6 kata dan 45 huruf. Bukan sekadar "Selamat ..." yang umum kalau ceritanya punya gagasan sendiri.`, !m.kecil && !berdua(m) && `- "kartu_kecil": satu baris di bawahnya, paling banyak 9 kata${m.dari ? `, ditutup dengan "dari ${kutip(m.dari)}"` : ''}. Tidak mengulang kartu_besar.`,
   m.besar && `- Kartu penutupnya sudah ditulis pengguna: ${kutip(m.besar)}. Cerita dan kalimat terakhirnya cocok dengan itu.`,
-  m.ikut?.hias && `- "kartu_hias": hiasan kartu yang cocok dengan ceritanya: ${hiasBoleh(m).map((h) => `"${h}" (${NAMA_HIAS[h] || 'tanpa hiasan'})`).join(', ')}.`, m.ikut?.musik && `- "musik": ${SUASANA.map(([v, n]) => `"${v}" (${n})`).join(', ')}.`].filter(Boolean).join('\n');
+  m.ikut?.hias && `- "kartu_hias": hiasan kartu yang cocok dengan ceritanya: ${hiasBoleh(m).map((h) => `"${h}" (${NAMA_HIAS[h] || 'tanpa hiasan'})`).join(', ')}.`, m.ikut?.musik && `- "musik": ${musikBoleh(m).map(([v, n]) => `"${v}" (${n})`).join(', ')}.`].filter(Boolean).join('\n');
 // Dipanggil sekali tiap naskah jadi. Kartu yang sudah ada (mungkin sudah diubah pengguna) tetap dipakai.
 export function pasangKartuMomen(e, out) {
   const m = e.momen;
-  if (m.ikut?.musik && SUASANA.some(([v]) => v === out.musik) && !e.cerita) m.musik = larangan(m.cerita).musik ? 'tanpa' : out.musik;
+  if (m.ikut?.musik && musikBoleh(m).some(([v]) => v === out.musik) && !e.cerita) m.musik = larangan(m.cerita).musik ? 'tanpa' : out.musik;
   return e.cerita?.salam || salamMomen(m, { besar: teks(out.kartu_besar), kecil: teks(out.kartu_kecil), hias: out.kartu_hias === 'tanpa' ? '' : out.kartu_hias });
 }
 export function kurangMomen(c, e) {
@@ -39,7 +41,7 @@ export function kurangMomen(c, e) {
 }
 
 // Untuk tombol "Carikan ide" di formulirnya.
-export const bahanIde = (m) => ({ jenis: `video ucapan ${kata[m.jenis](m)} yang dikirim ke orangnya`, bahan: `Acaranya: ${kutip(kata[m.jenis](m))}. Nada: ${nadaOf(m)}.${m.untuk ? ` Untuk: ${kutip(m.untuk)}.` : ''}${m.dari ? ` Dari: ${kutip(m.dari)}.` : ''}${m.album ? ' Gambarnya foto milik pengguna yang tidak kamu lihat, jadi idenya tentang benang merah kalimat dan nadanya, bukan adegan baru.' : ''}`, aturan: `${sebut(m).trim()}\n${ARAH_IDE}`.trim(), kartu: { hias: [...HIAS, 'tanpa'].map((h) => [h, NAMA_HIAS[h] || 'tanpa hiasan']), musik: SUASANA } });
+export const bahanIde = (m) => ({ jenis: `video ucapan ${kata[m.jenis](m)} yang dikirim ke orangnya`, bahan: `Acaranya: ${kutip(kata[m.jenis](m))}. Nada: ${nadaOf(m)}.${m.untuk ? ` Untuk: ${kutip(m.untuk)}.` : ''}${m.dari ? ` Dari: ${kutip(m.dari)}.` : ''}${m.album ? ' Gambarnya foto milik pengguna yang tidak kamu lihat, jadi idenya tentang benang merah kalimat dan nadanya, bukan adegan baru.' : ''}`, aturan: `${sebut(m).trim()}\n${ARAH_IDE}`.trim(), kartu: { hias: [...HIAS, 'tanpa'].map((h) => [h, NAMA_HIAS[h] || 'tanpa hiasan']), musik: musikBoleh(m) } });
 // "Carikan ide" di formulir Prewedding. x = { templat, nama, tanggal, zaman, benda }
 export const bahanIdePasangan = (x) => {
   const zaman = x.zaman.map((z, i) => `${i + 1}. ${z.tempat}, tahun ${z.tahun}`).join('; '), siapa = `Pasangannya: ${kutip(x.nama || 'belum ditulis')}, keduanya orang dewasa.`, sopan = '- Sopan: paling jauh berpegangan tangan atau berpelukan.';
@@ -85,7 +87,7 @@ ${isian(m)}${m.ciri ? `\nCiri orangnya, dipakai untuk "ciri" tokoh utama: ${kuti
 - Nada: ${nadaOf(m)}.
 - Kalau "Untuk" nama satu orang atau pasangan, itu nama tokohnya, tapi gambarannya tokoh kartun karangan yang mengikuti ciri dari pengguna; jangan menambah fakta tentang orangnya. Kalau keluarga besar, pelanggan, atau kelompok, buat tokoh karangan dengan nama sendiri.
 ${sapaan}
-- Narator berbicara langsung kepada penerimanya. Adegan terakhir adalah ucapannya, jelas dan utuh dalam satu atau dua kalimat.${sebut(m)}
+- ${m.sunyi ? 'Tidak ada yang membacakan: "narasi" tampil sebagai tulisan di layar, jadi kalimatnya pendek dan jelas. Tulisannya' : 'Narator'} berbicara langsung kepada penerimanya. Adegan terakhir adalah ucapannya, jelas dan utuh dalam satu atau dua kalimat.${sebut(m)}
 ${aturanKartu(m)}`; };
 
 // Album: satu kalimat per foto.

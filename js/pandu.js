@@ -7,7 +7,8 @@ import { JENIS, JENIS_SENDIRI } from './jeniscerita.js';
 import { GAYA, SENDIRI } from './gaya.js';
 import { PILIHAN_DURASI, durasiSah } from './durasi.js';
 import { SUASANA_IKLAN, BATAS_PRODUK } from './iklan.js';
-import { PILIHAN_MOMEN, NADA, BATAS_FOTO, momenOf } from './momen.js';
+import { PILIHAN_MOMEN, NADA, BATAS_FOTO, momenOf, rayaUltah } from './momen.js';
+import { SUASANA } from './musik.js';
 import { BENTUK_ULAS, MAKS_FOTO_ULAS } from './ulas.js';
 import { BENTUK, UNTUK, MAKS_SUMBER, MAKS_MATERI } from './edukasi.js';
 import { SUASANA_PW, GAUN, BATAS, BATAS_AKSI, angkaTahun } from './zaman.js';
@@ -64,7 +65,10 @@ const UCAPAN = (d) => [
   ...d.foto.map((f, i) => ({ id: `ket${i}`, nama: `Foto ${i + 1}`, gambar: f.id, tanya: `Foto ${i + 1} dari ${d.foto.length}: ini tentang apa?`, kalau: () => d.sumber === 'foto', ketik: { contoh: ['Pertama kali kamu bisa naik sepeda', 'Liburan ke Bandung, hujan seharian', 'Kamu tertidur di pangkuan Nenek'][i % 3], maks: 200 }, isi: (x, v) => { if (x.foto[i]) x.foto[i].ket = rapi(v); return ''; }, nilai: (x) => x.foto[i]?.ket || '', lewati: 'Lewati', semua: 'Lewati semua foto', ada: () => true })),
   { id: 'cerita', nama: 'Maunya', tanya: 'Ada cerita atau pesan khusus? Boleh juga yang tidak boleh ada.', beda: true, ...tulis('cerita', 'Dia suka jerapah dan baru bisa naik sepeda. Jangan ada badut.', { maks: 1500 }), lewati: 'Lewati', ada: () => true },
   { id: 'ciri', nama: 'Orangnya', tanya: (x) => `${rapi(x.untuk) || 'Orangnya'} seperti apa? Supaya gambarnya mirip.`, kalau: () => d.sumber !== 'foto', ...tulis('ciri', 'Anak 7 tahun, rambut ikal sebahu, kacamata merah', { maks: 300 }), lewati: 'Lewati', ada: () => true },
+  { id: 'bahan', nama: 'Aset sendiri', tanya: 'Ada tempat atau barang yang harus muncul, misalnya toko, rumah, atau mobilnya? Masukkan fotonya supaya dicontoh. Kalau tidak ada, lanjut saja.', bahan: true, kalau: () => d.sumber !== 'foto', isi: () => '', nilai: (x) => ((x.proyek ? ambil(x.proyek)?.bahan : x.bahan) || []).map((b) => b.nama).join(', ') || 'Dikarang timmu', ada: () => true },
   { id: 'nada', nama: 'Nadanya', tanya: 'Nadanya mau bagaimana?', ...pilih('nada', NADA) },
+  { id: 'suara', nama: 'Suaranya', tanya: 'Kalimatnya dibacakan narator, atau tampil sebagai teks saja?', ...pilih('suara', [['', 'Dibacakan narator'], ['teks', 'Teks saja']]) },
+  { id: 'musik', nama: 'Musik', tanya: 'Musiknya yang mana?', diam: true, opsi: () => opsi([...SUASANA, ['tanpa', 'Tanpa musik']]), isi: (x, v) => { x.musik = v; return ''; }, nilai: (x) => nama([...SUASANA, ['tanpa', 'Tanpa musik']], x.musik ?? (rayaUltah(x) ? 'ultah' : momenOf(x.jenis)[4])) + (x.musik === null && x.cerita && !rayaUltah(x) ? ', boleh berubah ikut cerita' : ''), ada: () => true },
   { ...gaya(), kalau: () => d.sumber !== 'foto' && !d.proyek }, { ...durasi(), kalau: () => d.sumber !== 'foto' && !d.proyek }, { ...layar, kalau: () => !d.proyek },
 ];
 const pisahNama = (v) => String(v).split(/\s*[,;\n]\s*/).map((x) => rapi(x.replace(/^\d+[.)]\s*/, ''))).filter(Boolean);

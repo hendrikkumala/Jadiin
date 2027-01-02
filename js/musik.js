@@ -1,5 +1,5 @@
 // Musik latar yang dihitung di perangkat dari nol: gratis dan tidak ada pemilik lain yang bisa mengklaimnya.
-export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah'], ['romantis', 'Romantis'], ['energik', 'Energik'], ['imlek', 'Imlek'], ['natal', 'Natal']];
+export const SUASANA = [['ceria', 'Ceria'], ['hangat', 'Hangat'], ['misteri', 'Misteri'], ['santai', 'Santai'], ['megah', 'Megah'], ['romantis', 'Romantis'], ['energik', 'Energik'], ['imlek', 'Imlek'], ['natal', 'Natal'], ['ultah', 'Ulang tahun']];
 export const suasanaUntuk = (jenis) => ({ anak: 'ceria', lucu: 'ceria', olahraga: 'ceria', inspiratif: 'hangat', misteri: 'misteri', horor: 'misteri', romantis: 'romantis', aksi: 'megah' }[jenis] || 'santai');
 
 // akor = nada dasar + jarak (semitone dari C4). tangga = nada melodi.
@@ -14,8 +14,15 @@ const LAGU = {
   // Lima nada khas Tionghoa, dipetik seperti guzheng dengan seruling dan gong kecil. Nadanya dikarang, bukan lagu yang sudah ada.
   imlek: { bpm: 104, akor: [[[0, [0, 7, 12]], [9, [0, 7, 12]], [7, [0, 5, 12]], [0, [0, 7, 12]]], [[0, [0, 7, 12]], [2, [0, 7, 12]], [7, [0, 5, 12]], [9, [0, 7, 12]]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16, 19], ramai: 0.52, petik: 'guzheng', kocok: 0 },
   natal: { bpm: 84, akor: [[[0, M], [9, m], [5, M], [7, M]], [[0, M], [5, M], [0, M], [7, M]]], tangga: [0, 2, 4, 5, 7, 9, 12, 14, 16], ramai: 0.36, petik: 'lonceng', kocok: 0 },
+  // Lagu "Happy Birthday to You". Nada dan iringannya tertulis di bawah (ULTAH), jadi akor dan tangga di sini tidak dipakai.
+  ultah: { bpm: 96, akor: [[[0, M]]], tangga: [0], ramai: 0, petik: 'kado', kocok: 0 },
   energik: { bpm: 126, akor: [[[9, m], [5, M], [0, M], [7, M]], [[5, M], [7, M], [9, m], [0, M]]], tangga: [0, 2, 4, 7, 9, 12, 14, 16], ramai: 0.4, petik: 'dansa', kocok: 0 },
 };
+// "Happy Birthday to You" sudah milik umum. [nada (semitone dari C4), lama dalam ketukan].
+// Satu bait = delapan birama 3/4. Ketuk pembuka bait berikutnya menumpang di ketuk terakhirnya.
+const AWALAN = [[7, 0.75], [7, 0.25]], G7 = [0, 4, 7, 10];
+const ULTAH = [[9, 1], [7, 1], [12, 1], [11, 2], ...AWALAN, [9, 1], [7, 1], [14, 1], [12, 2], ...AWALAN, [19, 1], [16, 1], [12, 1], [11, 1], [9, 1], [17, 0.75], [17, 0.25], [16, 1], [12, 1], [14, 1], [12, 2]];
+const IRINGAN = [[0, 3, 0, M], [3, 3, 7, G7], [6, 3, 7, G7], [9, 3, 0, M], [12, 3, 0, M], [15, 3, 5, M], [18, 2, 0, M], [20, 1, 7, G7], [21, 3, 0, M]]; // [ketuk, lama, dasar, akor]
 export const KETUK_ENERGIK = 60 / LAGU.energik.bpm; // iklan memotong adegannya tepat di ketukan ini
 const hz = (n) => 261.626 * 2 ** (n / 12);
 export function acakan(benih) {
@@ -89,7 +96,35 @@ export function buatMusik(suasana, detik, sr, benih, tenaga = null) {
   // Melodi pendek yang diulang dengan sedikit perubahan, supaya terasa seperti lagu, bukan nada acak.
   const motif = () => { let i = 2 + Math.floor(r() * 3); return Array.from({ length: 8 }, (_, k) => { i = Math.max(0, Math.min(g.tangga.length - 1, i + Math.floor(r() * 5) - 2)); return r() < (k % 2 ? g.ramai : g.ramai + 0.3) ? i : -1; }); };
   const A = motif(), B = motif();
-  if (g.petik === 'dansa') {
+  if (g.petik === 'kado') {
+    // Temponya disesuaikan supaya lagunya selesai pas di ujung video.
+    const bait = Math.max(1, Math.round((detik - 2) / 15)), k = Math.max(0.5, Math.min(0.76, (detik - 2) / (24 * bait + 1))), mulai = 0.12 + k;
+    const nyanyi = (nada_, t, d) => { taruh(nada('piano', nada_), t, 0.42, -0.1); taruh(nada('lonceng', nada_ + 12), t, d < k ? 0.1 : 0.16, 0.25); };
+    AWALAN.reduce((t, [x, d]) => { nyanyi(x, t, d * k); return t + d * k; }, mulai - k);
+    for (let b = 0; b < bait; b++) {
+      const t0 = mulai + b * 24 * k, akhir = b === bait - 1;
+      let t = t0;
+      for (const [x, d] of ULTAH) { nyanyi(x, t, d * k); t += d * k; }
+      if (!akhir) for (const [x, d] of AWALAN) { nyanyi(x, t, d * k); t += d * k; }
+      for (const [ke, lamanya, dasar, jarak] of IRINGAN) {
+        const akor = jarak.map((x) => dasar + x - (dasar > 5 ? 12 : 0)), a = t0 + ke * k;
+        akor.slice(0, 3).forEach((x, i) => bantal(hz(x), a - 0.05, lamanya * k + 0.2, 0.032, (i - 1) * 0.6));
+        taruh(nada('bas', akor[0] - 12), a, 0.4);
+        for (let j = 1; j < lamanya; j++) akor.slice(0, 3).forEach((x, i) => taruh(nada('petik', x), a + j * k + i * 0.01, 0.12, -0.3));
+      }
+      for (let j = 0; j < 24; j++) {
+        const t1 = t0 + j * k, ramai = b > 0 || bait === 1 && j >= 12;
+        taruh(nada('gemerincing'), t1, ramai ? 0.08 : 0.04, 0.35);
+        if (ramai && j % 3 === 0) taruh(nada('tendang'), t1, 0.3);
+        if (ramai && j % 3) taruh(nada('tepuk'), t1, 0.13, -0.15);
+      }
+    }
+    // Sisa waktunya diisi akor penutup dengan lonceng naik.
+    for (let t = mulai + 24 * bait * k; t < detik - 0.8; t += 3 * k) {
+      [0, 4, 7].forEach((x, i) => bantal(hz(x), t, 3 * k, 0.04, (i - 1) * 0.6));
+      [12, 16, 19, 24].forEach((x, i) => taruh(nada('lonceng', x), t + i * k / 2, 0.16, (i - 1.5) * 0.3));
+    }
+  } else if (g.petik === 'dansa') {
     // Nadanya dulu, lalu semuanya mengempis sebentar di tiap tendangan, baru drumnya ditaruh. Itu yang membuatnya terasa berdenyut.
     // jeda = satu bar tanpa tendangan yang naik ke bagian berikutnya: tiap 8 bar, atau tepat sebelum kartu penutup iklan.
     const kuat = (b) => (tenaga ? tenaga(Math.min(detik, (b + 0.5) * bar)) : 1), jeda = (b) => (tenaga ? kuat(b) < 0.4 : b % 8 === 7 && b < total - 1);

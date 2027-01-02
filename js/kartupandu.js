@@ -32,7 +32,7 @@ export function isiLangkah(aksi) {
     if (sibuk) isi.push(el('p', { role: 'status' }, `Menyiapkan ${sibuk} foto.`)); if (salah) isi.push(el('p', { role: 'status', class: 'salah' }, salah));
     const n = s.foto.ids(d).length; if (n) isi.push(el('div', { class: 'aksi' }, lanjut(n < s.foto.min ? `Kurang ${s.foto.min - n} foto lagi` : 'Lanjut', true, sibuk > 0 || n < s.foto.min)));
   }
-  if (s.bahan) { const p = d.untuk && ambil(d.untuk); isi.push(panelBahan(p ? { p } : { l: d.bahan, simpan: (l) => { d.bahan = l; pegangan().simpan(); } }, true), el('div', { class: 'aksi' }, lanjut('Lanjut', true))); }
+  if (s.bahan) { const p = (d.proyek || d.untuk) && ambil(d.proyek || d.untuk); isi.push(panelBahan(p ? { p } : { id: d.proyek === undefined ? 'baru' : 'momen', l: d.bahan, simpan: (l) => { d.bahan = l; pegangan().simpan(); } }, true), el('div', { class: 'aksi' }, lanjut('Lanjut', true))); }
   if (s.artikel) isi.push(...artikel(s, d, aksi));
   const kecil = [s.lewati ? tombol(s.lewati, () => aksi.jawab('', { lewat: true }), s.ketik && !pilihan.length ? 'biasa' : 'tautan', { id: 'pd-lewati' }) : null, s.semua ? tombol(s.semua, () => aksi.jawab('', { lewat: true, semua: true }), 'tautan') : null].filter(Boolean);
   if (kecil.length) isi.push(el('div', { class: 'aksi' }, kecil));

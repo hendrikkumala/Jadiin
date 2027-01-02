@@ -60,9 +60,9 @@ export async function segarkanPaket() {
   try { const { total } = await isiPaket(t.paket); if (total <= (t.total || 0) * 1.05 + 1e-6) await pasangPaket(t.paket); } catch {}
 }
 // Perkiraan biaya satu video dengan tim sekarang. null = ada yang harganya tidak diketahui.
-export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bicara = false) {
+export async function kiraVideo(durasi = 45, tokohBaru = 2, gerak = 'gambar', bicara = false, sunyi = false) {
   const n = ukuranDurasi(durasi).adegan, klip = gerak === 'video' ? n : gerak === 'semi' ? (n >= 6 ? 3 : 2) : 0, ucap = !bicara ? 0 : gerak === 'video' ? Math.round(n / 3) : klip > 2 ? 1 : 0;
-  const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ['narator', p.narator.biaya], ['pelukis', h && h * (n + tokohBaru)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip - ucap, ucap)]] : [])];
+  const p = tim().pilih, h = await hargaSatu().catch(() => null), l = [['penulis', p.penulis.biaya], ['pemeriksa', p.pemeriksa.biaya], ...(sunyi ? [] : [['narator', p.narator.biaya]]), ['pelukis', h && h * (n + tokohBaru)], ...(klip && p.video.prov === 'openrouter' ? [['video', await hargaKlip(p.video, klip - ucap, ucap)]] : [])];
   return l.some(([t, x]) => p[t].kat > 0 && !x) ? null : l.reduce((s, [t, x]) => s + (p[t].kat > 0 ? x : 0), 0);
 }
 // Prewedding: n kehidupan. Film realistis: semua adegan jadi video, kecuali yang diisi rekaman sendiri dan gambar detail di Komposisi film. Kartun: semua pertemuan kecuali yang terakhir, ditambah pernikahannya, jadi video.

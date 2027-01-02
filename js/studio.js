@@ -60,7 +60,7 @@ async function pasangSuara(p, e, i, blob, kata) {
   if (kata !== undefined && detik > 3 + hitungKata(a.narasi) * 0.85 + (a.narasi.match(/\d+/g) || []).length * 2) throw gagal('rusak', 'Suaranya mengulang-ulang kalimatnya. Coba lagi, atau pilih model lain.');
   const lama = a.suara?.id;
   a.suara = { id: await simpanBerkas(blob), detik, kata: kata || null, teks: tulisan(a) };
-  e.suaraOk = false; e.videoOk = 0; delete e.sunyi;
+  e.suaraOk = false; e.videoOk = 0; delete e.sunyi; delete e.momen?.sunyi;
   if (!simpan(p, e)) throw gagal('simpan', 'Penyimpanan perangkat penuh, jadi suaranya belum tersimpan.');
   hapusFoto([lama]);
 }

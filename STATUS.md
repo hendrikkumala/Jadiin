@@ -1,6 +1,6 @@
 # Status Jadiin (serah terima)
 
-Diperbarui: 1 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
+Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Sekarang sampai mana
@@ -44,6 +44,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | **Komposisi film** di Prewedding (1 Januari 2027): pemandangan luas, tokoh di tepi layar, kain tertiup angin, gambar detail, potongan berselang-seling | Terbit di web dan APK #21 (1 Januari 2027), menunggu dicoba pemilik. Dites asli: naskah, gambar mendatar, tegak, dan kartun, serta video mendatar sampai MP4 (48 detik) |
 | **Lapor masalah** (1 Januari 2027): halaman laporan dengan keterangan perangkat dan kesalahan terakhir, lewat WhatsApp atau email | Terbit di web dan APK #23 (2 Januari 2027): menunggu nomor WhatsApp atau email khusus Jadiin dari pemilik (`KONTAK` di `js/lapor.js`) |
 | **Sekali jalan** (1 Januari 2027): semua tahap dikerjakan sendiri sampai video jadi, dengan batas biaya, di semua jenis video | Terbit di web dan APK #23 (2 Januari 2027). Dites dengan AI tiruan saja (permintaan pemilik, hemat saldo) |
+| **Ucapan ulang tahun** (2 Januari 2027): teks saja tanpa narator, foto tempat dan barang sebagai contoh gambar, lagu ulang tahun; di formulir dan chat | Di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
 | Cadangan dan pulihkan | Jadi |
 | Aplikasi Android (`android-app/`) | Terbit di Releases `apk-terbaru` (perakitan #23, 2 Januari 2027). Dirakit dan diuji otomatis di GitHub, secret `JADIIN_KUNCI` sudah diisi |
 

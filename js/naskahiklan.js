@@ -25,7 +25,7 @@ async function bacaProduk(l, o) {
 }
 
 // ---------- Naskah ----------
-const MUSIK = SUASANA.filter(([v]) => !['imlek', 'natal'].includes(v));
+const MUSIK = SUASANA.filter(([v]) => !['imlek', 'natal', 'ultah'].includes(v));
 const skema = (mau, bebas) => obj({ judul: S, ...(mau && { rasa_en: S }), ...(bebas && { musik: en(MUSIK.map(([v]) => v)) }), orang: S, orang_en: S, slogan: S, adegan: arr(obj({ narasi: S, gambar: S, latar_en: S, aksi_en: S, gerak_en: S, produk: B, orang: B })), caption: S, tagar: arr(S) });
 const ARAH = {
   segar: 'muda, segar, cepat, dan penuh tenaga. Pagi atau siang yang cerah dengan langit biru, bukan senja. Air sungguhan yang bening di saat yang tepat: siraman, cipratan, embun dingin, es. Latar produknya biru bersih dengan cahaya putih dingin',

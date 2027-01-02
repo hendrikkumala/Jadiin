@@ -13,7 +13,7 @@ import { larangan } from './mau.js';
 
 // [id, nama, icon, jenis cerita, musik, hiasan kartu, ajakan]. Isinya hanya bawaan: semuanya bisa diubah pengguna atau idenya.
 export const MOMEN = [
-  ['ultah', 'Ulang tahun', 'kado', 'lucu', 'ceria', 'konfeti', 'Anak, orang tua, atau teman'],
+  ['ultah', 'Ulang tahun', 'kado', 'lucu', 'ultah', 'konfeti', 'Anak, orang tua, atau teman'],
   ['anniv', 'Anniversary', 'cincin', 'romantis', 'romantis', 'kelopak', 'Perjalanan kalian berdua'],
   ['lebaran', 'Lebaran', 'lentera', 'inspiratif', 'hangat', 'kilau', 'Maaf lahir batin sekeluarga'],
   ['imlek', 'Imlek', 'lampion', 'inspiratif', 'imlek', 'lampion', 'Shio dan tahunnya otomatis'],
@@ -25,6 +25,8 @@ export const MOMEN = [
   ['ucapan', 'Ucapan lain', 'percik', 'inspiratif', 'ceria', 'konfeti', ''], // dari sebelum ada Custom, proyeknya tetap bisa dibuka
 ];
 const LAMA = ['ucapan'], PASANGAN = ['temu', 'kisah'];
+// Acara ulang tahun mendapat lagu ulang tahun, termasuk Custom yang menyebutnya (misalnya ulang tahun toko).
+export const rayaUltah = (m) => m?.jenis === 'ultah' || ['bebas', 'ucapan'].includes(m?.jenis) && /\b(ulang tahun(?! pernikahan)|ultah|birthday)\b/i.test(`${m.acara || ''} ${m.cerita || ''}`);
 export const berdua = (m) => PASANGAN.includes(m?.jenis);
 export const PILIHAN_MOMEN = MOMEN.filter(([id]) => ![...LAMA, ...PASANGAN].includes(id));
 export const NADA = [['haru', 'Hangat', 'hangat dan tulus, menyentuh tanpa cengeng'], ['lucu', 'Lucu', 'lucu dan akrab, seperti bercanda dengan orang tersayang, tanpa menyindir'], ['puitis', 'Puitis', 'puitis tapi sederhana, kalimatnya pendek dan indah']];

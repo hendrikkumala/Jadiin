@@ -15,7 +15,7 @@ const tutup = () => { if (isian) { isian.ctl?.abort(); buangTitipan(isian.baru);
 
 // tuan = { p } untuk proyek yang sudah ada, atau { l, simpan } untuk isian proyek baru.
 export function panelBahan(tuan, terbuka = false) {
-  const p = tuan.p || null, id = p ? p.id : 'baru', kotak = el('div', { class: 'isibahan' }), semua = () => (p ? bahan(p) : tuan.l);
+  const p = tuan.p || null, id = p ? p.id : tuan.id || 'baru', kotak = el('div', { class: 'isibahan' }), semua = () => (p ? bahan(p) : tuan.l);
   if (isian && isian.untuk !== id) tutup();
   if (!p) tuan.l.forEach((b) => { b.foto = masihTitip(b.foto || []); if (!b.foto.length) b.asli = false; }); // foto titipan dibersihkan setelah sehari
   const segarkan = () => { if (kotak.isConnected) { isi(); kotak.querySelectorAll('textarea').forEach(tumbuh); const n = document.getElementById('jumlahbahan'); if (n) n.textContent = ringkas(); } };

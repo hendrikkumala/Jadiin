@@ -1,6 +1,8 @@
 // Layar isian Ucapan & momen: acaranya, untuk siapa, maunya seperti apa, kartu penutupnya, dan gambarnya dari foto sendiri atau digambar AI.
 import { ambil, simpan, buatId, episodeBaru, tim } from './simpan.js';
-import { PILIHAN_MOMEN, NADA, ACARA, BATAS_FOTO, HIAS, momenOf, namaMomen, salamMomen, hiasanMomen, bertahun, tahunMomen, labelTahun } from './momen.js';
+import { PILIHAN_MOMEN, NADA, ACARA, BATAS_FOTO, HIAS, momenOf, namaMomen, salamMomen, hiasanMomen, bertahun, tahunMomen, labelTahun, rayaUltah } from './momen.js';
+import { panelBahan } from './kartubahan.js';
+import { masukkan, berkasBahan } from './bahan.js';
 import { susunAlbum, bahanIde } from './naskahmomen.js';
 import { kotakMau, lupakanIde, ambilBiayaIde } from './kotakmau.js';
 import { larangan } from './mau.js';
@@ -24,7 +26,7 @@ const CONTOH = {
   kenangan: 'Perpisahan setelah lima tahun sekantor. Dia selalu bawa gorengan tiap Jumat.', bebas: 'Ucapan terima kasih untuk guru yang pensiun. Lucu, tapi akhirnya bikin terharu.',
 };
 const DRAF = 'jadiin.draf.momen', SISI = 1920, [MIN, MAKS] = BATAS_FOTO;
-const awal = () => ({ proyek: '', jenis: 'ultah', sumber: 'foto', untuk: '', dari: '', angka: '', tahun: '', acara: '', cerita: '', hias: null, musik: null, besar: '', kecil: '', usul: null, ciri: '', nada: 'haru', gaya: '3d', durasi: '30', layar: '', foto: [] });
+const awal = () => ({ proyek: '', jenis: 'ultah', sumber: 'foto', untuk: '', dari: '', angka: '', tahun: '', acara: '', cerita: '', hias: null, musik: null, besar: '', kecil: '', usul: null, ciri: '', nada: 'haru', gaya: '3d', durasi: '30', layar: '', foto: [], suara: '', bahan: [] });
 let d = awal(), sibuk = 0;
 try { d = { ...d, ...JSON.parse(sesi.getItem(DRAF)) }; } catch {}
 const simpanDraf = () => { try { sesi.setItem(DRAF, JSON.stringify(d)); } catch {} };
@@ -32,11 +34,11 @@ const alamat = () => `#/momen${d.proyek ? `/${d.proyek}` : ''}`, album = () => d
 const lamaAlbum = () => Math.round(d.foto.length * 4.8 + LAMA_SALAM);
 
 // Isian jadi data episode. hias dan musik null = belum dipilih: ikut ceritanya kalau ada yang ditulis, selain itu bawaan acaranya.
-const musikBawaan = () => (d.jenis === 'ultah' && d.nada !== 'lucu' ? 'hangat' : momenOf(d.jenis)[4]);
+const musikBawaan = () => (rayaUltah(d) ? 'ultah' : momenOf(d.jenis)[4]);
 function dataMomen(sendiri) {
   const cerita = d.cerita.trim(), ikut = !sendiri && (!!cerita || d.jenis === 'bebas'), tahun = bertahun(d.jenis) ? Number(d.tahun) || tahunMomen(d.jenis) : 0;
   return { jenis: d.jenis, untuk: rapi(d.untuk), dari: rapi(d.dari), angka: ['ultah', 'anniv'].includes(d.jenis) ? d.angka : '', acara: d.jenis === 'bebas' ? rapi(d.acara) : '', ...(tahun && { tahun }), cerita, ciri: album() ? '' : rapi(d.ciri), nada: d.nada, musik: d.musik ?? (larangan(cerita).musik ? 'tanpa' : musikBawaan()), hias: d.hias ?? momenOf(d.jenis)[5], ...(rapi(d.besar) && { besar: rapi(d.besar) }), ...(rapi(d.kecil) && { kecil: rapi(d.kecil) }),
-    ...(ikut && (d.hias === null || d.musik === null) && { ikut: { ...(d.hias === null && { hias: true }), ...(d.musik === null && { musik: true }) } }), ...(album() && { album: true, foto: d.foto.map((f) => ({ id: f.id, ket: rapi(f.ket) })) }) };
+    ...(ikut && (d.hias === null || d.musik === null && !rayaUltah(d)) && { ikut: { ...(d.hias === null && { hias: true }), ...(d.musik === null && !rayaUltah(d) && { musik: true }) } }), ...(d.suara === 'teks' && { sunyi: true }), ...(album() && { album: true, foto: d.foto.map((f) => ({ id: f.id, ket: rapi(f.ket) })) }) };
 }
 // Ide yang dipilih mengisi kartunya, kecuali kolom yang sudah ditulis sendiri oleh pengguna.
 function pakaiIde(x) {
@@ -67,10 +69,12 @@ function mulai(app, pesan, sendiri) {
   const m = dataMomen(sendiri);
   const lama = d.proyek && ambil(d.proyek), e = { ...episodeBaru(namaMomen(m)), gerak: 'gambar', momen: m }, biaya = ambilBiayaIde(); if (biaya) e.biaya = biaya;
   const p = lama || { id: buatId(), dibuat: Date.now(), nama: namaMomen(m), templat: 'momen', ...(album() && { album: true }), jenis: momenOf(d.jenis)[3], durasi: d.durasi, gaya: d.gaya, gayaTeks: '', gerak: 'gambar', ucap: false, ...(d.layar && { bentuk: d.layar }), tokoh: [], foto: {}, episode: [] };
-  if (sendiri) e.cerita = susunAlbum(e, m.foto.map((f) => f.ket));
+  if (sendiri) { e.cerita = susunAlbum(e, m.foto.map((f) => f.ket)); if (m.sunyi) e.sunyi = e.suaraOk = true; }
+  if (!lama && !album()) masukkan(p, d.bahan);
   p.episode.push(e);
   if (!simpan(p)) { p.episode.pop(); pesan.textContent = 'Penyimpanan perangkat penuh atau dimatikan, jadi belum bisa disimpan.'; return; }
   const ids = d.foto.map((f) => f.id); if (album()) lunas(ids); else if (ids.length) buangTitipan(ids);
+  if (!lama) (album() ? buangTitipan : lunas)(berkasBahan(d.bahan));
   d = awal(); simpanDraf(); lupakanIde('momen');
   app.mulai(p, e, sendiri);
 }
@@ -103,13 +107,14 @@ export function awalMomen(ulang) {
 function muat(p, ulang = () => {}) {
   const m = p?.episode.findLast((e) => e.momen)?.momen;
   if (d.foto.length) buangTitipan(d.foto.map((f) => f.id));
-  d = { ...awal(), proyek: p?.id || '', ...(m && { jenis: m.jenis === 'ucapan' ? 'bebas' : m.jenis, untuk: m.untuk, dari: m.dari, angka: m.angka, tahun: m.tahun ? String(m.tahun) : '', acara: m.acara, cerita: m.cerita, besar: m.besar || '', kecil: m.kecil || '', hias: m.hias === undefined || m.ikut?.hias ? null : m.hias, musik: m.hias === undefined || m.ikut?.musik ? null : m.musik, ciri: m.ciri, nada: m.nada }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
+  if (d.bahan.length) buangTitipan(berkasBahan(d.bahan));
+  d = { ...awal(), proyek: p?.id || '', ...(m && { jenis: m.jenis === 'ucapan' ? 'bebas' : m.jenis, untuk: m.untuk, dari: m.dari, angka: m.angka, tahun: m.tahun ? String(m.tahun) : '', acara: m.acara, cerita: m.cerita, besar: m.besar || '', kecil: m.kecil || '', hias: m.hias === undefined || m.ikut?.hias ? null : m.hias, musik: m.hias === undefined || m.ikut?.musik ? null : m.musik, ciri: m.ciri, nada: m.nada, suara: m.sunyi ? 'teks' : '' }), ...(p && { sumber: p.album ? 'foto' : 'ai', gaya: p.gaya, durasi: p.durasi, layar: p.bentuk || '' }) };
   simpanDraf(); lupakanIde('momen');
   // Versi baru memakai salinan fotonya, jadi menghapus versi lama tidak menghapus yang ini.
   if (p?.album && m?.foto) return (async () => { for (const f of m.foto) { const b = await ambilFoto(f.id).catch(() => null); if (!b || d.proyek !== p.id) continue; d.foto.push({ id: await titipFoto(b, SISI), ket: f.ket }); } simpanDraf(); ulang(); })();
 }
 // Pegangan untuk chat Produser (js/pandu.js): draf, pemeriksaan, dan cara mulai yang sama dengan formulir ini.
-export const peganganMomen = { muat, d: () => d, simpan: simpanDraf, kurang: () => kurang(false), mulai: (app, pesan) => mulai(app, pesan, false), kira: () => (album() ? kiraAlbum() : kiraVideo(d.durasi, d.proyek ? 0 : 1)) };
+export const peganganMomen = { muat, d: () => d, simpan: simpanDraf, kurang: () => kurang(false), mulai: (app, pesan) => mulai(app, pesan, false), kira: () => (album() ? kiraAlbum() : kiraVideo(d.durasi, d.proyek ? 0 : 1, 'gambar', false, d.suara === 'teks')) };
 // app = { mulai(p, e, sendiri), ulang() }
 export function layarMomen(layar, id, app) {
   const lama = id && ambil(id), p = lama?.templat === 'momen' ? lama : null, ulang = app.ulang;
@@ -121,7 +126,7 @@ export function layarMomen(layar, id, app) {
     pesan.textContent = '';
     const teks = album() ? (d.foto.length < MIN ? `Masukkan ${MIN} foto atau lebih.` : `Videonya kira-kira ${lamaAlbum()} detik.`) : `Videonya kira-kira ${Math.round(Number(d.durasi) + LAMA_SALAM)} detik, dari ${ukuranDurasi(d.durasi).adegan} gambar.`;
     kira.textContent = teks;
-    if (tersambung(tim().pilih.penulis.prov)) (album() ? kiraAlbum() : kiraVideo(d.durasi, p ? 0 : 1)).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${teks} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
+    if (tersambung(tim().pilih.penulis.prov)) (album() ? kiraAlbum() : kiraVideo(d.durasi, p ? 0 : 1, 'gambar', false, d.suara === 'teks')).then((h) => { if (h !== null && kira.isConnected) kira.textContent = `${teks} ${h ? (saldoGratis() && tim().paket === 'gratis' ? `Memakai ±${uang(h)} dari saldo gratis Pollinations-mu.` : `Kira-kira ${uang(h)} dari saldo providermu.`) : 'Tim ini gratis.'}`; }).catch(() => {});
   };
   const isi = (f, attr) => { const t = el('input', { id: `mo-${f}`, class: 'isi', autocomplete: 'off', value: d[f], oninput: () => { d[f] = t.value; simpanDraf(); hitung(); }, ...attr }); return t; };
   const area = (f, attr) => { const t = el('textarea', { id: `mo-${f}`, value: d[f], oninput: () => { d[f] = t.value; tumbuh(t); simpanDraf(); }, ...attr }); return t; };
@@ -132,10 +137,10 @@ export function layarMomen(layar, id, app) {
   const kartunya = el('div', { class: 'kartumomen' });
   function segarkanKartu() {
     const m = dataMomen(), s = salamMomen({ ...m, besar: '', kecil: '', untuk: m.untuk || untukSiapa() }), ikut = !!d.cerita.trim() || d.jenis === 'bebas', hias = hiasanMomen({ ...m, hias: undefined }), nama = (v) => NAMA_HIAS[v] || 'Tanpa hiasan', musik = Object.fromEntries([...SUASANA, ['tanpa', 'Tanpa musik']]);
-    const pilihan = (f, judul, bawaan, opsi) => { const x = el('select', { id: `mo-${f}`, onchange: () => { d[f] = x.value === 'auto' ? null : x.value === 'kosong' ? '' : x.value; simpanDraf(); segarkanKartu(); document.getElementById(`mo-${f}`)?.focus({ preventScroll: true }); } }, el('option', { value: 'auto' }, ikut ? 'Ikut ceritanya' : `Bawaan (${bawaan})`), opsi.map(([v, n]) => el('option', { value: v }, n))); x.value = d[f] === null ? 'auto' : d[f] || 'kosong'; return el('div', {}, el('label', { for: `mo-${f}` }, judul), x); };
+    const pilihan = (f, judul, bawaan, opsi, turut = ikut) => { const x = el('select', { id: `mo-${f}`, onchange: () => { d[f] = x.value === 'auto' ? null : x.value === 'kosong' ? '' : x.value; simpanDraf(); segarkanKartu(); document.getElementById(`mo-${f}`)?.focus({ preventScroll: true }); } }, el('option', { value: 'auto' }, turut ? 'Ikut ceritanya' : `Bawaan (${bawaan})`), opsi.map(([v, n]) => el('option', { value: v }, n))); x.value = d[f] === null ? 'auto' : d[f] || 'kosong'; return el('div', {}, el('label', { for: `mo-${f}` }, judul), x); };
     const tulis = (f, judul, maks, contoh) => el('div', {}, el('label', { for: `mo-${f}` }, judul), isi(f, { maxlength: maks, placeholder: contoh })), larang = larangan(d.cerita).hias;
     kartunya.replaceChildren(lipat('Kartu penutup dan musik', 'kartumomen', tulis('besar', 'Tulisan besar', 60, ikut ? 'Ditulis mengikuti ceritanya' : s.besar), tulis('kecil', 'Tulisan kecil', 80, ikut ? 'Ditulis mengikuti ceritanya' : s.kecil || 'Boleh kosong'),
-      el('div', { class: 'duaisi' }, pilihan('hias', 'Hiasan', nama(hias), [...HIAS.filter((h) => !larang.includes(h)).map((h) => [h, NAMA_HIAS[h]]), ['kosong', 'Tanpa hiasan']]), pilihan('musik', 'Musik', musik[dataMomen().musik], Object.entries(musik))), el('p', { class: 'petunjuk' }, 'Hiasan dan musiknya dibuat di perangkatmu, tanpa biaya. Masih bisa diubah di tahap Video.')));
+      el('div', { class: 'duaisi' }, pilihan('hias', 'Hiasan', nama(hias), [...HIAS.filter((h) => !larang.includes(h)).map((h) => [h, NAMA_HIAS[h]]), ['kosong', 'Tanpa hiasan']]), pilihan('musik', 'Musik', musik[dataMomen().musik], Object.entries(musik), ikut && !rayaUltah(d))), el('p', { class: 'petunjuk' }, 'Hiasan dan musiknya dibuat di perangkatmu, tanpa biaya. Masih bisa diubah di tahap Video.')));
   }
   segarkanKartu();
   const kotak = (f, judul, attr) => el('div', {}, el('label', { for: `mo-${f}` }, judul), isi(f, attr)), pasangan = d.jenis === 'anniv';
@@ -151,9 +156,11 @@ export function layarMomen(layar, id, app) {
         kotakMau({ kunci: 'momen', id: 'mo-cerita', bantu: 'Tulis bebas: kejadiannya, pesanmu, yang harus ada, dan yang jangan ada.', contoh: CONTOH[d.jenis], nilai: d.cerita, tulis: (v) => { const isi = !!d.cerita.trim(), larang = larangan(d.cerita).hias.join(); d.cerita = v; simpanDraf(); if (isi !== !!v.trim() || larang !== larangan(v).hias.join()) segarkanKartu(); },
           bahan: () => (d.jenis === 'bebas' && !rapi(d.acara) && !rapi(d.cerita) ? { kurang: ['Tulis dulu acaranya atau maumu sedikit.', 'mo-acara'] } : bahanIde(dataMomen())), pakai: pakaiIde, ke: alamat, ulang }),
         segmen('nada', 'Nadanya', NADA.map(([v, n]) => [v, n])),
+        segmen('suara', 'Suaranya', [['', 'Dibacakan narator'], ['teks', 'Teks saja']], true),
         kartunya, el('p', { class: 'petunjuk' }, 'Nama dan ceritanya dikirim ke Penulis untuk disusun jadi naskah.')),
-      el('div', { class: 'pasangan' }, p ? null : segmen('sumber', 'Gambarnya', [['foto', 'Foto sendiri', 'Foto keluargamu tampil apa adanya, dengan musik dan narator. Paling pribadi, dan tanpa biaya gambar.'], ['ai', 'Digambar AI', 'Penulis membuat ceritanya, lalu tiap adegan digambar sebagai kartun.']], true),
-        album() ? daftarFoto(ulang, hitung) : [el('label', { for: 'mo-ciri' }, 'Ciri orangnya, kalau mau mirip'), area('ciri', { rows: 2, maxlength: 400, placeholder: pasangan ? 'Rani berhijab dan mungil, Dimas tinggi berkacamata' : 'Anak perempuan 7 tahun, rambut dikepang dua, gigi depannya ompong' })],
+      el('div', { class: 'pasangan' }, p ? null : segmen('sumber', 'Gambarnya', [['foto', 'Foto sendiri', 'Foto keluargamu tampil apa adanya, dengan musik. Paling pribadi, dan tanpa biaya gambar.'], ['ai', 'Digambar AI', 'Penulis membuat ceritanya, lalu tiap adegan digambar sebagai kartun.']], true),
+        album() ? daftarFoto(ulang, hitung) : [el('label', { for: 'mo-ciri' }, 'Ciri orangnya, kalau mau mirip'), area('ciri', { rows: 2, maxlength: 400, placeholder: pasangan ? 'Rani berhijab dan mungil, Dimas tinggi berkacamata' : 'Anak perempuan 7 tahun, rambut dikepang dua, gigi depannya ompong' }),
+          panelBahan(p ? { p } : { id: 'momen', l: d.bahan, simpan: (l) => { d.bahan = l; simpanDraf(); } }), el('p', { class: 'petunjuk' }, 'Ada tempat atau barang yang harus muncul, misalnya toko, rumah, atau mobilnya? Masukkan fotonya di Bahan sendiri supaya dicontoh Pelukis.')],
         p ? null : el('div', { class: 'kotak' }, el('div', { class: 'atur' }, album() ? null : [pilih('gaya', 'Gaya gambar', GAYA.filter(([g]) => g !== 'nyata')), kolomDurasi({ id: 'mo-durasi', nilai: d.durasi, ubah: (v) => { d.durasi = v; simpanDraf(); hitung(); } })], pilih('layar', 'Layar', [['', 'Tegak, untuk HP'], ['datar', 'Mendatar, untuk TV']]))))),
     el('div', { class: 'bilah' }, el('div', {}, pesan, kira), el('div', { class: 'aksi' }, tombol('Jadiin', () => mulai(app, pesan), 'utama', { disabled: sibuk > 0 }), album() ? tombol('Pakai kalimatku sendiri', () => mulai(app, pesan, true), 'biasa', { disabled: sibuk > 0 }) : null))));
   layar.querySelectorAll('textarea').forEach(tumbuh);
