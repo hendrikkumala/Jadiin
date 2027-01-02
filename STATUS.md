@@ -4,7 +4,7 @@ Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Serah terima (2 Januari 2027, sore)
-**Enam fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Nomor 1 sampai 5: semua tes lulus. Nomor 6: tesnya sendiri (`t64`) lulus, suite penuh sesudahnya belum selesai. Menunggu pemilik bilang ya untuk menerbitkan:
+**Enam fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Suite penuh dengan keenamnya: 195 dari 196 lulus; yang satu (`t28`, tablet lipat) kehabisan waktu saat mesinnya menjalankan dua rombongan tes, dan lulus di semua ukuran saat diulang. Menunggu pemilik bilang ya untuk menerbitkan:
 1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
 2. **Template** di Edit video: enam gaya, pergantiannya di ketukan musik.
 3. **Jadi short**: video panjang jadi beberapa video pendek.
