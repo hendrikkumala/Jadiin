@@ -1,23 +1,24 @@
 // Garis waktu di Edit video: semua layer, cuplikan, gelombang suara, menggeser, menarik ujung, dan memperbesar sampai per frame.
 // Layar sempit: garis merahnya diam di tengah dan isinya yang digeser. Layar lebar: garisnya yang berjalan.
 // h = { E, lebar(), waktu(), ke(t), intip(t), pilihan(), pilih(j, id), mulaiUbah(), selesaiUbah(), berhenti() } dari js/layaredit.js.
-import { LAYER, FPS, posisi, baris, lamaEdit, lamaItem, mediaOf, sebutItem, tempelan, tempel, tarik, geser, urutkan, itemOf, mulaiItem, pulih, foto } from './editan.js';
+import { FPS, posisi, baris, lamaEdit, lamaItem, mediaOf, sebutItem, tempelan, tempel, tarik, geser, urutkan, itemOf, mulaiItem, pulih, foto } from './editan.js';
+import { kalimatSub } from './takarir.js';
 import { urlFoto } from './foto.js';
 import { acakan } from './musik.js';
 import { el, alat } from './ui.js';
 
-export const NAMA_LAYER = { efek: ['Efek', 'tongkat'], teks: ['Teks', 'huruf'], atas: ['Di atas', 'bingkai'], utama: ['Video', 'klaper'], suara: ['Suara', 'mik'], lagu: ['Lagu', 'piringan'] };
-const TINGGI = { efek: 28, teks: 28, atas: 40, utama: 56, suara: 34, lagu: 34 }, CELAH = 6, ATAS = 26, MAKS_SKALA = FPS * 42;
+export const NAMA_LAYER = { efek: ['Efek', 'tongkat'], teks: ['Teks', 'huruf'], sub: ['Subtitle', 'takarir'], atas: ['Di atas', 'bingkai'], utama: ['Video', 'klaper'], suara: ['Suara', 'mik'], lagu: ['Lagu', 'piringan'] };
+const TINGGI = { efek: 28, teks: 28, sub: 24, atas: 40, utama: 56, suara: 34, lagu: 34 }, CELAH = 6, ATAS = 26, MAKS_SKALA = FPS * 42;
 const jepit = (x, a, z) => Math.min(z, Math.max(a, x)), px = (n) => `${n}px`;
 export const jam = (t) => { const s = Math.floor(t + 1e-6); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const LANGKAH = [1 / FPS, 2 / FPS, 5 / FPS, 10 / FPS, 1, 2, 5, 10, 15, 30, 60, 120];
 
 export function garisWaktu(h) {
-  const { E } = h, kotak = new Map(), alamat = new Map(); let skala = 0, harap = 0, seret = null, minta = 0, cubit = null;
-  const penggaris = el('div', { class: 'penggaris', 'aria-hidden': 'true' }), jarum = el('div', { class: 'jarum', 'aria-hidden': 'true' }), isi = el('div', { class: 'isijalan' }, penggaris), jalan = el('div', { class: 'jalanku', tabindex: '-1' }, isi), nama = el('div', { class: 'namalayer' }), akar = el('div', { class: 'garisku', role: 'group', 'aria-label': 'Garis waktu' }, nama, jalan);
+  const { E } = h, kotak = new Map(), alamat = new Map(); let skala = 0, kalimat = [], yang = '', harap = 0, seret = null, minta = 0, cubit = null;
+  const penggaris = el('div', { class: 'penggaris', 'aria-hidden': 'true' }), jarum = el('div', { class: 'jarum', 'aria-hidden': 'true' }), subnya = el('div', { class: 'barissub', hidden: true }), isi = el('div', { class: 'isijalan' }, penggaris, subnya), jalan = el('div', { class: 'jalanku', tabindex: '-1' }, isi), nama = el('div', { class: 'namalayer' }), akar = el('div', { class: 'garisku', role: 'group', 'aria-label': 'Garis waktu' }, nama, jalan);
   const pinggir = () => (h.lebar() ? 14 : jalan.clientWidth / 2), X = (t) => pinggir() + t * skala, ujung = () => Math.max(lamaEdit(E), ...['efek', 'teks', 'atas', 'suara'].flatMap((j) => E[j].map((x) => x.mulai + x.lama)), 0);
   const pas = () => jepit((jalan.clientWidth - (h.lebar() ? 60 : 40)) / Math.max(1, lamaEdit(E)), 0.5, 200);
-  const baris1 = () => { let y = ATAS; return LAYER.filter((j) => E[j].length || j === 'utama').map((j) => { const b = j === 'utama' ? { n: 1, m: new Map() } : baris(E, j), T = TINGGI[j], r = { j, y, T, b }; y += (T + CELAH) * b.n; return r; }); };
+  const baris1 = () => { let y = ATAS; return ['efek', 'teks', 'sub', 'atas', 'utama', 'suara', 'lagu'].filter((j) => (j === 'sub' ? !!E.sub : E[j].length || j === 'utama')).map((j) => { const b = j === 'utama' || j === 'sub' ? { n: 1, m: new Map() } : baris(E, j), T = TINGGI[j], r = { j, y, T, b }; y += (T + CELAH) * b.n; return r; }); };
 
   // ---------- Menggambar ----------
   function potongan(j, x) {
@@ -27,10 +28,12 @@ export function garisWaktu(h) {
   function susun() {
     if (!skala) skala = h.lebar() ? pas() : Math.max(pas(), 8);
     const ada = new Set(), l = baris1(), pil = h.pilihan(), pos = posisi(E), total = lamaEdit(E);
-    for (const { j, y, T, b } of l) E[j].forEach((x, i) => {
+    const s = l.find((r) => r.j === 'sub'); kalimat = s ? kalimatSub(E) : []; yang = ''; subnya.hidden = !s; if (s) { subnya.style.top = px(s.y); subnya.style.height = px(s.T); subnya.classList.toggle('mati', !E.sub.nyala); subnya.classList.toggle('dipilih', pil?.j === 'sub'); }
+    for (const { j, y, T, b } of l) if (j !== 'sub') E[j].forEach((x, i) => {
       const e = kotak.get(x.id) || potongan(j, x), mulai = j === 'utama' ? pos[i].mulai : x.mulai, lama = lamaItem(E, j, x), W = Math.max(6, lama * skala - (j === 'utama' ? 2 : 0)); ada.add(x.id);
       e.style.left = px(X(mulai)); e.style.top = px(y + (b.m.get(x.id) || 0) * (T + CELAH)); e.style.width = px(W); e.style.height = px(T);
       e.classList.toggle('dipilih', pil?.id === x.id); e.classList.toggle('diluar', mulai >= total - 1e-3); e.classList.toggle('sempit', W < 46); e.setAttribute('aria-pressed', String(pil?.id === x.id));
+      if (x.jalur || e.querySelector('.titikku')) { e.querySelectorAll('.titikku').forEach((n) => n.remove()); x.jalur?.forEach((k) => { if (k.t < -0.01 || k.t > lama + 0.01) return; const n = el('i', { class: 'titikku' }); n.style.left = px(k.t * skala); e.append(n); }); }
       const s = sebutItem(E, j, x); e.querySelector('.namapot').textContent = s; e.setAttribute('aria-label', `${NAMA_LAYER[j][0]}${j === 'utama' ? ` ${i + 1}` : ''}: ${s}, mulai ${jam(mulai)}, ${lama.toLocaleString('id-ID', { maximumFractionDigits: 1 })} detik`);
     });
     for (const [id, e] of kotak) if (!ada.has(id)) { e.remove(); kotak.delete(id); }
@@ -47,6 +50,7 @@ export function garisWaktu(h) {
     const a = jalan.scrollLeft - 60, z = jalan.scrollLeft + jalan.clientWidth + 60, langkah = LANGKAH.find((n) => n * skala >= 62) || 300, l = [];
     for (let i = Math.max(0, Math.floor((a - pinggir()) / skala / langkah)); i * langkah <= ujung() + langkah; i++) { const t = i * langkah, x = X(t); if (x > z) break; const f = Math.round(t * FPS) % FPS, s = el('span', { class: f ? 'kecilan' : undefined }, f ? `f ${f}` : jam(t)); s.style.left = px(x); l.push(s); }
     penggaris.replaceChildren(...l);
+    if (!subnya.hidden) { const ada = kalimat.map((k, i) => [k, i]).filter(([k]) => X(k.sampai) > a && X(k.dari) < z), kunci = `${ada[0]?.[1]}-${ada.at(-1)?.[1]}-${skala}-${pinggir()}`; if (kunci !== yang) { yang = kunci; subnya.replaceChildren(...ada.map(([k, i]) => { const e = el('button', { type: 'button', class: 'pot l-sub', 'data-j': 'sub', 'data-id': 'sub', 'data-ke': i, 'aria-label': `Subtitle ${jam(k.dari)}: ${k.teks}` }, el('span', { class: 'namapot' }, k.teks)); e.style.left = px(X(k.dari)); e.style.width = px(Math.max(4, (k.sampai - k.dari) * skala - 2)); return e; })); } }
     for (const j of ['utama', 'atas', 'suara', 'lagu']) for (const x of E[j]) { const e = kotak.get(x.id); if (!e) continue; const L = parseFloat(e.style.left), W = parseFloat(e.style.width), p = Math.max(0, a - L), q = Math.min(W, z - L); if (q > p) (j === 'utama' || j === 'atas' ? cuplikan : gelombang)(e, j, x, p, q, W); }
   }
   function cuplikan(e, j, x, p, q, W) {
@@ -81,7 +85,7 @@ export function garisWaktu(h) {
   // ---------- Menggeser dan menarik ujung ----------
   function batal() { if (!seret) return; const s = seret; seret = null; cancelAnimationFrame(s.raf); if (s.jalan) { pulih(E, s.dasar); isi.style.transform = ''; h.selesaiUbah(); } }
   isi.addEventListener('pointerdown', (e) => {
-    if (e.button || cubit) return; const p = e.target.closest('.pot'); if (!p) return;
+    if (e.button || cubit) return; const p = e.target.closest('.pot'); if (!p || p.dataset.j === 'sub') return;
     const { j, id } = p.dataset, sisi = e.target.closest('.pegang')?.dataset.sisi || '', dipilih = h.pilihan()?.id === id; if (!dipilih && e.pointerType !== 'mouse') return; // di HP, sentuhan pertama memilih; menggeser yang belum dipilih = menggulung
     seret = { j, id, sisi: dipilih ? sisi : '', x0: e.clientX, x: e.clientX, gulung: jalan.scrollLeft, dasar: foto(E), jalan: false, p, no: e.pointerId, t0: h.waktu(), raf: 0 };
     try { p.setPointerCapture(e.pointerId); } catch {}
@@ -105,7 +109,7 @@ export function garisWaktu(h) {
   isi.addEventListener('pointerup', selesai); isi.addEventListener('pointercancel', () => batal());
   isi.addEventListener('click', (e) => {
     const s = e.target.closest('.sambungku'); if (s) { h.pilih('utama', s.dataset.sambung, 'sambung'); return; }
-    const p = e.target.closest('.pot'); if (p) { if (!p.dataset.baru) h.pilih(p.dataset.j, p.dataset.id); return; }
+    const p = e.target.closest('.pot'); if (p?.dataset.j === 'sub') { const k = kalimat[p.dataset.ke]; h.berhenti(); if (k) h.ke(k.dari + 0.05); h.pilih('sub', 'sub'); return; } if (p) { if (!p.dataset.baru) h.pilih(p.dataset.j, p.dataset.id); return; }
     if (e.target.closest('.penggaris')) return; if (h.lebar() && e.detail) h.ke(jepit((e.clientX - isi.getBoundingClientRect().left - pinggir()) / skala, 0, lamaEdit(E))); h.pilih('', '');
   });
   // Di layar lebar, garis merahnya bisa diseret lewat angka waktunya.

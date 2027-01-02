@@ -16,7 +16,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
 
   // ---------- Masuk dari halaman depan ----------
   await p.goto(U); await p.evaluate(async () => { localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; await (await import('/js/tim.js')).pasangPaket('hemat'); }); await p.reload(); await p.waitForSelector('.poster');
-  await p.poster('edit'); await p.click('.kotak .utama'); await p.waitForSelector('#ed-mulai'); ok('dibuka dari posternya', new URL(p.url()).hash === '#/edit'); ok('dijelaskan videonya tidak dikirim', /tidak dikirim/.test(await p.innerText('#layar')));
+  await p.poster('edit'); await p.click('.kotak .utama'); await p.waitForSelector('#ed-mulai'); ok('dibuka dari posternya', new URL(p.url()).hash === '#/edit'); ok('dijelaskan kapan videonya dikirim', /diolah di perangkat ini, dan hanya dikirim ke AI kalau kamu yang memintanya/.test(await p.innerText('#layar')));
   await file(() => p.click('#ed-mulai'), [`${__dirname}/mock.js`]); await p.waitForSelector('#layar .salah:has-text("tidak bisa dibaca")'); ok('file yang salah: dijelaskan, tetap bisa mencoba lagi', await p.isEnabled('#ed-mulai') && await berkas() === 0); await cek('daftar kosong');
   await file(() => p.click('#ed-mulai'), ['merah.mp4', 'hijau.mp4', 'biru.mp4']); await p.waitForSelector('.pot.l-utama'); let E = await data(); ok('tiga video langsung tersambung', E.utama.length === 3 && E.media.length === 3 && await berkas() === 6 && /\/ 0:09$/.test(await waktu()), await waktu()); await cek('editor');
   ok('potongannya terbaca pembaca layar', (await p.getAttribute('.pot.l-utama >> nth=1', 'aria-label')) === 'Video 2: hijau, mulai 0:04, 3 detik', await p.getAttribute('.pot.l-utama >> nth=1', 'aria-label'));

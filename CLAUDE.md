@@ -55,7 +55,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 
 ## Tampilan baru (disetujui pemilik lewat sketsa, 31 Desember 2026: "Lebih ok yg baru bro gas")
 - Alasan: app dulu terasa seperti deretan formulir. Sekarang tiap layar menonjolkan satu hal: posternya, naskahnya, gambarnya, atau videonya.
-- **Halaman depan**: enam poster (Cerita, Ucapan & momen, Review & banding, Edukasi & sejarah, Iklan produk, Prewedding) lalu satu kotak isian. Pengaturan lain ada di panel `<dialog id="atur">` yang dibuka lewat "Ubah"; ringkasannya selalu tertulis di bawah ide (`ringkasAtur`). Template mengisi yang penting dulu di depan (`awalIklan`, `awalEdukasi`, `awalMomen`, `awalUlas`, `awalPrewed`), lalu membuka halaman isian lengkapnya. Templat baru: tambah di `POSTER` dan buat fungsi isian awalnya.
+- **Halaman depan**: tujuh poster (Cerita, Ucapan & momen, Review & banding, Edukasi & sejarah, Iklan produk, Prewedding, Edit video) lalu satu kotak isian. Pengaturan lain ada di panel `<dialog id="atur">` yang dibuka lewat "Ubah"; ringkasannya selalu tertulis di bawah ide (`ringkasAtur`). Template mengisi yang penting dulu di depan (`awalIklan`, `awalEdukasi`, `awalMomen`, `awalUlas`, `awalPrewed`), lalu membuka halaman isian lengkapnya. Templat baru: tambah di `POSTER` dan buat fungsi isian awalnya.
 - **Di dalam episode menu utama disembunyikan** (`body.fokus`). Yang ada hanya "Keluar" dan tahapnya: rel di kiri untuk layar 900 piksel ke atas, garis kemajuan di HP.
 - **Cerita** dibaca sebagai naskah (`.naskahku`), diedit di panel sebelahnya; di HP panel itu pindah ke bawah adegan yang diketuk (`taruhPanel`). **Gambar dan Suara**: satu gambar besar, semua adegan berderet di bawah (`.pitaadegan`, lebarnya sesuai lama adegannya); tanda "Cek lagi" = ditandai Pemeriksa. **Video**: garis waktu (`.potongan`) yang bisa digeser, tab alat di samping atau di bawah.
 - `papan()` dan `layarVideo()` mengembalikan `{ info, dasar, isi }`. `dasar` (deretan adegan atau garis waktu) menempel di atas tombol langkah berikutnya, jadi tidak ada tinggi layar yang dikunci.
@@ -394,9 +394,18 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
   - Permintaan yang jelas ("jadi 30 detik", "musik hangat", "pecah jadi 12 potongan", "ikuti irama lagunya") dikerjakan `tebakEdit()` tanpa AI, jadi gratis dan jalan walau AI belum tersambung.
   - Irama: musik app diketahui pasti (`ketukMusik`), lagu pengguna dicari ketukannya di perangkat (`cariKetukan`). Yang tidak jelas diakui tidak jelas, karena tebakannya sering salah di tes.
   - Menghapus file tidak pernah bisa lewat chat; yang bisa hanya melepasnya dari garis waktu.
+  - Suaranya juga hanya didengarkan setelah "Boleh, dengarkan", dengan harganya disebut dulu.
 - Batas 10 menit (`MAKS`), yang sudah diuji 6 menit (`WAJAR`). Belum dicoba di HP asli.
-- File pengguna tidak dikirim ke mana pun. Yang dikirim hanya kalimat untuk narator AI, permintaan ke Produser (beserta nama file dan susunannya), dan cuplikan kecil kalau diizinkan.
-- Dijaga `tes/t55.js` (layar), `tes/t57.js` (Produser), dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
+- File pengguna tidak dikirim ke mana pun tanpa diminta. Yang dikirim hanya kalimat untuk narator AI, permintaan ke Produser (beserta nama file, susunannya, dan ucapan yang sudah didengarkan), dan, setelah disetujui, cuplikan kecil atau suaranya saja.
+- **Subtitle otomatis** (permintaan pemilik: "subtitle otomatis bisa on off ya"; `js/subtitle.js` yang mendengarkan, `js/takarir.js` yang menyusun):
+  - Ucapan disimpan per file dengan waktu di filenya (`E.ucap`), jadi subtitle ikut sendiri saat videonya dipotong, dipindah, dibisukan, atau dipercepat, dan tidak pernah didengarkan dua kali. Tampilannya terpisah (`E.sub`, `nyala` = on/off). Dihapus, dimatikan, atau di-Batal pun ucapannya tetap ada. Yang sudah dibetulkan pengguna tidak ditimpa.
+  - Pendengar: Fish Audio Transcribe 2 Pro gratis. Tes asli 2 Januari 2027: bahasa Indonesia santai hampir tanpa salah, waktu per kata meleset 0,03 detik, tetap benar di atas musik, dan video tanpa orang bicara tidak dikarang jadi kalimat. Kalau penuh, Whisper ditawarkan dengan harganya; tidak pernah pindah sendiri.
+  - Lagu tidak didengarkan (liriknya bukan subtitle). Kalimat narator yang sudah tertulis tidak diulang, dan subtitle menyingkir dari tulisan lain di tempat yang sama (`kotakSub`).
+- **Gerak layer** (`js/geraklayer.js`), untuk teks, stiker, dan yang di atas video: `pola` (siap pakai, ikut pindah bersama bendanya), `jalur` (titik ke titik, tercatat sendiri saat bendanya dipindah di waktu lain), `hidup` (berulang), `putar` (miring). Mengubah letak, besar, atau miring selalu lewat `aturLayer()`, jangan langsung ke `x.x`.
+- **Hapus latar** (`js/hijau.js`): hanya latar polos satu warna cerah, di perangkat, tanpa AI. Warnanya dibaca dari pinggir gambar; tidak polos = dikatakan, bukan ditebak. Ada hitungan cadangan tanpa kartu grafis, hasilnya dijaga sama. Latar yang ramai belum bisa.
+- **Stiker** (`js/stiker.js`, `aset/stiker/`): 13, dirender sendiri (`st_*` di `aset/studio.py`, pakai `Q=1.6`). Jadi layer biasa; filenya disalin ke editan supaya ikut cadangan. Folder aset baru wajib ditambahkan di `android-app/scripts/salin-web.mjs`, kalau tidak hilang di APK.
+- **Yang dijaga kode karena tes AI gratis asli (2 Januari 2027, $0)**: modelnya menambah stiker, efek, dan judul yang tidak diminta, dan lupa menaruh video di atas. Sekarang yang BARU hanya dipakai kalau disebut (`bolehBaru`), kecuali pengguna menyerahkan gayanya ("bikin seru"); dan yang jelas disebut (video di atas video lain, hapus latar, gerak, stiker, subtitle) dijamin ada (`lengkapi`). Larangan hanya berlaku di potongan kalimatnya sendiri: "hapus latarnya, musiknya santai" tetap memasang musik. "Ambil bagian waktu aku bahas harga" dikerjakan dari ucapannya, tanpa melihat gambar.
+- Dijaga `tes/t55.js` (layar), `tes/t57.js` (Produser), `tes/t58.js` (subtitle, gerak, latar, stiker), dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
 
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
@@ -455,6 +464,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/lapor.js` | Lapor masalah: catatan kesalahan, keterangan perangkat, sensor, layarnya, dan kontak Jadiin |
 | `js/editan.js`, `js/filmedit.js`, `js/layaredit.js`, `js/garisedit.js`, `css/edit.css` | Edit video: data dan aturannya, mesin (baca file, lukis, suara, MP4), layar, garis waktu |
 | `js/chatedit.js`, `js/rancangedit.js`, `js/irama.js` | Produser yang mengedit: obrolannya, rancangan dan pemeriksaannya, ketukan lagu |
+| `js/subtitle.js`, `js/takarir.js`, `js/geraklayer.js`, `js/hijau.js`, `js/stiker.js` | Edit video: mendengarkan ucapan, menyusun subtitle, gerak layer, hapus latar polos, stiker |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |

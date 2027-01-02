@@ -11,6 +11,9 @@ import { kameraGambar, denganKamera } from './kamera.js';
 import { lukisFilter } from './filmiklan.js';
 import { lukisPotong, muatTeks, baris, HURUF } from './gayateks.js';
 import { buatId } from './simpan.js';
+import { layerKini } from './geraklayer.js';
+import { tanpaLatar } from './hijau.js';
+import { subKini } from './takarir.js';
 import { FPS, LONGGAR, diDalam, posisi, lamaEdit, lamaItem, mediaOf } from './editan.js';
 
 export const HZ = 48000, MAKS_FILE = 1.5e9;
@@ -104,6 +107,7 @@ function cuplikan(f, m, s) {
   const k = f.alat[`c${m.strip.w}`] ||= kanvas(m.strip.w, m.strip.h), i = jepit(Math.floor(s / (m.detik || 1) * m.strip.n), 0, m.strip.n - 1);
   k.getContext('2d').drawImage(g, i * m.strip.w, 0, m.strip.w, m.strip.h, 0, 0, k.width, k.height); return k;
 }
+export const gambarLayer = (f, x, t) => { const m = mediaOf(f.E, x); return m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); }; // untuk membaca warna latarnya
 const gambarnya = (f, x, m, s) => (m.jenis === 'foto' ? f.foto.get(m.id) : f.bingkai(x, m, s) || cuplikan(f, m, s));
 function lukisKlip(c, f, p, t, w, h) {
   const { k } = p, m = mediaOf(f.E, k), g = m && gambarnya(f, k, m, detikFile(k, m, p.mulai, Math.min(t, p.akhir - 0.02))); if (!g) return;
@@ -130,10 +134,11 @@ function lukisUtama(c, f, l, t, w, h) {
 // Kotak layer di atas video: { x, y, w, h } dalam titik layar. Dipakai juga untuk menyentuh dan menggesernya.
 export function kotakAtas(E, x, w, h) { const m = mediaOf(E, x), W = x.besar * w, H = x.sudut === 'lingkaran' ? W : W * (m?.h || 1) / (m?.w || 1); return { x: x.x * w - W / 2, y: x.y * h - H / 2, w: W, h: H }; }
 function lukisAtas(c, f, x, t, w, h) {
-  const m = mediaOf(f.E, x), g = m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); if (!g) return;
-  const k = kotakAtas(f.E, x, w, h), u = f.dijeda ? 1 : halus(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.3, x.lama / 3)), r = x.sudut === 'lingkaran' ? k.w / 2 : x.sudut === 'bulat' ? Math.min(k.w, k.h) * 0.09 : 0;
-  c.save(); c.globalAlpha = x.bening * (x.masuk === 'pudar' ? u : 1); if (x.masuk === 'geser') c.translate((1 - u) * (x.x < 0.5 ? -(k.x + k.w) : w - k.x), 0);
-  c.translate(k.x, k.y); if (r) { c.beginPath(); c.roundRect(0, 0, k.w, k.h, r); c.clip(); } else { c.beginPath(); c.rect(0, 0, k.w, k.h); c.clip(); }
+  const m = mediaOf(f.E, x); let g = m && gambarnya(f, x, m, detikFile(x, m, x.mulai, t)); if (!g) return; const y = layerKini(x, t);
+  const k = kotakAtas(f.E, y, w, h), u = f.dijeda ? 1 : halus(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.3, x.lama / 3)), r = x.sudut === 'lingkaran' ? k.w / 2 : x.sudut === 'bulat' ? Math.min(k.w, k.h) * 0.09 : 0;
+  if (x.hijau?.warna && f.polos !== x.id) g = tanpaLatar(f.alat, g, x.hijau, k.w);
+  c.save(); c.globalAlpha = jepit(y.bening) * (x.masuk === 'pudar' ? u : 1); if (x.masuk === 'geser') c.translate((1 - u) * (y.x < 0.5 ? -(k.x + k.w) : w - k.x), 0);
+  c.translate(k.x + k.w / 2, k.y + k.h / 2); if (y.putar) c.rotate(y.putar * Math.PI / 180); if (x.masuk === 'pop' && !f.dijeda) { const v = jepit(Math.min(t - x.mulai + 0.03, x.mulai + x.lama - t) / Math.min(0.34, x.lama / 3)) - 1, s = Math.max(0.01, 1 + 1.7 * v ** 3 + 0.7 * v ** 2); c.scale(s, s); } c.translate(-k.w / 2, -k.h / 2); if (r) { c.beginPath(); c.roundRect(0, 0, k.w, k.h, r); c.clip(); } else { c.beginPath(); c.rect(0, 0, k.w, k.h); c.clip(); }
   pasangGambar(c, g, k.w, k.h, TENANG); c.restore();
 }
 const hurufTeks = (x, w, h) => (w <= h ? w * 0.078 : h * 0.074) * x.besar, lebarTeks = (w, h) => w * (w <= h ? 0.88 : 0.8);
@@ -141,11 +146,20 @@ const hurufTeks = (x, w, h) => (w <= h ? w * 0.078 : h * 0.074) * x.besar, lebar
 function ukurTeks(c, x, w, h) { const kata = pecahKata(x.isi), maks = lebarTeks(w, h); let px = hurufTeks(x, w, h); c.font = HURUF(px); px *= Math.min(1, maks / Math.max(1, ...kata.map((k) => c.measureText(k).width))); c.font = HURUF(px); return { kata, px, maks }; }
 let pengukur = null;
 export function kotakTeks(x, w, h) { const c = pengukur ||= kanvas(4, 4).getContext('2d'); if (!x.isi.trim()) return { x: x.x * w - 40, y: x.y * h - 20, w: 80, h: 40 }; const { kata, px, maks } = ukurTeks(c, x, w, h), l = x.gaya === 'satu' ? [{ lebar: Math.min(maks, px * 6) }] : baris(c, kata, maks), W = Math.max(...l.map((r) => r.lebar)) + px * 0.7, H = l.length * px * 1.34 + px * 0.4; return { x: x.x * w - W / 2, y: x.y * h - H / 2 - (x.gaya === 'satu' ? 0 : px * 0.34), w: W, h: H }; } // garis bawah hurufnya ada di titik tengah, jadi kotaknya sedikit naik
-function lukisTeks(c, x, t, w, h) {
-  if (!x.isi.trim()) return;
+function lukisTeks(c, asal, t, w, h) {
+  if (!asal.isi.trim()) return; const x = layerKini(asal, t);
   const { kata, px, maks } = ukurTeks(c, x, w, h), akhir = x.mulai + x.lama; let l;
   if (x.waktu?.length === kata.length) l = kata.map((teks, i) => ({ teks, dari: x.mulai + x.waktu[i][0], sampai: x.mulai + x.waktu[i][1] })); else if (x.kata || x.gaya === 'satu') l = jadwalKata(x.isi, null, { dari: x.mulai + 0.05, sampai: x.mulai + Math.max(0.3, x.lama * 0.94) }); else { l = kata.map((teks) => ({ teks, dari: x.mulai, sampai: akhir })); l.semua = true; }
-  c.save(); c.globalAlpha = halus((akhir - t) / Math.min(0.18, x.lama / 4)); lukisPotong(c, { gayaTeks: x.gaya, warnaTeks: x.warna }, l, t, x.x * w, x.y * h, px, maks); c.restore();
+  const naik = x.gaya === 'satu' ? 0 : px * 0.34; c.save(); c.globalAlpha = halus((akhir - t) / Math.min(0.18, x.lama / 4)) * jepit(x.bening); c.translate(x.x * w, x.y * h - naik); if (x.putar) c.rotate(x.putar * Math.PI / 180); lukisPotong(c, { gayaTeks: x.gaya, warnaTeks: x.warna }, l, t, 0, naik, px, maks); c.restore();
+}
+// Subtitle otomatis. Kalau di waktu yang sama ada tulisan lain di tempatnya, ia pindah ke tempat kosong terdekat, supaya tidak pernah bertumpuk.
+const potongSub = (E, t) => { const l = subKini(E); let a = 0, z = l.length - 1, n = -1; while (a <= z) { const i = a + z >> 1; if (l[i].dari <= t + 0.03) { n = i; a = i + 1; } else z = i - 1; } return n >= 0 && t < l[n].sampai ? l[n] : null; };
+export function kotakSub(E, t, w, h) {
+  const p = E.sub && potongSub(E, t); if (!p) return null; const isi = p.kata.map((k) => k.teks).join(' '), x = { ...E.sub, isi }, k = kotakTeks(x, w, h), lain = E.teks.filter((y) => y.mulai < p.sampai && y.mulai + y.lama > p.dari && y.isi.trim()).map((y) => kotakTeks(layerKini(y, Math.min(Math.max(p.dari, y.mulai), y.mulai + y.lama)), w, h)), beda = k.y - E.sub.y * h;
+  const bebas = (y) => { const a = y * h + beda; return a > h * 0.03 && a + k.h < h * 0.985 && !lain.some((q) => a < q.y + q.h + h * 0.008 && a + k.h + h * 0.008 > q.y); }; let y = E.sub.y; if (!bebas(y)) y = [0.04, -0.04, 0.08, -0.08, 0.12, -0.12, 0.17, -0.17, 0.23, -0.23, 0.3, -0.3].map((d) => E.sub.y + d).find(bebas) ?? y; return { ...k, y: y * h + beda, letak: y, p };
+}
+function lukisSub(c, f, t, w, h) {
+  const { E } = f, k = E.sub?.nyala && kotakSub(E, t, w, h); if (!k) return; const s = E.sub, { p } = k, { px, maks } = ukurTeks(c, { ...s, isi: p.kata.map((y) => y.teks).join(' ') }, w, h), l = p.kata.map((y) => ({ ...y })); if (!s.kata && s.gaya !== 'satu') l.semua = true; lukisPotong(c, { gayaTeks: s.gaya, warnaTeks: s.warna }, l, t, s.x * w, k.letak * h, px, maks);
 }
 export const tampak = (x, t) => diDalam(t, x.mulai, x.mulai + x.lama);
 export function lukisEdit(c, f, t, w, h) {
@@ -154,7 +168,7 @@ export function lukisEdit(c, f, t, w, h) {
   ef.reduce((isi, [, x]) => () => denganGerak(c, x, 1, t, w, h, isi), () => lukisUtama(c, f, l, t, w, h))();
   E.atas.forEach((x) => { if (tampak(x, t)) lukisAtas(c, f, x, t, w, h); });
   for (const [x, y] of ef) lukisEfek(c, y, 1, t, w, h, KAGET.includes(x.efek) || f.dijeda ? 1 : Math.max(0.02, halus(Math.min(t - x.mulai + 0.05, x.mulai + x.lama - t) / Math.min(0.5, x.lama / 3))));
-  E.teks.forEach((x) => { if (tampak(x, t)) lukisTeks(c, x, t, w, h); });
+  E.teks.forEach((x) => { if (tampak(x, t)) lukisTeks(c, x, t, w, h); }); lukisSub(c, f, t, w, h);
 }
 
 // Satu lembar berisi beberapa cuplikan bernomor dari satu file, untuk ditunjukkan ke AI kalau pengguna mengizinkan: { data: 'data:image/jpeg;base64,...', detik: [waktu tiap cuplikan] }.

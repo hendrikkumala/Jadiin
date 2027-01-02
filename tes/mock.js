@@ -60,6 +60,9 @@ exports.mulai=async({lipatan,halaman,awal,...opt}={})=>{const b=halaman?{close()
   if(o.pathname=='/account/balance')return m.polMati?J({error:{message:'x'}},401):J({balance:5,...(m.tanpaSaldo?{}:{accountBalance:{total:.14,tier:.141,paid:0,...(m.pol||{})}})});
   if(/badkey/.test(key))return J({error:{message:'API key not valid'}},o.host.startsWith('gen')||o.host.includes('google')?400:401);
   if(o.host=='gen.pollinations.ai'&&o.pathname=='/models')return r.fulfill({headers:{...H,'content-type':'application/json'},body:pol});
+  // Subtitle otomatis (js/subtitle.js): m.ucapan(no, js) = [[kata, mulai, habis], ...] yang didengar; m.salahDengar(no, js) = [status, pesan]. Bawaannya dua kalimat.
+  if(/output_modalities=transcription/.test(u))return J({data:[...(m.tanpaGratis?[]:[{id:'fish-audio/transcribe-2-pro:free',pricing:{prompt:'0'}}]),{id:'openai/whisper-large-v3-turbo',pricing:{prompt:'0.00000333'}}]});
+  if(o.pathname=='/api/v1/audio/transcriptions'){const js=q.postDataJSON(),no=(m.telinga=m.telinga||[]).push({model:js.model,besar:js.input_audio.data.length,js:Object.keys(js)});await new Promise(x=>setTimeout(x,m.lama||60));const st=m.salahDengar&&m.salahDengar(no,js);if(st)return J({error:{message:st[1],code:st[0]}},st[0]);const w=m.ucapan?m.ucapan(no,js):[['Halo',.2,.5],['semuanya!',.5,1],['Anginnya',1.3,1.8],['<img',1.8,2],['kencang',2,2.6]];return J({text:'<|speaker:0|> '+(w.length?w.map(x=>x[0]).join(' ').replace(/[^.!?]$/,'$&.'):'[music]'),usage:{cost:js.model.endsWith(':free')?0:.0002},words:w.map(([word,start,end])=>({word:word.replace(/[.,!?]/g,''),start,end}))})}
   if(o.pathname=='/api/v1/audio/speech/models')return J(JSON.parse(fs.readFileSync(exports.D+'/sp.json','utf8')));
   if(/output_modalities=speech/.test(u))return J(JSON.parse(fs.readFileSync(exports.D+'/au.json','utf8')));
   if(o.pathname=='/api/v1/generation')return J({data:{total_cost:0.002}});

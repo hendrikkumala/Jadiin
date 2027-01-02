@@ -644,7 +644,60 @@ def sampah(m):
     for i in range(20): t = i * math.pi / 10; o.append(box(m['dark'], (.05, .08, 1.6), (.915 * math.cos(t), .915 * math.sin(t), -.26), (0, 5.3, math.degrees(t)), .02))
     o.append(group([lathe(m['steel'], [(0, 0), (1.1, 0), (1.14, .04), (1.12, .12), (.6, .27), (0, .31)], n=128), pipe(m['orange'], [(-.34, 0, .24), (-.3, 0, .5), (-.18, 0, .6), (.18, 0, .6), (.3, 0, .5), (.34, 0, .24)], .075)], (.08, 0, .95), (0, 10, 0)))
     group(o, (0, 0, -.02)); return (0, -8, 2.6), 3.7
-ICON = dict(gunting=gunting, laju=laju, pelantang=pelantang, lensa=lensa, sambungan=sambungan, salinan=salinan, sampah=sampah, amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
+def takarir(m):
+    # Layar dengan dua baris tulisan di bawahnya.
+    langit = mat('langitt', (.1, .2, .32), .4, emit=.3); o = [box(m['black'], (2.9, .2, 2.05), bevel=.09), box(langit, (2.62, .03, 1.77), (0, -.11, 0), bevel=.02), ell(m['glow'], (.24, .03, .24), (.72, -.13, .42))]
+    o += [box(m['orange'], (1.0, .1, .23), (-.6, -.15, -.28), bevel=.05), box(m['white'], (.95, .1, .23), (.52, -.15, -.28), bevel=.05), box(m['white'], (1.5, .1, .23), (0, -.15, -.62), bevel=.05)]
+    group(o, (0, 0, 0), (0, 0, 16)); return (0, -8, 1.8), 3.6
+def stiker(m):
+    # Stiker bundar bergambar bintang, ujungnya terkelupas.
+    kertas = mat('kertas', (.9, .89, .85), .6); o = [cyl(kertas, 1.32, .07, (0, 0, 0), (90, 0, 0), .02, 128), cyl(m['orange'], 1.16, .05, (0, -.05, 0), (90, 0, 0), .015, 128)]
+    o.append(keping(m['white'], [((.72 if i % 2 == 0 else .32) * math.sin(i * math.pi / 5), (.72 if i % 2 == 0 else .32) * math.cos(i * math.pi / 5)) for i in range(10)], .09, (0, -.1, .02), bevel=.03))
+    v = [(.62, -.02, -1.17), (1.17, -.02, -.62), (.5, -.62, -.5)]; me = D.meshes.new('k'); me.from_pydata(v, [], [(0, 1, 2)]); t = put(me, kertas, False); s = t.modifiers.new('s', 'SOLIDIFY'); s.thickness = .05
+    o.append(t); group(o, (0, 0, 0), (0, 0, 14)); return (0, -8, 1.2), 3.3
+def jejak(m):
+    # Jalur putus-putus dari satu titik ke titik lain.
+    def permata(w, x, z, r): return keping(w, [(0, r), (r, 0), (0, -r), (-r, 0)], .34, (x, -.1, z), bevel=.06)
+    p = [(-1.2 + 2.4 * u, 0, -.85 + 1.7 * u + .62 * math.sin(u * math.pi * 2)) for u in [i / 200 for i in range(201)]]; o = []
+    for i in range(7): a = 22 + i * 24; o.append(pipe(m['steel'], p[a:a + 13], .075))
+    o += [permata(m['white'], p[0][0], p[0][2], .42), permata(m['orange'], p[-1][0], p[-1][2], .55)]; group(o, (0, 0, 0), (0, 0, 14)); return (0, -8, 1.4), 3.7
+def latar(m):
+    # Layar hijau berkaki tiga dengan pemeran kayu di depannya.
+    hijau = mat('layarh', (.04, .5, .13), .7, bump=.05, scale=8); o = [box(hijau, (2.5, .05, 1.9), (0, .45, .35), bevel=.01), pipe(m['steel'], [(-1.3, .45, 1.35), (1.3, .45, 1.35)], .06), box(hijau, (2.5, 1.1, .05), (0, -.08, -.62), bevel=.01)]
+    for x in (-1.3, 1.3): o += [pipe(m['dark'], [(x, .5, 1.36), (x, .5, -1.15)], .05), pipe(m['dark'], [(x, .5, -.8), (x - .28, .3, -1.2)], .04), pipe(m['dark'], [(x, .5, -.8), (x + .28, .3, -1.2)], .04)]
+    o += [lathe(m['orange'], [(0, -.58), (.36, -.58), (.4, -.5), (.27, .18), (.14, .3), (0, .32)], (0, -.15, 0)), ell(m['wood'], (.25, .25, .28), (0, -.15, .55))]; group(o, (0, 0, .05), (0, 0, 16)); return (0, -8, 2.2), 3.9
+
+# ---------- Stiker ----------
+def permen(n, w, coat=.8, emit=0): return mat('st' + n, w, .28, coat=coat, emit=emit)
+def huruf3d(mm, teks, besar, tebal=.16, loc=(0, 0, 0)):
+    c = D.curves.new('h', 'FONT'); c.body = teks; c.size = besar; c.extrude = tebal; c.bevel_depth = .05; c.bevel_resolution = 4; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.offset = .035
+    o = D.objects.new('h', c); bpy.context.collection.objects.link(o); c.materials.append(mm); o.location = loc; o.rotation_euler = (math.radians(90), 0, 0); return o
+def bentukhati(r): return [(r * .0605 * 16 * math.sin(t) ** 3, r * .0605 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in [2 * math.pi * i / 72 for i in range(72)]]
+def st_hati(m): group([keping(permen('h', (.85, .03, .07)), bentukhati(1.35), .62, (0, 0, .05), bevel=.2)], (0, 0, 0), (0, -8, 20)); return (0, -8, 1.2), 3.3
+def st_panah(m):
+    o = [keping(permen('p', (1, .2, .02)), [(-1.45, .36), (.2, .36), (.2, .95), (1.5, 0), (.2, -.95), (.2, -.36), (-1.45, -.36)], .5, bevel=.12)]; group(o, (0, 0, 0), (0, 0, 14)); return (0, -8, 1.2), 3.5
+def st_centang(m): group([cyl(permen('c', (.03, .5, .14)), 1.3, .4, (0, .1, 0), (90, 0, 0), .12, 128), keping(permen('cp', (.92, .92, .9)), [(-.78, .02), (-.5, .3), (-.16, -.06), (.52, .66), (.8, .38), (-.16, -.64)], .3, (0, -.2, 0), bevel=.07)], (0, 0, 0), (0, 0, 16)); return (0, -8, 1.2), 3.1
+def st_silang(m): group([cyl(permen('s', (.8, .03, .03)), 1.3, .4, (0, .1, 0), (90, 0, 0), .12, 128)] + [box(permen('sp%d' % r, (.92, .92, .9)), (1.5, .3, .36), (0, -.2, 0), (0, r, 0), .07) for r in (45, -45)], (0, 0, 0), (0, 0, 16)); return (0, -8, 1.2), 3.1
+def st_seru(m): w = permen('e', (1, .55, .02)); group([lathe(w, [(0, -.35), (.24, -.35), (.3, -.28), (.47, 1.1), (.42, 1.3), (.2, 1.4), (0, 1.42)], (0, 0, .1)), ell(w, (.34, .34, .34), (0, 0, -.85))], (0, 0, 0), (0, 12, 0)); return (0, -8, 1.2), 3.3
+def st_tanya(m): group([huruf3d(permen('t', (.04, .28, .8)), '?', 3.4, .26)], (0, 0, 0), (0, 8, 14)); return (0, -8, 1.2), 3.3
+def st_petir(m): group([keping(permen('k', (1, .62, .02)), [(.35, 1.5), (-.85, -.2), (-.1, -.2), (-.42, -1.5), (.95, .35), (.14, .35), (.75, 1.5)], .5, bevel=.1)], (0, 0, 0), (0, 4, 16)); return (0, -8, 1.2), 3.5
+def st_api(m):
+    def lidah(r): return [(r * x, r * z) for x, z in [(0, 1.5), (.22, 1.1), (.5, .78), (.62, .4), (.78, .62), (.98, .1), (.95, -.42), (.7, -.85), (.3, -1.08), (0, -1.13), (-.3, -1.08), (-.72, -.85), (-.97, -.4), (-.93, .1), (-.66, .5), (-.5, .2), (-.3, .62), (-.2, 1.08)]]
+    group([keping(permen('a1', (.9, .09, .01)), lidah(1.05), .5, bevel=.12), keping(permen('a2', (1, .36, .01)), lidah(.7), .34, (0, -.2, -.28), bevel=.09), keping(permen('a3', (1, .75, .12), emit=.5), lidah(.38), .24, (0, -.36, -.55), bevel=.06)], (0, 0, -.12), (0, 0, 14)); return (0, -8, 1.2), 3.3
+def st_mahkota(m):
+    emas = mat('emasm', (1, .58, .12), .2, 1, coat=.4); o = [lathe(emas, [(.98, -.75), (1.08, -.75), (1.1, -.42), (1.0, -.42), (.98, -.75)], n=96)]
+    for i in range(7): t = 2 * math.pi * i / 7 - .35; x, y = 1.04 * math.cos(t), 1.04 * math.sin(t); o += [lathe(emas, [(0, 1.0), (.02, 1.0), (.4, 0), (.38, -.05), (0, -.05)], (x * .98, y * .98, -.45), n=4), ell(permen('m%d' % i, [(.8, .03, .05), (.04, .3, .8), (.03, .5, .15)][i % 3]), (.13, .13, .13), (x * 1.03, y * 1.03, -.58)), ell(emas, (.13, .13, .13), (x * .98, y * .98, .6))]
+    group(o, (0, 0, .05), (14, 0, 12)); return (0, -8, 2.0), 3.2
+def st_obrolan(m):
+    p = permen('o', (.93, .92, .89)); sudut = [(math.copysign(1.05, cx) + .32 * math.cos(a), math.copysign(.55, cz) + .32 * math.sin(a) + .25) for cx, cz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for a in [math.radians(a0 + i * 15) for i in range(7)]]
+    n = len(sudut) * 3 // 4; badan = sudut[:n] + [(-.75, -.62), (-.95, -1.2), (-.25, -.62)] + sudut[n:]; group([keping(p, badan, .42, bevel=.1)] + [ell(permen('ob%d' % i, (1, .2, .02)), (.17, .12, .17), (-.5 + .5 * i, -.24, .25)) for i in range(3)], (0, 0, .1), (0, 0, 16)); return (0, -8, 1.2), 3.4
+def letusan(n, R, r): return [((R if i % 2 == 0 else r) * math.sin(i * math.pi / n), (R if i % 2 == 0 else r) * math.cos(i * math.pi / n)) for i in range(2 * n)]
+def st_persen(m): group([keping(permen('d', (.85, .04, .06)), letusan(14, 1.5, 1.27), .42, bevel=.07), huruf3d(permen('dp', (.94, .93, .9)), '%', 1.75, .1, (0, -.24, 0))], (0, 0, 0), (0, -8, 14)); return (0, -8, 1.2), 3.4
+def st_baru(m): group([keping(permen('b', (1, .6, .02)), letusan(12, 1.55, 1.2), .42, bevel=.07), huruf3d(permen('bp', (.1, .03, .01)), 'BARU', .82, .08, (0, -.24, 0))], (0, 0, 0), (0, 10, 14)); return (0, -8, 1.2), 3.5
+def st_sorot(m):
+    w = permen('r', (.85, .03, .03)); pts = [(1.35 * math.cos(t) * (1 + .035 * math.sin(3 * t)), -.02 * t, .98 * math.sin(t) * (1 + .03 * math.cos(2 * t)) + .03 * t) for t in [math.radians(70 + i * 3) for i in range(132)]]; group([pipe(w, pts, .1)], (0, 0, -.1)); return (0, -8, .6), 3.3
+STIKER = ['hati', 'panah', 'centang', 'silang', 'seru', 'tanya', 'petir', 'api', 'mahkota', 'obrolan', 'persen', 'baru', 'sorot']
+ICON = dict({'stiker-' + n: globals()['st_' + n] for n in STIKER}, takarir=takarir, stiker=stiker, jejak=jejak, latar=latar, gunting=gunting, laju=laju, pelantang=pelantang, lensa=lensa, sambungan=sambungan, salinan=salinan, sampah=sampah, amplop=amplop, pedang=pedang, bintang=bintang, lampion=lampion, pohon=pohon, pensil=pensil, timbangan=timbangan, piala=piala, papan=papan, botol=botol, tetesan=tetesan, cangkir=cangkir, daun=daun, putar=putar, tongkat=tongkat, lentera=lentera, kado=kado, kalender=kalender, bingkai=bingkai, huruf=huruf, piringan=piringan, percik=percik, bentuk=bentuk, lokasi=lokasi, baju=baju, benda=benda, cincin=cincin, rambu=rambu, buku=buku, lup=lup, kamera=kamera, mik=mik, klaper=klaper, lampu=lampu, naskah=naskah, manekin=manekin, rol=rol, megafon=megafon); FILM = dict(f1=f1, f2=f2, f3=f3, f4=f4, f5=f5, f6=f6)
 def render(name):
     random.seed(3); bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; w = D.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; icon = name in ICON
     cam = D.cameras.new('c'); co = D.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_end = 500; sc.cycles.sample_clamp_indirect = 4

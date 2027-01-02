@@ -1,17 +1,22 @@
 // Chat Produser di dalam Edit video (bagian 2, permintaan pemilik 2 Januari 2027: "minta produser ai yang kerjain edit").
 // AI hanya mengusulkan rancangan (js/rancangedit.js). Tidak ada yang berubah sebelum pengguna mengetuk "Pakai ini", dan satu ketukan mengembalikan semuanya.
 // Isi video tidak pernah dilihat AI tanpa izin: cuplikan gambar dikirim hanya setelah pengguna mengetuk "Boleh, lihat", dan hasilnya disimpan sebagai keterangan (media.isi) supaya tidak dikirim lagi.
-//   h = { E, f: perkakas, kini(): detik, isi(): isi editan yang tersimpan, penuh(): sama, bersama namanya, sibuk(), coba(r | null), sedang(): rancangan yang sedang dilihat, pakai(r, o): Promise<pesan>, kembalikan(sidik), beri(teks, salah), berubah() } dari js/layaredit.js.
+// Suaranya juga begitu: didengarkan hanya setelah "Boleh, dengarkan", lalu kalimatnya disimpan di E.ucap (js/takarir.js).
+//   h = { E, f: perkakas, kini(): detik, isi(): isi editan yang tersimpan, penuh(): sama, bersama namanya, sibuk(), coba(r | null), sedang(): rancangan yang sedang dilihat, dengar({ signal, kabar, p }): biaya, pakai(r, o): Promise<pesan>, kembalikan(sidik), beri(teks, salah), berubah() } dari js/layaredit.js.
 import { obrolan, tim } from './simpan.js';
 import { tanya, modelPeran } from './otak.js';
 import { bisaLihat, bertanya, TIDAK_LIHAT } from './pemeriksa.js';
 import { PROV, KATEGORI, tersambung, uang } from './provider.js';
 import { bukaTugas } from './tim.js';
 import { otomatis, mesin } from './narator.js';
-import { lembarCuplikan } from './filmedit.js';
+import { lembarCuplikan, gambarLayer } from './filmedit.js';
+import { belumDidengar } from './takarir.js';
+import { bisaDengar, pendengar, biayaDengar } from './subtitle.js';
+import { warnaLatar } from './hijau.js';
+import { ambilStiker } from './stiker.js';
 import { ketukanEdit } from './irama.js';
 import { foto, pulih, simpanEdit, lamaUtama, lamaEdit } from './editan.js';
-import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, jam } from './rancangedit.js';
+import { SKEMA_EDIT, aturanEdit, dataEdit, susunRancangan, bedakan, adaPerubahan, ringkasGaris, tebakEdit, pasIrama, perluIsi, mauSubtitle, stikerDiminta, jam } from './rancangedit.js';
 import { urlFoto } from './foto.js';
 import { el, alat, tombol, tumbuh } from './ui.js';
 
@@ -46,7 +51,7 @@ export function chatEdit(h) {
 
   // ---------- Menampilkan ----------
   function garisKecil(g) {
-    return el('div', { class: 'garismini', 'aria-hidden': 'true' }, ['efek', 'teks', 'atas', 'utama', 'suara', 'lagu'].filter((j) => g.some((x) => x.j === j)).map((j) => el('div', { class: `baris-${j}` }, g.filter((x) => x.j === j).slice(0, 120).map((x) => { const i = el('i'); i.style.left = `${x.dari}%`; i.style.width = `max(3px, calc(${x.lebar}% - 1px))`; const m = j === 'utama' && E.media.find((y) => y.id === x.media); if (m?.strip) urlFoto(m.strip.id).then((u) => { if (u) { i.style.backgroundImage = `url("${u}")`; i.style.backgroundSize = 'auto 100%'; } }); return i; }))));
+    return el('div', { class: 'garismini', 'aria-hidden': 'true' }, ['efek', 'teks', 'sub', 'atas', 'utama', 'suara', 'lagu'].filter((j) => g.some((x) => x.j === j)).map((j) => el('div', { class: `baris-${j}` }, g.filter((x) => x.j === j).slice(0, 120).map((x) => { const i = el('i'); i.style.left = `${x.dari}%`; i.style.width = `max(3px, calc(${x.lebar}% - 1px))`; const m = j === 'utama' && E.media.find((y) => y.id === x.media); if (m?.strip) urlFoto(m.strip.id).then((u) => { if (u) { i.style.backgroundImage = `url("${u}")`; i.style.backgroundSize = 'auto 100%'; } }); return i; }))));
   }
   function kartu(x) {
     const c = x.kartu, aktif = menunggu() === x, mencoba = !!x.r && h.sedang() === x.r, sibuk = !!kerja || h.sibuk(), j = jejak.get(x.id), kini = j && sidik(h.isi());
@@ -55,12 +60,12 @@ export function chatEdit(h) {
         : aktif ? el('div', { class: 'aksi' }, tombol(mencoba ? 'Tutup pratinjau' : 'Lihat dulu', () => h.coba(mencoba ? null : x.r), 'biasa', { disabled: sibuk }), tombol('Pakai ini', () => pakai(), mencoba ? 'biasa' : 'utama', { id: 'ek-pakai', disabled: sibuk }), tombol('Buang', () => { h.coba(null); x.batal = true; simpan(); tampil(); }, 'tautan', { disabled: sibuk }))
           : x === terakhir() ? el('div', { class: 'aksi' }, el('span', { class: 'petunjuk' }, x.batal ? 'Tidak dipakai.' : 'Editannya sudah berubah sejak rancangan ini.'), tombol('Rancang ulang', () => kirim(x.q), 'biasa', { disabled: sibuk })) : null);
   }
-  const izin = (x) => el('div', { class: 'kartuedit' }, el('h3', {}, 'Boleh kulihat isi videonya?'), el('p', {}, x.izin.ket), x === chat.at(-1) && !kerja ? el('div', { class: 'aksi' }, tombol('Jangan', () => { x.izin.jawab = 'tidak'; tambah({ dari: 'kamu', teks: 'Jangan dilihat' }); pikir(x.q, { buta: true }); }), tombol('Boleh, lihat', () => { x.izin.jawab = 'ya'; tambah({ dari: 'kamu', teks: 'Boleh, lihat' }); pikir(x.q, { lihat: x.izin.media }); }, 'utama', { id: 'ek-izin' })) : null);
-  const pesan = (x) => el('div', { class: x.dari }, el('p', { class: x.salah ? 'salah' : undefined }, x.teks), x.biaya ? el('small', { class: 'biayaku' }, `Biaya ${uang(x.biaya)}`) : null, x.kartu ? kartu(x) : null, x.izin ? izin(x) : null, x.tim || x.lagi && x === chat.at(-1) ? el('div', { class: 'aksi' }, x.lagi && x === chat.at(-1) && !kerja ? [tombol('Coba lagi', () => pikir(x.q, { buta: x.lagi === 'buta', lihat: x.media || null })), x.lagi === 'lihat' ? tombol('Kerjakan tanpa melihat', () => pikir(x.q, { buta: true })) : null] : null, x.tim ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas('produser') }, 'Buka Tim & provider') : null) : null);
+  const izin = (x) => el('div', { class: 'kartuedit' }, el('h3', {}, x.izin.dengar ? 'Boleh kudengarkan suaranya?' : 'Boleh kulihat isi videonya?'), el('p', {}, x.izin.ket), x === chat.at(-1) && !kerja && x.izin.dengar ? el('div', { class: 'aksi' }, tombol('Jangan', () => { tambah({ dari: 'kamu', teks: 'Jangan didengarkan' }); lanjut(x.q, true); }), tombol('Boleh, dengarkan', () => { tambah({ dari: 'kamu', teks: 'Boleh, dengarkan' }); dengarDulu(x.q); }, 'utama', { id: 'ek-izin' })) : x === chat.at(-1) && !kerja ? el('div', { class: 'aksi' }, tombol('Jangan', () => { x.izin.jawab = 'tidak'; tambah({ dari: 'kamu', teks: 'Jangan dilihat' }); pikir(x.q, { buta: true }); }), tombol('Boleh, lihat', () => { x.izin.jawab = 'ya'; tambah({ dari: 'kamu', teks: 'Boleh, lihat' }); pikir(x.q, { lihat: x.izin.media }); }, 'utama', { id: 'ek-izin' })) : null);
+  const pesan = (x) => el('div', { class: x.dari }, el('p', { class: x.salah ? 'salah' : undefined }, x.teks), x.biaya ? el('small', { class: 'biayaku' }, `Biaya ${uang(x.biaya)}`) : null, x.kartu ? kartu(x) : null, x.izin ? izin(x) : null, x.tim || x.lagi && x === chat.at(-1) ? el('div', { class: 'aksi' }, x.lagi && x === chat.at(-1) && !kerja ? [tombol('Coba lagi', () => (x.lagi === 'dengar' ? dengarDulu(x.q) : pikir(x.q, { buta: x.lagi === 'buta', lihat: x.media || null }))), x.lagi === 'lihat' ? tombol('Kerjakan tanpa melihat', () => pikir(x.q, { buta: true })) : null] : null, x.tim ? el('a', { class: 'biasa', href: '#/tim', onclick: () => bukaTugas('produser') }, 'Buka Tim & provider') : null) : null);
   function tampil(turun = false) {
     if (!hidup) return; const m = modelPeran('produser');
     daftar.replaceChildren(...(chat.length ? chat.map(pesan) : [el('div', { class: 'sapaku' }, alat('megafon'), el('p', {}, 'Tulis maunya, aku yang menyusun. Videomu tidak berubah sampai kamu setuju.'))]), ...(kerja ? [el('div', { class: 'produser' }, el('p', { role: 'status' }, kerja.teks), el('i', { class: 'jalan', 'aria-hidden': 'true' }))] : []));
-    const l = []; if (lamaUtama(E) > 40) l.push('Jadi 30 detik'); if (!E.lagu.length) l.push('Musik hangat'); else if (E.utama.length > 1) l.push('Ikuti irama lagunya'); if (E.utama.length > 1 && E.utama.length < 6 && lamaUtama(E) > 15) l.push('Pecah jadi 12 potongan'); if (E.utama.length > 1 && E.utama.slice(1).some((k) => !k.sambung)) l.push('Sambungan memudar');
+    const l = []; if (!E.sub && (E.ucap ? Object.values(E.ucap).some((u) => u.kata.length) : belumDidengar(E).length)) l.push('Kasih subtitle'); if (lamaUtama(E) > 40) l.push('Jadi 30 detik'); if (!E.lagu.length) l.push('Musik hangat'); else if (E.utama.length > 1) l.push('Ikuti irama lagunya'); if (E.utama.length > 1 && E.utama.length < 6 && lamaUtama(E) > 15) l.push('Pecah jadi 12 potongan'); if (E.utama.length > 1 && E.utama.slice(1).some((k) => !k.sambung)) l.push('Sambungan memudar');
     const jawab = kerja || menunggu() && chat.at(-1)?.kartu || chat.at(-1)?.izin; cepat.replaceChildren(...(jawab ? [] : l.map((q) => tombol(q, () => kirim(q))))); cepat.hidden = !cepat.children.length; kaki.hidden = !!jawab; kirimT.textContent = kerja ? 'Berhenti' : 'Kirim';
     kaki.replaceChildren(...(siap() ? [`Tombol di atas gratis. Permintaan bebas memakai ${m.nama}, `, el('b', { class: `k${m.kat}` }, KATEGORI[m.kat][0].toLowerCase()), tim().pilih.produser.prov !== 'jadiin' && m.harga && m.kat ? ` (${m.harga}). ` : '. '] : ['Tombol di atas gratis, tanpa AI. Untuk permintaan bebas, sambungkan AI dulu. ']), el('a', { href: '#/tim', onclick: () => bukaTugas('produser') }, siap() ? 'Ganti' : 'Sambungkan'));
     h.berubah(); if (turun) gulung();
@@ -74,6 +79,8 @@ export function chatEdit(h) {
   const bahan = () => { const x = chat.findLast(berlaku), W = { ...E }; pulih(W, x ? x.r.baru : h.penuh()); return { W, narator: x?.r.narator || [], lanjutan: !!x }; };
   async function rampung(W, out, q, biaya = 0) {
     const a = { ...out, q, dasar: sidik(h.isi()) };
+    // Warna latar yang mau dihapus dibaca dari gambarnya. Bukan satu warna polos = dikatakan, bukan dikerjakan asal.
+    { const Z = { ...W }; pulih(Z, out.baru); const l = Z.atas.filter((x) => x.hijau && !x.hijau.warna); if (l.length) { await h.f.muat(); a.tolak = [...a.tolak]; for (const x of l) { const g = gambarLayer(h.f, x, x.mulai + Math.min(0.5, x.lama / 2)), w = g && warnaLatar(g); if (w) x.hijau.warna = w; else { delete x.hijau; a.tolak.push(`Latar ${E.media.find((m) => m.id === x.media)?.nama || 'videonya'} bukan satu warna polos, jadi belum bisa dihapus.`); } } a.baru = out.baru = foto(Z); } }
     if (out.irama) { const Z = { ...W }; pulih(Z, out.baru); const k = await ketukanEdit(h.f, Z).catch(() => ({ kenapa: 'Lagunya belum bisa dibaca, jadi potongannya tidak kutempelkan ke ketukan.' })); if (k.kenapa) a.tolak = [...a.tolak, k.kenapa]; else { a.pas = Z.utama.length > 1 ? pasIrama(Z, k, out.target || lamaUtama(Z)) : 0; a.ketuk = k.lama; a.baru = foto(Z); if (a.pas && lamaUtama(Z) / Z.utama.length > 7) out.jawaban = `${out.jawaban || 'Pergantiannya kutempelkan ke ketukan.'} Supaya iramanya lebih terasa, minta "pecah jadi 12 potongan".`; if (!a.pas) a.tolak = [...a.tolak, 'Videonya belum punya pergantian yang bisa ditempelkan ke ketukan.']; } }
     if (!hidup) return; const isiBaru = bedakan(E, a); selesai();
     // Pertanyaan biasa dijawab saja; rancangan yang masih menunggu tetap di tempatnya.
@@ -92,10 +99,10 @@ DATA EDITAN (dihitung app, selalu benar)
 <<<${dataEdit(W, h.kini())}${narator.length ? `\n\nNARATOR YANG AKAN DIBUAT\n${narator.map((x) => `detik ${x.mulai}: "${x.teks}"`).join('\n')}` : ''}>>>${lanjutan ? '\nData di atas adalah hasil rancanganmu yang terakhir, yang BELUM dipakai pengguna. Permintaannya sekarang mengoreksi atau menambah rancangan itu.' : ''}
 
 ATURAN
-${aturanEdit(bisaNarator)}${buta ? '\n- Pengguna TIDAK mengizinkan isi videonya dilihat. "perlu_lihat" selalu false. Kerjakan yang bisa dari nama file dan panjangnya, lalu katakan terus terang apa yang kamu tebak.' : jelas ? '\n- Nama filenya sudah cukup jelas untuk permintaan ini. "perlu_lihat" selalu false; susun rancangannya sekarang.' : lihat || !belumDilihat(E).length ? '\n- Isi videonya sudah dilihat dan tertulis di DATA. "perlu_lihat" selalu false. Kalau yang dicari tidak ada di keterangannya, katakan.' : ''}
+${aturanEdit(bisaNarator, q)}${buta ? '\n- Pengguna TIDAK mengizinkan isi videonya dilihat. "perlu_lihat" selalu false. Kerjakan yang bisa dari nama file dan panjangnya, lalu katakan terus terang apa yang kamu tebak.' : jelas ? '\n- Nama filenya sudah cukup jelas untuk permintaan ini. "perlu_lihat" selalu false; susun rancangannya sekarang.' : lihat || !belumDilihat(E).length ? '\n- Isi videonya sudah dilihat dan tertulis di DATA. "perlu_lihat" selalu false. Kalau yang dicari tidak ada di keterangannya, katakan.' : ''}
 ${lupa ? `\nJAWABANMU BARUSAN BELUM MENGISI: ${lupa.join(', ')}, padahal diminta pengguna. Isi sekarang bersama semua permintaan lainnya.\n` : ''}${lalu ? `\nOBROLAN SEBELUMNYA\n<<<${lalu}>>>\n` : ''}
 PERMINTAAN PENGGUNA: <<<${rapi(q)}>>>`, SKEMA_EDIT, { ...o, suhu: 0.3, pikir: 'mati', peran: 'produser', jatah: 14000 });
-      if (!hidup) return; const perlu = belumDilihat(E);
+      if (!hidup) return; const perlu = belumDilihat(E); for (const x of Array.isArray(out.atas) ? out.atas : []) { const s = /^sti[ck]+er[:\s]+([a-z]+)/i.exec(String(x?.media ?? '').trim())?.[1]; if (s) await ambilStiker(E, s.toLowerCase()).catch(() => null); }
       const r1 = susunRancangan(W, out, q, narator);
       if (out.perlu_lihat === true && !buta && !lihat && !jelas && perlu.length) {
         if (perluIsi(E, q)) { selesai(); await mintaIzin(q, perlu, biaya); return; }
@@ -105,6 +112,24 @@ PERMINTAAN PENGGUNA: <<<${rapi(q)}>>>`, SKEMA_EDIT, { ...o, suhu: 0.3, pikir: 'm
       if (r1.kurang.length && adaPerubahan(W, r1)) r1.tolak.push(`Yang belum berhasil kususun: ${r1.kurang.join(', ')}. Tulis lagi lebih lengkap, atau tambahkan sendiri di editornya.`);
       biaya += dulu; dulu = 0; await rampung(W, r1, q, biaya);
     } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: ['key', 'model', 'lama'].includes(x.kind), lagi: buta ? 'buta' : lihat ? 'lihat' : 'biasa', ...(lihat && { media: lihat }) }); }
+  }
+  // ---------- Mendengarkan suaranya ----------
+  // "ambil bagian waktu aku bahas harga" baru bisa dikerjakan kalau ucapannya diketahui.
+  const soalUcapan = (q) => /\b(ngomong\w*|bicara\w*|bilang|ngucap\w*|diucap\w*|mengucap\w*|omongan\w*|kalimat\w*|ngebahas|membahas|bahas\w*|ngejelasin|jelasin|menjelaskan)\b/i.test(q) && !/\b(narator|bacakan|bacain)\b/i.test(q), perluDengar = (q) => belumDidengar(E).length > 0 && (mauSubtitle(q) === true && !E.sub || soalUcapan(q));
+  async function mintaDengar(q) {
+    const sub = mauSubtitle(q) === true, l = belumDidengar(E), s = l.reduce((n, y) => n + y.sampai - y.dari, 0); if (!bisaDengar()) { tambah({ dari: 'produser', teks: `${sub ? 'Untuk subtitle' : 'Untuk ini'} aku perlu mendengarkan suaranya lewat OpenRouter. Sambungkan dulu, ada yang gratis.`, tim: true }); return; }
+    sibukkan('Mengecek harganya'); const [p] = await pendengar(); selesai(); if (!hidup) return; if (!p) { tambah({ dari: 'produser', teks: 'Daftar pendengarnya belum bisa dibuka. Cek internet, lalu tulis lagi.', salah: true }); return; }
+    tambah({ dari: 'produser', teks: sub ? 'Untuk subtitle aku perlu mendengarkan suaranya dulu.' : 'Untuk memilih bagiannya aku perlu tahu apa yang diucapkan.', q, izin: { dengar: true, ket: `Hanya suaranya (${jam(s)}) yang dikirim ke ${p.nama} di OpenRouter, ${biayaDengar(p, s)}. Gambarnya tidak ikut. Kalimat yang terdengar nanti juga dibaca ${modelPeran('produser').nama}, model yang menyusun rancangannya. Cukup sekali, sesudah itu kuingat.` } });
+  }
+  async function dengarDulu(q) {
+    const k = sibukkan('Mendengarkan suaranya'); try { const [p] = await pendengar(); if (!p) throw Object.assign(new Error('Daftar pendengarnya belum bisa dibuka. Cek internet, lalu coba lagi.'), { kind: 'jaringan' }); const biaya = await h.dengar({ signal: k.ctl.signal, kabar: (t) => sibukkan(t), p }); selesai(); if (!hidup) return; dulu += biaya; await lanjut(q); } catch (x) { selesai(); if (!hidup) return; if (!x.kind) console.warn(x); if (x.kind === 'stop') tampil(); else tambah({ dari: 'produser', teks: x.kind ? x.message : 'Ada yang salah. Coba lagi.', salah: true, q, tim: ['key', 'model'].includes(x.kind), lagi: 'dengar' }); }
+  }
+  // Mengerjakan permintaannya: yang jelas tanpa AI, sisanya dengan AI. tuli = pengguna tidak mengizinkan suaranya didengarkan.
+  async function lanjut(q, tuli = false) {
+    const { W, narator } = bahan(), t = tebakEdit(W, q); if (tuli && t && mauSubtitle(q) === true) { tambah({ dari: 'produser', teks: 'Oke, tidak kudengarkan. Tanpa itu subtitlenya belum bisa dibuat, tapi tulisannya bisa kamu ketik sendiri lewat alat Teks.' }); return; }
+    if (t) { const biaya = dulu; dulu = 0; sibukkan('Sedang kususun'); await rampung(W, { ...t, narator }, q, biaya); return; }
+    if (!siap()) { tambah({ dari: 'produser', teks: 'Untuk permintaan bebas aku butuh AI. Sambungkan dulu satu, ada yang gratis. Tombol di bawah tetap bisa dipakai tanpa AI.', tim: true, q }); return; }
+    for (const id of stikerDiminta(q)) await ambilStiker(E, id).catch(() => null); await pikir(q, { jelas: !tuli && !!E.ucap && soalUcapan(q) }); // ucapannya sudah cukup, tidak perlu melihat gambarnya juga
   }
   async function mintaIzin(q, media, biaya) {
     if (!(await bisaLihat())) { tambah({ dari: 'produser', teks: `Untuk ini aku perlu melihat isi videonya. ${TIDAK_LIHAT()} Atau sebutkan detiknya, misalnya "ambil detik 20 sampai 35 dari video kedua".`, tim: true, biaya }); return; }
@@ -122,10 +147,7 @@ Untuk tiap file, tulis apa yang terlihat di tiap nomor: tempatnya, siapa atau ap
   async function kirim(q) {
     q = String(q || '').trim(); if (!q || kerja || h.sibuk()) return; h.coba(null); tambah({ dari: 'kamu', teks: q });
     if (!E.media.length) { tambah({ dari: 'produser', teks: 'Belum ada filenya. Masukkan dulu video atau fotonya lewat alat "Video".' }); return; }
-    const { W, narator } = bahan(), t = tebakEdit(W, q); // permintaan yang jelas tidak perlu AI
-    if (t) { sibukkan('Sedang kususun'); await rampung(W, { ...t, narator }, q); return; }
-    if (!siap()) { tambah({ dari: 'produser', teks: 'Untuk permintaan bebas aku butuh AI. Sambungkan dulu satu, ada yang gratis. Tombol di bawah tetap bisa dipakai tanpa AI.', tim: true, q }); return; }
-    await pikir(q);
+    if (perluDengar(q)) { await mintaDengar(q); return; } await lanjut(q);
   }
   function kirimkan() { if (kerja) { kerja.ctl.abort(); return; } const q = isi.value.trim(); if (!q) { isi.focus(); return; } isi.value = ''; tumbuh(isi); kirim(q); }
 
