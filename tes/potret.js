@@ -41,6 +41,34 @@ async function siap(buka) {
 }
 
 const TUTORIAL = {
+  async naskah({ p, m, foto, bersih, diam }) {
+    const NASKAH = `Gembul dan Tikar Terbang
+
+Pagi itu Gembul bangun dengan hidung yang gatal sekali. Di luar, Nenek Sari sedang menyusun jagung di atas tikar merah untuk pesta panen nanti sore.
+Gembul: Nek, aku bantu ya.
+Nenek Sari: Boleh, asal jangan bersin.
+[Seekor lebah kecil hinggap di ujung belalai Gembul]
+Gembul menahan napas. Satu detik, dua detik. Hatchi! Tikar merah melayang tinggi, membawa semua jagung dan juga Nenek Sari yang masih duduk di atasnya.
+Orang-orang di sawah menunjuk ke langit. Gembul berlari sekencang-kencangnya sambil berteriak minta maaf.
+
+Dari atas, Nenek melihat sesuatu yang aneh. Di balik bukit, awan hitam pekat sedang berjalan cepat menuju desa. Kalau hujan turun sekarang, seluruh panen yang dijemur akan rusak.
+Nenek Sari: Gembul! Lihat ke bukit!
+Gembul menoleh dan langsung mengerti. Ia mengumpulkan semua keberanian yang ia punya, lalu menggelitik hidungnya sendiri dengan daun.
+Hatchi yang paling besar sepanjang sejarah desa itu meniup awan hitam sampai ke laut.
+
+Tikar turun perlahan di depan rumah. Semua jagung masih utuh.
+Gembul: Maaf soal tikarnya, Nek.
+Nenek Sari: Tikarnya tidak apa-apa. Nenek malah mau naik lagi.
+Sejak hari itu, setiap musim panen, orang desa selalu menyiapkan satu lembar tikar dan satu kotak tisu, khusus untuk Gembul.`;
+    m.peta = (x) => ({ ...x, judul: 'Gembul dan Tikar Terbang', jenis: 'anak', tokoh: [{ nama: 'Gembul', ciri: 'Gajah kecil abu-abu, kaus bergaris merah putih', ciri_en: 'small grey elephant calf, red and white striped shirt', kunci_en: 'big ears', tinggi: 55, sifat: 'penakut tapi baik', cara: 'kalimat pendek', suara: 'anak laki-laki' }, { nama: 'Nenek Sari', ciri: 'Nenek berambut putih, kebaya hijau', ciri_en: 'old woman, white hair in a bun, green kebaya', kunci_en: 'white bun', tinggi: 100, sifat: 'sabar dan jahil', cara: 'santai', suara: 'perempuan tua' }], episode: x.episode.map((y, i) => ({ ...y, judul: ['Tikar yang Melayang', 'Awan di Balik Bukit', 'Nenek Mau Naik Lagi'][i] || `Bagian ${i + 1}` })) });
+    m.adeganku = (x) => ({ ...x, karakter: x.karakter.map((k) => ({ ...k, ciri: k.nama })), adegan: x.adegan.map((a, i) => ({ ...a, gambar: ['Gembul duduk di tempat tidur sambil menggosok hidungnya.', 'Nenek Sari menyusun jagung di tikar merah, Gembul berdiri di sampingnya.', 'Gembul menahan napas, seekor lebah hinggap di ujung belalainya.', 'Tikar merah melayang bersama jagung dan Nenek Sari.'][i] || 'Gembul berlari di pematang sawah sambil melihat ke langit.' })), caption: 'Satu bersin, satu tikar terbang.', tagar: ['ceritaanak', 'gembul'] });
+    await bersih(); await p.waitForSelector('.punyanaskah'); await foto('naskah-1', '.punyanaskah', 30); await p.click('.punyanaskah'); await p.waitForSelector('#nk-teks'); await p.fill('#nk-teks', NASKAH); await p.waitForTimeout(500); await p.evaluate(() => { document.activeElement.blur(); document.querySelector('#nk-teks').scrollTop = 0; }); await foto('naskah-2', '#nk-teks');
+    await p.selectOption('#nk-durasi', '45'); await p.waitForTimeout(200); await p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.aturnaskah').getBoundingClientRect().top - 150)); await foto('naskah-3', '.aturnaskah .atur, .aturnaskah .segmen');
+    await p.click('#nk-pecah'); await p.waitForSelector('#nk-jadi'); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.episodenaskah').getBoundingClientRect().top - 190)); await foto('naskah-4', '.episodenaskah > li:first-child');
+    await p.locator('.episodenaskah summary').first().click(); await p.waitForTimeout(250); await p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.bacanaskah').getBoundingClientRect().top - 190)); await foto('naskah-5', '.bacanaskah li:nth-child(2) button');
+    await p.click('#nk-jadi'); await p.waitForSelector('.papan', { timeout: 30000 }); await diam(); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 0)); await foto('naskah-6', '#narasi');
+    const q = await p.evaluate(() => { const x = JSON.parse(localStorage['jadiin.projects'])[0]; return [x.id, x.episode[1].id]; }); await p.goto(`${U}#/p/${q[0]}/${q[1]}`); await p.waitForSelector('.naskahepisode'); await p.waitForTimeout(300); await foto('naskah-7', '.bilah .utama', -60);
+  },
   async edit({ p, m, foto, bersih, file }) {
     const ke = (d) => p.evaluate((d) => { const [a, b] = [...document.querySelectorAll('.pot.l-utama')].map((e) => parseFloat(e.style.left)); document.querySelector('.jalanku').scrollLeft = d * (b - a) / 6; }, d).then(() => p.waitForTimeout(700)), pot = (q, n = 0) => p.evaluate(([q, n]) => document.querySelectorAll(q)[n].click(), [q, n]).then(() => p.waitForTimeout(250)), alat = (k) => p.click(`.alatku [data-alat=${k}]`).then(() => p.waitForTimeout(300)), tutup = () => p.click('.kepalalembar .tautan'), selesai = async () => { if (await p.$('.selesaiku')) await p.click('.selesaiku'); };
     await bersih(); await p.poster('edit'); await p.evaluate(() => { document.querySelector('.poster').scrollLeft = 9999; }); await foto('edit-1', '.poster [data-v=edit]'); await p.goto(`${U}#/edit`); await p.waitForSelector('#ed-mulai'); await foto('edit-2', '#ed-mulai', 40); await p.locator('.mulaitemplat').scrollIntoViewIfNeeded(); await p.evaluate(() => scrollTo(0, scrollY + document.querySelector('.mulaitemplat').getBoundingClientRect().top - 90)); await foto('edit-3', '.mulaitemplat .templatku', 20); await p.evaluate(() => scrollTo(0, 0));

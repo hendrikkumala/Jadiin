@@ -106,7 +106,7 @@ function terapkan(p, e, { benda, mula, hasil }) {
     if (m && !terkunci(a)) {
       if (aksi) { a.aksi_en = aksi; if (teks(x.gambar)) a.gambar = teks(x.gambar); delete a.rencana; }
       const beda = hitungKata(n) / (hitungKata(a.narasi) || 1);
-      if (n && !a.ucap && !e.setuju && !a.suara && beda > 0.6 && beda < 1.4) { if (a.keadaan?.teks === a.narasi) a.keadaan.teks = n; a.narasi = n; }
+      if (n && !e.naskah?.persis && !a.ucap && !e.setuju && !a.suara && beda > 0.6 && beda < 1.4) { if (a.keadaan?.teks === a.narasi) a.keadaan.teks = n; a.narasi = n; }
     }
     a.catat = { saat, akhir, waktu: WAKTU.includes(x.waktu) ? x.waktu : 'tidak jelas', teks: a.narasi };
   });

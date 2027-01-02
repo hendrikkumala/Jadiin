@@ -28,6 +28,7 @@ import { el, tombol, tanyaDulu, lipat } from './ui.js';
 import { rasaJenis } from './jeniscerita.js';
 import { larangan } from './mau.js';
 import { mulaiEdit } from './layaredit.js';
+import { berikutNaskah } from './naskahku.js';
 
 const gagal = (kind, message) => Object.assign(new Error(message), { kind });
 let app = null; // { jalankan, gambarUlang, galat, segarkan, episodeBaru }
@@ -203,23 +204,25 @@ export const siapkanFilm = (p, e) => { e.film ||= filmAwal(p, e); };
 export const rancanganFilm = (p, e) => e.film || filmAwal(p, { ...e }); // tanpa menyimpannya di episode
 export const alamatVideo = (e) => jadi.get(e.id)?.url || ''; // untuk ditonton di chat Produser
 export const videoJadi = (p, e) => !!e.film && !!e.cerita && !!jadi.get(e.id) && !!videoKini(p, e);
+// Naskah pengguna yang masih punya episode menunggu langsung ditawarkan; selain itu episode atau versi baru.
+const tombolLanjut = (p, e) => { const x = berikutNaskah(p, e); return x ? tombol(`Lanjut episode ${p.episode.indexOf(x) + 1}`, () => { location.hash = `#/p/${p.id}/${x.id}`; }) : tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p)); };
 // Langkah berikutnya di tahap Video: siapkan video adegan (boleh dilewati), gabungkan, lalu simpan.
 export function langkahVideo(p, e) {
   if (!bisaBuat()) return null;
   e.film ||= filmAwal(p, e);
   const h = videoKini(p, e), klip = h ? null : langkahKlip(p, e), buat = (kelas, teks) => tombol(teks, () => rakit(p, e), kelas);
   if (h && diApk) {
-    const lagi = tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p));
+    const lagi = tombolLanjut(p, e);
     if (h.uri) return { teks: 'Videonya sudah ada di galeri, album Jadiin.', tombol: [tombol('Bagikan', () => bagikan(h.uri, 'video/mp4', teksUnggah(e)), 'utama'), lagi] };
     const galat = el('span', { class: 'k1' });
     return { teks: ['Videonya belum masuk galeri.', galat], tombol: [tombol('Simpan ke galeri', () => simpanKeHp(h.blob, namaFile(e)).then((uri) => { h.uri = uri; app.segarkan(p, e); }).catch(() => { galat.textContent = ' Kosongkan sedikit penyimpanan HP, lalu coba lagi.'; }), 'utama'), lagi] };
   }
   if (h) {
     const file = new File([h.blob], namaFile(e), { type: 'video/mp4' }), bagi = !!navigator.canShare?.({ files: [file] });
-    return { teks: 'Simpan sekarang, karena videonya hilang kalau halaman ditutup.', tombol: [el('a', { class: 'utama', href: h.url, download: namaFile(e) }, 'Simpan video'), bagi ? tombol('Bagikan', () => navigator.share({ files: [file], text: teksUnggah(e) }).catch(() => {})) : null, tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p))].filter(Boolean) };
+    return { teks: 'Simpan sekarang, karena videonya hilang kalau halaman ditutup.', tombol: [el('a', { class: 'utama', href: h.url, download: namaFile(e) }, 'Simpan video'), bagi ? tombol('Bagikan', () => navigator.share({ files: [file], text: teksUnggah(e) }).catch(() => {})) : null, tombolLanjut(p, e)].filter(Boolean) };
   }
   if (klip) return { teks: klip.teks, tombol: [klip.tombol, buat('biasa', e.videoOk ? 'Buat ulang video' : 'Lewati, buat video')] };
-  if (e.videoOk && !jadi.has(e.id)) return { teks: diApk ? 'Video ini sudah pernah dibuat. Kalau tidak ada di galeri, bisa dibuat lagi gratis.' : 'Video ini sudah pernah dibuat. Filenya tidak disimpan app, tapi bisa dibuat lagi gratis.', tombol: [buat('utama', 'Buat ulang video'), tombol(p.templat ? 'Versi baru' : 'Episode baru', () => app.episodeBaru(p))] };
+  if (e.videoOk && !jadi.has(e.id)) return { teks: diApk ? 'Video ini sudah pernah dibuat. Kalau tidak ada di galeri, bisa dibuat lagi gratis.' : 'Video ini sudah pernah dibuat. Filenya tidak disimpan app, tapi bisa dibuat lagi gratis.', tombol: [buat('utama', 'Buat ulang video'), tombolLanjut(p, e)] };
   return { teks: jadi.has(e.id) ? 'Pilihannya berubah sejak video terakhir dibuat.' : `Dibuat di perangkatmu, tanpa biaya. Biarkan ${diApk ? 'Jadiin' : 'halaman ini'} terbuka sampai selesai.`, tombol: [buat('utama', jadi.has(e.id) || e.videoOk ? 'Buat ulang video' : 'Buat video')] };
 }
 export function layarVideo(p, e, k) {

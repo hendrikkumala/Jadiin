@@ -2,7 +2,7 @@
 // Kalau tampilan yang difoto berubah, jalankan lagi: node tes/potret.js
 import { el, alat } from './ui.js';
 
-// langkah = [judul, tulisan (boleh beberapa), tips]. datar: filmnya mendatar. Judulnya sama dengan nama poster di halaman depan.
+// langkah = [judul, tulisan (boleh beberapa), tips]. datar: filmnya mendatar. Judulnya sama dengan nama poster di halaman depan ("Naskah sendiri" dibuka dari kotak Cerita).
 export const TUTORIAL = {
   mulai: {
     ikon: 'klaper', judul: 'Video pertamamu', ket: 'Dari satu kalimat sampai video jadi', lama: '±15 menit', biaya: 'mulai $0',
@@ -19,6 +19,20 @@ export const TUTORIAL = {
       ['Dengarkan suaranya', ['Pilih suara narator dan tokoh, lalu dengarkan. Bisa juga merekam suaramu sendiri, gratis.']],
       ['Rapikan, lalu buat videonya', ['Atur teks, musik, gerak kamera, efek, dan sampul di deretan ikon. Putar dulu untuk melihat hasilnya, lalu ketuk "Buat video".'], 'Biarkan layarnya menyala sampai videonya selesai.'],
       ['Simpan dan unggah', ['Simpan videonya ke HP. Caption dan tagarnya sudah disiapkan, tinggal disalin ke TikTok, Reels, atau Shorts.'], 'Sudah paham alurnya? Lain kali ketuk "Sekali jalan" di halaman depan. Kamu cukup menentukan batas biayanya, lalu timmu mengerjakan semua tahap ini sendiri.'],
+    ],
+  },
+  naskah: {
+    ikon: 'naskah', judul: 'Naskah sendiri', ket: 'Dari Word, PDF, atau teks jadi video', lama: '±15 menit', biaya: 'mulai $0',
+    buka: 'Sudah punya cerita, skrip, atau materi? Masukkan filenya. App memecahnya jadi episode dan adegan, lalu timmu yang menggambar dan membacakannya. Kata-katanya tetap punyamu.',
+    ke: ['#/naskah', 'Masukkan naskahku'], film: 'contoh', bahan: ['Naskah dalam Word, PDF, atau teks. Boleh juga ditempel', 'Paling banyak 12.000 kata sekali masuk', 'Foto tokoh atau tempat, kalau mau dicontoh'],
+    langkah: [
+      ['Masukkan naskahmu', ['Di menu Buat, ketuk "Sudah punya naskah?". Pilih filenya, atau tempel tulisannya. File itu dibaca di perangkatmu. App langsung menghitung kira-kira jadi berapa episode.'], 'PDF dari hasil memotret atau memindai kertas tidak berisi tulisan, jadi tidak bisa dibaca. Ketik dulu, atau simpan dari aplikasi aslinya.'],
+      ['Tulis dialognya begini', ['Dialog ditulis "Gembul: Maaf, Nek." supaya suaranya bisa dibedakan per tokoh. Petunjuk gambar ditulis di dalam kurung siku, misalnya [Gembul berlari ke pasar]. Petunjuk itu digambar, tapi tidak dibacakan.'], 'Mau menentukan sendiri batas episodenya? Tulis "Episode 1", "Episode 2", dan seterusnya di baris sendiri.'],
+      ['Pilih jadi video seperti apa', ['Pilih gaya gambarnya, gerakannya, panjang tiap episode, dan suaranya. "Persis naskahku" membacakan semua kalimat apa adanya. "Boleh diringkas" memadatkannya supaya lebih pendek.'], 'Punya foto tokoh atau tempatnya? Masukkan di "Bahan sendiri", di bagian bawah.'],
+      ['Cek pembagian episodenya', ['Ketuk "Pecah naskahku", lalu baca hasilnya. Judulnya bisa kamu ganti. Dua episode bisa digabung, dan yang terlalu panjang bisa dibelah.']],
+      ['Lewati yang tidak perlu dibacakan', ['Buka "Baca dan atur isinya" di satu episode. Ketuk "Lewati" di kalimat yang tidak perlu dibacakan, misalnya nama penulis atau catatan untuk kru.']],
+      ['Baca adegannya', ['Ketuk "Jadikan", dan episode pertama langsung disusun jadi adegan. Sesudah itu langkahnya sama dengan video lain: tokoh, gambar, suara, lalu video.'], 'Gambarnya kurang cocok? Tulis di "Mau diubah Penulis?". Kalimatmu tetap, kecuali kamu minta diubah.'],
+      ['Lanjut ke episode berikutnya', ['Episode lainnya menunggu di proyek yang sama, lengkap dengan bagian naskahnya. Ketuk "Susun adegannya" kalau sudah siap. Wajah dan suara tokohnya tetap sama.'], 'Dibuat satu per satu, jadi biayanya juga keluar satu per satu. Lihat dulu hasil episode pertama sebelum melanjutkan.'],
     ],
   },
   iklan: {

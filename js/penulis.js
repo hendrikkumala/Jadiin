@@ -15,8 +15,10 @@ import { ideMomen, aturanMomen, kartuMomen, pasangKartuMomen, kurangMomen } from
 import { aturanMau, masihAda, mauDari, tanpaLarangan } from './mau.js';
 import { ucapEdukasi, ideEdukasi, aturanEdukasi, pasangEdukasi, penutupEdukasi, kurangEdukasi, kalimatnya } from './edukasi.js';
 import { jenisCerita } from './jeniscerita.js';
+import { bukaIsi } from './naskahku.js';
 export { hitungKata };
 
+export const TULIS_TOKOH = '"ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian), HANYA yang sama di semua adegan: jangan menulis benda yang dibawa atau hal yang berubah. Kalau tokohnya hewan, serangga, tumbuhan, atau benda, tulis DULU bagian tubuh yang membuat orang langsung mengenalinya. "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun; "tinggi" = angka 5–100, perbandingan tinggi badan antar-tokoh (dewasa paling tinggi = 100, anak kecil sekitar 55, hewan mungil bisa 15). "sifat" = 2–4 kata sifat. "cara" = 1 kalimat cara bicaranya. "suara" = laki-laki atau perempuan, umur, tinggi rendahnya; tiap tokoh harus jelas berbeda.';
 const S = { type: 'string' };
 const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const arr = (items) => ({ type: 'array', items });
@@ -78,8 +80,8 @@ function ucapkan(dari, nama, a) {
   if (Array.isArray(dari.ucap)) pasangUcap(a, dari.ucap.map((x) => ({ siapa: nama.get(teks(x.siapa).toLowerCase()) || '', teks: teks(x.teks) })));
   return a;
 }
-function rapikan(out, tetap = [], p = {}, e = {}) {
-  let karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en), tinggi: Number(k.tinggi) > 0 ? Math.min(100, Math.max(5, Math.round(k.tinggi))) : 0, sifat: teks(k.sifat), cara: teks(k.cara), suara: teks(k.suara) })).filter((k) => k.nama).slice(0, 4);
+export function rapikan(out, tetap = [], p = {}, e = {}, maks = 4) {
+  let karakter = (out.karakter || []).map((k) => ({ nama: teks(k.nama), ciri: teks(k.ciri), ciri_en: teks(k.ciri_en), kunci_en: teks(k.kunci_en), tinggi: Number(k.tinggi) > 0 ? Math.min(100, Math.max(5, Math.round(k.tinggi))) : 0, sifat: teks(k.sifat), cara: teks(k.cara), suara: teks(k.suara) })).filter((k) => k.nama).slice(0, maks);
   // Tokoh lama selalu memakai ciri yang sudah tersimpan, apa pun yang ditulis AI.
   const lama = new Map(tetap.map((k) => [k.nama.toLowerCase(), k])), muncul = new Set((out.adegan || []).flatMap((a) => a.siapa || []).map((s) => teks(s).toLowerCase()));
   karakter = karakter.map((k) => { const l = lama.get(k.nama.toLowerCase()); return l ? { ...l, ciri: l.ciri || k.ciri, ciri_en: l.ciri_en || k.ciri_en, kunci_en: l.kunci_en || k.kunci_en, tinggi: l.tinggi || k.tinggi, sifat: l.sifat || k.sifat, cara: l.cara || k.cara, suara: l.suara || k.suara } : k; });
@@ -128,9 +130,16 @@ export function kurang(c, p, e) {
 
 // Naskah untuk dibaca lagi oleh Penulis: hanya isinya, tanpa catatan kerja tim.
 const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, keadaan: a.keadaan?.isi || [], siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
+// Naskah pengguna yang boleh diringkas (js/naskahku.js): alurnya dari pengguna, kalimatnya ditulis ulang supaya muat.
+const ideNaskah = (e) => { const isi = bukaIsi(e.naskah.isi); return { judul: e.ideas[e.pilih]?.judul || '', cerita: isi.filter((x) => x.j !== 'x').map((x) => (x.j === 'p' ? `(petunjuk gambar: ${x.teks})` : x.siapa ? `${x.siapa}: ${x.teks}` : x.teks)).join('\n'), kejutan: 'seperti di naskahnya' }; };
+const ATURAN_RINGKAS = `NASKAH DARI PENGGUNA: bagian "Cerita" di atas adalah naskah yang sudah ditulis pengguna. Tugasmu MERINGKASNYA supaya muat, bukan membuat cerita baru.
+- Alur, urutan kejadian, nama, tempat, angka, dan akhirnya TIDAK BOLEH berubah. Jangan menambah kejadian, tokoh, atau fakta yang tidak ada di sana.
+- Pakai kalimat aslinya sebanyak mungkin. Yang dibuang adalah pengulangan dan detail kecil.
+- Petunjuk gambar tidak dibacakan, tapi diikuti di "gambar" dan "aksi_en".
+- Adegan 1 tetap kejadian pertama di naskahnya, dan tidak perlu kejutan kalau di naskahnya tidak ada.`;
 // lama: naskah yang diperbaiki kalau ada catatan.
 export async function tulisCerita(p, e, opt, catatan = '', lama = e.cerita) {
-  const d = ukuranDurasi(p.durasi), [, label, arah] = jenisCerita(p), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
+  const d = ukuranDurasi(p.durasi), [, label, arah] = jenisCerita(p), ide = e.naskah ? ideNaskah(e) : e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : e.naskah ? ATURAN_RINGKAS : aturanMau(mauDari(e));
   const dasar = `Kamu PENULIS naskah video cerita bergambar vertikal. Tulis naskah dari ide ini:
 Judul: ${kutip(ide.judul)}
 Cerita: ${kutip(ide.cerita)}

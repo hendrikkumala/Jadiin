@@ -4,14 +4,15 @@ Diperbarui: 2 Januari 2027. App: https://hendrikkumala.github.io/Jadiin/
 Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap keputusan.
 
 ## Serah terima (2 Januari 2027, sore)
-**Lima fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Semua tes lulus. Menunggu pemilik bilang ya untuk menerbitkan:
+**Enam fitur baru sudah jadi di `tampilan-baru` dan BELUM terbit** (pemilik bilang "kerjakan semua secara bertahap. Gas"). Nomor 1 sampai 5: semua tes lulus. Nomor 6: tesnya sendiri (`t64`) lulus, suite penuh sesudahnya belum selesai. Menunggu pemilik bilang ya untuk menerbitkan:
 1. **Rapikan** di Edit video: jeda dan "eee" dibuang, gambar mendekat, subtitle, musik pelan.
 2. **Template** di Edit video: enam gaya, pergantiannya di ketukan musik.
 3. **Jadi short**: video panjang jadi beberapa video pendek.
 4. **Pakai videoku** di Cerita, Ucapan, dan Iklan, dan "Buka di Edit video" untuk hasil Jadiin.
 5. **Kelihatan profesional**: gambar pratinjau tautan, web yang bisa dipasang dan dibuka tanpa internet, Privasi, dan Aturan pakai. Isi dua halaman itu perlu dibaca pemilik.
+6. **Naskah sendiri** (tahap 1 dari 3, "Gas naskah dulu"): Word, PDF, atau teks dipecah jadi episode dan adegan, kata-katanya tidak berubah. Dites dengan AI gratis asli sampai adegannya, belum sampai gambar dan video.
 
-**Ide baru dari pemilik (2 Januari 2027), belum disetujui untuk dibangun:** naskah sendiri (Word, teks, PDF) diunggah lalu dipecah jadi episode dan adegan, juga lewat chat Produser, dan PPT jadi video. Saran: bertahap, (a) naskah jadi cerita, kata-katanya tidak diubah; (b) lewat Produser; (c) PPT, tiap slide satu adegan.
+**Lanjutan ide naskah dari pemilik, belum di-gas:** (b) naskah diunggah lewat chat Produser, lalu dituntun sampai jadi video; (c) PPT jadi video, tiap slide satu adegan dan catatan pembicaranya dibacakan.
 
 ### Yang sudah terbit
 **Yang di bawah ini sudah terbit**: web dan APK #24, dari `main`. Yang baru di #24:
@@ -21,7 +22,7 @@ Baca ini dulu, lalu `CLAUDE.md` untuk aturan pemilik, peta kode, dan alasan tiap
 4. Subtitle otomatis (bisa dinyalakan dan dimatikan), gerak dari titik ke titik dan miring, hapus latar hijau, 13 stiker.
 
 **Menunggu pemilik:** mencoba Edit video di HP asli dengan videonya sendiri, dan email atau WhatsApp khusus Jadiin untuk `KONTAK` di `js/lapor.js`.
-**Berikutnya, tiap nomor menunggu "gas":** (a) ide naskah dan PPT di atas; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
+**Berikutnya, tiap nomor menunggu "gas":** (a) naskah lewat Produser, lalu PPT; (b) hapus latar yang ramai; (c) lebih banyak stiker dan template gerak.
 **Cara menerbitkan** (hanya setelah pemilik bilang ya): `node tes/jalan.js` lulus semua, `git push origin tampilan-baru:main`, cek webnya, tunggu workflow "APK Android", lalu perbarui berkas ini.
 
 ## Sekarang sampai mana

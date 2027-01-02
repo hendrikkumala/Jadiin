@@ -183,7 +183,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - `js/panduan.js`, alamat `#/panduan/<gratis|praktis|api|model>`. Langkahnya bisa langsung dikerjakan di sana (login, tempel kunci, pasang paket) dan yang sudah beres ditandai. Memakai bagian dari `js/tim.js`, jadi tidak ada dua versi cara menyambung.
 - Isi yang hidup: sisa jatah gratis, saldo, dan izin model gratis dari `akun()` (`js/provider.js`); harga paket dan nama model dari daftar provider. Fakta yang ditulis tangan dan perlu dicek berkala: OpenRouter 50 permintaan gratis per hari (1.000 kalau total pembelian $10), biaya kartu 5,5% min. $0,80, OpenAI min. $5.
 - Login yang dimulai dari Panduan kembali ke Panduan (`balik` di `jadiin.login`).
-- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|iklan|edukasi|momen|prewed|ulas|edit>`. **Tiap jenis video di halaman depan wajib punya tutorial dan contoh video** (permintaan pemilik 1 Januari 2027, dijaga `tes/t36.js`); tautan "Lihat caranya" ada di tiap formulirnya. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|iklan|edukasi|momen|prewed|ulas|edit]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
+- **Tutorial bergambar** (31 Des 2026, permintaan pemilik: "tutorial cara menggunakan penting ini"): `js/tutorial.js`, alamat `#/panduan/<mulai|naskah|iklan|edukasi|momen|prewed|ulas|edit>`. **Tiap jenis video di halaman depan wajib punya tutorial dan contoh video** (permintaan pemilik 1 Januari 2027, dijaga `tes/t36.js`); tautan "Lihat caranya" ada di tiap formulirnya. Foto layarnya di `aset/tutorial/<id>-<n>.webp`, dibuat ulang dengan `node tes/potret.js [mulai|naskah|iklan|edukasi|momen|prewed|ulas|edit]` (gratis). **Tampilan yang difoto berubah = jalankan lagi.** Contoh di fotonya karangan (`tes/data/potret`): jangan memakai merek, produk, atau wajah milik pemilik atau orang lain.
 - Halaman depan orang baru: `aset/film/contoh.mp4`, potongan 14 detik Gembul episode 2 (dibuat di app). Ikon baru: `rambu`.
 
 ## Alur & folder proyek (28 Des 2026, keluhan pemilik: "flow nya agak ngebingungin, karena bisa bolak balik")
@@ -422,6 +422,17 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Suara aslinya (`video.bunyi`) pelan di bawah narator, jelas kalau tanpa narator. Bawaannya nyala di album, mati di tempat lain.
 - "Buka di Edit video" setelah videonya jadi: hasil Jadiin masuk editor sebagai satu potongan, jadi teksnya sudah menyatu. Dijaga `tes/t62.js`.
 
+## Naskah sendiri (permintaan pemilik, 2 Januari 2027: "user udh punya naskah tinggal upload ... pecah pecah episode, adegan")
+- `#/naskah`, dibuka dari "Sudah punya naskah?" di kotak Cerita halaman depan. Dikerjakan tiga tahap, tiap tahap menunggu "gas": (1) **unggah naskah** (sudah dibuat), (2) lewat chat Produser, (3) PPT jadi video.
+- **Kata-kata pengguna tidak bisa diubah AI.** Naskahnya dipecah kode jadi kalimat bernomor (`uraikan` di `js/naskahku.js`), dan AI hanya menyebut nomor (`js/tulisnaskahku.js`). Kalimatnya disusun lagi dari naskah aslinya (`susunAdegan`), jadi jawaban yang ngawur pun tidak bisa menghilangkan atau mengulang kalimat. Berubah hanya kalau pengguna memintanya di "Mau diubah Penulis?" (`ubah`), dan Pemeriksa tidak boleh menggantinya (`e.naskah?.persis`).
+- "Boleh diringkas" = lewat `tulisCerita` biasa dengan `ATURAN_RINGKAS`, kira-kira jadi sepertiganya (`RINGKAS`).
+- Data: proyek biasa tanpa `templat`. Tiap episode punya `e.naskah = { persis, isi: [[siapa, teks, 'b' dibacakan | 'p' petunjuk gambar | 'x' dilewati]] }`. `e.ide` hanya judulnya, karena `mauDari(e)` membaca `e.ide` sebagai keinginan dan larangan. Episode 1 langsung disusun, sisanya menunggu "Susun adegannya", supaya biayanya tidak keluar sekaligus.
+- Batas episode dihitung kode dari lamanya dibacakan (`bagiEpisode`); saran AI hanya menggeser batasnya. Yang ditulis pengguna ("Episode 2") selalu diikuti, dan "Scene 2" selalu memulai adegan baru.
+- **Mengenali tokoh** (`pembicara`): "Ibu:", nama yang berulang, huruf besar semua, atau disebut juga di kalimat. Satu terbukti = label lain juga dianggap nama. Kata judul materi ("Bahan:", "Solusi:") ada di `BUKAN_NAMA`; menambah kata, tambahkan juga contohnya di `tes/t64.js`.
+- **Membaca file** (`js/bacafile.js`) seluruhnya di perangkat: Word, PDF (PDF.js di `pustaka/`), ODT, RTF, teks. Tabel Visual dan Audio jadi petunjuk gambar dan yang dibacakan, juga di PDF (`tabelPdf`). Yang belum bisa: `.doc` lama, PowerPoint, dan PDF hasil pindai; masing-masing ada pesan jalan keluarnya. Tes dengan file dari LibreOffice menemukan RTF yang berantakan, yang tidak terlihat dari file buatan tes sendiri: format baru wajib diuji dengan file dari program sungguhan (`tes/data/naskah`).
+- Tes AI asli dengan Nemotron gratis ($0): dua naskah (cerita 214 kata, naskah video berdialog), kalimatnya sama persis, pecah 3 detik, susun adegan 7 sampai 12 detik. Yang dibetulkan karena tes itu: tokohnya sempat jadi anak manusia padahal naskahnya menyebut "belalainya", baju tokoh berganti di adegan, dan petunjuk gambar diabaikan. Belum dites sampai gambar dan MP4, dan belum dengan model berbayar.
+- Dijaga `tes/t64.js`.
+
 ## Pratinjau tautan, web yang dipasang, dan Privasi (disetujui pemilik, 2 Januari 2027)
 - `aset/logo/` dibuat `tes/logo.js` dari ikon klaper yang dirender besar (`Q=2 python aset/studio.py <folder> klaper`). `pratinjau.jpg` harus di bawah 300 KB, supaya WhatsApp menampilkannya.
 - `manifest.webmanifest` dan `js/pasang.js`: tautan "Pasang di perangkat ini" hanya muncul kalau browsernya menawarkan. Di iPhone caranya ditulis di Panduan.
@@ -488,12 +499,13 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/subtitle.js`, `js/takarir.js`, `js/geraklayer.js`, `js/hijau.js`, `js/stiker.js` | Edit video: mendengarkan ucapan, menyusun subtitle, gerak layer, hapus latar polos, stiker |
 | `js/privasi.js`, `js/pasang.js`, `sw.js`, `manifest.webmanifest`, `aset/logo/`, `tes/logo.js` | Privasi dan Aturan pakai; memasang web seperti aplikasi dan membukanya tanpa internet; ikon dan gambar pratinjau tautan |
 | `js/rapikan.js`, `js/templatedit.js`, `js/shortedit.js` | Edit video: membuang jeda dan gumaman; template yang mengikuti ketukan; video panjang jadi beberapa short |
+| `js/layarnaskah.js`, `js/naskahku.js`, `js/tulisnaskahku.js`, `js/bacafile.js` | Naskah sendiri: layarnya; aturan memecah dan menyusun tanpa AI; AI yang membagi adegan; pembaca Word, PDF, ODT, RTF |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |
 | `js/cahaya.js`, `js/kartucahaya.js` | Cahaya per adegan: aturan otomatis, kalimat untuk gambar dan video AI; pilihannya di tahap Gambar |
 | `js/narator.js`, `js/film.js`, `js/musik.js` | Suara AI + rekam; penyusun video; musik latar |
-| `pustaka/` | Mediabunny + pembuat AAC (tidak diubah kecuali alamat impor; lisensi disertakan) |
+| `pustaka/` | Mediabunny + pembuat AAC, dan PDF.js (tidak diubah kecuali alamat impor; lisensi disertakan) |
 | `js/foto.js` | Simpan/ambil/hapus gambar dan suara di perangkat |
 | `js/pollinations.js` | Hanya untuk `uji.html`: daftar model + buat gambar, menunggu jatah |
 | `js/cutout.js` | Hapus latar polos + bayangan abu-abu (dari tepi gambar), bayangan buatan sendiri (`grounded`) |

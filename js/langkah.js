@@ -60,6 +60,7 @@ function isi(p, e, { lihat, kini, g }) {
   if (!c) {
     if (g) return null; // pesannya sudah membawa tombol "Coba lagi"
     if (tanpaIde(e)) return { teks: 'Naskahnya belum sempat dibuat.', tombol: [tombol('Buat naskah', () => app.mintaCerita(p, e), 'utama')] };
+    if (e.naskah) return { teks: e.naskah.persis ? 'Kalimatnya tidak diubah. Penulis hanya membaginya jadi adegan dan menggambarkan isinya.' : 'Penulis memadatkan bagian ini supaya muat, lalu membaginya jadi adegan.', tombol: [tombol('Susun adegannya', () => app.mintaCerita(p, e), 'utama')] };
     return e.ideas.length ? null : { teks: 'Idenya belum sempat dibuat.', tombol: [tombol('Buat ide', () => app.mintaIde(p, e), 'utama')] };
   }
   if (lihat < 5 && disetujui(e, lihat)) return { teks: `${NAMA[lihat]} sudah disetujui.`, tombol: [tombol(`Lanjut ke ${NAMA[kini]}`, () => app.ke(e, null), 'utama')] };
