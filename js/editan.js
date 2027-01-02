@@ -1,6 +1,6 @@
 // Edit video: data satu editan dan semua aturannya. Tanpa tampilan dan tanpa membuka file, jadi mudah dites. (Permintaan pemilik, 2 Januari 2027)
 // Editan: { id, nama, dibuat, diubah, bentuk: '' | 'datar', media: [], utama: [], atas: [], teks: [], suara: [], lagu: [], efek: [], bicara }
-//   media  = { id, jenis: 'video' | 'foto' | 'suara', nama, berkas, detik, w, h, bunyi, strip: { id, n, w, h }, bentuk }. berkas & strip.id = id di js/foto.js. strip = cuplikan kecil berjajar, bentuk = tinggi gelombang suara (0-9).
+//   media  = { id, jenis: 'video' | 'foto' | 'suara', nama, berkas, detik, w, h, bunyi, strip: { id, n, w, h }, bentuk }. berkas & strip.id = id di js/foto.js. strip = cuplikan kecil berjajar, bentuk = tinggi gelombang suara (0-9), isi = [[detik, yang terlihat]] dari AI, kalau pengguna mengizinkan (js/chatedit.js).
 //   utama  = video utama, urut dan tanpa celah: { id, media, dari, sampai, laju, keras, pas: 'isi' | 'muat', besar, x, y, putar, filter, kamera, sambung }. dari & sampai = detik di filenya.
 //   atas   = video atau foto di atasnya:        { id, media, mulai, lama, dari, laju, keras, x, y, besar, bening, sudut, masuk }. x, y = titik tengah (0-1), besar = bagian lebar layar.
 //   teks   = { id, isi, mulai, lama, x, y, besar, gaya, warna, kata: bool, waktu: [[dari, sampai]] per kata, kalau dari narator }
@@ -73,8 +73,9 @@ const bawaanUtama = { laju: 1, keras: 1, pas: 'isi', besar: 1, x: 0, y: 0, putar
 export const rasioLayar = (E) => (E.bentuk === 'datar' ? 16 / 9 : 9 / 16);
 // Yang bentuknya jauh beda dari layarnya ditampilkan utuh, supaya isinya tidak terpotong habis.
 export const pasOtomatis = (E, m) => { const r = m.w / m.h / rasioLayar(E); return r > 1.3 || r < 1 / 1.3 ? 'muat' : 'isi'; };
+export const klipBaru = (E, m) => ({ id: buatId(), media: m.id, dari: 0, sampai: m.jenis === 'foto' ? LAMA_FOTO : m.detik, ...bawaanUtama, pas: pasOtomatis(E, m), ...(m.jenis === 'foto' && { kamera: 'pelan' }) });
 export function tambahUtama(E, m, ke = E.utama.length) {
-  const foto = m.jenis === 'foto', k = { id: buatId(), media: m.id, dari: 0, sampai: foto ? LAMA_FOTO : m.detik, ...bawaanUtama, pas: pasOtomatis(E, m), ...(foto && { kamera: 'pelan' }) };
+  const k = klipBaru(E, m);
   if (lamaUtama(E) + lamaKlip(k) > MAKS) { k.sampai = Math.max(0, MAKS - lamaUtama(E)); if (k.sampai < MIN) return null; }
   denganIkut(E, () => E.utama.splice(ke, 0, k)); return k;
 }
@@ -138,7 +139,7 @@ export function pulih(E, s) { JSON.parse(s).forEach((v, i) => { E[ISI[i]] = v; }
 const T = (v, n = 200) => (typeof v === 'string' ? v.slice(0, n) : ''), N = (v, a, z, b = a) => (Number.isFinite(v) ? jepit(v, a, z) : b), L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []).filter((x) => x && typeof x === 'object'), ID = (v) => (typeof v === 'string' && /^[\w-]{1,60}$/.test(v) ? v : ''), ada = (l, v) => l.some(([x]) => x === v);
 export function sahEdit(E, narator = null) {
   if (!E || typeof E !== 'object') return null;
-  const media = L(E.media, 200).map((m) => ({ id: ID(m.id), jenis: ['video', 'foto', 'suara'].includes(m.jenis) ? m.jenis : '', nama: T(m.nama, 80), berkas: ID(m.berkas), detik: N(m.detik, 0, 36000), w: N(m.w, 0, 20000), h: N(m.h, 0, 20000), bunyi: m.bunyi === true, ...(ID(m.strip?.id) && { strip: { id: m.strip.id, n: Math.round(N(m.strip.n, 1, 60)), w: N(m.strip.w, 1, 2000), h: N(m.strip.h, 1, 2000) } }), ...(/^\d{1,4000}$/.test(m.bentuk) && { bentuk: m.bentuk }) })).filter((m) => m.id && m.jenis && m.berkas);
+  const media = L(E.media, 200).map((m) => ({ id: ID(m.id), jenis: ['video', 'foto', 'suara'].includes(m.jenis) ? m.jenis : '', nama: T(m.nama, 80), berkas: ID(m.berkas), detik: N(m.detik, 0, 36000), w: N(m.w, 0, 20000), h: N(m.h, 0, 20000), bunyi: m.bunyi === true, ...(ID(m.strip?.id) && { strip: { id: m.strip.id, n: Math.round(N(m.strip.n, 1, 60)), w: N(m.strip.w, 1, 2000), h: N(m.strip.h, 1, 2000) } }), ...(/^\d{1,4000}$/.test(m.bentuk) && { bentuk: m.bentuk }), ...(Array.isArray(m.isi) && { isi: m.isi.slice(0, 12).filter(Array.isArray).map(([t, k]) => [N(t, 0, 36000), T(k, 160)]) }) })).filter((m) => m.id && m.jenis && m.berkas);
   const punya = (x, ...jenis) => media.some((m) => m.id === x.media && jenis.includes(m.jenis)), dasar = (x) => ({ id: ID(x.id) || buatId() }), waktu = (x) => ({ mulai: N(x.mulai, 0, MAKS), lama: N(x.lama, MIN, MAKS, 3) });
   return {
     id: ID(E.id) || buatId(), nama: T(E.nama, 60), dibuat: N(E.dibuat, 0, 1e15), diubah: Date.now(), bentuk: E.bentuk === 'datar' ? 'datar' : '', media,

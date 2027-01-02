@@ -103,7 +103,7 @@ export const TUTORIAL = {
   },
   edit: {
     ikon: 'rol', judul: 'Edit video', ket: 'Gabungkan videomu sendiri', lama: '±10 menit', biaya: '$0',
-    buka: 'Gabungkan beberapa video dari galeri, lalu tambahkan lagu, suara, teks, dan efek. Semuanya dikerjakan di perangkatmu: gratis, dan filenya tidak dikirim ke mana pun.',
+    buka: 'Gabungkan beberapa video dari galeri, lalu tambahkan lagu, suara, teks, dan efek. Kerjakan sendiri, atau suruh Produser lewat chat. Videonya diolah di perangkatmu dan tidak dikirim ke mana pun.',
     ke: ['#/edit', 'Buka Edit video'], film: 'contoh-edit', bahan: ['Video atau foto dari galeri', 'Lagu sendiri, kalau ada. Musik buatan app juga tersedia', 'Ruang kosong di HP. Hasil 6 menit butuh kira-kira 250 MB'],
     langkah: [
       ['Pilih poster Edit video', ['Buka menu Buat, geser poster ke ujung kanan, lalu ketuk "Edit video".']],
@@ -113,6 +113,7 @@ export const TUTORIAL = {
       ['Tulis sesuatu', ['Ketuk "Teks", lalu tulis. Geser tulisannya langsung di gambar, dan tarik titik putihnya untuk membesarkan. Bentuk dan warnanya ada di "Gaya".']],
       ['Tambahkan lagu dan suara', ['Di "Lagu", pilih lagu dari HP-mu atau musik buatan app. Di "Suara", rekam suaramu, masukkan file, atau tulis kalimat untuk dibacakan narator AI. Lagunya mengecil sendiri selama suaramu terdengar.'], 'Lagu orang lain bisa dibisukan oleh TikTok atau Instagram. Musik buatan app aman.'],
       ['Rapikan sambungannya', ['Ketuk kotak kecil di antara dua video untuk memilih cara bergantinya. Hujan, salju, dan efek lain ada di "Efek". Kecepatan, filter, dan gerak kamera muncul setelah kamu mengetuk videonya.']],
+      ['Atau suruh Produser yang mengerjakan', ['Ketuk "Produser", lalu tulis maumu, misalnya "jadi 1 menit, kasih judul, dan hujan pas adegan perahu". Produser menyusun rancangannya. Ketuk "Lihat dulu" untuk menontonnya, lalu "Pakai ini" kalau cocok. Kurang pas? Tulis saja yang mau diubah.'], 'Videomu tidak berubah sebelum kamu setuju. Kalau Produser perlu melihat isi videonya, ia minta izin dan menyebut biayanya dulu.'],
       ['Simpan videonya', ['Ketuk "Simpan video" dan biarkan app terbuka sampai selesai. Editannya tersimpan sendiri, jadi bisa kamu ubah lagi kapan saja.'], 'Makin panjang videonya, makin lama prosesnya. Coba dulu dengan video pendek.'],
     ],
   },

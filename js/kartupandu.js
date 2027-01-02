@@ -15,7 +15,7 @@ import { el, alat, tombol } from './ui.js';
 const SISI = 1920;
 let sibuk = 0, mencari = '', gagalCari = ['', ''], salah = ''; // foto yang sedang disiapkan, topik yang sedang dicari, dan pesan kesalahannya
 
-export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')]]
+export const menuAwal = (aksi) => el('div', { class: 'menuchat' }, [['klaper', 'Bikin video baru', 'Aku tanya satu per satu, kamu tinggal jawab', () => aksi.alur('baru')], ['pensil', 'Ubah video', 'Musik, teks, cerita, atau bentuk layarnya', () => aksi.alur('ubah')], ['rol', 'Lanjut episode', 'Tokoh dan suaranya tetap sama', () => aksi.alur('lanjut')], ['gunting', 'Edit videoku', 'Masukkan videomu sendiri, aku yang menyusun', () => aksi.edit()]]
   .map(([ikon, nama, ket, f]) => el('button', { type: 'button', onclick: f }, alat(ikon), el('span', {}, el('b', {}, nama), el('small', {}, ket)))));
 
 // Tombol dan isian untuk pertanyaan yang sedang berjalan. aksi = { jawab(v, opsi), ubah(id), mulai(s), segar() }

@@ -379,16 +379,24 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Biaya asli DeepSeek ±3x daftar harganya: daftar OpenRouter menulis tempat termurah, sedangkan permintaannya dibagi ke puluhan tempat. Dijaga `tes/t50.js`.
 
 ## Edit video (permintaan pemilik, 2 Januari 2027: "fitur edit manual yang tiap frame dan layer bisa dimasukin ... minta produser ai yang kerjain edit")
-- Dikerjakan tiga bagian, tiap bagian dicoba pemilik dulu: (1) **editor manual** (sudah dibuat), (2) Produser AI mengedit lewat chat, (3) video pengguna jadi aset di Cerita, Ucapan, dan Iklan. Rancangannya lewat sketsa yang disetujui pemilik. Tampilannya rancangan sendiri, tidak meniru app lain.
+- Dikerjakan tiga bagian, tiap bagian dicoba pemilik dulu: (1) **editor manual** (sudah dibuat), (2) **Produser mengedit lewat chat** (sudah dibuat, di bawah), (3) video pengguna jadi aset di Cerita, Ucapan, dan Iklan. Rancangannya lewat sketsa yang disetujui pemilik. Tampilannya rancangan sendiri, tidak meniru app lain.
 - **Editan bukan proyek**: disimpan terpisah di `jadiin.edit` (`js/editan.js`), karena semua kode proyek mengira ada episode dan naskah. Filenya di `js/foto.js` seperti yang lain. Poster terakhir di halaman depan, alamat `#/edit` dan `#/edit/<id>`.
 - **Data** (`js/editan.js`, tanpa tampilan): `utama` urut tanpa celah, layer lain (`efek`, `teks`, `atas`, `suara`, `lagu`) punya `mulai` dan `lama`. Semua perubahan lewat fungsinya (`belah`, `tarik`, `urutkan`, `denganIkut`, ...), dan bagian 2 nanti harus memakai fungsi yang sama. `denganIkut` = layer tetap menempel ke gambarnya saat video sebelumnya dipotong atau dipindah; lagu tidak ikut. Data baru wajib ditambahkan di `sahEdit`, kalau tidak hilang saat dipulihkan.
 - Waktu dibulatkan ke 0,001 detik, jadi "sudah mulai" selalu lewat `diDalam()` (kelonggaran 0,002). Tanpa ini layer yang baru ditambahkan di garis merah tidak tampil.
 - **Mesin** (`js/filmedit.js`): `lukisEdit()` dan `campur()` dipakai pratinjau dan file akhir, jadi hasilnya sama. Suara dicampur per potong (4 detik di pratinjau, 10 detik di file) dan MP4 ditulis langsung ke penyimpanan (OPFS, nama `edit-*`), supaya video beberapa menit tidak memenuhi memori. Hasil sebelumnya dibuang begitu membuat yang baru. Waktunya mengikuti jam suara (`AudioContext`), gambarnya yang menyesuaikan.
 - Dipercepat atau diperlambat tanpa mengubah nada: `regangkan()`. Musik app yang panjang dibuat sekali 64 detik, lalu diulang tepat di ketukannya.
 - **Layar** (`js/layaredit.js`, `js/garisedit.js`, `css/edit.css`): di HP garis merahnya diam di tengah dan isinya yang digulung; di 900 titik ke atas garisnya yang berjalan. Di HP sentuhan pertama memilih, baru sesudah itu menggeser, supaya menggulung tidak memindahkan apa pun. Lembar pengaturan muncul di atas deretan alat, jadi alatnya tetap bisa diganti.
+- **Produser mengedit lewat chat** (`js/chatedit.js`, `js/rancangedit.js`, `js/irama.js`; alat "Produser" di editor, atau "Edit videoku" di halaman Produser):
+  - AI hanya mengusulkan isi baru per layer. Kode yang menyaring, menghitung waktunya, dan menulis daftar perubahannya dengan membandingkan isi sebelum dan sesudah (`bedakan`), jadi kartunya selalu jujur walau kalimat AI-nya tidak. **Tidak ada yang berubah sebelum "Pakai ini"**; "Lihat dulu" memasang isinya sementara tanpa disimpan (`cobaan` di `js/layaredit.js`), dan satu "Batal" mengembalikan semuanya.
+  - Rancangan yang belum dipakai jadi dasar permintaan berikutnya ("judulnya jangan kuning"). Kalau editannya berubah (`sidik`), rancangannya tidak bisa dipakai lagi, supaya tidak menimpa kerjaan pengguna.
+  - **Hasil tes AI asli dengan model gratis, 2 Januari 2027 ($0)**: model salah menghitung nomor potongan, tapi benar menyebut file → letak layer ditulis `pada: "M2"`. Model lupa mengisi "ubah" → bagian yang terisi tetap dikerjakan. Model berkata "sudah 9 potongan memudar" padahal tidak → yang disebut jelas (panjang, jumlah potongan, sambungan, musik, irama) dijamin kode (`maksudPasti`). Model berkata judul dan hujannya sudah ada padahal tidak diisi → `lengkapi()` melengkapi yang jelas dari kalimatnya, yang tidak jelas ditanyakan sekali lagi, lalu dikatakan terus terang kalau tetap tidak ada. Model terlalu sering minta melihat isi video → `perluIsi()` menilai dari nama filenya. Berpikir dimatikan untuk model gratis: 100 detik jadi 3 detik.
+  - **Isi video hanya dilihat dengan izin**: satu lembar cuplikan kecil per file (`lembarCuplikan`), harganya disebut dulu, hasilnya disimpan di `media.isi` supaya tidak dikirim dua kali. Ditolak = tetap dikerjakan tanpa melihat.
+  - Permintaan yang jelas ("jadi 30 detik", "musik hangat", "pecah jadi 12 potongan", "ikuti irama lagunya") dikerjakan `tebakEdit()` tanpa AI, jadi gratis dan jalan walau AI belum tersambung.
+  - Irama: musik app diketahui pasti (`ketukMusik`), lagu pengguna dicari ketukannya di perangkat (`cariKetukan`). Yang tidak jelas diakui tidak jelas, karena tebakannya sering salah di tes.
+  - Menghapus file tidak pernah bisa lewat chat; yang bisa hanya melepasnya dari garis waktu.
 - Batas 10 menit (`MAKS`), yang sudah diuji 6 menit (`WAJAR`). Belum dicoba di HP asli.
-- File pengguna tidak dikirim ke mana pun. Yang dikirim hanya kalimat untuk narator AI.
-- Dijaga `tes/t55.js` (layar) dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
+- File pengguna tidak dikirim ke mana pun. Yang dikirim hanya kalimat untuk narator AI, permintaan ke Produser (beserta nama file dan susunannya), dan cuplikan kecil kalau diizinkan.
+- Dijaga `tes/t55.js` (layar), `tes/t57.js` (Produser), dan `tes/t56.js` (file MP4-nya diperiksa dengan ffmpeg: urutan frame, warna, nada). File ujinya dibuat sendiri, di `tes/data/edit`.
 
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.
@@ -446,6 +454,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/sekali.js` | Sekali jalan: langkah berikutnya, penjaga batas biaya, dialog dan kabarnya |
 | `js/lapor.js` | Lapor masalah: catatan kesalahan, keterangan perangkat, sensor, layarnya, dan kontak Jadiin |
 | `js/editan.js`, `js/filmedit.js`, `js/layaredit.js`, `js/garisedit.js`, `css/edit.css` | Edit video: data dan aturannya, mesin (baca file, lukis, suara, MP4), layar, garis waktu |
+| `js/chatedit.js`, `js/rancangedit.js`, `js/irama.js` | Produser yang mengedit: obrolannya, rancangan dan pemeriksaannya, ketukan lagu |
 | `js/rencana.js`, `js/contoh.js` | Rencana seminggu, contoh hasil |
 | `js/efek.js`, `js/kartuefek.js` | Efek visual: gambar, aturan otomatis, bunyi; layar pilihan per adegan |
 | `js/kamera.js`, `js/kartukamera.js` | Gerak kamera: aturan otomatis, kalimat untuk video AI, versi gambar bergerak; tab Kamera dan pilihan di kartu video |

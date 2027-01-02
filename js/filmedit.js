@@ -157,9 +157,17 @@ export function lukisEdit(c, f, t, w, h) {
   E.teks.forEach((x) => { if (tampak(x, t)) lukisTeks(c, x, t, w, h); });
 }
 
+// Satu lembar berisi beberapa cuplikan bernomor dari satu file, untuk ditunjukkan ke AI kalau pengguna mengizinkan: { data: 'data:image/jpeg;base64,...', detik: [waktu tiap cuplikan] }.
+export async function lembarCuplikan(f, m) {
+  const r = m.w / m.h, T = r < 1 ? 300 : 190, W = Math.round(T * jepit(r, 0.4, 2.4)), n = m.jenis === 'foto' ? 1 : Math.round(jepit(m.detik / 10, 3, 9)), kolom = Math.min(n, r < 1 ? 5 : 3), k = kanvas(W * kolom, T * Math.ceil(n / kolom)), c = k.getContext('2d'), detik = Array.from({ length: n }, (_, i) => Math.round((i + 0.5) / n * m.detik * 10) / 10); let i = 0;
+  const taruh = (g) => { const x = i % kolom * W, y = Math.floor(i / kolom) * T; if (g) { c.save(); c.translate(x, y); c.beginPath(); c.rect(0, 0, W, T); c.clip(); pasangGambar(c, g, W, T, TENANG); c.restore(); } c.fillStyle = '#000'; c.fillRect(x, y, 34, 34); c.fillStyle = '#fff'; c.font = '700 24px Archivo, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(i + 1), x + 17, y + 18); i++; };
+  if (m.jenis === 'foto') { await f.muat(); taruh(f.foto.get(m.id)); } else { const { M, v, nol } = await f.sumber(m); for await (const x of new M.CanvasSink(v, { width: W, height: T, fit: 'cover', poolSize: 1 }).canvasesAtTimestamps(detik.map((d) => nol + d))) taruh(x?.canvas); }
+  return { data: k.toDataURL('image/jpeg', 0.72), detik };
+}
+
 // ---------- Mencampur suara ----------
 // Suara file dari detik a sampai b, jadi satu potong utuh.
-async function ambilSuara(f, m, a, b) {
+export async function ambilSuara(f, m, a, b) {
   const { M, s, nol } = await f.sumber(m); if (!s) return null;
   a = Math.max(0, a); b = Math.min(m.detik, b); if (b - a < 0.005) return null;
   let buf = null;

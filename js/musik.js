@@ -24,6 +24,9 @@ const AWALAN = [[7, 0.75], [7, 0.25]], G7 = [0, 4, 7, 10];
 const ULTAH = [[9, 1], [7, 1], [12, 1], [11, 2], ...AWALAN, [9, 1], [7, 1], [14, 1], [12, 2], ...AWALAN, [19, 1], [16, 1], [12, 1], [11, 1], [9, 1], [17, 0.75], [17, 0.25], [16, 1], [12, 1], [14, 1], [12, 2]];
 const IRINGAN = [[0, 3, 0, M], [3, 3, 7, G7], [6, 3, 7, G7], [9, 3, 0, M], [12, 3, 0, M], [15, 3, 5, M], [18, 2, 0, M], [20, 1, 7, G7], [21, 3, 0, M]]; // [ketuk, lama, dasar, akor]
 export const KETUK_ENERGIK = 60 / LAGU.energik.bpm; // iklan memotong adegannya tepat di ketukan ini
+const tempoUltah = (detik) => { const bait = Math.max(1, Math.round((detik - 2) / 15)); return { bait, k: Math.max(0.5, Math.min(0.76, (detik - 2) / (24 * bait + 1))) }; };
+// Ketukan musik buatan app: detik per ketukan, ketukan pertamanya, dan ketukan per bar. null kalau tidak pasti.
+export const ketukMusik = (suasana, detik) => { if (suasana !== 'ultah') return { lama: 60 / (LAGU[suasana] || LAGU.ceria).bpm, awal: 0, bar: 4 }; if (detik > 90) return null; const { k } = tempoUltah(detik); return { lama: k, awal: 0.12 + k, bar: 3 }; };
 export const lamaBar = (suasana) => 240 / (LAGU[suasana] || LAGU.ceria).bpm;
 const hz = (n) => 261.626 * 2 ** (n / 12);
 export function acakan(benih) {
@@ -99,7 +102,7 @@ export function buatMusik(suasana, detik, sr, benih, tenaga = null) {
   const A = motif(), B = motif();
   if (g.petik === 'kado') {
     // Temponya disesuaikan supaya lagunya selesai pas di ujung video.
-    const bait = Math.max(1, Math.round((detik - 2) / 15)), k = Math.max(0.5, Math.min(0.76, (detik - 2) / (24 * bait + 1))), mulai = 0.12 + k;
+    const { bait, k } = tempoUltah(detik), mulai = 0.12 + k;
     const nyanyi = (nada_, t, d) => { taruh(nada('piano', nada_), t, 0.42, -0.1); taruh(nada('lonceng', nada_ + 12), t, d < k ? 0.1 : 0.16, 0.25); };
     AWALAN.reduce((t, [x, d]) => { nyanyi(x, t, d * k); return t + d * k; }, mulai - k);
     for (let b = 0; b < bait; b++) {
