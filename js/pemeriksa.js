@@ -2,6 +2,7 @@
 // Caranya: AI membuat catatan letak benda dari naskah, lalu melihat tiap gambar dan menjawab pertanyaan kecil ("jagungnya di mana?").
 // Salah atau tidaknya ditentukan kode di bawah, bukan pendapat AI: di tes, "ada yang salah?" sering meleset, pertanyaan kecil hampir selalu benar.
 // Adegan: .catat = { saat, akhir, waktu, teks }, .lihat = { sig, benda, tokoh, ... } hasil melihat gambar, .biar = id gambar yang temuannya diterima pengguna.
+import { keadaanKini, soalKeadaan, temuanKeadaan, JAWAB_KEADAAN } from './keadaan.js';
 import { tanya, modelPeran, pakaiPenulis } from './otak.js';
 import { tersambung, daftar } from './provider.js';
 import { ambilFoto, kecilkanData } from './foto.js';
@@ -105,7 +106,7 @@ function terapkan(p, e, { benda, mula, hasil }) {
     if (m && !terkunci(a)) {
       if (aksi) { a.aksi_en = aksi; if (teks(x.gambar)) a.gambar = teks(x.gambar); delete a.rencana; }
       const beda = hitungKata(n) / (hitungKata(a.narasi) || 1);
-      if (n && !a.ucap && !e.setuju && !a.suara && beda > 0.6 && beda < 1.4) a.narasi = n;
+      if (n && !a.ucap && !e.setuju && !a.suara && beda > 0.6 && beda < 1.4) { if (a.keadaan?.teks === a.narasi) a.keadaan.teks = n; a.narasi = n; }
     }
     a.catat = { saat, akhir, waktu: WAKTU.includes(x.waktu) ? x.waktu : 'tidak jelas', teks: a.narasi };
   });
@@ -140,7 +141,7 @@ function pasangan(p, e, a) {
 const bicaranya = (a) => (a.cara === 'bicara' && a.awal ? pembicaraUtama(a)?.siapa : '') || '';
 // Barang yang dilarang pengguna ("tanpa ...") dicari di tiap gambar, karena Pelukis suka menambahkannya sendiri.
 const tidakMau = (e) => larangan(mauDari(e)).kata;
-const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : []), ...(tidakMau(e).length ? [tidakMau(e)] : [])]);
+const sigGambar = (p, e, a) => JSON.stringify([a.foto, e.cerita.benda?.map((b) => b.nama), a.siapa, pasangan(p, e, a), a.narasi, ...(bicaranya(a) ? [bicaranya(a)] : []), ...(tidakMau(e).length ? [tidakMau(e)] : []), ...(keadaanKini(a).length ? [keadaanKini(a).map((x) => x.begini)] : [])]);
 export const sudahDilihat = (p, e, a) => (prewed(e) ? sudahDitilik(e, a) : ulasan(e) ? sudahDitilikUlas(e, a) : iklan(e) ? sudahDicek(e, a) : !!a.lihat && a.lihat.sig === sigGambar(p, e, a));
 export const perluDilihat = (p, e) => !adaCatatan(e.cerita) || e.cerita.adegan.some((a) => a.foto && !sudahDilihat(p, e, a));
 
@@ -155,14 +156,15 @@ async function lihatGambar(p, e, a, o) {
 - "benda": untuk tiap benda di bawah, "letak" = di mana benda itu di gambar, "jumlah" = berapa yang terlihat (0 kalau tidak ada).
 ${c.benda.map((b, i) => `  b${i + 1} = ${b.nama} (${b.ciri_en})`).join('\n')}
   Pilihan letak: lantai (tergeletak atau berdiri di tanah atau lantai), meja (di atas meja), dipegang (di tangan, belalai, atau mulut tokoh), dipakai (di badan atau kepala tokoh), melayang (di udara), lainnya, tidak ada (tidak terlihat). Kalau ada beberapa, pilih letak kebanyakan.
-${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}${bicaranya(a) ? `- "mulut": apakah bibir atau mulut ${bicaranya(a)} terlihat jelas? false kalau tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.\n` : ''}${e.edu ? `- "kepala": letak semua kepala tokoh yang terlihat, dihitung dari tepi atas gambar dalam permil (0 = tepi atas, 1000 = tepi bawah). "atas" = puncak rambut atau kepala yang paling tinggi, "bawah" = dagu atau batas wajah yang paling rendah. Dua-duanya 0 kalau tidak ada kepala.\n` : ''}${tidakMau(e).length ? `- "larang": mana dari daftar ini yang terlihat di gambar: ${tidakMau(e).join(', ')}. Kosong kalau tidak ada satu pun.\n` : ''}- "waktu": waktu di gambar.
+${t.length ? `- "tokoh": berapa kali tiap tokoh ini muncul di gambar.\n${t.map((k, i) => `  t${i + 1} = ${k.nama} (${k.ciri_en})`).join('\n')}\n` : ''}${dua ? `- "tinggi": puncak kepala ${dua[0]} (tanpa topi, telinga, atau belalai) sejajar bagian mana dari ${dua[1]}? Bayangkan garis mendatar di gambar. "tidak bisa dibandingkan" kalau salah satunya duduk, menunduk, digendong, atau jauh di belakang.\n` : ''}${bicaranya(a) ? `- "mulut": apakah bibir atau mulut ${bicaranya(a)} terlihat jelas? false kalau tertutup belalai, tangan, atau benda, atau wajahnya membelakangi penonton.\n` : ''}${e.edu ? `- "kepala": letak semua kepala tokoh yang terlihat, dihitung dari tepi atas gambar dalam permil (0 = tepi atas, 1000 = tepi bawah). "atas" = puncak rambut atau kepala yang paling tinggi, "bawah" = dagu atau batas wajah yang paling rendah. Dua-duanya 0 kalau tidak ada kepala.\n` : ''}${tidakMau(e).length ? `- "larang": mana dari daftar ini yang terlihat di gambar: ${tidakMau(e).join(', ')}. Kosong kalau tidak ada satu pun.\n` : ''}${soalKeadaan(a)}- "waktu": waktu di gambar.
 - "tulisan": huruf atau kata yang terbaca di gambar, kosong kalau tidak ada.
 - "janggal": anggota badan yang jelas salah, misalnya tangan tiga. Kosong kalau tidak ada.
 - "cocok": apakah gambar ini cocok dipasang saat kalimat ini dibacakan: ${kutip(a.narasi)} false HANYA kalau gambarnya bertentangan dengan kalimat itu. Yang memang tidak bisa digambar (perasaan, alasan, orang yang diam, hal yang tidak terjadi) bukan alasan untuk false.${a.awal ? ' Gambar ini momen TEPAT SEBELUM aksinya, jadi aksinya memang belum terlihat.' : ''} "alasan": satu kalimat bahasa Indonesia sederhana.`,
-  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), ...(bicaranya(a) && { mulut: B }), ...(e.edu && { kepala: obj({ atas: I, bawah: I }) }), ...(tidakMau(e).length && { larang: arr(en(tidakMau(e))) }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
+  obj({ terlihat: S, benda: kotak(c.benda, 'b', obj({ letak: en(Object.keys(LETAK)), jumlah: I })), ...(t.length && { tokoh: kotak(t, 't', I) }), ...(dua && { tinggi: en(TINGGI) }), ...(bicaranya(a) && { mulut: B }), ...(e.edu && { kepala: obj({ atas: I, bawah: I }) }), ...(tidakMau(e).length && { larang: arr(en(tidakMau(e))) }), ...(keadaanKini(a).length && { keadaan: kotak(keadaanKini(a), 'k', en(JAWAB_KEADAAN)) }), waktu: en(WAKTU), tulisan: S, janggal: S, cocok: B, alasan: S }),
   o, [await kecilkanData(blob)]);
   a.lihat = { sig, foto: a.foto, terlihat: teks(out.terlihat), benda: c.benda.map((b, i) => { const x = out.benda?.[`b${i + 1}`] || {}; return { letak: LETAK[x.letak] ? letakBenar(b, x.letak) : 'lainnya', jumlah: Math.max(0, Number(x.jumlah) || 0) }; }),
     tokoh: t.map((_, i) => (Number.isFinite(out.tokoh?.[`t${i + 1}`]) ? out.tokoh[`t${i + 1}`] : 1)), ...(dua && { dua, tinggi: TINGGI.includes(out.tinggi) ? out.tinggi : 'tidak bisa dibandingkan' }), ...(bicaranya(a) && { mulut: out.mulut !== false }), ...(e.edu && kepalaBenar(out.kepala)), ...(tidakMau(e).length && { larang: [...new Set(out.larang || [])].filter((x) => tidakMau(e).includes(x)) }),
+    ...(keadaanKini(a).length && { keadaan: keadaanKini(a).map((_, i) => (JAWAB_KEADAAN.includes(out.keadaan?.[`k${i + 1}`]) ? out.keadaan[`k${i + 1}`] : 'tidak jelas')) }),
     waktu: WAKTU.includes(out.waktu) ? out.waktu : 'tidak jelas', tulisan: kosong(out.tulisan), janggal: kosong(out.janggal), cocok: out.cocok !== false, alasan: kosong(out.alasan) };
 }
 const bersama = async (l, n, f) => { const antre = [...l]; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = antre.shift());) await f(x); })); };
@@ -208,11 +210,12 @@ export function temuan(p, e, i) {
   if (l.dua && ['lebih tinggi', 'sama tinggi'].includes(l.tinggi)) tambah(true, `${l.dua[0]} digambar ${l.tinggi === 'sama tinggi' ? 'sama tinggi dengan' : 'lebih tinggi dari'} ${l.dua[1]}.`, `${l.dua[0]} must be clearly much shorter than ${l.dua[1]}.`);
   if (l.mulut === false && bicaranya(a)) tambah(true, `Mulut ${bicaranya(a)} tidak terlihat, jadi bibirnya belum bisa digerakkan.`, `${bicaranya(a)}'s head is turned in three-quarter view and the open mouth is clearly visible. Nothing covers the mouth: no object, no hand, and a trunk is lifted up to the side.`);
   (l.larang || []).forEach((x) => tambah(true, `Ada ${x} di gambar, padahal kamu tidak mau.`, larangan(mauDari(e)).ganti[x] || ''));
+  const ubah = temuanKeadaan(a); ubah.forEach((x) => tambah(true, x.masalah, x.saran)); // keadaan yang berlawanan membuat ceritanya tidak masuk akal, jadi digambar ulang
   const w = a.catat?.waktu;
   if (w === 'malam' && l.waktu === 'siang' || w === 'siang' && l.waktu === 'malam') tambah(true, `Di gambar ${l.waktu}, padahal ceritanya ${w}.`, `It must clearly be ${w === 'malam' ? 'night' : 'daytime'}.`);
   if (l.tulisan) tambah(false, `Ada tulisan di gambar: "${l.tulisan.slice(0, 40)}".`, 'No letters or writing anywhere.');
   if (l.janggal) tambah(false, `Mungkin ada yang janggal: ${l.janggal}`, 'Correct anatomy.');
-  if (!l.cocok && l.alasan && !a.awal) tambah(false, `Kurang pas dengan narasinya: ${l.alasan}`);
+  if (!l.cocok && l.alasan && !a.awal && !ubah.length) tambah(false, `Kurang pas dengan narasinya: ${l.alasan}`);
   return out.sort((x, y) => y.berat - x.berat);
 }
 export const semuaTemuan = (p, e) => (e.cerita?.adegan || []).flatMap((_, i) => temuan(p, e, i));

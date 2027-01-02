@@ -59,9 +59,10 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t50 | Model Produser: ikut Penulis, dipilih sendiri, provider diputus, ganti paket |
 | t51 | Ingatan proyek: tercatat sendiri, tidak menimpa milik pengguna, semua template, selera berulang, obrolan per proyek |
 | t52 | Chat terpandu Produser: semua jenis video dan asetnya, ubah, lanjut episode, sampai videonya jadi |
+| t53 | Keadaan yang berubah selama cerita: naskah, perintah gambar, pemeriksaan, gambar ulang |
 | t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t52 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t53.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t54.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
 
 ## Foto tutorial
 `node potret.js` membuat ulang semua foto layar di `aset/tutorial/`, `node potret.js iklan` hanya satu tutorial. Sekitar satu menit, gratis.

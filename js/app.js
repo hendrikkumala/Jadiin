@@ -1,3 +1,4 @@
+import { keadaanTeks } from './keadaan.js';
 import { semua, ambil, simpan, buatId, episodeBaru, tim, simpanTim } from './simpan.js';
 import { GAYA, SENDIRI, labelGaya } from './gaya.js';
 import { cariIde, tulisCerita, susunGerak, tokohTetap, lama, hitungKata, naskahTeks } from './penulis.js';
@@ -600,7 +601,7 @@ function papan(p, ep, mode = '', k = null) {
   let n = Math.min(buka.get(ep.id) || 0, adegan.length - 1), t;
   const simpanNanti = () => { clearTimeout(t); t = setTimeout(() => simpan(p, ep), 400); };
   const isian = (o, f, attr) => { const e = el('textarea', { ...attr, value: o[f], oninput: () => { o[f] = e.value; tumbuh(e); simpanNanti(); hitung(); }, onchange: () => simpan(p, ep) }); return e; };
-  const besar = el('p', {}), teks = el('span', {}), nomor = el('b', {}), kanvas = el('div', { class: 'gb' }), alatnya = el('div', { class: 'alatnya' }), judul = el('h2', {}), gambar = el('p', {}), siapa = el('p', {}), benda = el('p', {}), judulBenda = el('h3', {}, 'Letak benda'), waktu = el('p', { class: 'waktu' }), baju = el('div', { class: 'bajupw' }), lamanya = el('small', {}), ucapan = el('div', { class: 'dialog' }), info = el('small', { class: 'infoep' });
+  const besar = el('p', {}), teks = el('span', {}), nomor = el('b', {}), kanvas = el('div', { class: 'gb' }), alatnya = el('div', { class: 'alatnya' }), judul = el('h2', {}), gambar = el('p', {}), siapa = el('p', {}), benda = el('p', {}), judulBenda = el('h3', {}, 'Letak dan keadaan benda'), waktu = el('p', { class: 'waktu' }), baju = el('div', { class: 'bajupw' }), lamanya = el('small', {}), ucapan = el('div', { class: 'dialog' }), info = el('small', { class: 'infoep' });
   const narasi = el('textarea', { id: 'narasi', rows: 2, placeholder: laga || pw ? 'Boleh dikosongkan' : '', oninput: () => {
     const a = adegan[n], dulu = bersuara(a);
     if (pw) a.narasi = narasi.value; else bacaTulisan(a, narasi.value, c.karakter.map((x) => x.nama)); teks.textContent = a.narasi; tumbuh(narasi); simpanNanti(); if (!mode) isiKartu(n); hitung(); if (faktaku) isiFakta(p, ep, a, faktaku.querySelector('.isifakta'));
@@ -637,7 +638,7 @@ function papan(p, ep, mode = '', k = null) {
     batalRekam();
     gambar.textContent = a.gambar || 'Belum ada.';
     siapa.textContent = a.siapa.length ? a.siapa.join(', ') : 'Tidak ada tokoh';
-    benda.textContent = letakTeks(c, i); benda.hidden = !benda.textContent; judulBenda.hidden = benda.hidden;
+    benda.textContent = [letakTeks(c, i), keadaanTeks(c.adegan[i])].filter(Boolean).join(', '); benda.hidden = !benda.textContent; judulBenda.hidden = benda.hidden;
     if (modeGambar) { ucapan.replaceChildren(...kalimat(a).map(([s, x]) => el('div', {}, s ? el('b', { class: s === c.karakter[0]?.nama ? 'satu' : undefined }, s) : null, el('p', {}, x)))); alatnya.replaceChildren(...alatAdegan(a, i)); alatnya.querySelectorAll('textarea').forEach(tumbuh); }
     if (modeSuara) alatnya.replaceChildren(...alatSuara(p, ep, a, i, k));
     if (ulasku) ulasku.replaceChildren(...panelUlas(p, ep, a, () => { simpanNanti(); hitung(); }));

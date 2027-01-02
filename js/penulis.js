@@ -1,3 +1,4 @@
+import { SKEMA_KEADAAN, ATURAN_KEADAAN, rapiKeadaan, pasangKeadaan } from './keadaan.js';
 import { tanya } from './otak.js';
 import { labelGaya } from './gaya.js';
 import { kalimat, modeGerak, sudahDipilih, jumlahSemi, adeganVideo, adaRencana, pembicaraUtama } from './gerak.js';
@@ -24,7 +25,7 @@ const IDE = obj({ ide: arr(obj({ judul: S, cerita: S, kejutan: S })) });
 const skemaCerita = (dialog, adaBahan, edu, kartu) => obj({
   judul: S,
   karakter: arr(obj({ nama: S, ciri: S, ciri_en: S, kunci_en: S, tinggi: { type: 'integer' }, sifat: S, cara: S, suara: S })),
-  adegan: arr(obj({ ...(dialog ? { ucap: arr(obj({ siapa: S, teks: S })) } : { narasi: S }), gambar: S, latar_en: S, aksi_en: S, siapa: arr(S), ...(adaBahan && { bahan: arr(S) }), ...(edu && { sumber: { type: 'integer' }, kutip: S, papan_besar: S, papan_kecil: S }) })),
+  adegan: arr(obj({ ...(dialog ? { ucap: arr(obj({ siapa: S, teks: S })) } : { narasi: S }), gambar: S, latar_en: S, aksi_en: S, keadaan: arr(obj(Object.fromEntries(SKEMA_KEADAAN.map((k) => [k, S])))), siapa: arr(S), ...(adaBahan && { bahan: arr(S) }), ...(edu && { sumber: { type: 'integer' }, kutip: S, papan_besar: S, papan_kecil: S }) })),
   caption: S, tagar: arr(S), cek: arr(S), ...(edu && { kesimpulan: S, poin: arr(S) }), ...kartu,
 });
 
@@ -90,8 +91,8 @@ function rapikan(out, tetap = [], p = {}, e = {}) {
     adegan: (out.adegan || []).map((a) => ucapkan(a, nama, (e.edu ? (x) => pasangEdukasi(e, x, a) : (x) => x)({
       narasi: teks(a.narasi), gambar: teks(a.gambar), latar_en: pel(a.latar_en), aksi_en: pel(a.aksi_en || a.pose_en),
       siapa: [...new Set((a.siapa || []).map((s) => nama.get(teks(s).toLowerCase())).filter(Boolean))],
-      ...(alatBahan(p).length && { bahan: pasangBahan(p, a.bahan) }),
-    }))).filter((a) => a.narasi),
+      ...(alatBahan(p).length && { bahan: pasangBahan(p, a.bahan) }), keadaan: rapiKeadaan(a.keadaan, pel),
+    }))).filter((a) => a.narasi).map((a) => pasangKeadaan(a, a.keadaan || [])),
     caption: teks(out.caption),
     tagar: [...(out.tagar || []), ...(berwajah(p) ? ['dibuatdenganAI'] : [])].map((t) => `#${teks(t).replace(/[^\p{L}\p{N}_]/gu, '')}`).filter((t, i, l) => t.length > 1 && l.indexOf(t) === i).slice(berwajah(p) ? -6 : 0).slice(0, 6),
     cek: e.edu ? [] : (out.cek || []).map(teks).filter(Boolean).slice(0, 6),
@@ -126,7 +127,7 @@ export function kurang(c, p, e) {
 }
 
 // Naskah untuk dibaca lagi oleh Penulis: hanya isinya, tanpa catatan kerja tim.
-const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
+const untukAi = (c, dialog, p) => ({ judul: c.judul, karakter: c.karakter, adegan: c.adegan.map((a) => ({ ...(dialog ? { ucap: (bertokoh(a) ? a.ucap : [{ siapa: '', teks: a.narasi }]).map((x) => ({ siapa: x.siapa || NARATOR, teks: x.teks })) } : { narasi: a.narasi }), gambar: a.gambar, latar_en: a.latar_en, aksi_en: a.aksi_en, keadaan: a.keadaan?.isi || [], siapa: a.siapa, ...(a.bahan && { bahan: a.bahan.map((id) => bahan(p).find((b) => b.id === id)?.nama).filter(Boolean) }), ...(a.fakta && { sumber: a.fakta.no, kutip: a.fakta.kutip, papan_besar: a.papan?.besar || '', papan_kecil: a.papan?.kecil || '' }) })), caption: c.caption, tagar: c.tagar, cek: c.cek, ...(c.salam?.edu && { kesimpulan: c.salam.besar, poin: c.salam.poin }) });
 // lama: naskah yang diperbaiki kalau ada catatan.
 export async function tulisCerita(p, e, opt, catatan = '', lama = e.cerita) {
   const d = ukuranDurasi(p.durasi), [, label, arah] = jenisCerita(p), ide = e.momen ? ideMomen(e.momen) : e.edu ? ideEdukasi(e.edu) : e.ideas[e.pilih], tetap = tokohTetap(p, e), dialog = tokohBicara(p), CERITA = skemaCerita(dialog, alatBahan(p).length > 0, !!e.edu, e.momen && kartuMomen(e)), mau = e.momen || e.edu ? '' : aturanMau(mauDari(e));
@@ -146,7 +147,8 @@ ${dialog && e.edu ? ucapEdukasi(NARATOR) : dialog ? `- "ucap": yang terdengar di
 - "aksi_en": bahasa Inggris, 1–2 kalimat untuk pelukis: siapa melakukan apa, posisi mereka satu sama lain, benda penting, dan ekspresinya. Isinya sama dengan "gambar". Pelukis tidak melihat adegan lain, jadi tulis ulang ciri benda penting (warna, motif, bentuk) dengan kata yang sama di setiap adegan. Tanpa menyebut jumlah mata atau tangan, dan tanpa tulisan atau dialog.
 - Benda, perabot, dan tempat harus nyambung: letak benda di awal adegan sama dengan di akhir adegan sebelumnya. Jangan memunculkan perabot (misalnya meja) hanya di satu adegan.
 - "siapa": nama tokoh yang terlihat, sama persis dengan di "karakter".${aturanBahan(p)}
-- "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian); "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun; "tinggi" = angka 5–100, perbandingan tinggi badan antar-tokoh (dewasa paling tinggi = 100, anak kecil sekitar 55, hewan mungil bisa 15). "sifat" = 2–4 kata sifat. "cara" = 1 kalimat cara bicaranya dan panggilannya ke tokoh lain. "suara" = jenis suaranya: laki-laki atau perempuan, umur, tinggi rendahnya, contoh "anak laki-laki 7 tahun, suara tinggi dan ceria". Suara tiap tokoh harus jelas berbeda.
+${ATURAN_KEADAAN}
+- "karakter": ${tetap.length ? 'tokoh yang muncul di episode ini, paling banyak satu tokoh baru' : '1–3 tokoh'}. "ciri" bahasa Indonesia; "ciri_en" bahasa Inggris rinci (bentuk badan, warna, pakaian), HANYA yang sama di semua adegan: jangan menulis benda yang dibawa atau hal yang berubah (menyala, basah, terluka), itu masuk "keadaan". Kalau tokohnya hewan, serangga, tumbuhan, atau benda, tulis DULU bagian tubuh yang membuat orang langsung mengenalinya, contoh kunang-kunang: "two translucent insect wings, two thin antennae, a beetle-like body with a rounded tail tip". "kunci_en" = 3–4 ciri yang tidak boleh berubah di gambar mana pun, diawali bagian tubuh khas itu; "tinggi" = angka 5–100, perbandingan tinggi badan antar-tokoh (dewasa paling tinggi = 100, anak kecil sekitar 55, hewan mungil bisa 15). "sifat" = 2–4 kata sifat. "cara" = 1 kalimat cara bicaranya dan panggilannya ke tokoh lain. "suara" = jenis suaranya: laki-laki atau perempuan, umur, tinggi rendahnya, contoh "anak laki-laki 7 tahun, suara tinggi dan ceria". Suara tiap tokoh harus jelas berbeda.
 - "caption": 1–2 kalimat untuk unggahan. "tagar": 3–6 kata tanpa tanda pagar.
 - "cek": klaim fakta di narasi yang harus dicek kebenarannya sebelum diunggah. Kosongkan kalau semuanya fiksi.
 ${DASAR}`;

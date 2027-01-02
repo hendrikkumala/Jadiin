@@ -127,7 +127,14 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Wajah asli dan rekaman sendiri **tidak lewat chat**: persetujuannya ada di formulir, jadi dari chat pemerannya selalu rekaan.
 - Alur yang sedang berjalan disimpan di `jadiin.alur` (sesi), jadi tetap ada setelah login atau dimuat ulang. Pesannya pindah ke ruang proyeknya begitu dimulai.
 - "bikin video ..." dibaca `tebakBaru()` tanpa AI; usulan AI memakai `ALUR` di `js/perintah.js`. Dijaga `tes/t52.js`.
-- **Tes AI asli, 2 Januari 2027** (satu kalimat di chat, 15 detik, paket Hemat): cerita 38 dtk, sampai MP4 2 menit, $0,0413, hitungan app sama dengan tagihannya. "Minta diubah" dipatuhi tanpa mengubah bagian lain. Kekurangannya di gambar: lampu yang harusnya mati tetap digambar menyala dan Pemeriksa melihatnya tanpa menandai, dan kunang-kunangnya tanpa sayap karena cirinya tidak menyebut sayap.
+- **Tes AI asli, 2 Januari 2027** (satu kalimat di chat, 15 detik, paket Hemat): cerita 38 dtk, sampai MP4 2 menit, $0,0413, hitungan app sama dengan tagihannya. "Minta diubah" dipatuhi tanpa mengubah bagian lain. Kekurangannya di gambar dibetulkan di "Keadaan yang berubah".
+
+## Keadaan yang berubah selama cerita (2 Januari 2027, disetujui pemilik setelah video tes)
+- Ditemukan di video tes: narator bilang "lampu mati", gambarnya menyala; ekor yang baru menyala di akhir sudah menyala dari awal; kunang-kunang tanpa sayap. Sebabnya: benda yang dibawa dan hal yang berubah ikut ditulis sebagai ciri tetap tokohnya, jadi gambar contohnya selalu menyala. Pemeriksa menangkapnya ("cocok": false), tapi itu masalah ringan yang tidak digambar ulang.
+- `js/keadaan.js`: `adegan.keadaan = { teks, isi: [{ apa, begini, apa_en, begini_en }] }`, ditulis Penulis hanya untuk hal yang berubah (menyala/mati, terbuka/tertutup, kering/basah). Pelukis menerimanya sebagai kalimat yang mengalahkan gambar contoh, Pemeriksa menjawab "begitu / sebaliknya / tidak jelas", dan "sebaliknya" = masalah berat, jadi digambar ulang otomatis.
+- Tidak dipakai kalau narasinya diubah pengguna (`teks` tidak sama lagi) atau gambarnya pembuka video AI (`awal`).
+- `ciri_en` tokoh hanya berisi yang selalu sama, dan diawali bagian tubuh khas hewannya. Benda yang dibawa tidak boleh masuk ke sana.
+- Diuji ulang dengan AI asli, kalimat yang sama: $0,0609, satu adegan digambar ulang sendiri, lampu mati dan ekornya benar di semua adegan. Sisa kekurangan: cahayanya menempel di ujung kaki, bukan di ekor. Dijaga `tes/t53.js`.
 
 ## Ingatan proyek (2 Januari 2027, permintaan pemilik: "Harus ada memory setiap project jadi AI-nya inget")
 - **Tercatat sendiri** setelah naskah disetujui: yang terjadi, tempat dan benda, dan sifat tokoh yang masih kosong (`catatEpisode()`, `terima(..., true)`). Yang menunggu ketukan pengguna: ide lanjutan dan aturan. **Wajah, suara, dan aturan tidak pernah diubah AI.**
@@ -394,6 +401,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 | `js/pemeriksa.js`, `js/kata.js` | Pemeriksa kesinambungan naskah, gambar, video; penghitung kata |
 | `js/cadangan.js` | Simpan cadangan dan pulihkan |
 | `js/pandu.js`, `js/kartupandu.js` | Chat terpandu: pertanyaan tiap jenis video; tampilan dan kartu kerjanya |
+| `js/keadaan.js` | Keadaan yang berubah selama cerita (lampu mati, pintu terbuka) untuk Penulis, Pelukis, dan Pemeriksa |
 | `js/ingatan.js` | Ingatan tanpa AI: template, selera yang berulang, obrolan lama yang nyambung |
 | `js/buku.js`, `js/layarbuku.js` | Buku proyek: aturan & AI pencatat/pencocok, layarnya |
 | `js/ucap.js`, `js/kartusuara.js` | Dialog per tokoh; kartu suara, ganti model suara, penyambung dialog |

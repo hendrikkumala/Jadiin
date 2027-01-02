@@ -1,4 +1,5 @@
 // Pelukis: menyusun perintah gambar dan mengirimnya ke provider pilihan pengguna.
+import { kalimatKeadaan } from './keadaan.js';
 import { kunci, tim } from './simpan.js';
 import { SENDIRI, gayaDari } from './gaya.js';
 import { ulasan, perintahUlas } from './ulas.js';
@@ -66,7 +67,7 @@ export function perintahAdegan(p, e, a, catatan = '', satu = false, koreksi = ''
   const isi = awal ? `This is the opening frame of a video, the instant right before the action: ${bersih(a.rencana.awal)}` : `Action: ${bersih(a.aksi_en || a.pose_en)}`, lensa = awal && a.cara === 'bicara' ? 'medium shot at eye level, the speaking character is large and close to the viewer, head turned in three-quarter view toward the viewer, the slightly open mouth clearly visible and not covered by anything (a trunk is lifted up to the side)' : awal ? 'medium wide shot at eye level, whole bodies visible, free space around and above the characters so there is room to move' : kamera(e, a);
   // Kamera yang memutar memperlihatkan latarnya lama sekali, dan tulisan di papan nama berubah jadi huruf ngawur. Di kota malam papannya malah menyala.
   const cahaya = cahayaAdegan(p, e, a), sinar = kalimatCahaya(p, e, a), rasa = gaya(p), polos = cahaya === 'kota' || awal && kameraAdegan(p, e, a) === 'putar' ? ' Walls, buildings and stalls in the background are plain, without signs, billboards, neon letters or posters.' : '';
-  return `${BINGKAI(p)} full-frame ${sebutGambar(p, e, a)} of one moment in a story. Place: ${bersih(a.latar_en)}.${polos}${sinar && ` ${sinar}`} ${isi}. ${letakKalimat(e, a, awal)} ${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${cahaya && p.gaya !== SENDIRI ? tanpaRata(rasa) : rasa}.${rasaCahaya(p, e, a)} Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
+  return `${BINGKAI(p)} full-frame ${sebutGambar(p, e, a)} of one moment in a story. Place: ${bersih(a.latar_en)}.${polos}${sinar && ` ${sinar}`} ${isi}. ${letakKalimat(e, a, awal)} ${awal ? '' : kalimatKeadaan(a)}${siapa} ${wajah.length ? `For the real face of ${wajah.map((k) => bersih(k.nama)).join(' and ')}: ${JAGA} ` : ''}${milik ? `${milik} ` : ''}${tinggiKalimat(p, e, a)}${koreksi} Style: ${cahaya && p.gaya !== SENDIRI ? tanpaRata(rasa) : rasa}.${rasaCahaya(p, e, a)} Camera: ${lensa}. Lively poses and strong facial expressions, not standing stiffly side by side. One single picture that fills the whole frame edge to edge, without any text, captions, speech bubbles, letters, borders or watermark. Keep faces in the upper two thirds.${catat(catatan)}`;
 }
 
 // ---------- Biaya ----------

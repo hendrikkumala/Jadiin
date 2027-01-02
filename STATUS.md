@@ -11,6 +11,7 @@ Semua tahap sudah jalan: **Ide → Cerita → Karakter → Gambar → Suara → 
 | Proyek berisi banyak episode, Buku proyek, tokoh dan suara tetap | Jadi |
 | Produser (chat status, usul catatan) | Jadi |
 | **Chat terpandu** (2 Januari 2027): bikin semua jenis video, ubah, dan lanjut episode dari obrolan Produser, sampai videonya jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
+| **Keadaan yang berubah selama cerita** (2 Januari 2027): lampu mati, ekor menyala, ciri khas hewan, dan gambar ulang otomatis kalau berlawanan | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli ($0,061) |
 | **Ingatan proyek** (2 Januari 2027): tercatat sendiri di semua jenis video, selera yang berulang jadi aturan, satu obrolan Produser per proyek | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI tiruan saja |
 | **Model Produser** (2 Januari 2027): dipilih sendiri di Tim, bawaannya ikut Penulis | Jadi di cabang `tampilan-baru`, **belum terbit** |
 | **Perintah lewat chat Produser** (2 Januari 2027): musik, teks, efek, kamera, bentuk layar, judul, naskah, episode baru, kerjakan sampai jadi | Jadi di cabang `tampilan-baru`, **belum terbit**. Dites dengan AI asli: DeepSeek paham 10 dari 10 kalimat |
