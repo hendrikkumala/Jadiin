@@ -56,6 +56,7 @@ const BAWAAN = {
   pelukis: { prov: 'jadiin', id: 'sendiri', nama: 'Gambar sendiri', kat: 0, harga: '$0' },
   video: { prov: 'jadiin', id: 'gerak', nama: 'Gambar bergerak', kat: 0, harga: '$0' },
   narator: { prov: 'jadiin', id: 'rekam', nama: 'Suara sendiri', kat: 0, harga: '$0' },
+  produser: { prov: 'jadiin', id: 'ikut', nama: 'Ikut Penulis', kat: 0, harga: 'ikut Penulis' },
 };
 // Pilihan awal untuk satu tugas.
 export const polosTim = (tugas) => ({ ...BAWAAN[tugas] });

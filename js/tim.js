@@ -15,7 +15,8 @@ export const bukaTugas = (tugas) => Object.assign(lihat, { tugas, prov: null, ca
 export const beriKabar = (teks, salah = false) => { kabar = { teks, salah }; };
 
 const ringkas = (m, prov) => ({ prov, id: m.id, nama: m.nama, kat: m.kat, harga: m.harga, pikir: m.pikir, biaya: m.biaya, maks: m.maks, r1k: m.r1k, lihat: m.lihat, detik: m.detik, sekali: m.sekali });
-export function pakai(tugas, prov, m) { const t = tim(); delete t.paket; t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
+// Chat Produser bukan bagian dari biaya video, jadi menggantinya tidak melepas paket.
+export function pakai(tugas, prov, m) { const t = tim(); if (tugas !== 'produser') delete t.paket; t.pilih[tugas] = ringkas(m, prov); return simpanTim(t); }
 
 // ---------- Paket Praktis ----------
 // Model tiap tugas kami yang tentukan. Total = satu video 45 detik dengan dua tokoh baru.
@@ -43,6 +44,7 @@ export async function isiPaket(id) {
   if (!video) throw new Error('Model video untuk paket ini sedang tidak tersedia di OpenRouter. Pilih paket Hemat dulu.');
   const pilih = { video: id === 'bagus' ? or(video) : video };
   for (const [t, m] of Object.entries(cari)) pilih[t] = m ? or(m) : await bawaan(t);
+  const produser = tim().pilih.produser; pilih.produser = gratis && produser.kat > 0 ? await bawaan('produser') : produser; // pilihan sendiri tetap, asal paket Gratis tetap gratis
   if (gratis && saldoGratis()) pilih.pelukis = tim().pilih.pelukis; // tetap memakai gambar otomatis yang sudah dipilih
   return { pilih, total: (pilih.penulis.biaya || 0) + (pilih.pemeriksa.biaya || 0) + (gratis ? 0 : pilih.pelukis.biaya || 0) * banyakGambar() + (pilih.narator.biaya || 0) + (id === 'bagus' ? await hargaKlip(video, 2, 1) : 0) };
 }
@@ -93,6 +95,7 @@ export async function susunPraktis(prov) {
   for (const tugas of Object.keys(TUGAS)) {
     const p = tugas !== 'video' && PROV[prov].bisa.includes(tugas) ? prov : 'jadiin';
     if (p === 'jadiin' && tugas === 'penulis') continue;
+    if (tugas === 'produser') { t.pilih.produser = ringkas((await daftar('jadiin', tugas))[0], 'jadiin'); continue; } // ikut Penulis
     let m = null;
     if (tugas === 'pemeriksa') { // yang gratis dan bisa melihat gambar, kalau ada; selain itu ikut Penulis
       m = (await daftar(p, tugas).catch(() => [])).find((x) => x.kat < 2);
@@ -184,13 +187,13 @@ async function isiModel(kotak, prov, tugas) {
     if (!m.length) return;
     // Model yang sedang dipakai selalu terlihat.
     const tampil = m.filter((x, i) => i < maks || (kini.prov === prov && x.id === kini.id));
-    bagian.push(el('h3', { class: `k${k}` }, nama), el('p', {}, ket), ...tampil.map((x) => barisModel(x, prov, tugas)));
+    bagian.push(...(m[0].id === 'ikut' ? [] : [el('h3', { class: `k${k}` }, nama), el('p', {}, ket)]), ...tampil.map((x) => barisModel(x, prov, tugas)));
     if (tampil.length < m.length) bagian.push(tombol(`Tampilkan ${m.length - tampil.length} lagi`, () => { lihat.semua = true; isiModel(kotak, prov, tugas); }, 'tautan'));
   });
   if (!isi.length) bagian.push(el('p', { class: 'catatan' }, l.length ? 'Tidak ada model yang cocok dengan pencarianmu.' : `${p.nama} tidak punya model untuk tugas ini.`));
   if (prov === 'openrouter' && tugas === 'pelukis') bagian.push(el('p', { class: 'catatan' }, 'Harga adalah perkiraan untuk satu gambar. "cek harga" berarti biayanya dihitung per pemakaian. ', el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
   else if (l.some((m) => m.harga === 'cek harga')) bagian.push(el('p', { class: 'catatan' }, `${p.nama} tidak mengirim harga di daftarnya. `, el('a', { href: p.harga, target: '_blank', rel: 'noopener' }, 'Lihat harga resminya')));
-  if (['penulis', 'pemeriksa', 'narator'].includes(tugas) && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, 'Tanda ± berarti perkiraan untuk satu cerita.' + (tugas !== 'narator' ? ' Model yang berpikir panjang bisa lebih mahal.' : '')));
+  if (['penulis', 'pemeriksa', 'narator', 'produser'].includes(tugas) && l.some((m) => m.harga.startsWith('±'))) bagian.push(el('p', { class: 'catatan' }, `Tanda ± berarti perkiraan untuk satu ${tugas === 'produser' ? 'pertanyaan' : 'cerita'}.` + (tugas !== 'narator' ? ' Model yang berpikir panjang bisa lebih mahal.' : '')));
   kotak.replaceChildren(...bagian);
   kembalikanFokus();
   if (prov === 'openrouter' && tugas === 'pelukis') {
@@ -238,7 +241,7 @@ function praktis() {
         el('p', { class: 'catatan' }, 'Perkiraan untuk video 45 detik dengan dua tokoh baru. Hemat dan Bagus memakai saldo OpenRouter-mu, dan harga tiap video adegan tampil dulu sebelum dibuat.')]
         : tersambung(id) && !dipakai ? tombol(`Pakai ${PROV[id].nama} untuk semua`, () => kerjakan(async () => { await susunPraktis(id); beriKabar(`Timmu sekarang memakai ${PROV[id].nama}.`); }), 'utama') : null,
       el('h2', {}, 'Timmu sekarang'),
-      Object.entries(TUGAS).map(([k, x]) => el('div', { class: 'baris' }, alat(x.ikon), el('span', {}, x.nama, el('small', {}, `${t.pilih[k].nama}, ${PROV[t.pilih[k].prov].nama}`)), el('em', { class: `k${t.pilih[k].kat}` }, KATEGORI[t.pilih[k].kat][0], el('small', {}, t.pilih[k].harga)))),
+      Object.entries(TUGAS).map(([k, x]) => el('div', { class: 'baris' }, alat(x.ikon), el('span', {}, x.nama, el('small', {}, `${t.pilih[k].nama}, ${PROV[t.pilih[k].prov].nama}`)), (() => { const m = t.pilih[k].id === 'ikut' ? t.pilih.penulis : t.pilih[k]; return el('em', { class: `k${m.kat}` }, KATEGORI[m.kat][0], el('small', {}, t.pilih[k].harga)); })())),
       el('p', { class: 'catatan' }, 'Mengedit video dan musiknya dikerjakan Jadiin sendiri di perangkatmu, tanpa biaya.')),
   ];
 }

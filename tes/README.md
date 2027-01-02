@@ -56,9 +56,10 @@ Lewati dua baris `npm`/`npx` kalau Playwright sudah terpasang. Catatan dan tangk
 | t47 | Lapor masalah: keterangan yang terkumpul, yang tidak boleh ikut, tautan WhatsApp dan email, pintu masuknya |
 | t48 | Sekali jalan: dari ide sampai video, batas biaya, dan semua keadaan yang membuatnya berhenti |
 | t49 | Perintah lewat chat Produser: kalimat terbaca benar, ditunjukkan dulu, bisa dibatalkan, tidak bisa menghapus |
-| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
+| t50 | Model Produser: ikut Penulis, dipilih sendiri, provider diputus, ganti paket |
+| t14, t19, t21, t23, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50 | Tata letak di 320x700, 390x844, 1000x505, 1440x900 |
 
-`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t50.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
+`mock.js` = provider tiruan (bagian "Detail" dibuka otomatis kecuali `lipatan: true`), `siap.js` = proyek contoh, `data/` = daftar model dan berkas contoh. Menambah tes: buat `t51.js`, nanti ikut dijalankan sendiri. `PORT_TES=8200 node jalan.js` memakai port lain, supaya dua kelompok tes bisa jalan bersamaan.
 
 ## Foto tutorial
 `node potret.js` membuat ulang semua foto layar di `aset/tutorial/`, `node potret.js iklan` hanya satu tutorial. Sekitar satu menit, gratis.

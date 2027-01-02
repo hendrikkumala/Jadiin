@@ -60,7 +60,7 @@ function praktis() {
 const INFO = {
   google: ['Naskah, pengecekan, gambar, dan suara.', 'Naskah dan pengecekan dengan model Flash punya jatah gratis. Gambar perlu akun Google AI yang berbayar. Untuk suara, cek harganya dulu.'],
   openai: ['Naskah, pengecekan, gambar, dan suara.', 'Semuanya berbayar. Isi saldo API paling sedikit $5.'],
-  claude: ['Naskah dan pengecekan. Untuk gambar dan suara, pakai provider lain.', 'Berbayar. Saldo API diisi dulu di Claude Console.'],
+  claude: ['Naskah, pengecekan, dan chat Produser. Untuk gambar dan suara, pakai provider lain.', 'Berbayar. Saldo API diisi dulu di Claude Console.'],
   pollinations: ['Naskah, pengecekan, gambar, dan suara.', 'Sebagian model bisa dibayar dengan saldo Quest, hadiah dari tugas di situs mereka. Sisanya perlu isi saldo. Loginnya berlaku 30 hari.'],
   openrouter: ['Semua tugas, termasuk video AI dan gerak bibir.', 'Ada model gratis. Model lainnya memakai saldo yang kamu isi. Ini yang paling banyak kami tes.'],
 };
@@ -84,13 +84,14 @@ const TIPS = {
   pelukis: ['Dihitung per gambar, dan satu video butuh sekitar 9 gambar. Modelnya harus menerima gambar contoh supaya wajah tokohnya sama.', 'Gambar sendiri di ChatGPT atau Gemini'],
   video: ['Paling mahal karena dihitung per detik. Dua atau tiga adegan sudah cukup untuk video pendek. Saat tokoh bicara, bibirnya selalu dikerjakan HeyGen Avatar.', 'Gambar bergerak, atau Google Flow'],
   narator: ['Suara gratisnya sudah bagus di tes kami, jadi tidak perlu bayar dulu.'],
+  produser: ['Menjawab chat dan mengusulkan perubahan. Tugasnya pendek, jadi model ringan sudah cukup. Bawaannya ikut Penulis.'],
 };
 function model() {
   const buka = (t) => { bukaTugas(t); const x = tim(); x.cara = 'sendiri'; simpanTim(x); };
   return [el('p', {}, 'Aturan gampangnya: ikuti saran kami dulu, lalu ganti satu tugas saja kalau hasilnya kurang cocok. Dengan begitu kamu tahu model mana yang berpengaruh.'),
     el('div', { class: 'perTugas' }, Object.entries(TUGAS).map(([t, x]) => {
       const nol = el('dd', {}, TIPS[t][1] ? `${TIPS[t][1]}, $0` : 'Memuat'), saran = el('dd', {}, 'Memuat'), tulis = (m) => (m ? `${m.nama}, ${m.harga}` : 'Lihat di daftar');
-      daftar('openrouter', t).then((l) => { if (!TIPS[t][1]) nol.textContent = tulis(l.find((m) => m.gratisan) || l.find((m) => m.saran && m.kat === 0) || l.find((m) => m.kat === 0) || (t === 'pemeriksa' ? { nama: 'Ikut Penulis', harga: '$0' } : null)); saran.textContent = tulis(l.find((m) => m.saran)); }).catch(() => { if (!TIPS[t][1]) nol.textContent = 'Daftarnya belum bisa dibaca'; saran.textContent = 'Daftarnya belum bisa dibaca'; });
+      daftar('openrouter', t).then((l) => { if (!TIPS[t][1]) nol.textContent = tulis(l.find((m) => m.gratisan) || l.find((m) => m.saran && m.kat === 0) || l.find((m) => m.kat === 0) || (t === 'pemeriksa' ? { nama: 'Ikut Penulis', harga: '$0' } : null)); saran.textContent = t === 'produser' ? 'Ikut Penulis' : tulis(l.find((m) => m.saran)); }).catch(() => { if (!TIPS[t][1]) nol.textContent = 'Daftarnya belum bisa dibaca'; saran.textContent = 'Daftarnya belum bisa dibaca'; });
       return el('article', {}, alat(x.ikon), el('div', {}, el('h3', {}, x.nama), p(TIPS[t][0]), el('dl', {}, el('dt', {}, 'Gratis'), nol, el('dt', {}, 'Saran kami'), saran), el('a', { class: 'biasa', href: '#/tim', onclick: () => buka(t) }, `Pilih model ${x.nama}`)));
     })),
     el('h2', {}, 'Arti tanda di daftar model'),

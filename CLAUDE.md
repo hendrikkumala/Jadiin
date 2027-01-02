@@ -35,7 +35,7 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 ## Proyek, episode, Produser (28 Des 2026)
 - **Proyek = serial**: jenis, gaya, durasi, dan `tokoh` tetap; isinya banyak `episode` (`{id, ide, ideas, pilih, cerita, setuju}`). Proyek lama (satu cerita) otomatis jadi episode 1, salinannya di `jadiin.projects.v1`.
 - Ciri tokoh dikunci lewat kode (`tokohTetap` + `rapikan`), bukan hanya lewat perintah AI. Tokoh masuk `p.tokoh` saat naskah disetujui.
-- **Produser** (`#/tanya`): tombol cepat dihitung dari data (`js/status.js`), tanpa AI dan gratis. Pertanyaan bebas memakai model Penulis; AI mendapat data status + PANDUAN app.
+- **Produser** (`#/tanya`): tombol cepat dihitung dari data (`js/status.js`), tanpa AI dan gratis. Pertanyaan bebas memakai model Produser (bawaannya ikut Penulis); AI mendapat data status + PANDUAN app.
   AI hanya mengusulkan kode tempat (`P1E2`, `TIM`, ...) yang diperiksa `aksi()`. Yang mengubah data ada di `js/perintah.js`, lihat bagian "Perintah lewat chat Produser".
   Kalau fitur app berubah, perbarui `PANDUAN` di `js/produser.js`.
 
@@ -344,6 +344,12 @@ Pengguna memakai API key sendiri. Tidak ada server; data di perangkat.
 - Pengaturan bisa dibatalkan, kecuali kalau sudah diubah lagi di tempat lain.
 - `tebak()` membaca perintah yang jelas tanpa AI, jadi gratis dan jalan walau AI belum tersambung. Ragu sedikit = diserahkan ke AI. Menambah kata: tambahkan contohnya di `tes/t49.js`, termasuk kalimat yang TIDAK boleh tertangkap.
 - Pengaturan video baru: tambahkan satu baris di `ATUR`. Dijaga `tes/t49.js`. Belum dites dengan AI asli.
+
+## Model Produser (permintaan pemilik, 2 Januari 2027)
+- Produser = tugas keenam di `TUGAS` (`js/provider.js`), bawaannya "Ikut Penulis". `modelPeran('produser')` di `js/otak.js` menentukan modelnya. Provider yang terputus = diberi tahu, tidak pernah pindah sendiri.
+- Memilih model Produser **tidak melepas paket** dan tidak dihitung di biaya video. Paket Gratis mengembalikannya ke "Ikut Penulis" kalau pilihannya berbayar.
+- Harganya per pertanyaan (±10.000 token dibaca karena `PANDUAN` ikut dikirim, ±300 ditulis). `PANDUAN` bertambah panjang = biaya naik.
+- Belum ada model yang diberi tanda "Saran Jadiin" untuk chat, karena belum diadu dengan AI asli (`untukChat()`). Dijaga `tes/t50.js`.
 
 ## Lapor masalah (permintaan pemilik, 1 Januari 2027)
 - `js/lapor.js`, alamat `#/lapor`. Tanpa server: laporannya dikirim lewat WhatsApp atau email milik pengguna sendiri, tidak pernah terkirim otomatis. Kontaknya di `KONTAK` (khusus Jadiin, terlihat semua orang; jangan kontak pribadi pemilik). Kosong = tombolnya hanya menyalin.

@@ -5,9 +5,9 @@ import { tanya as tanyaGemini } from './gemini.js';
 
 const CHAT = { openrouter: 'https://openrouter.ai/api/v1/chat/completions', pollinations: 'https://gen.pollinations.ai/v1/chat/completions', openai: 'https://api.openai.com/v1/chat/completions' };
 
-// Pemeriksa memakai model Penulis kecuali dipilihkan sendiri di Tim & provider.
+// Pemeriksa dan Produser memakai model Penulis kecuali dipilihkan sendiri di Tim & provider.
 export const pakaiPenulis = () => tim().pilih.pemeriksa.prov === 'jadiin';
-export const modelPeran = (peran) => tim().pilih[peran === 'pemeriksa' && !pakaiPenulis() ? 'pemeriksa' : 'penulis'];
+export const modelPeran = (peran) => { const p = tim().pilih; return p[peran] && p[peran].prov !== 'jadiin' ? p[peran] : p.penulis; };
 
 // gambar = [data:image/jpeg;base64,...]
 function isiPesan(prov, model, prompt, schema, pikir, gambar, jatah) {
@@ -35,7 +35,7 @@ function masalah(prov, status, info, gratis, siapa) {
 const tidur = (ms, signal) => new Promise((ok) => { const t = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(t); ok(); }, { once: true }); });
 const JEDA = [4000, 10000]; // model gratis yang penuh biasanya lega lagi dalam hitungan detik
 
-// peran: 'penulis' atau 'pemeriksa'. tagih(dolar) dipanggil kalau provider memberi tahu biayanya.
+// peran: 'penulis', 'pemeriksa', atau 'produser'. tagih(dolar) dipanggil kalau provider memberi tahu biayanya.
 // jatah: panjang jawaban paling banyak, termasuk berpikirnya; naskah laga butuh lebih dari 12.000.
 // pikir: 'tanpa' = selalu langsung jawab, 'mati' = langsung jawab di model gratis, 'singkat' = berpikir sebentar. kabar(teks) dipanggil saat harus menunggu.
 export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', kabar = () => {}, tagih = () => {}, peran = 'penulis', gambar = [], jatah = 12000 }) {
@@ -64,7 +64,7 @@ export async function tanya(prompt, schema, { signal, suhu, pikir = 'singkat', k
       if (signal.aborted) throw 0;
       salah = await kirim();
     }
-    if (salah) throw masalah(prov, salah.status, salah.info, kat === 0, peran === 'pemeriksa' ? 'Pemeriksa' : 'Penulis');
+    if (salah) throw masalah(prov, salah.status, salah.info, kat === 0, { pemeriksa: 'Pemeriksa', produser: 'Produser' }[peran] || 'Penulis');
   } catch (e) {
     if (signal.aborted) throw gagal('stop', 'Dihentikan.');
     if (e.kind) throw e;

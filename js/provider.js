@@ -8,14 +8,15 @@ export const TUGAS = {
   pelukis: { nama: 'Pelukis', ikon: 'kamera', siap: true },
   video: { nama: 'Video', ikon: 'klaper', siap: true },
   narator: { nama: 'Narator', ikon: 'mik', siap: true },
+  produser: { nama: 'Produser', ikon: 'megafon', siap: true }, // chat; bawaannya ikut Penulis
 };
 export const PROV = {
-  jadiin: { nama: 'Jadiin', cara: 'bawaan', bisa: ['pemeriksa', 'pelukis', 'video', 'narator'] },
-  google: { nama: 'Google', cara: 'kunci', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator'], ambil: 'https://aistudio.google.com/apikey', harga: 'https://ai.google.dev/gemini-api/docs/pricing' },
-  openrouter: { nama: 'OpenRouter', cara: 'login', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator'], ambil: 'https://openrouter.ai/settings/keys', harga: 'https://openrouter.ai/models' },
-  pollinations: { nama: 'Pollinations', cara: 'login', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator'], ambil: 'https://enter.pollinations.ai', harga: 'https://enter.pollinations.ai', awalan: 'sk_' },
-  openai: { nama: 'OpenAI', cara: 'kunci', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator'], ambil: 'https://platform.openai.com/api-keys', harga: 'https://openai.com/api/pricing/' },
-  claude: { nama: 'Claude', cara: 'kunci', bisa: ['penulis', 'pemeriksa'], ambil: 'https://platform.claude.com/settings/keys', harga: 'https://platform.claude.com/docs/en/about-claude/pricing' },
+  jadiin: { nama: 'Jadiin', cara: 'bawaan', bisa: ['pemeriksa', 'pelukis', 'video', 'narator', 'produser'] },
+  google: { nama: 'Google', cara: 'kunci', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator', 'produser'], ambil: 'https://aistudio.google.com/apikey', harga: 'https://ai.google.dev/gemini-api/docs/pricing' },
+  openrouter: { nama: 'OpenRouter', cara: 'login', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator', 'produser'], ambil: 'https://openrouter.ai/settings/keys', harga: 'https://openrouter.ai/models' },
+  pollinations: { nama: 'Pollinations', cara: 'login', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator', 'produser'], ambil: 'https://enter.pollinations.ai', harga: 'https://enter.pollinations.ai', awalan: 'sk_' },
+  openai: { nama: 'OpenAI', cara: 'kunci', bisa: ['penulis', 'pemeriksa', 'pelukis', 'video', 'narator', 'produser'], ambil: 'https://platform.openai.com/api-keys', harga: 'https://openai.com/api/pricing/' },
+  claude: { nama: 'Claude', cara: 'kunci', bisa: ['penulis', 'pemeriksa', 'produser'], ambil: 'https://platform.claude.com/settings/keys', harga: 'https://platform.claude.com/docs/en/about-claude/pricing' },
   fal: { nama: 'fal.ai', cara: 'kunci', bisa: ['pelukis', 'video'], ambil: 'https://fal.ai/dashboard/keys', harga: 'https://fal.ai/pricing', nanti: true },
   chatgpt: { nama: 'ChatGPT', cara: 'pc', bisa: ['penulis'] },
 };
@@ -116,7 +117,9 @@ const CEK = 'cek harga';
 export const uang = (n) => `$${n.toLocaleString('id-ID', { maximumSignificantDigits: 2 })}`;
 // Satu cerita: kira-kira 4 ribu token dibaca, 6 ribu ditulis (termasuk sekali perbaikan).
 // Pemeriksa: naskah sekali atau dua kali, lalu tujuh gambar.
-const perCerita = (masuk, keluar, periksa) => { const n = Number(masuk || 0) * (periksa ? 14000 : 4000) + Number(keluar || 0) * (periksa ? 9000 : 6000); return n > 0 ? { biaya: n, harga: `±${uang(n)} / cerita` } : { harga: CEK }; };
+// Perkiraan kata yang dibaca dan ditulis. Satu pertanyaan ke Produser membawa panduan app dan data proyek, jadi yang dibaca jauh lebih banyak.
+const PANJANG = { penulis: [4000, 6000], pemeriksa: [14000, 9000], produser: [10000, 300] };
+const perCerita = (masuk, keluar, tugas) => { const [a, b] = PANJANG[tugas], n = Number(masuk || 0) * a + Number(keluar || 0) * b; return n > 0 ? { biaya: n, harga: `±${uang(n)} / ${tugas === 'produser' ? 'tanya' : 'cerita'}` } : { harga: CEK }; };
 const mentah = new Map();
 function sumber(prov, bagian = '') {
   const id = prov + bagian;
@@ -136,6 +139,7 @@ export const daftarTerbuka = (prov) => prov === 'openrouter' || prov === 'pollin
 const versi = (n) => parseFloat(n.match(/\d+(?:\.\d+)?/)?.[0] || 0);
 const JADIIN = {
   pemeriksa: [['ikut', 'Ikut Penulis', 'Memakai model yang sama dengan Penulis. Untuk mengecek gambar, modelnya harus bisa melihat gambar', 'ikut Penulis']],
+  produser: [['ikut', 'Ikut Penulis', 'Memakai model yang sama dengan Penulis, jadi biayanya juga mengikuti', 'ikut Penulis']],
   pelukis: [['sendiri', 'Gambar sendiri', 'Salin perintah ke ChatGPT atau Gemini, lalu masukkan hasilnya']],
   video: [['gerak', 'Gambar bergerak', 'Kamera mendekat, bergeser, dan berpindah halus']],
   narator: [['rekam', 'Suara sendiri', 'Rekam lewat mikrofon, atau masukkan file suara']],
@@ -203,7 +207,7 @@ export async function lengkapiHarga(l, tiap) {
 }
 const BACA = {
   google(raw, tugas) {
-    if (tugas === 'pemeriksa') tugas = 'penulis';
+    if (tugas === 'pemeriksa' || tugas === 'produser') tugas = 'penulis';
     const n = raw.map((m) => ({ id: m.name.replace(/^models\//, ''), nama: m.displayName, cara: m.supportedGenerationMethods || [] }));
     if (tugas === 'penulis') {
       const l = n.filter((m) => m.cara.includes('generateContent') && /^gemini-/.test(m.id) && !/image|tts|audio|live|embed|robot|computer|preview|exp|latest|custom|omni|-\d{3,}$/.test(m.id)).sort((a, b) => versi(b.id) - versi(a.id));
@@ -214,7 +218,7 @@ const BACA = {
     return n.filter((m) => re.test(m.id) && (tugas !== 'pelukis' || /^gemini/.test(m.id))).map((m) => ({ ...m, harga: CEK, kat: 2 }));
   },
   openrouter(semua, tugas) {
-    const periksa = tugas === 'pemeriksa', tanda = periksa ? TANDA_LIHAT : TANDA;
+    const periksa = tugas === 'pemeriksa', chat = tugas === 'produser', tanda = periksa ? TANDA_LIHAT : chat ? {} : TANDA;
     if (tugas === 'narator') {
       const urut = Object.keys(TES_SUARA), ke = (m) => (urut.indexOf(m.id) + 1 || 99);
       return semua.filter((m) => !BUKAN_INDONESIA.test(m.id)).map((m) => {
@@ -236,17 +240,17 @@ const BACA = {
         .sort((a, b) => ke(a) - ke(b));
     }
     if (tugas === 'video') return raw.filter(bisaVideo).map((m) => ({ id: m.id, nama: m.name.replace(/^[^:]+:\s*/, '').replace(/^./, (x) => x.toUpperCase()), tanda: TES_VIDEO[m.id], ...perDetik(m.pricing_skus), kat: 2, detik: m.supported_durations.filter((d) => d >= 4).sort((a, b) => a - b), res: ['720p', '768p', '1080p', '480p'].find((x) => (m.supported_resolutions || []).includes(x)), bisu: !!m.generate_audio, sekali: Number(m.pricing_skus?.cents_per_image_input || 0) / 100 })).sort((a, b) => (a.biaya ?? 9e9) - (b.biaya ?? 9e9));
-    const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text') && (!periksa || (m.architecture?.input_modalities || []).includes('image'))).map((m) => {
+    const l = raw.filter((m) => (m.supported_parameters || []).includes('structured_outputs') && (m.architecture?.output_modalities || ['text']).includes('text') && (!periksa || (m.architecture?.input_modalities || []).includes('image')) && (!chat || (m.context_length || 1e6) >= 32000)).map((m) => {
       const a = Number(m.pricing?.prompt), b = Number(m.pricing?.completion);
-      return { id: m.id, nama: m.name, tanda: tanda[m.id], pikir: m.supported_parameters.includes('reasoning'), lihat: (m.architecture?.input_modalities || []).includes('image'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b, periksa) : { harga: CEK }), kat: 2 }) };
+      return { id: m.id, nama: m.name, tanda: tanda[m.id], pikir: m.supported_parameters.includes('reasoning'), lihat: (m.architecture?.input_modalities || []).includes('image'), ...(a === 0 && b === 0 ? { harga: '$0', kat: 0 } : { ...(a >= 0 && b >= 0 ? perCerita(a, b, tugas) : { harga: CEK }), kat: 2 }) };
     });
     const s = l.find((m) => m.kat === 0 && /nemotron|gpt-oss|qwen|deepseek|gemma/.test(m.id)) || l.find((m) => m.kat === 0);
     if (s) s.gratisan = true; // yang dipakai paket Gratis
     return l.sort((a, b) => !!b.tanda - !!a.tanda || !!b.gratisan - !!a.gratisan);
   },
   pollinations(raw, tugas) {
-    const periksa = tugas === 'pemeriksa';
-    if (periksa) tugas = 'penulis';
+    const periksa = tugas === 'pemeriksa', peran = tugas;
+    if (periksa || tugas === 'produser') tugas = 'penulis';
     const jenis = { penulis: 'text', pelukis: 'image', video: 'video', narator: 'audio' }[tugas];
     const l = raw.filter((m) => m.category === jenis && !m.community && !/^community\//.test(m.name)
       && (tugas !== 'penulis' || (m.supported_parameters || []).includes('response_format') && !/audio|midijourney|search|codex/.test(m.name))
@@ -256,7 +260,7 @@ const BACA = {
       && (tugas !== 'narator' || (m.supported_endpoints || []).includes('/v1/audio/speech') && !/sound|sfx|lyria|music|stable-audio/.test(m.name)));
     const out = l.map((m) => {
       const h = m.pricing || {}, img = Number(h.completionImageTokens), dtk = Number(h.completionVideoSeconds);
-      const harga = tugas === 'penulis' ? perCerita(h.promptTextTokens, h.completionTextTokens, periksa)
+      const harga = tugas === 'penulis' ? perCerita(h.promptTextTokens, h.completionTextTokens, peran)
         : tugas === 'pelukis' && m.flat_rate && img >= 0.0005 ? /* lebih kecil dari ini = harga per piksel/token, bukan per gambar */ { biaya: img, harga: `${uang(img)} / gambar` }
         : tugas === 'video' && dtk > 0 ? { biaya: dtk, harga: `${uang(dtk)} / detik` } : { harga: 'per pemakaian' };
       return { id: m.name, nama: m.title || m.name, suara: tugas === 'narator' ? m.voices || undefined : undefined, lihat: tugas === 'penulis' ? (m.input_modalities || []).includes('image') : undefined, ...harga, kat: m.paid_only ? 2 : 1 };
@@ -268,7 +272,7 @@ const BACA = {
     return out;
   },
   openai(raw, tugas) {
-    if (tugas === 'pemeriksa') tugas = 'penulis';
+    if (tugas === 'pemeriksa' || tugas === 'produser') tugas = 'penulis';
     const re = { penulis: /^(gpt-[4-9]|o\d)/, pelukis: /^gpt-image/, video: /^sora/, narator: /tts/ }[tugas];
     const l = raw.filter((m) => re.test(m.id) && !/\d{4}-\d{2}-\d{2}/.test(m.id) && (tugas !== 'penulis' || !/audio|realtime|image|search|transcribe|tts|codex|live|decision|deep-research|^gpt-4($|-)/.test(m.id)))
       .sort((a, b) => (b.created || 0) - (a.created || 0)).map((m) => ({ id: m.id, nama: m.id, harga: CEK, kat: 2 }));
@@ -283,9 +287,16 @@ const BACA = {
     return l;
   },
 };
+// Chat Produser belum kami tes per model, jadi tidak ada yang diberi tanda "Saran Jadiin". Yang ringan ditaruh di atas, karena tugasnya pendek.
+const RINGAN = [/^deepseek\/deepseek-v4\.1-flash-1214$/, /^auto$/, /haiku-[5-9]/, /gpt-[6-9]\S*-(luna|mini)/, /haiku|luna|-mini\b/];
+function untukChat(l) {
+  const atas = RINGAN.map((r) => l.find((m) => r.test(m.id) && (m.biaya || 0) < 0.003)).filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 3);
+  return [...atas, ...l.filter((m) => !atas.includes(m))].map((m) => ({ ...m, saran: false, dites: undefined, ket: m.ket || (atas.includes(m) ? 'Model ringan, cukup untuk chat' : undefined) }));
+}
 export async function daftar(prov, tugas) {
   if (prov === 'jadiin') return JADIIN[tugas].map(([id, nama, ket, harga = '$0']) => ({ id, nama, ket, harga, kat: 0, bawaan: true }));
   const l = await daftarMentah(prov, tugas);
+  if (tugas === 'produser') return untukChat(l);
   if (prov !== 'openrouter') return l;
   // Di OpenRouter kami punya hasil tes sendiri: satu yang disarankan di paling atas, sisanya ditandai sudah atau belum dites.
   const id = (SARAN.model[tugas] || []).find((x) => l.some((m) => m.id === x));

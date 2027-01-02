@@ -9,6 +9,8 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   };
   const paket = async (id) => { await p.goto(U); await p.evaluate(async (id) => { for (const k of Object.keys(localStorage)) if (k.startsWith('jadiin.')) localStorage.removeItem(k); sessionStorage.clear(); localStorage['jadiin.key.openrouter'] = 'sk-or-RAHASIA'; await (await import('/js/tim.js')).pasangPaket(id); }, id); await p.reload(); await p.waitForSelector('#sekalijalan'); m.lukis = []; m.calls.length = 0; m.suara = []; };
   const ep = () => p.evaluate(() => JSON.parse(localStorage['jadiin.projects'])[0].episode[0]), bilah = () => p.innerText('.bilah'), tunggu = (r) => p.waitForFunction((r) => new RegExp(r).test(document.querySelector('.bilah')?.innerText || ''), r.source, { timeout: 40000 });
+  // Membuat MP4 lambat kalau komputernya penuh (25 detik sendirian, 80 detik bersama lima tes lain), jadi yang dijaga kemajuannya: gagal kalau tulisannya tidak berubah 25 detik.
+  const jalanTerus = async (r) => { for (let lama = '', t = Date.now(); ;) { const b = await bilah().catch(() => ''); if (r.test(b)) return; if (b !== lama) { lama = b; t = Date.now(); } else if (Date.now() - t > 25000) throw new Error(`macet di: ${b.slice(0, 120)}`); await p.waitForTimeout(150); } };
   const buka = async (ide = 'Kucing takut air harus menyeberang') => { await p.fill('#ide', ide); await p.click('#sekalijalan'); await p.waitForSelector('#sekali[open]'); await p.waitForFunction(() => !/Menghitung/.test(document.querySelector('.totalsekali').textContent)); };
   const angka = async (s) => Number(/\$([\d.,]+)/.exec(await p.innerText(s))[1].replace(',', '.'));
 
@@ -39,7 +41,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   // ---------- Halaman tertutup di tengah jalan ----------
   await p.waitForFunction(() => /Editor|Videomu/.test(document.querySelector('.bilah')?.innerText || ''), null, { timeout: 30000 }); await p.reload(); await p.waitForSelector('.tahap'); const panggil = m.calls.length + m.lukis.length + m.suara.length; await p.waitForTimeout(900); e = await ep(); ok('dibuka lagi: tidak jalan sendiri, menunggu pengguna', m.calls.length + m.lukis.length + m.suara.length === panggil && /sempat tertutup/.test(await bilah()) && e.suaraOk); await cek('dibuka lagi');
   ok(`terpakai $${e.sekali.pakai.toFixed(3)}, tidak pernah melewati batas $${e.sekali.batas.toFixed(3)}`, e.sekali.pakai <= e.sekali.batas && Math.abs(e.sekali.pakai - e.biaya) < 0.02);
-  if (ukuran === '390x844') { await p.click('#lanjutsekali'); await tunggu(/Simpan video/); ok('videonya jadi, biayanya disebut', /Videomu sudah jadi, biayanya \$0,/.test(await bilah()) && !(await ep()).sekali); await cek('selesai'); }
+  if (ukuran === '390x844') { await p.click('#lanjutsekali'); await jalanTerus(/Simpan video/); ok('videonya jadi, biayanya disebut', /Videomu sudah jadi, biayanya \$0,/.test(await bilah()) && !(await ep()).sekali); await cek('selesai'); }
   else { await p.click('.bilah >> text=Per tahap saja'); await p.waitForTimeout(200); ok('"Per tahap saja" kembali seperti biasa', !(await ep()).sekali && /Buat video/.test(await bilah())); }
 
   // ---------- Langsung sampai jadi, lalu dihentikan pengguna ----------
@@ -48,7 +50,7 @@ const [ukuran = '390x844'] = process.argv.slice(2), [width, height] = ukuran.spl
   // ---------- Keadaan lain yang harus diputuskan manusia ----------
   const uji = async (ubah) => {
     const M = await import('/js/simpan.js'), J = await import('/js/sekali.js'), F = await import('/js/foto.js'), k = document.createElement('canvas'); k.width = k.height = 64; k.getContext('2d').fillRect(0, 0, 64, 64); const foto = await F.simpanFoto(await new Promise((r) => k.toBlob(r, 'image/jpeg')));
-    const q = structuredClone(M.semua()[0]), e = q.episode[0]; q.id = `uji${Math.random().toString(36).slice(2, 7)}`; e.id = `${q.id}e`; Object.assign(e, { setuju: true, karakterOk: false, gambarOk: false, suaraOk: false, videoOk: 0, sekali: { batas: 5, pakai: 0, cerita: false, henti: null } }); e.cerita.karakter.forEach((x) => { q.foto[x.nama.toLowerCase()] = { id: foto, dari: e.id }; });
+    const q = structuredClone(M.semua()[0]), e = q.episode[0]; q.id = `uji${Math.random().toString(36).slice(2, 7)}`; e.id = `${q.id}e`; Object.assign(e, { setuju: true, karakterOk: false, gambarOk: false, suaraOk: false, videoOk: 0, sekali: { batas: 5, pakai: 0, cerita: false, henti: null } }); e.cerita.adegan.forEach((a) => { a.foto = null; delete a.suara; delete a.video; }); e.cerita.karakter.forEach((x) => { q.foto[x.nama.toLowerCase()] = { id: foto, dari: e.id }; });
     ubah(q, e, foto); M.simpan(q); const p2 = M.ambil(q.id), e2 = p2.episode[0]; await J.jalan(p2, e2); const r = { kenapa: e2.sekali?.henti?.kenapa, teks: e2.sekali?.henti?.teks, ok: [e2.setuju, e2.karakterOk, e2.gambarOk].map(Number).join('') }; M.hapus(q.id); return r;
   }, coba = (ubah) => p.evaluate(`(${uji})(${ubah})`); // ditulis sebagai teks, karena CSP app melarang eval
   m.lukis = []; let r = await coba((q, e) => { q.wajah = { [e.cerita.karakter[0].nama.toLowerCase()]: ['x'] }; }); ok(`wajah asli: ${r.teks}`, r.kenapa === 'wajah' && r.ok === '100' && !m.lukis.length);

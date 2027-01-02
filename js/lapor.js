@@ -55,7 +55,7 @@ async function kemampuan() {
 }
 function timnya() {
   const t = tim(), n = (k) => t.pilih[k]?.nama || '-';
-  return `${t.paket ? `paket ${t.paket.replace(/^./, (x) => x.toUpperCase())}` : 'Atur sendiri'}. Penulis ${n('penulis')}, Pelukis ${n('pelukis')}, Narator ${n('narator')}, Video ${n('video')}`;
+  return `${t.paket ? `paket ${t.paket.replace(/^./, (x) => x.toUpperCase())}` : 'Atur sendiri'}. Penulis ${n('penulis')}, Pelukis ${n('pelukis')}, Narator ${n('narator')}, Video ${n('video')}, Produser ${n('produser')}`;
 }
 // Keterangan yang ikut dikirim, persis seperti yang diperlihatkan.
 export async function keterangan(dari = '') {
